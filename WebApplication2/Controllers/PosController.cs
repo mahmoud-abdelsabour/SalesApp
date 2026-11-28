@@ -1,0 +1,74 @@
+﻿using System.Collections.Generic;
+using System.Linq;
+using System.Web.Mvc;
+using WebApplication2.Helpers;
+using WebApplication2.Models.ViewModels;
+using WebApplication2.Services;
+
+namespace WebApplication2.Controllers
+{
+    /// <summary>
+    /// Fast cashier screen. It has no business rules of its own: sales are saved by the same
+    /// InvoiceService as the regular Create Invoice page.
+    /// </summary>
+    public class PosController : AppController
+    {
+        private readonly InvoiceService invoices;
+        private readonly CategoryService categories;
+        private readonly ProductService products;
+        private readonly CustomerService customers;
+
+        public PosController()
+        {
+            invoices = new InvoiceService(Db);
+            categories = new CategoryService(Db);
+            products = new ProductService(Db, categories);
+            customers = new CustomerService(Db);
+        }
+
+        // GET: Pos
+        public ActionResult Index()
+        {
+            return View();
+        }
+
+        // GET: Pos/Catalog  (everything the screen needs, loaded in one request)
+        public JsonResult Catalog()
+        {
+            bool ar = LanguageHelper.IsArabic();
+
+            return Json(new
+            {
+                categories = categories.GetActive().Select(c => new { id = c.Id, name = ar ? c.NameAr : c.NameEn }),
+                products = products.GetPosCatalog(),
+                lowStock = new SettingsService(Db).GetLowStockThreshold()
+            }, JsonRequestBehavior.AllowGet);
+        }
+
+        // POST: Pos/Checkout  (CustomerId 0 = walk-in customer)
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public JsonResult Checkout(InvoiceCreateViewModel model)
+        {
+            if (model == null)
+                model = new InvoiceCreateViewModel();
+
+            if (model.Items == null)
+                model.Items = new List<InvoiceItemViewModel>();
+
+            if (model.CustomerId == 0)
+                model.CustomerId = customers.GetOrCreateWalkInId();
+
+            var validation = invoices.Validate(model);
+            if (!validation.Success)
+                return Json(new { success = false, message = validation.Error });
+
+            var result = invoices.Create(model, User.Identity.Name);
+            if (!result.Success)
+                return Json(new { success = false, message = result.Error });
+
+            var invoice = invoices.GetDetails(result.Value);
+            return Json(new { success = true, id = result.Value, number = invoice.InvoiceNumber, total = invoice.TotalAmount });
+        }
+    }
+}

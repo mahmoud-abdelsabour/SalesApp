@@ -182,6 +182,33 @@ namespace WebApplication2.Services
             return query;
         }
 
+        /// <summary>The shared customer for counter sales with no named customer (created the first time it's needed).</summary>
+        public int GetOrCreateWalkInId()
+        {
+            const string walkInPhone = "0000000000";
+
+            var customer = db.Customers.FirstOrDefault(c => c.Phone == walkInPhone);
+            if (customer == null)
+            {
+                customer = new Customer
+                {
+                    FullName = "Walk-in customer",
+                    Phone = walkInPhone,
+                    IsActive = true,
+                    CreatedAt = DateTime.Now
+                };
+                db.Customers.Add(customer);
+                db.SaveChanges();
+            }
+            else if (!customer.IsActive)
+            {
+                customer.IsActive = true;
+                db.SaveChanges();
+            }
+
+            return customer.Id;
+        }
+
         private bool PhoneExists(string phone, int? excludeId)
         {
             return db.Customers.Any(c =>

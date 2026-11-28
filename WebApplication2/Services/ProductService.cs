@@ -19,6 +19,16 @@ namespace WebApplication2.Services
         public int Stock { get; set; }
     }
 
+    /// <summary>A product tile on the cashier screen.</summary>
+    public class PosProduct
+    {
+        public int Id { get; set; }
+        public string Name { get; set; }
+        public decimal Price { get; set; }
+        public int Stock { get; set; }
+        public int CategoryId { get; set; }
+    }
+
     public class ProductService
     {
         private const int PageSize = 15;
@@ -71,6 +81,26 @@ namespace WebApplication2.Services
                     Text = p.NameEn,
                     Price = p.Price,
                     Stock = p.StockQuantity
+                })
+                .ToList();
+        }
+
+        /// <summary>Every active product (name in the current language), loaded once by the cashier screen.</summary>
+        public List<PosProduct> GetPosCatalog()
+        {
+            bool ar = LanguageHelper.IsArabic();
+
+            return Active(null)
+                .OrderBy(p => p.NameEn)
+                .Select(p => new { p.Id, p.NameEn, p.NameAr, p.Price, p.StockQuantity, p.CategoryId })
+                .ToList()
+                .Select(p => new PosProduct
+                {
+                    Id = p.Id,
+                    Name = ar ? p.NameAr : p.NameEn,
+                    Price = p.Price,
+                    Stock = p.StockQuantity,
+                    CategoryId = p.CategoryId
                 })
                 .ToList();
         }

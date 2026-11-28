@@ -636,6 +636,13 @@
                 </a>
             </li>
             <li class="nav-item">
+                <a class="nav-link @(ViewContext.RouteData.Values["controller"].ToString() == "Pos" ? "active" : "")"
+                   href="/Pos" title="@(WebApplication2.Helpers.LanguageHelper.IsArabic() ? "الكاشير" : "Cashier (POS)")">
+                    <i class="fas fa-cash-register"></i>
+                    <span class="link-text">@(WebApplication2.Helpers.LanguageHelper.IsArabic() ? "الكاشير" : "Cashier (POS)")</span>
+                </a>
+            </li>
+            <li class="nav-item">
                 <a class="nav-link @(ViewContext.RouteData.Values["controller"].ToString() == "Invoices" && ViewContext.RouteData.Values["action"].ToString() != "Create" ? "active" : "")"
                    href="/Invoices/Index" title="@WebApplication2.Resources.Labels.Invoices">
                     <i class="fas fa-list"></i>
