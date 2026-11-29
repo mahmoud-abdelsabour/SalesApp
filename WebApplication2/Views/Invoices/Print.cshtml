@@ -1,216 +1,119 @@
 ﻿@model WebApplication2.Models.ViewModels.InvoiceDetailsViewModel
+@using WebApplication2.Helpers
 @{
     Layout = null;
-    var isArabic = WebApplication2.Helpers.LanguageHelper.IsArabic();
-    var dir = isArabic ? "rtl" : "ltr";
-    var lang = isArabic ? "ar" : "en";
-    var createdByLabel = isArabic ? "أنشأها" : "Created By";
-    var saveLabel = isArabic ? "طباعة / حفظ PDF" : "Print / Save as PDF";
-    var backLabel = isArabic ? "رجوع" : "Back";
-    var hint = isArabic ? "في نافذة الطباعة اختر «حفظ كـ PDF»." : "In the print dialog choose \"Save as PDF\".";
+    var isArabic = LanguageHelper.IsArabic();
+    Func<string, string, string> L = LanguageHelper.T;
+    bool cancelled = Model.Status == InvoiceStatus.Cancelled;
+    int n = 1;
 }
 <!DOCTYPE html>
-<html lang="@lang" dir="@dir">
+<html lang="@(isArabic ? "ar" : "en")" dir="@(isArabic ? "rtl" : "ltr")">
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>@WebApplication2.Resources.Labels.InvoiceNumber @Model.InvoiceNumber</title>
-    <style>
-        @@page { size: A4; margin: 14mm; }
-
-        * { box-sizing: border-box; }
-
-        body {
-            margin: 0;
-            background: #f3f4f6;
-            color: #1A202C;
-            font-family: 'Segoe UI', Tahoma, 'Noto Naskh Arabic', Arial, sans-serif;
-            font-size: 14px;
-            line-height: 1.5;
-        }
-
-        .toolbar {
-            max-width: 800px;
-            margin: 16px auto 0;
-            display: flex;
-            justify-content: space-between;
-            gap: 8px;
-            padding: 0 16px;
-        }
-
-            .toolbar a, .toolbar button {
-                padding: 8px 16px;
-                border-radius: 8px;
-                border: none;
-                font-size: 14px;
-                cursor: pointer;
-                text-decoration: none;
-            }
-
-        .btn-back { background: #e5e7eb; color: #374151; }
-        .btn-print { background: #1B6CA8; color: #fff; }
-        .hint { max-width: 800px; margin: 6px auto 0; padding: 0 16px; color: #6b7280; font-size: 12px; }
-
-        .sheet {
-            max-width: 800px;
-            margin: 16px auto;
-            background: #fff;
-            padding: 36px 40px;
-            box-shadow: 0 4px 24px rgba(0,0,0,.08);
-            position: relative;
-        }
-
-        .header { display: flex; justify-content: space-between; align-items: flex-start; border-bottom: 3px solid #1B6CA8; padding-bottom: 16px; margin-bottom: 20px; }
-        .brand { display: flex; align-items: center; gap: 12px; }
-        .brand img { width: 56px; height: 56px; }
-        .brand h1 { margin: 0; font-size: 22px; color: #0D1B2A; }
-        .brand p { margin: 0; color: #6b7280; font-size: 12px; }
-        .meta { text-align: end; }
-        .meta h2 { margin: 0 0 4px; font-size: 18px; }
-        .meta p { margin: 0; color: #4b5563; }
-
-        .status { display: inline-block; padding: 2px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; margin-top: 4px; }
-        .status-confirmed { background: #DCFCE7; color: #166534; }
-        .status-cancelled { background: #FEE2E2; color: #991B1B; }
-        .status-draft { background: #FEF3C7; color: #92400E; }
-
-        .parties { display: flex; justify-content: space-between; margin-bottom: 20px; }
-        .parties h3 { margin: 0 0 4px; font-size: 13px; text-transform: uppercase; color: #6b7280; }
-        .parties p { margin: 0; }
-
-        table { width: 100%; border-collapse: collapse; }
-        .items th { background: #0D1B2A; color: #fff; padding: 8px 10px; font-size: 13px; text-align: start; }
-        .items td { padding: 8px 10px; border-bottom: 1px solid #e5e7eb; }
-        .num { text-align: end; white-space: nowrap; }
-        tr { page-break-inside: avoid; }
-
-        .totals { width: 45%; margin-inline-start: auto; margin-top: 16px; }
-        .totals td { padding: 6px 10px; }
-        .totals .grand td { background: #E8F1FA; font-weight: 700; font-size: 15px; border-top: 2px solid #1B6CA8; }
-
-        .notes { margin-top: 20px; }
-        .notes h3 { margin: 0 0 4px; font-size: 13px; color: #6b7280; }
-
-        .watermark {
-            position: absolute; top: 40%; left: 50%;
-            transform: translate(-50%, -50%) rotate(-25deg);
-            font-size: 96px; font-weight: 800; color: rgba(220,38,38,.12);
-            pointer-events: none; letter-spacing: 6px;
-        }
-
-        .footer { margin-top: 32px; text-align: center; color: #9ca3af; font-size: 12px; }
-
-        @@media print {
-            body { background: #fff; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-            .toolbar, .hint { display: none !important; }
-            .sheet { box-shadow: none; margin: 0; padding: 0; max-width: none; }
-        }
-    </style>
+    @Html.Partial("_VtsHead", new ViewDataDictionary { { "LightOnly", true } })
 </head>
 <body>
-    <div class="toolbar">
-        <a href="@Url.Action("Details", new { id = Model.Id })" class="btn-back">@backLabel</a>
-        <button type="button" class="btn-print" onclick="window.print()">@saveLabel</button>
-    </div>
-    <div class="hint">@hint</div>
+    <div class="print-page">
+        <div class="print-toolbar no-print">
+            <div class="seg" role="group" aria-label="@L("Paper size", "حجم الورق")">
+                <button type="button" class="btn active" data-paper="a4">A4</button>
+                <button type="button" class="btn" data-paper="thermal">@L("80 mm receipt", "إيصال 80 مم")</button>
+            </div>
+            <a class="btn btn-light" href="@Url.Action("Details", new { id = Model.Id })">@Ui.Icon("arrow-left", "flip-rtl")<span>@L("Back", "رجوع")</span></a>
+            <button type="button" class="btn btn-primary" onclick="window.print()">@Ui.Icon("printer")<span>@L("Print / Save as PDF", "طباعة / حفظ PDF")</span></button>
+        </div>
 
-    <div class="sheet">
-        @if (Model.Status == InvoiceStatus.Cancelled)
-        {
-            <div class="watermark">@WebApplication2.Resources.Labels.StatusCancelled</div>
-        }
+        <article class="print-doc">
+            <header class="pd-head">
+                <div class="pd-shop">
+                    @Ui.Logo()
+                    <div><div class="pd-shop-name">@WebApplication2.Resources.Labels.AppName</div></div>
+                </div>
+                <div class="pd-title">
+                    <h1>@L("Invoice", "فاتورة")</h1>
+                    <div class="inv-no">@Model.InvoiceNumber</div>
+                    @if (cancelled)
+                    {
+                        <span class="stamp stamp-danger mt-2">@WebApplication2.Resources.Labels.StatusCancelled</span>
+                    }
+                </div>
+            </header>
 
-        <div class="header">
-            <div class="brand">
-                <img src="@Url.Content("~/Content/logo.svg")" alt="Logo" />
+            <dl class="pd-meta m-0">
+                <div><dt>@WebApplication2.Resources.Labels.InvoiceDate</dt><dd class="num">@Model.InvoiceDate.ToString("yyyy-MM-dd HH:mm")</dd></div>
+                <div><dt>@WebApplication2.Resources.Labels.InvoiceStatus</dt><dd><span class="pstatus">@(cancelled ? WebApplication2.Resources.Labels.StatusCancelled : Model.Status == InvoiceStatus.Confirmed ? WebApplication2.Resources.Labels.StatusConfirmed : WebApplication2.Resources.Labels.StatusDraft)</span></dd></div>
                 <div>
-                    <h1>@WebApplication2.Resources.Labels.AppName</h1>
-                    <p>@WebApplication2.Resources.Labels.CreateInvoice</p>
+                    <dt>@WebApplication2.Resources.Labels.InvoiceCustomer</dt>
+                    <dd>
+                        @Model.CustomerName
+                        @if (!string.IsNullOrEmpty(Model.CustomerPhone)) { <small class="d-block num">@Model.CustomerPhone</small> }
+                        @if (!string.IsNullOrEmpty(Model.CustomerEmail)) { <small class="d-block">@Model.CustomerEmail</small> }
+                    </dd>
+                </div>
+                <div><dt>@L("Created by", "أنشأها")</dt><dd>@Model.CreatedBy</dd></div>
+            </dl>
+
+            <table>
+                <thead>
+                    <tr>
+                        <th class="col-idx">#</th>
+                        <th>@WebApplication2.Resources.Labels.InvoiceProducts</th>
+                        <th class="num">@WebApplication2.Resources.Labels.InvoiceQty</th>
+                        <th class="num">@WebApplication2.Resources.Labels.InvoiceUnitPrice</th>
+                        <th class="num col-disc">@WebApplication2.Resources.Labels.InvoiceDiscount</th>
+                        <th class="num">@WebApplication2.Resources.Labels.InvoiceLineTotal</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in Model.Items)
+                    {
+                        <tr>
+                            <td class="col-idx">@(n++)</td>
+                            <td>@item.ProductName</td>
+                            <td class="num">@item.Quantity</td>
+                            <td class="num">@Ui.Amount(item.UnitPrice)</td>
+                            <td class="num col-disc"><span dir="ltr">@item.DiscountPct.ToString("0.##")%</span></td>
+                            <td class="num">@Ui.Amount(item.LineTotal)</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+
+            <div class="pd-bottom">
+                <div class="pd-notes">
+                    @if (!string.IsNullOrEmpty(Model.Notes))
+                    {
+                        <b>@WebApplication2.Resources.Labels.InvoiceNotes</b>@Model.Notes
+                    }
+                </div>
+                <div class="pd-totals">
+                    <div class="rline"><span class="rl-label">@WebApplication2.Resources.Labels.InvoiceSubTotal</span><span class="rl-dots"></span><span class="rl-value">@Ui.Amount(Model.SubTotal)</span></div>
+                    <div class="rline"><span class="rl-label">@WebApplication2.Resources.Labels.InvoiceDiscountAmt <span dir="ltr">(@Model.InvoiceDiscountPct.ToString("0.##")%)</span></span><span class="rl-dots"></span><span class="rl-value">@(Model.InvoiceDiscountAmt > 0 ? "−" : "")@Ui.Amount(Model.InvoiceDiscountAmt)</span></div>
+                    <div class="rline rl-total"><span class="rl-label">@WebApplication2.Resources.Labels.InvoiceTotal (@L("EGP", "ج.م"))</span><span class="rl-dots"></span><span class="rl-value">@Ui.Amount(Model.TotalAmount)</span></div>
                 </div>
             </div>
-            <div class="meta">
-                <h2>@WebApplication2.Resources.Labels.InvoiceNumber: @Model.InvoiceNumber</h2>
-                <p>@WebApplication2.Resources.Labels.InvoiceDate: @Model.InvoiceDate.ToString("yyyy-MM-dd HH:mm")</p>
-                @if (Model.Status == InvoiceStatus.Confirmed)
-                {
-                    <span class="status status-confirmed">@WebApplication2.Resources.Labels.StatusConfirmed</span>
-                }
-                else if (Model.Status == InvoiceStatus.Cancelled)
-                {
-                    <span class="status status-cancelled">@WebApplication2.Resources.Labels.StatusCancelled</span>
-                }
-                else
-                {
-                    <span class="status status-draft">@WebApplication2.Resources.Labels.StatusDraft</span>
-                }
-            </div>
-        </div>
 
-        <div class="parties">
-            <div>
-                <h3>@WebApplication2.Resources.Labels.InvoiceCustomer</h3>
-                <p><strong>@Model.CustomerName</strong></p>
-                <p>@Model.CustomerPhone</p>
-                <p>@Model.CustomerEmail</p>
-            </div>
-            <div style="text-align:end">
-                <h3>@createdByLabel</h3>
-                <p>@Model.CreatedBy</p>
-            </div>
-        </div>
-
-        <table class="items">
-            <thead>
-                <tr>
-                    <th>#</th>
-                    <th>@WebApplication2.Resources.Labels.InvoiceProducts</th>
-                    <th class="num">@WebApplication2.Resources.Labels.InvoiceUnitPrice</th>
-                    <th class="num">@WebApplication2.Resources.Labels.InvoiceQty</th>
-                    <th class="num">@WebApplication2.Resources.Labels.InvoiceDiscount</th>
-                    <th class="num">@WebApplication2.Resources.Labels.InvoiceLineTotal</th>
-                </tr>
-            </thead>
-            <tbody>
-                @{int n = 1;}
-                @foreach (var item in Model.Items)
-                {
-                    <tr>
-                        <td>@n</td>
-                        <td>@item.ProductName</td>
-                        <td class="num">@item.UnitPrice.ToString("N2")</td>
-                        <td class="num">@item.Quantity</td>
-                        <td class="num">@item.DiscountPct.ToString("N2")%</td>
-                        <td class="num">@item.LineTotal.ToString("N2")</td>
-                    </tr>
-                    n++;
-                }
-            </tbody>
-        </table>
-
-        <table class="totals">
-            <tr>
-                <td>@WebApplication2.Resources.Labels.InvoiceSubTotal</td>
-                <td class="num">@Model.SubTotal.ToString("N2")</td>
-            </tr>
-            <tr>
-                <td>@WebApplication2.Resources.Labels.InvoiceDiscountAmt (@Model.InvoiceDiscountPct.ToString("N2")%)</td>
-                <td class="num">@Model.InvoiceDiscountAmt.ToString("N2")</td>
-            </tr>
-            <tr class="grand">
-                <td>@WebApplication2.Resources.Labels.InvoiceTotal</td>
-                <td class="num">@Model.TotalAmount.ToString("N2")</td>
-            </tr>
-        </table>
-
-        @if (!string.IsNullOrEmpty(Model.Notes))
-        {
-            <div class="notes">
-                <h3>@WebApplication2.Resources.Labels.InvoiceNotes</h3>
-                <p>@Model.Notes</p>
-            </div>
-        }
-
-        <div class="footer">@WebApplication2.Resources.Labels.AppName</div>
+            <footer class="pd-foot"><span class="thanks">@L("Thank you for shopping with us!", "شكراً لتسوقكم معنا!")</span></footer>
+        </article>
     </div>
+
+    <script>
+        // A4 or 80 mm receipt; the choice is remembered on this computer (also used when the POS prints)
+        (function () {
+            var doc = document.querySelector('.print-doc'), btns = document.querySelectorAll('[data-paper]');
+            function set(p) {
+                doc.classList.toggle('is-thermal', p === 'thermal');
+                btns.forEach(function (b) { b.classList.toggle('active', b.getAttribute('data-paper') === p); });
+                try { localStorage.setItem('vts.paper', p); } catch (e) { }
+            }
+            var saved = 'a4';
+            try { saved = localStorage.getItem('vts.paper') || 'a4'; } catch (e) { }
+            set(saved);
+            btns.forEach(function (b) { b.addEventListener('click', function () { set(b.getAttribute('data-paper')); }); });
+        })();
+    </script>
 </body>
 </html>

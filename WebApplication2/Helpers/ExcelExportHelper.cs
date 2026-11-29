@@ -15,6 +15,9 @@ namespace WebApplication2.Helpers
         /// <summary>True for change/growth columns: the report page shows + / - and colors them.</summary>
         public bool Signed { get; set; }
 
+        /// <summary>True for "share %" columns: the report page draws a small bar next to the value.</summary>
+        public bool Share { get; set; }
+
         public ExcelColumn(string header, string format = null, bool signed = false)
         {
             Header = header;
@@ -48,7 +51,7 @@ namespace WebApplication2.Helpers
                     header.Style.Font.Bold = true;
                     header.Style.Font.Color.SetColor(Color.White);
                     header.Style.Fill.PatternType = ExcelFillStyle.Solid;
-                    header.Style.Fill.BackgroundColor.SetColor(ColorTranslator.FromHtml("#0D1B2A"));
+                    header.Style.Fill.BackgroundColor.SetColor(ColorTranslator.FromHtml("#1C1915"));
                     header.Style.HorizontalAlignment = ExcelHorizontalAlignment.Center;
                 }
 
@@ -81,7 +84,7 @@ namespace WebApplication2.Helpers
             {
                 var ws = package.Workbook.Worksheets.Add(Resources.Labels.InvoiceNumber);
                 ws.View.RightToLeft = LanguageHelper.IsArabic();
-                var dark = ColorTranslator.FromHtml("#0D1B2A");
+                var dark = ColorTranslator.FromHtml("#1C1915");
 
                 ws.Cells["A1"].Value = Resources.Labels.AppName;
                 ws.Cells["A1"].Style.Font.Size = 16;

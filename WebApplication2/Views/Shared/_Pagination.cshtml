@@ -1,47 +1,41 @@
-﻿@{
+﻿@using WebApplication2.Helpers
+@{
     int currentPage = (int)ViewBag.CurrentPage;
     int totalPages = (int)ViewBag.TotalPages;
+    int totalRecords = ViewBag.TotalRecords ?? 0;
+    int pageSize = ViewBag.PageSize ?? 10;
+    int first = totalRecords == 0 ? 0 : (currentPage - 1) * pageSize + 1;
+    int last = Math.Min(currentPage * pageSize, totalRecords);
+    string action = ViewContext.RouteData.Values["action"].ToString();
+    Func<int, string> link = p => Url.Action(action, new System.Web.Routing.RouteValueDictionary(ViewBag.RouteValues) { ["page"] = p });
 }
-
-@if (totalPages > 1)
+@if (totalRecords > 0)
 {
-    <nav class="mt-3">
-        <ul class="pagination justify-content-center flex-wrap">
-
-            <!-- Previous -->
-            <li class="page-item @(currentPage == 1 ? "disabled" : "")">
-                <a class="page-link" href="@Url.Action(ViewContext.RouteData.Values["action"].ToString(),
-                    new System.Web.Routing.RouteValueDictionary(ViewBag.RouteValues) { ["page"] = currentPage - 1 })">
-                    &laquo;
-                </a>
-            </li>
-
-            <!-- Page Numbers -->
-            @for (int i = 1; i <= totalPages; i++)
-            {
-                if (i == 1 || i == totalPages || (i >= currentPage - 2 && i <= currentPage + 2))
-                {
-                    <li class="page-item @(i == currentPage ? "active" : "")">
-                        <a class="page-link" href="@Url.Action(ViewContext.RouteData.Values["action"].ToString(),
-                            new System.Web.Routing.RouteValueDictionary(ViewBag.RouteValues) { ["page"] = i })">
-                            @i
-                        </a>
+    <div class="table-foot">
+        <span>@LanguageHelper.T("Showing " + first + "–" + last + " of " + totalRecords, "عرض " + first + "–" + last + " من " + totalRecords)</span>
+        @if (totalPages > 1)
+        {
+            <nav aria-label="@LanguageHelper.T("Pagination", "الصفحات")">
+                <ul class="pagination">
+                    <li class="page-item @(currentPage == 1 ? "disabled" : "")">
+                        <a class="page-link" href="@link(currentPage - 1)" aria-label="@LanguageHelper.T("Previous", "السابق")">@Ui.Icon("caret-left", "flip-rtl")</a>
                     </li>
-                }
-                else if (i == currentPage - 3 || i == currentPage + 3)
-                {
-                    <li class="page-item disabled"><span class="page-link">...</span></li>
-                }
-            }
-
-            <!-- Next -->
-            <li class="page-item @(currentPage == totalPages ? "disabled" : "")">
-                <a class="page-link" href="@Url.Action(ViewContext.RouteData.Values["action"].ToString(),
-                    new System.Web.Routing.RouteValueDictionary(ViewBag.RouteValues) { ["page"] = currentPage + 1 })">
-                    &raquo;
-                </a>
-            </li>
-
-        </ul>
-    </nav>
+                    @for (int i = 1; i <= totalPages; i++)
+                    {
+                        if (i == 1 || i == totalPages || (i >= currentPage - 2 && i <= currentPage + 2))
+                        {
+                            <li class="page-item @(i == currentPage ? "active" : "")"><a class="page-link" href="@link(i)">@i</a></li>
+                        }
+                        else if (i == currentPage - 3 || i == currentPage + 3)
+                        {
+                            <li class="page-item disabled"><span class="page-link">…</span></li>
+                        }
+                    }
+                    <li class="page-item @(currentPage == totalPages ? "disabled" : "")">
+                        <a class="page-link" href="@link(currentPage + 1)" aria-label="@LanguageHelper.T("Next", "التالي")">@Ui.Icon("caret-right", "flip-rtl")</a>
+                    </li>
+                </ul>
+            </nav>
+        }
+    </div>
 }

@@ -1,0 +1,219 @@
+/* ==========================================================================
+   Dukkan — Design tokens
+   Concept: "Dukkan" (دكّان) — the shop counter.
+   Receipt paper, stamped ink, signage yellow, hibiscus accent.
+   All colors / type / radii / shadows / spacing live here. app.css only
+   references these variables.
+   ========================================================================== */
+
+:root {
+  /* ---------- Fonts (Google Fonts, see README) ---------- */
+  --font-display: "Reem Kufi", "IBM Plex Sans Arabic", system-ui, sans-serif;  /* signage headings, logo */
+  --font-body:    "IBM Plex Sans Arabic", "IBM Plex Sans", system-ui, sans-serif; /* UI text, AR + EN */
+  --font-mono:    "IBM Plex Mono", "IBM Plex Sans Arabic", ui-monospace, monospace; /* money, qty, invoice # */
+
+  --fs-xs: .75rem;    /* 12 */
+  --fs-sm: .8125rem;  /* 13 */
+  --fs-base: .9375rem;/* 15 */
+  --fs-md: 1.0625rem; /* 17 */
+  --fs-lg: 1.25rem;   /* 20 */
+  --fs-xl: 1.625rem;  /* 26 */
+  --fs-2xl: 2.125rem; /* 34 */
+  --fs-3xl: 2.875rem; /* 46 */
+  --lh-tight: 1.15;
+  --lh-base: 1.55;
+  --fw-regular: 400;
+  --fw-medium: 500;
+  --fw-semibold: 600;
+  --fw-bold: 700;
+  --tracking-label: .06em;
+
+  /* ---------- Raw palette ---------- */
+  --paper-50:  #FFFDF8;   /* receipt white */
+  --paper-100: #FAF6EE;
+  --paper-200: #F3EDE2;   /* app background */
+  --paper-300: #E9E1D2;
+  --paper-400: #D8CDB9;
+  --paper-500: #B9AC94;
+  --ink-900: #1C1915;     /* stamped ink */
+  --ink-800: #2A2620;
+  --ink-700: #3D3830;
+  --ink-600: #57503F;
+  --ink-500: #6B6355;     /* muted text — 5.1:1 on paper-200 */
+  --sign-300: #FFE08A;
+  --sign-400: #FFD04D;
+  --sign-500: #FFC21A;    /* signage yellow */
+  --sign-600: #E0A300;
+  --sign-700: #8A6200;    /* yellow as text on light: 5.0:1 */
+  --hibiscus-100: #F8E3EA;
+  --hibiscus-500: #A8235A; /* karkadeh accent */
+  --hibiscus-600: #8C1B4A;
+  --green-100: #DDF0E3;
+  --green-600: #1E7A46;
+  --green-700: #17603A;
+  --amber-100: #FCEBC7;
+  --amber-600: #A65A00;
+  --amber-700: #8A4A00;
+  --red-100:   #FADCD7;
+  --red-600:   #B42318;
+  --red-700:   #921C13;
+  --indigo-100:#E2E6F3;
+  --indigo-600:#3A4A8C;
+
+  /* ---------- Semantic: surfaces & text ---------- */
+  --color-bg:          var(--paper-200);
+  --color-surface:     var(--paper-50);
+  --color-surface-2:   var(--paper-100);
+  --color-surface-3:   var(--paper-300);
+  --color-sunken:      #EEE7DA;
+  --color-text:        var(--ink-900);
+  --color-text-2:      var(--ink-700);
+  --color-text-muted:  var(--ink-500);
+  --color-text-invert: var(--paper-50);
+  --color-border:      #DDD3C1;
+  --color-border-strong: var(--paper-500);
+  --color-rule:        #CFC3AD;   /* dashed perforation lines */
+
+  /* ---------- Semantic: brand ---------- */
+  --color-primary:        var(--ink-900);   /* primary button = ink stamp */
+  --color-primary-hover:  #000000;
+  --color-primary-text:   var(--sign-500); /* yellow on ink: 11.6:1 */
+  --color-secondary:      var(--sign-500); /* signage yellow */
+  --color-secondary-hover:var(--sign-400);
+  --color-secondary-text: var(--ink-900);
+  --color-accent:         var(--hibiscus-500);
+  --color-accent-soft:    var(--hibiscus-100);
+  --color-focus:          var(--hibiscus-500);
+  --focus-ring: 0 0 0 3px var(--color-surface), 0 0 0 5px var(--color-focus);
+
+  /* ---------- Semantic: status ---------- */
+  --color-success: var(--green-600);  --color-success-soft: var(--green-100);  --color-success-text: var(--green-700);
+  --color-warning: var(--amber-600);  --color-warning-soft: var(--amber-100);  --color-warning-text: var(--amber-700);
+  --color-danger:  var(--red-600);    --color-danger-soft:  var(--red-100);    --color-danger-text:  var(--red-700);
+  --color-info:    var(--indigo-600); --color-info-soft:    var(--indigo-100); --color-info-text:    var(--indigo-600);
+
+  /* Invoice statuses */
+  --status-confirmed:      var(--green-600);  --status-confirmed-bg: var(--green-100);
+  --status-cancelled:      var(--red-600);    --status-cancelled-bg: var(--red-100);
+  --status-draft:          var(--ink-600);    --status-draft-bg:     var(--paper-300);
+  /* Stock states */
+  --stock-in:   var(--green-600);  --stock-in-bg:  var(--green-100);
+  --stock-low:  var(--amber-600);  --stock-low-bg: var(--amber-100);
+  --stock-out:  var(--red-600);    --stock-out-bg: var(--red-100);
+  /* Profit / loss */
+  --color-positive: var(--green-600);
+  --color-negative: var(--red-600);
+
+  /* ---------- Charts (6+ series; distinct in lightness too) ---------- */
+  --chart-1: #1C1915;  /* ink */
+  --chart-2: #E0A300;  /* signage yellow (darker for lines) */
+  --chart-3: #A8235A;  /* hibiscus */
+  --chart-4: #1E7A46;  /* mint green */
+  --chart-5: #C2622D;  /* clay orange */
+  --chart-6: #6F86B8;  /* faded indigo */
+  --chart-7: #B9AC94;  /* paper */
+  --chart-8: #5E8C7E;  /* sage */
+  --chart-grid: #E6DDCC;
+  --chart-axis: #6B6355;
+
+  /* ---------- Radii ---------- */
+  --radius-xs: 4px;
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  --radius-xl: 20px;
+  --radius-pill: 999px;
+
+  /* ---------- Shadows (warm, paper-like) ---------- */
+  --shadow-xs: 0 1px 0 rgba(60, 45, 20, .06);
+  --shadow-sm: 0 1px 2px rgba(60, 45, 20, .08), 0 1px 0 rgba(60, 45, 20, .04);
+  --shadow-md: 0 4px 14px -4px rgba(60, 45, 20, .18), 0 1px 2px rgba(60, 45, 20, .08);
+  --shadow-lg: 0 18px 40px -12px rgba(40, 30, 10, .30);
+  --shadow-stamp: 0 2px 0 var(--ink-900);   /* tactile button press */
+
+  /* ---------- Spacing (4px base) ---------- */
+  --space-0: 0;
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-10: 40px;
+  --space-12: 48px;
+
+  /* ---------- Layout ---------- */
+  --topbar-h: 60px;
+  --sidebar-w: 248px;
+  --sidebar-w-collapsed: 72px;
+  --content-max: 1440px;
+  --control-h: 42px;
+  --control-h-sm: 34px;
+  --control-h-lg: 52px;
+  --touch: 48px;
+
+  /* ---------- Motion ---------- */
+  --ease-out: cubic-bezier(.2, .8, .2, 1);
+  --ease-stamp: cubic-bezier(.3, 1.6, .5, 1);   /* little overshoot, like a rubber stamp */
+  --dur-fast: 120ms;
+  --dur-base: 200ms;
+  --dur-slow: 360ms;
+
+  /* ---------- Signature: receipt edge ---------- */
+  --zigzag-size: 10px;
+}
+
+/* ==========================================================================
+   Dark theme ("after hours" — recommended for the POS / cashier screen)
+   Apply with <html data-theme="dark"> or on any container: .theme-dark
+   ========================================================================== */
+[data-theme="dark"], .theme-dark {
+  --color-bg:          #14120F;
+  --color-surface:     #1E1B17;
+  --color-surface-2:   #25211C;
+  --color-surface-3:   #2F2A23;
+  --color-sunken:      #100E0C;
+  --color-text:        #F5EFE3;
+  --color-text-2:      #D9D0BF;
+  --color-text-muted:  #A59B89;   /* 6.3:1 on #1E1B17 */
+  --color-text-invert: #14120F;
+  --color-border:      #3A342B;
+  --color-border-strong: #57503F;
+  --color-rule:        #4A4337;
+
+  --color-primary:        var(--sign-500);
+  --color-primary-hover:  var(--sign-400);
+  --color-primary-text:   #14120F;
+  --color-secondary:      #2F2A23;
+  --color-secondary-hover:#3A342B;
+  --color-secondary-text: #F5EFE3;
+  --color-accent:         #E06A98;
+  --color-accent-soft:    #3A1F2A;
+  --color-focus:          var(--sign-400);
+  --focus-ring: 0 0 0 3px var(--color-surface), 0 0 0 5px var(--color-focus);
+
+  --color-success: #4CC27E; --color-success-soft: #173323; --color-success-text: #7CD9A2;
+  --color-warning: #F2A93B; --color-warning-soft: #3A2A12; --color-warning-text: #F6C072;
+  --color-danger:  #F2705F; --color-danger-soft:  #3D1A15; --color-danger-text:  #F7998B;
+  --color-info:    #8EA3DB; --color-info-soft:    #1E2338; --color-info-text:    #AFC0EC;
+
+  --status-confirmed: #7CD9A2; --status-confirmed-bg: #173323;
+  --status-cancelled: #F7998B; --status-cancelled-bg: #3D1A15;
+  --status-draft:     #D9D0BF; --status-draft-bg:     #2F2A23;
+  --stock-in:  #7CD9A2; --stock-in-bg:  #173323;
+  --stock-low: #F6C072; --stock-low-bg: #3A2A12;
+  --stock-out: #F7998B; --stock-out-bg: #3D1A15;
+  --color-positive: #7CD9A2;
+  --color-negative: #F7998B;
+
+  --chart-1: #F5EFE3; --chart-2: #FFC21A; --chart-3: #E06A98; --chart-4: #4CC27E;
+  --chart-5: #E8875A; --chart-6: #8EA3DB; --chart-7: #8C8270; --chart-8: #7FB5A5;
+  --chart-grid: #2F2A23; --chart-axis: #A59B89;
+
+  --shadow-sm: 0 1px 2px rgba(0,0,0,.4);
+  --shadow-md: 0 6px 18px -6px rgba(0,0,0,.6);
+  --shadow-lg: 0 20px 44px -12px rgba(0,0,0,.7);
+  --shadow-stamp: 0 2px 0 #8A6200;
+  color-scheme: dark;
+}

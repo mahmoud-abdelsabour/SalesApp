@@ -1,65 +1,51 @@
 ﻿@model WebApplication2.Models.ViewModels.CustomerViewModel
+@using WebApplication2.Helpers
 @{
     ViewBag.Title = WebApplication2.Resources.Labels.EditCustomer;
+    Func<string, string, string> L = LanguageHelper.T;
 }
 
-<div class="row justify-content-center">
-    <div class="col-md-8">
-        <div class="card">
-            <div class="card-header">
-                <i class="fas fa-edit mr-2"></i>@WebApplication2.Resources.Labels.EditCustomer
-            </div>
-            <div class="card-body">
-                @using (Html.BeginForm("Edit", "Customers", FormMethod.Post))
-                {
-                    @Html.AntiForgeryToken()
-                    @Html.HiddenFor(m => m.Id)
-
-                    if (!ViewData.ModelState.IsValid)
-                    {
-                        <div class="alert alert-danger">
-                            @Html.ValidationSummary(false)
-                        </div>
-                    }
-
-                    <div class="form-group">
-                        <label>@WebApplication2.Resources.Labels.CustomerFullName <span class="text-danger">*</span></label>
-                        @Html.TextBoxFor(m => m.FullName, new { @class = "form-control" })
-                        @Html.ValidationMessageFor(m => m.FullName, "", new { @class = "text-danger small" })
-                    </div>
-
-                    <div class="form-group">
-                        <label>@WebApplication2.Resources.Labels.CustomerPhone <span class="text-danger">*</span></label>
-                        @Html.TextBoxFor(m => m.Phone, new { @class = "form-control" })
-                        @Html.ValidationMessageFor(m => m.Phone, "", new { @class = "text-danger small" })
-                    </div>
-
-                    <div class="form-group">
-                        <label>@WebApplication2.Resources.Labels.CustomerEmail</label>
-                        @Html.TextBoxFor(m => m.Email, new { @class = "form-control" })
-                        @Html.ValidationMessageFor(m => m.Email, "", new { @class = "text-danger small" })
-                    </div>
-
-                    <div class="form-group">
-                        <label>@WebApplication2.Resources.Labels.CustomerAddress</label>
-                        @Html.TextAreaFor(m => m.Address, new { @class = "form-control", rows = "3" })
-                    </div>
-
-                    <div class="d-flex justify-content-between mt-4">
-                        <a href="/Customers/Index" class="btn btn-secondary">
-                            <i class="fas fa-arrow-left mr-1"></i>@WebApplication2.Resources.Labels.Cancel
-                        </a>
-                        <button type="submit" class="btn btn-primary">
-                            <i class="fas fa-save mr-1"></i>@WebApplication2.Resources.Labels.Save
-                        </button>
-                    </div>
-                }
-            </div>
-        </div>
+<div class="page-head">
+    <div class="ph-title">
+        <a class="crumb" href="/Customers/Index">@Ui.Icon("arrow-left", "flip-rtl")@WebApplication2.Resources.Labels.Customers</a>
+        <h1>@Ui.Icon("users-three")@WebApplication2.Resources.Labels.EditCustomer</h1>
     </div>
 </div>
 
-@section Scripts {
-    <script src="https://cdn.jsdelivr.net/npm/jquery-validation@1.19.5/dist/jquery.validate.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/jquery-validation-unobtrusive@3.2.12/dist/jquery.validate.unobtrusive.min.js"></script>
+@using (Html.BeginForm("Edit", "Customers", FormMethod.Post, new { @class = "card form-card" }))
+{
+    @Html.AntiForgeryToken()
+        @Html.HiddenFor(m => m.Id)
+    <div class="card-body">
+        @if (!ViewData.ModelState.IsValid && ViewData.ModelState[""] != null && ViewData.ModelState[""].Errors.Count > 0)
+        {
+            <div class="alert alert-danger mb-4" role="alert">@Ui.Icon("warning-circle")<div class="alert-body">@Html.ValidationSummary(true)</div></div>
+        }
+        <div class="form-grid">
+            <div class="form-group">
+                <label for="FullName" class="req">@WebApplication2.Resources.Labels.CustomerFullName</label>
+                @Html.TextBoxFor(m => m.FullName, new { @class = "form-control" })
+                @Html.ValidationMessageFor(m => m.FullName)
+            </div>
+            <div class="form-group">
+                <label for="Phone" class="req">@WebApplication2.Resources.Labels.CustomerPhone</label>
+                @Html.TextBoxFor(m => m.Phone, new { @class = "form-control", type = "tel" })
+                @Html.ValidationMessageFor(m => m.Phone)
+            </div>
+            <div class="form-group">
+                <label for="Email">@WebApplication2.Resources.Labels.CustomerEmail</label>
+                @Html.TextBoxFor(m => m.Email, new { @class = "form-control", type = "email" })
+                @Html.ValidationMessageFor(m => m.Email)
+            </div>
+            <div class="form-group span-2">
+                <label for="Address">@WebApplication2.Resources.Labels.CustomerAddress</label>
+                @Html.TextAreaFor(m => m.Address, new { @class = "form-control", rows = "3" })
+                @Html.ValidationMessageFor(m => m.Address)
+            </div>
+        </div>
+        <div class="form-actions">
+            <a class="btn btn-light" href="/Customers/Index">@Ui.Icon("x")<span>@WebApplication2.Resources.Labels.Cancel</span></a>
+            <button type="submit" class="btn btn-primary">@Ui.Icon("floppy-disk")<span>@WebApplication2.Resources.Labels.Save</span></button>
+        </div>
+    </div>
 }

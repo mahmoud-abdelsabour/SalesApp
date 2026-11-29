@@ -1,0 +1,14 @@
+﻿@model string
+@using WebApplication2.Helpers
+@if (Model == InvoiceStatus.Confirmed)
+{
+    <span class="badge badge-confirmed">@Ui.Icon("check-circle")@WebApplication2.Resources.Labels.StatusConfirmed</span>
+}
+else if (Model == InvoiceStatus.Cancelled)
+{
+    <span class="badge badge-cancelled">@Ui.Icon("x-circle")@WebApplication2.Resources.Labels.StatusCancelled</span>
+}
+else
+{
+    <span class="badge badge-draft">@Ui.Icon("note-blank")@WebApplication2.Resources.Labels.StatusDraft</span>
+}

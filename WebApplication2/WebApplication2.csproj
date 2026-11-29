@@ -149,6 +149,7 @@
     <Compile Include="Helpers\AuthCookieHelper.cs" />
     <Compile Include="Helpers\ExcelExportHelper.cs" />
     <Compile Include="Helpers\LanguageHelper.cs" />
+    <Compile Include="Helpers\Ui.cs" />
     <Compile Include="Helpers\PasswordHelper.cs" />
     <Compile Include="Migrations\202605051401527_InitialUser.cs" />
     <Compile Include="Migrations\202605051401527_InitialUser.Designer.cs">
@@ -238,6 +239,21 @@
     <Content Include="Global.asax" />
     <Content Include="Content\Site.css" />
     <Content Include="Content\logo.svg" />
+    <Content Include="Content\vts\tokens.css" />
+    <Content Include="Content\vts\app.css" />
+    <Content Include="Content\vts\app-extra.css" />
+    <Content Include="Scripts\vts\app.js" />
+    <Content Include="Scripts\vts\vts-charts.js" />
+    <Content Include="Views\Shared\_VtsHead.cshtml" />
+    <Content Include="Views\Shared\_ThemeToggle.cshtml" />
+    <Content Include="Views\Shared\_EmptyState.cshtml" />
+    <Content Include="Views\Shared\_StatusBadge.cshtml" />
+    <Content Include="Content\vts\illustrations\empty-cart.svg" />
+    <Content Include="Content\vts\illustrations\empty-table.svg" />
+    <Content Include="Content\vts\illustrations\error.svg" />
+    <Content Include="Content\vts\illustrations\login.svg" />
+    <Content Include="Content\vts\illustrations\no-results.svg" />
+    <Content Include="Content\vts\illustrations\success-toast.svg" />
     <Content Include="Scripts\bootstrap.bundle.js" />
     <Content Include="Scripts\bootstrap.bundle.min.js" />
     <Content Include="Scripts\bootstrap.esm.js" />
@@ -286,7 +302,6 @@
     <Content Include="Views\Reports\ProfitReport.cshtml" />
     <Content Include="Views\Reports\InventoryReport.cshtml" />
     <Content Include="Views\Reports\Index.cshtml" />
-    <Content Include="Views\Reports\_KpiStyles.cshtml" />
     <Content Include="Views\Reports\PeriodReport.cshtml" />
     <Content Include="Views\Reports\ReportPage.cshtml" />
     <Content Include="Views\Reports\_RangeFilter.cshtml" />

@@ -142,7 +142,7 @@ namespace WebApplication2.Resources {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to VTS Sales.
+        ///   Looks up a localized string similar to Dukkan.
         /// </summary>
         public static string AppName {
             get {

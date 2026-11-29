@@ -1,0 +1,23 @@
+﻿@* Light / dark switch; the click handler lives in Scripts/vts/app.js (no jQuery needed) *@
+@{
+    string label = WebApplication2.Helpers.LanguageHelper.T("Switch light / dark theme", "تبديل الوضع الفاتح / الداكن");
+}
+<button type="button" class="btn btn-icon theme-toggle" data-action="theme" aria-label="@label" title="@label">
+    <i class="ph-duotone ph-moon theme-icon-dark" aria-hidden="true"></i>
+    <i class="ph-duotone ph-sun theme-icon-light" aria-hidden="true"></i>
+</button>
+<script>
+    (function () {
+        if (window.__vtsThemeToggle) return;
+        window.__vtsThemeToggle = true;
+        document.addEventListener('click', function (e) {
+            var btn = e.target.closest && e.target.closest('[data-action="theme"]');
+            if (!btn) return;
+            var root = document.documentElement;
+            var next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+            root.setAttribute('data-theme', next);
+            try { localStorage.setItem('vts.theme', next); } catch (err) { }
+            document.dispatchEvent(new CustomEvent('vts:themechange', { detail: next }));
+        });
+    })();
+</script>

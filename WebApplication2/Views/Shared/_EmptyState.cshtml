@@ -1,0 +1,6 @@
+﻿@model string
+@* Empty state: the message is the model; ViewData["Illo"] picks the illustration (default empty-table) *@
+<div class="empty">
+    @WebApplication2.Helpers.Ui.Illustration((ViewData["Illo"] as string) ?? "empty-table")
+    <h3>@Model</h3>
+</div>

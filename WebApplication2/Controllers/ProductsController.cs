@@ -20,6 +20,7 @@ namespace WebApplication2.Controllers
             SetPaging(paged, new { categoryId });
             ViewBag.CategoryId = categoryId;
             ViewBag.Categories = products.GetCategoryList(categoryId);
+            ViewBag.LowStock = new DashboardService(Db).GetLowStock(0);
             return View(paged.Items);
         }
 

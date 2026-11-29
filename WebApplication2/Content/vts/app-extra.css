@@ -1,0 +1,154 @@
+/* ==========================================================================
+   Dukkan — additions to the design's app.css for parts of the real app
+   the design files don't cover (Select2, validation summary, idle modal).
+   Uses only tokens from tokens.css.
+   ========================================================================== */
+
+/* Select2 (searchable drop-downs) styled like .form-control */
+.select2-container { width: 100% !important; font-family: var(--font-body); }
+.select2-container--default .select2-selection--single {
+  height: var(--control-h); border: 1.5px solid var(--color-border); border-radius: var(--radius-sm);
+  background: var(--color-surface); display: flex; align-items: center;
+}
+.select2-container--default .select2-selection--single:hover { border-color: var(--color-border-strong); }
+.select2-container--default .select2-selection--single .select2-selection__rendered {
+  color: var(--color-text); line-height: 1.4; padding-inline-start: 12px; padding-inline-end: 32px; flex: 1;
+}
+.select2-container--default .select2-selection--single .select2-selection__placeholder { color: var(--color-text-muted); }
+.select2-container--default .select2-selection--single .select2-selection__arrow { height: 100%; top: 0; width: 30px; }
+.select2-container--default.select2-container--focus .select2-selection--single,
+.select2-container--default.select2-container--open .select2-selection--single {
+  border-color: var(--color-text); box-shadow: 0 0 0 3px color-mix(in srgb, var(--sign-500) 55%, transparent); outline: none;
+}
+.select2-dropdown {
+  background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-md);
+  box-shadow: var(--shadow-lg); overflow: hidden; color: var(--color-text);
+}
+.select2-container--default .select2-search--dropdown .select2-search__field {
+  border: 1.5px solid var(--color-border); border-radius: var(--radius-sm); padding: 6px 10px;
+  background: var(--color-surface); color: var(--color-text);
+}
+.select2-container--default .select2-search--dropdown .select2-search__field:focus { border-color: var(--color-text); outline: none; }
+.select2-results__option { padding: 8px 12px; }
+.select2-container--default .select2-results__option--highlighted[aria-selected],
+.select2-container--default .select2-results__option--highlighted.select2-results__option--selectable {
+  background: var(--color-surface-3); color: var(--color-text);
+}
+.select2-container--default .select2-results__option[aria-selected=true],
+.select2-container--default .select2-results__option--selected { background: var(--sign-300); color: var(--ink-900); }
+.input-validation-error + .select2-container .select2-selection--single { border-color: var(--color-danger); }
+[dir="rtl"] .select2-container--default .select2-selection--single .select2-selection__arrow { left: 1px; right: auto; }
+
+/* MVC validation helpers styled like the design's .is-invalid */
+.input-validation-error { border-color: var(--color-danger) !important; background-color: color-mix(in srgb, var(--color-danger-soft) 45%, var(--color-surface)); }
+.field-validation-error { display: flex; align-items: center; gap: 6px; margin-top: 6px; font-size: var(--fs-sm); color: var(--color-danger-text); font-weight: 500; }
+.validation-summary-errors ul { margin: 0; padding-inline-start: 1.1rem; }
+.login-card .validation-summary-errors ul { list-style: none; padding: 0; }
+
+/* Field errors only show next to an invalid field (app.css shows .invalid-feedback always) */
+.invalid-feedback { display: none; }
+.invalid-feedback.d-block, .invalid-feedback.d-flex, .is-invalid ~ .invalid-feedback { display: flex; }
+
+/* Create invoice: tighter line columns so the table fits next to the summary at 1366 px */
+.inv-lines .table thead th { padding-inline: 10px; }
+.inv-lines .table { table-layout: fixed; min-width: 660px; }
+.inv-lines .table th, .inv-lines .table td { padding-inline: 8px; }
+.inv-lines .table .form-control { padding-inline: 8px; }
+.inv-lines .table th:nth-child(1) { width: 40px; }
+.inv-lines .table th:nth-child(3) { width: 92px; }
+.inv-lines .table th:nth-child(4) { width: 112px; }
+.inv-lines .table th:nth-child(5) { width: 92px; }
+.inv-lines .table th:nth-child(6) { width: 112px; }
+.inv-lines .table th:nth-child(7) { width: 52px; }
+.inv-lines .table .col-product, .inv-lines .table .col-qty, .inv-lines .table .col-price,
+.inv-lines .table .col-disc, .inv-lines .table .col-total { width: auto; min-width: 0; }
+
+/* Invoice details: the number never breaks; the badge wraps under it when space is short */
+.page-head h1 { flex-wrap: wrap; }
+.inv-head-no { white-space: nowrap; }
+
+/* POS: the order panel starts below the cashier bar, so keep the Charge button on screen at 1366x768 */
+@media (min-width: 1024px) {
+  .pos-page .pos-order { max-height: calc(100vh - var(--topbar-h) - 100px); }
+  .pos-fullscreen .pos-page .pos-order { max-height: calc(100vh - 110px); }
+}
+
+/* POS: big totals must not push the Charge button out of the order panel */
+.order-actions { grid-template-columns: auto minmax(0, 1fr); }
+.btn-charge { min-width: 0; flex-wrap: wrap; row-gap: 2px; column-gap: 12px; padding-inline: 16px; }
+.btn-charge .money { font-size: 1em; white-space: nowrap; }
+
+/* POS customer search results float over the order lines */
+.cust-pick .ac-list { position: absolute; top: 100%; inset-inline: 0; z-index: 30; max-height: 280px; overflow-y: auto; }
+.order-head { position: relative; z-index: 2; }
+
+/* Phones: let wide tables scroll inside their card instead of widening the page */
+.inv-layout > *, .inv-layout .card, .inv-layout .d-grid > * { min-width: 0; }
+.table-wrap { position: relative; }   /* keeps absolutely positioned bits (sr-only labels) inside the scroll box */
+.inv-meta { overflow: hidden; }
+.inv-meta dd { overflow-wrap: anywhere; }
+@media screen and (max-width: 575.98px) {
+  .inv-head-no { white-space: normal; word-break: break-all; font-size: .8em; }
+  .print-doc { overflow-x: auto; }
+  .pd-head { flex-wrap: wrap; gap: 12px; }
+  .pd-title .inv-no { word-break: break-all; }
+}
+
+/* Theme toggle: moon in light mode, sun in dark mode */
+.theme-toggle .ph-duotone { font-size: 20px; }
+.theme-toggle .theme-icon-light, [data-theme="dark"] .theme-toggle .theme-icon-dark { display: none; }
+[data-theme="dark"] .theme-toggle .theme-icon-light { display: inline-block; }
+.login-form-side .lf-top { align-items: center; gap: 8px; }
+.login-form-side .theme-toggle, .pos-bar .theme-toggle { color: var(--color-text); }
+.login-form-side .theme-toggle:hover, .pos-bar .theme-toggle:hover { background: var(--color-surface-3); }
+
+/* ---------- Dark theme fixes (parts of app.css that use the fixed ink colour) ---------- */
+[data-theme="dark"] .till-barcode {
+  background: repeating-linear-gradient(90deg, var(--color-text) 0 2px, transparent 2px 4px, var(--color-text) 4px 5px, transparent 5px 9px, var(--color-text) 9px 12px, transparent 12px 13px);
+  opacity: .7;
+}
+/* Field outlines need ~3:1 against the dark surface to be visible */
+[data-theme="dark"] .form-control, [data-theme="dark"] .custom-select,
+[data-theme="dark"] .select2-container--default .select2-selection--single,
+[data-theme="dark"] .select2-container--default .select2-search--dropdown .select2-search__field,
+[data-theme="dark"] .stepper { border-color: #6E6656; }
+[data-theme="dark"] .form-control:hover, [data-theme="dark"] .custom-select:hover { border-color: #8C8270; }
+[data-theme="dark"] .form-control:focus, [data-theme="dark"] .custom-select:focus { border-color: var(--sign-500); }
+[data-theme="dark"] .form-control.is-invalid, [data-theme="dark"] .input-validation-error { border-color: var(--color-danger) !important; }
+
+/* Phones: the top bar holds menu, brand, theme, language and user — keep it on one line */
+@media (max-width: 575.98px) {
+  .topbar { gap: 6px; padding-inline: 8px; }
+  .topbar .btn-icon { width: 36px; min-width: 36px; }
+  .topbar .lang-switch a { padding: 3px 7px; font-size: 12px; }
+  .topbar .user-menu .dropdown-toggle-x { padding-inline: 2px; gap: 4px; }
+}
+@media (max-width: 379.98px) {
+  .topbar .brand-name, .topbar .um-name { display: none; }
+  .topbar .lang-switch a.active { display: none; }   /* only the language you can switch to */
+  .inv-summary .rl-total .rl-value, .order-totals .rl-total .rl-value { font-size: 1.25rem; }
+  .inv-summary .rline { min-width: 0; }
+}
+.filter-bar .fb-actions { flex-wrap: wrap; }
+.pos-bar .pos-bar-end { flex-wrap: wrap; justify-content: flex-end; }
+
+/* ---------- Dukkan logo ---------- */
+.brand-logo { display: inline-flex; width: 34px; height: 34px; flex: none; }
+.brand-logo svg { width: 100%; height: 100%; display: block; }
+.brand-logo .lg-tile, .brand-logo .lg-cut { fill: var(--sign-500); }
+.brand-logo .lg-ink { fill: var(--ink-900); }
+.brand-logo .lg-knob { fill: var(--hibiscus-500); }
+.till-head .brand-logo { width: 42px; height: 42px; margin: 0 auto 10px; }
+.brand-name b { font-family: var(--font-body); }
+/* Paper: ink outline on white so it prints cleanly */
+.print-doc .brand-logo .lg-tile, .print-doc .brand-logo .lg-cut { fill: #fff; }
+.print-doc .brand-logo .lg-tile { stroke: #111; stroke-width: 2.5; }
+.print-doc .brand-logo .lg-ink { fill: #111; }
+.print-doc .brand-logo .lg-knob { fill: #111; }
+
+/* Small helpers used by the ported views */
+.text-pos { color: var(--color-positive) !important; }
+.text-neg { color: var(--color-negative) !important; }
+.w-auto-sm { width: auto; }
+.chart-box { position: relative; }
+.inline-form { display: inline; }

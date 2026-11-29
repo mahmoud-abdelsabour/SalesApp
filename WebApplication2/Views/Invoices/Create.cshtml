@@ -1,305 +1,270 @@
 ﻿@model WebApplication2.Models.ViewModels.InvoiceCreateViewModel
+@using WebApplication2.Helpers
 @{
     ViewBag.Title = WebApplication2.Resources.Labels.CreateInvoice;
+    Func<string, string, string> L = LanguageHelper.T;
+    bool ar = LanguageHelper.IsArabic();
 }
 
-<div class="card">
-    <div class="card-header">
-        <i class="fas fa-file-invoice mr-2"></i>@WebApplication2.Resources.Labels.CreateInvoice
+<div class="page-head">
+    <div class="ph-title">
+        <a class="crumb" href="/Invoices/Index">@Ui.Icon("arrow-left", "flip-rtl")@WebApplication2.Resources.Labels.Invoices</a>
+        <h1>@Ui.Icon("note-pencil")@WebApplication2.Resources.Labels.CreateInvoice</h1>
     </div>
-    <div class="card-body">
-        @using (Html.BeginForm("Create", "Invoices", FormMethod.Post, new { id = "invoiceForm" }))
-        {
-            @Html.AntiForgeryToken()
+</div>
 
-            if (!ViewData.ModelState.IsValid)
-            {
-                <div class="alert alert-danger">
-                    @Html.ValidationSummary(false)
-                </div>
-            }
+@if (!ViewData.ModelState.IsValid)
+{
+    <div class="flash-stack">
+        <div class="alert alert-danger" role="alert">@Ui.Icon("x-circle")<div class="alert-body"><span class="alert-title">@L("Please fix the following", "يرجى تصحيح ما يلي")</span>@Html.ValidationSummary(false)</div></div>
+    </div>
+}
 
-            <!-- Customer Selection -->
-            <div class="row mb-4">
-                <div class="col-md-6">
-                    <div class="form-group">
-                        <label>@WebApplication2.Resources.Labels.InvoiceCustomer <span class="text-danger">*</span></label>
-                        <select id="customerSelect" name="CustomerId" class="form-control" style="width:100%">
-                        </select>
-                    </div>
-                </div>
-                <div class="col-md-3">
-                    <div class="form-group">
-                        <label>@WebApplication2.Resources.Labels.InvoiceDiscountAmt (%)</label>
-                        <input type="number" id="invoiceDiscountPct" name="InvoiceDiscountPct"
-                               class="form-control" value="0" min="0" max="100" step="0.01" />
-                    </div>
-                </div>
-                <div class="col-md-3">
-                    <div class="form-group">
-                        <label>@WebApplication2.Resources.Labels.InvoiceNotes</label>
-                        <input type="text" name="Notes" class="form-control" />
-                    </div>
-                </div>
-            </div>
+@using (Html.BeginForm("Create", "Invoices", FormMethod.Post, new { id = "invoiceForm", @class = "inv-layout" }))
+{
+    @Html.AntiForgeryToken()
 
-            <!-- Category Filter -->
-            <div class="row mb-3">
-                <div class="col-md-4">
-                    <div class="form-group">
-                        <label>@WebApplication2.Resources.Labels.FilterByCategory</label>
-                        <select id="categoryFilter" class="form-control select2-category" style="width:100%">
-                            <option value="">All Categories</option>
+    <div class="d-grid" style="display:grid;gap:24px;min-width:0">
+        <section class="card">
+            <div class="card-header"><h2 class="card-title">@Ui.Icon("user-circle")@WebApplication2.Resources.Labels.InvoiceCustomer</h2></div>
+            <div class="card-body">
+                <div class="form-grid">
+                    <div class="form-group mb-0">
+                        <label for="customerSelect" class="req">@WebApplication2.Resources.Labels.InvoiceCustomer</label>
+                        <select id="customerSelect" name="CustomerId" class="custom-select"></select>
+                        <small class="form-text">@L("Type to search by name or phone.", "اكتب للبحث بالاسم أو رقم الهاتف.")</small>
+                    </div>
+                    <div class="form-group mb-0">
+                        <label for="categoryFilter">@WebApplication2.Resources.Labels.FilterByCategory</label>
+                        <select id="categoryFilter" class="custom-select select2-category">
+                            <option value="">@L("All Categories", "كل الفئات")</option>
                             @foreach (var cat in (IEnumerable<WebApplication2.Models.Entities.Category>)ViewBag.Categories)
                             {
-                                <option value="@cat.Id">@cat.NameEn</option>
+                                <option value="@cat.Id">@(ar ? cat.NameAr : cat.NameEn)</option>
                             }
                         </select>
                     </div>
                 </div>
             </div>
+        </section>
 
-            <!-- Products Table -->
-            <div class="table-responsive">
-                <table class="table table-bordered" id="itemsTable">
+        <section class="card inv-lines">
+            <div class="card-header">
+                <h2 class="card-title">@Ui.Icon("list")@WebApplication2.Resources.Labels.InvoiceProducts</h2>
+                <div class="card-tools"><span class="badge badge-count" id="lineCount">0</span></div>
+            </div>
+            <div class="table-wrap">
+                <table class="table" id="itemsTable">
                     <thead>
                         <tr>
+                            <th class="col-idx">#</th>
                             <th>@WebApplication2.Resources.Labels.InvoiceProducts</th>
-                            <th style="width:100px">@WebApplication2.Resources.Labels.InvoiceQty</th>
-                            <th style="width:100px">@WebApplication2.Resources.Labels.InvoiceStock</th>
-                            <th style="width:120px">@WebApplication2.Resources.Labels.InvoiceUnitPrice</th>
-                            <th style="width:100px">@WebApplication2.Resources.Labels.InvoiceDiscount</th>
-                            <th style="width:120px">@WebApplication2.Resources.Labels.InvoiceLineTotal</th>
-                            <th style="width:80px"></th>
+                            <th>@WebApplication2.Resources.Labels.InvoiceQty</th>
+                            <th>@WebApplication2.Resources.Labels.InvoiceUnitPrice</th>
+                            <th>@WebApplication2.Resources.Labels.InvoiceDiscount</th>
+                            <th class="num">@WebApplication2.Resources.Labels.InvoiceLineTotal</th>
+                            <th class="col-actions"><span class="sr-only">@WebApplication2.Resources.Labels.Actions</span></th>
                         </tr>
                     </thead>
-                    <tbody id="itemsBody">
-                    </tbody>
+                    <tbody id="itemsBody"></tbody>
                 </table>
             </div>
+            <div class="card-footer">
+                <button type="button" class="btn btn-light" onclick="addLine()">@Ui.Icon("plus-circle")<span>@WebApplication2.Resources.Labels.AddLine</span></button>
+            </div>
+        </section>
 
-            <button type="button" class="btn btn-secondary mb-3" onclick="addLine()">
-                <i class="fas fa-plus mr-1"></i>@WebApplication2.Resources.Labels.AddLine
-            </button>
-
-            <!-- Totals -->
-            <div class="row justify-content-end">
-                <div class="col-md-4">
-                    <table class="table table-sm">
-                        <tr>
-                            <td><strong>@WebApplication2.Resources.Labels.InvoiceSubTotal</strong></td>
-                            <td class="text-right" id="subTotalDisplay">0.00</td>
-                        </tr>
-                        <tr>
-                            <td><strong>@WebApplication2.Resources.Labels.InvoiceDiscountAmt</strong></td>
-                            <td class="text-right" id="invoiceDiscountDisplay">0.00</td>
-                        </tr>
-                        <tr class="table-primary">
-                            <td><strong>@WebApplication2.Resources.Labels.InvoiceTotal</strong></td>
-                            <td class="text-right" id="totalDisplay"><strong>0.00</strong></td>
-                        </tr>
-                    </table>
+        <section class="card">
+            <div class="card-body">
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label for="invoiceDiscountPct">@WebApplication2.Resources.Labels.InvoiceDiscountAmt (%)</label>
+                        <div class="input-group">
+                            <input type="number" id="invoiceDiscountPct" name="InvoiceDiscountPct" class="form-control num" value="0" min="0" max="100" step="0.01" />
+                            <div class="input-group-append"><span class="input-group-text">%</span></div>
+                        </div>
+                    </div>
+                    <div class="form-group span-2 mb-0">
+                        <label for="Notes">@WebApplication2.Resources.Labels.InvoiceNotes</label>
+                        <textarea id="Notes" name="Notes" class="form-control" rows="3"></textarea>
+                    </div>
                 </div>
             </div>
-
-            <div class="d-flex justify-content-between mt-3">
-                <a href="/Invoices/Index" class="btn btn-secondary">
-                    <i class="fas fa-arrow-left mr-1"></i>@WebApplication2.Resources.Labels.Cancel
-                </a>
-                <button type="submit" class="btn btn-primary">
-                    <i class="fas fa-save mr-1"></i>@WebApplication2.Resources.Labels.Save
-                </button>
-            </div>
-        }
+        </section>
     </div>
-</div>
+
+    <aside class="receipt-shadow">
+        <div class="inv-summary receipt-edge">
+            <h2>@Ui.Icon("receipt")@L("Summary", "الملخص")</h2>
+            <hr class="perf">
+            <div class="rline"><span class="rl-label">@WebApplication2.Resources.Labels.InvoiceSubTotal</span><span class="rl-dots"></span><span class="rl-value" id="subTotalDisplay">0.00</span></div>
+            <div class="rline"><span class="rl-label">@WebApplication2.Resources.Labels.InvoiceDiscountAmt</span><span class="rl-dots"></span><span class="rl-value" id="invoiceDiscountDisplay">0.00</span></div>
+            <hr class="perf">
+            <div class="rline rl-total"><span class="rl-label">@WebApplication2.Resources.Labels.InvoiceTotal</span><span class="rl-dots"></span><span class="rl-value" id="totalDisplay">@Ui.Money(0)</span></div>
+            <div class="mt-3">
+                <button type="submit" class="btn btn-primary btn-block btn-lg">@Ui.Icon("floppy-disk")<span>@WebApplication2.Resources.Labels.Save</span></button>
+                <a class="btn btn-light btn-block" href="/Invoices/Index">@Ui.Icon("x")<span>@WebApplication2.Resources.Labels.Cancel</span></a>
+            </div>
+        </div>
+    </aside>
+}
 
 @section Scripts {
     <script>
-    var rowIndex = 0;
-    var allProducts = [];
+        var rowIndex = 0;
+        var allProducts = [];
+        var T = {
+            selectProduct: '@WebApplication2.Resources.Labels.SelectProduct',
+            exceeds: '@WebApplication2.Resources.Labels.InvoiceExceedsStock',
+            inStock: '@L("in stock", "في المخزون")',
+            removeLine: '@L("Remove line", "حذف السطر")',
+            currency: '@L("EGP", "ج.م")'
+        };
+        var isRtl = $('html').attr('dir') === 'rtl';
 
-    // Load all products on page load
-    $.get('/Invoices/GetProducts', function (data) {
-        allProducts = data;
-        addLine(); // add first empty line
-    });
+        function fmt(n) { return n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
+        function money(n) {
+            var amt = '<span class="amt">' + fmt(n) + '</span>', cur = '<span class="cur">' + T.currency + '</span>';
+            return '<span class="money">' + (isRtl ? amt + cur : cur + amt) + '</span>';
+        }
 
-    // Category filter change
-    $('#categoryFilter').change(function () {
-        var categoryId = $(this).val();
-        if (categoryId) {
-            $.get('/Invoices/GetProducts?categoryId=' + categoryId, function (data) {
+        // Load all products on page load
+        $.get('/Invoices/GetProducts', function (data) {
+            allProducts = data;
+            addLine(); // first empty line
+        });
+
+        // Category filter: reload the product lists of lines that have no product yet
+        $('#categoryFilter').change(function () {
+            var categoryId = $(this).val();
+            $.get('/Invoices/GetProducts' + (categoryId ? '?categoryId=' + categoryId : ''), function (data) {
                 allProducts = data;
                 updateAllProductDropdowns();
             });
-        } else {
-            $.get('/Invoices/GetProducts', function (data) {
-                allProducts = data;
-                updateAllProductDropdowns();
-            });
-        }
-    });
-
-   function updateAllProductDropdowns() {
-    $('#itemsBody tr').each(function () {
-        var select = $(this).find('.product-select');
-        var currentVal = select.val();
-        if (currentVal) return;
-        select.empty().append('<option value="">@WebApplication2.Resources.Labels.SelectProduct</option>');
-        $.each(allProducts, function (i, p) {
-            select.append('<option value="' + p.id + '" data-price="' + p.price + '" data-stock="' + p.stock + '">' + p.text + '</option>');
-        });
-        select.trigger('change.select2');
-    });
-}
-
-    function addLine() {
-    var options = '<option value="">@WebApplication2.Resources.Labels.SelectProduct</option>';
-    $.each(allProducts, function (i, p) {
-        options += '<option value="' + p.id + '" data-price="' + p.price + '" data-stock="' + p.stock + '">' + p.text + '</option>';
-    });
-
-    var row = '<tr id="line-' + rowIndex + '">' +
-        '<td>' +
-            '<select name="Items[' + rowIndex + '].ProductId" class="form-control product-select" style="width:100%">' +
-                options +
-            '</select>' +
-            '<input type="hidden" name="Items[' + rowIndex + '].UnitPrice" class="unit-price-input" value="0" />' +
-        '</td>' +
-        '<td>' +
-            '<input type="number" name="Items[' + rowIndex + '].Quantity" class="form-control qty-input" value="1" min="1" />' +
-        '</td>' +
-        '<td>' +
-            '<input type="text" class="form-control stock-display bg-light" readonly value="-" />' +
-        '</td>' +
-        '<td>' +
-            '<input type="text" class="form-control unit-price-display" readonly value="0.00" />' +
-        '</td>' +
-        '<td>' +
-            '<input type="number" name="Items[' + rowIndex + '].DiscountPct" class="form-control discount-input" value="0" min="0" max="100" step="0.01" />' +
-        '</td>' +
-        '<td>' +
-            '<input type="text" class="form-control line-total" readonly value="0.00" />' +
-        '</td>' +
-        '<td>' +
-            '<button type="button" class="btn btn-sm btn-danger" onclick="removeLine(' + rowIndex + ')">' +
-                '<i class="fas fa-times"></i>' +
-            '</button>' +
-        '</td>' +
-    '</tr>';
-
-    $('#itemsBody').append(row);
-
-    // Initialize Select2 on the new row
-    $('#line-' + rowIndex + ' .product-select').select2({
-        placeholder: '@WebApplication2.Resources.Labels.SelectProduct'
-    }).on('change', function () {
-        var selected = $(this).find(':selected');
-        var price = parseFloat(selected.data('price')) || 0;
-        var stock = selected.data('stock');
-        var row = $(this).closest('tr');
-        row.find('.unit-price-input').val(price);
-        row.find('.unit-price-display').val(price.toFixed(2));
-
-        // Show stock
-        if (stock !== undefined && stock !== null) {
-            row.find('.stock-display').val(stock);
-            if (stock === 0) {
-                row.find('.stock-display').addClass('text-danger font-weight-bold');
-            } else {
-                row.find('.stock-display').removeClass('text-danger font-weight-bold');
-            }
-        } else {
-            row.find('.stock-display').val('-');
-        }
-
-        calculateRow(row);
-    });
-
-    // Recalculate on qty change + warn if exceeds stock
-    $('#line-' + rowIndex + ' .qty-input').on('input', function () {
-        var row = $(this).closest('tr');
-        var qty = parseInt($(this).val()) || 0;
-        var stock = parseInt(row.find('.stock-display').val()) || 0;
-        var stockVal = row.find('.stock-display').val();
-
-        if (stockVal !== '-' && qty > stock) {
-            $(this).addClass('border-danger');
-            $(this).attr('title', '@WebApplication2.Resources.Labels.InvoiceExceedsStock');
-        } else {
-            $(this).removeClass('border-danger');
-            $(this).removeAttr('title');
-        }
-        calculateRow(row);
-    });
-
-    $('#line-' + rowIndex + ' .discount-input').on('input', function () {
-        calculateRow($(this).closest('tr'));
-    });
-
-    rowIndex++;
-}
-
-    function removeLine(index) {
-        if ($('#itemsBody tr').length === 1) {
-            Swal.fire({
-                title: 'Cannot remove',
-                text: '@WebApplication2.Resources.Labels.InvoiceNoItems',
-                icon: 'warning'
-            });
-            return;
-        }
-        $('#line-' + index).remove();
-        calculateTotals();
-    }
-
-    function calculateRow(row) {
-        var price = parseFloat(row.find('.unit-price-input').val()) || 0;
-        var qty = parseInt(row.find('.qty-input').val()) || 0;
-        var discount = parseFloat(row.find('.discount-input').val()) || 0;
-        var discountAmt = price * qty * discount / 100;
-        var lineTotal = (price * qty) - discountAmt;
-        row.find('.line-total').val(lineTotal.toFixed(2));
-        calculateTotals();
-    }
-
-    function calculateTotals() {
-        var subTotal = 0;
-        $('.line-total').each(function () {
-            subTotal += parseFloat($(this).val()) || 0;
         });
 
-        var invoiceDiscount = parseFloat($('#invoiceDiscountPct').val()) || 0;
-        var invoiceDiscountAmt = subTotal * invoiceDiscount / 100;
-        var total = subTotal - invoiceDiscountAmt;
-
-        $('#subTotalDisplay').text(subTotal.toFixed(2));
-        $('#invoiceDiscountDisplay').text(invoiceDiscountAmt.toFixed(2));
-        $('#totalDisplay').html('<strong>' + total.toFixed(2) + '</strong>');
-    }
-
-    $('#invoiceDiscountPct').on('input', calculateTotals);
-
-    // Customer Select2 with AJAX
-    $('#customerSelect').select2({
-        placeholder: '@WebApplication2.Resources.Labels.SelectCustomer',
-        minimumInputLength: 1,
-        ajax: {
-            url: '/Customers/Search',
-            dataType: 'json',
-            delay: 250,
-            data: function (params) { return { term: params.term }; },
-            processResults: function (data) {
-                return { results: data };
-            }
+        function productOptions() {
+            var options = '<option value="">' + T.selectProduct + '</option>';
+            $.each(allProducts, function (i, p) {
+                options += '<option value="' + p.id + '" data-price="' + p.price + '" data-stock="' + p.stock + '">' + $('<div>').text(p.text).html() + '</option>';
+            });
+            return options;
         }
-    });
 
-    // Category Select2
-    $('.select2-category').select2({
-        placeholder: 'All Categories',
-        allowClear: true
-    });
+        function updateAllProductDropdowns() {
+            $('#itemsBody tr').each(function () {
+                var select = $(this).find('.product-select');
+                if (select.val()) return;
+                select.empty().append(productOptions()).trigger('change.select2');
+            });
+        }
+
+        function renumber() {
+            $('#itemsBody tr').each(function (i) { $(this).find('.col-idx').text(i + 1); });
+            $('#lineCount').text($('#itemsBody tr').length);
+        }
+
+        function addLine() {
+            var row = '<tr id="line-' + rowIndex + '">' +
+                '<td class="col-idx"></td>' +
+                '<td class="col-product">' +
+                    '<select name="Items[' + rowIndex + '].ProductId" class="custom-select product-select" aria-label="' + T.selectProduct + '">' + productOptions() + '</select>' +
+                    '<input type="hidden" name="Items[' + rowIndex + '].UnitPrice" class="unit-price-input" value="0" />' +
+                    '<small class="form-text stock-display"></small>' +
+                '</td>' +
+                '<td class="col-qty">' +
+                    '<input type="number" name="Items[' + rowIndex + '].Quantity" class="form-control qty-input" value="1" min="1" />' +
+                    '<div class="invalid-feedback"><i class="ph-duotone ph-warning" aria-hidden="true"></i>' + T.exceeds + '</div>' +
+                '</td>' +
+                '<td class="col-price"><input type="text" class="form-control num unit-price-display" readonly value="0.00" tabindex="-1" /></td>' +
+                '<td class="col-disc"><input type="number" name="Items[' + rowIndex + '].DiscountPct" class="form-control discount-input" value="0" min="0" max="100" step="0.01" /></td>' +
+                '<td class="col-total num line-total" style="text-align:end;font-weight:600" data-value="0">0.00</td>' +
+                '<td class="col-actions"><button type="button" class="btn btn-ghost btn-icon btn-sm act-danger" title="' + T.removeLine + '" aria-label="' + T.removeLine + '" onclick="removeLine(' + rowIndex + ')"><i class="ph-duotone ph-trash" aria-hidden="true"></i></button></td>' +
+            '</tr>';
+
+            $('#itemsBody').append(row);
+            var $row = $('#line-' + rowIndex);
+
+            $row.find('.product-select').select2({ placeholder: T.selectProduct, dir: isRtl ? 'rtl' : 'ltr' }).on('change', function () {
+                var selected = $(this).find(':selected');
+                var price = parseFloat(selected.data('price')) || 0;
+                var stock = selected.data('stock');
+                var r = $(this).closest('tr');
+                r.find('.unit-price-input').val(price);
+                r.find('.unit-price-display').val(fmt(price));
+                if (stock !== undefined && stock !== null && stock !== '') {
+                    r.data('stock', stock);
+                    r.find('.stock-display').text(stock + ' ' + T.inStock).toggleClass('text-danger font-weight-bold', stock === 0);
+                } else {
+                    r.removeData('stock');
+                    r.find('.stock-display').text('');
+                }
+                checkStock(r);
+                calculateRow(r);
+            });
+
+            $row.find('.qty-input').on('input', function () {
+                var r = $(this).closest('tr');
+                checkStock(r);
+                calculateRow(r);
+            });
+            $row.find('.discount-input').on('input', function () { calculateRow($(this).closest('tr')); });
+
+            rowIndex++;
+            renumber();
+        }
+
+        // Warn when the quantity is more than the stock
+        function checkStock(r) {
+            var stock = r.data('stock'), qty = parseInt(r.find('.qty-input').val()) || 0;
+            r.find('.qty-input').toggleClass('is-invalid', stock !== undefined && qty > stock);
+        }
+
+        function removeLine(index) {
+            if ($('#itemsBody tr').length === 1) {
+                Swal.fire({ title: '@WebApplication2.Resources.Labels.InvoiceNoItems', icon: 'warning' });
+                return;
+            }
+            $('#line-' + index).remove();
+            renumber();
+            calculateTotals();
+        }
+
+        function calculateRow(row) {
+            var price = parseFloat(row.find('.unit-price-input').val()) || 0;
+            var qty = parseInt(row.find('.qty-input').val()) || 0;
+            var discount = parseFloat(row.find('.discount-input').val()) || 0;
+            var lineTotal = (price * qty) - (price * qty * discount / 100);
+            row.find('.line-total').data('value', lineTotal).text(fmt(lineTotal));
+            calculateTotals();
+        }
+
+        function calculateTotals() {
+            var subTotal = 0;
+            $('#itemsBody .line-total').each(function () { subTotal += parseFloat($(this).data('value')) || 0; });
+            var invoiceDiscount = parseFloat($('#invoiceDiscountPct').val()) || 0;
+            var invoiceDiscountAmt = subTotal * invoiceDiscount / 100;
+            $('#subTotalDisplay').text(fmt(subTotal));
+            $('#invoiceDiscountDisplay').text((invoiceDiscountAmt > 0 ? '−' : '') + fmt(invoiceDiscountAmt));
+            $('#totalDisplay').html(money(subTotal - invoiceDiscountAmt));
+        }
+
+        $('#invoiceDiscountPct').on('input', calculateTotals);
+
+        // Customer search
+        $('#customerSelect').select2({
+            placeholder: '@WebApplication2.Resources.Labels.SelectCustomer',
+            minimumInputLength: 1,
+            dir: isRtl ? 'rtl' : 'ltr',
+            ajax: {
+                url: '/Customers/Search',
+                dataType: 'json',
+                delay: 250,
+                data: function (params) { return { term: params.term }; },
+                processResults: function (data) { return { results: data }; }
+            }
+        });
+
+        $('.select2-category').select2({ placeholder: '@L("All Categories", "كل الفئات")', allowClear: true, dir: isRtl ? 'rtl' : 'ltr' });
     </script>
 }

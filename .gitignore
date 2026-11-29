@@ -7,3 +7,5 @@ packages/
 **/bin/*.pdb
 **/bin/*.xml
 **/bin/*.exe.config
+# Design handoff files (local only)
+docs/

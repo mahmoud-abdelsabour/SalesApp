@@ -1,148 +1,128 @@
 ﻿@model IEnumerable<WebApplication2.Models.ViewModels.ProductViewModel>
+@using WebApplication2.Helpers
 @{
     ViewBag.Title = WebApplication2.Resources.Labels.Products;
+    Func<string, string, string> L = LanguageHelper.T;
+    var low = (WebApplication2.Services.LowStockSummary)ViewBag.LowStock;
+    int idx = ((int)ViewBag.CurrentPage - 1) * ((int?)ViewBag.PageSize ?? 10) + 1;
 }
 
-<div class="card">
-    <div class="card-header d-flex justify-content-between align-items-center">
-        <span><i class="fas fa-box mr-2"></i>@WebApplication2.Resources.Labels.Products</span>
-        <div>
-            <a href="@Url.Action("Export", new { categoryId = (int?)ViewBag.CategoryId })" class="btn btn-sm btn-success mr-1">
-                <i class="fas fa-file-excel mr-1"></i>@(WebApplication2.Helpers.LanguageHelper.IsArabic() ? "تصدير Excel" : "Export Excel")
-            </a>
-            <a href="@Url.Action("ExportPdf", new { categoryId = (int?)ViewBag.CategoryId })" target="_blank" class="btn btn-sm btn-danger mr-1">
-                <i class="fas fa-file-pdf mr-1"></i>@(WebApplication2.Helpers.LanguageHelper.IsArabic() ? "تصدير PDF" : "Export PDF")
-            </a>
-            <a href="/Products/Create" class="btn btn-sm btn-light">
-                <i class="fas fa-plus mr-1"></i>@WebApplication2.Resources.Labels.AddProduct
-            </a>
-        </div>
+<div class="page-head">
+    <div class="ph-title">
+        <h1>@Ui.Icon("package")@WebApplication2.Resources.Labels.Products</h1>
+        <p class="ph-sub">@L(ViewBag.TotalRecords + " products", ViewBag.TotalRecords + " منتج")</p>
     </div>
-    <div class="card-body">
-        <!-- Category Filter -->
-        <div class="row mb-3">
-            <div class="col-md-4">
-                @using (Html.BeginForm("Index", "Products", FormMethod.Get))
-                {
-                    <div class="input-group">
-                        @Html.DropDownList("categoryId",
-                            new SelectList(ViewBag.Categories, "Value", "Text", ViewBag.CategoryId),
-                            WebApplication2.Resources.Labels.SelectCategory,
-                            new { @class = "form-control select2" })
-                        <div class="input-group-append">
-                            <button type="submit" class="btn btn-primary">
-                                <i class="fas fa-filter"></i>
-                            </button>
-                            <a href="/Products/Index" class="btn btn-secondary">
-                                <i class="fas fa-times"></i>
-                            </a>
-                        </div>
-                    </div>
-                }
-            </div>
-        </div>
+    <div class="ph-actions">
+        <a class="btn btn-primary" href="/Products/Create">@Ui.Icon("plus-circle")<span>@WebApplication2.Resources.Labels.AddProduct</span></a>
+        <a class="btn btn-success" href="@Url.Action("Export", new { categoryId = (int?)ViewBag.CategoryId })">@Ui.Icon("file-xls")<span>@L("Export Excel", "تصدير Excel")</span></a>
+        <a class="btn btn-pdf" href="@Url.Action("ExportPdf", new { categoryId = (int?)ViewBag.CategoryId })" target="_blank">@Ui.Icon("file-pdf")<span>@L("Export PDF", "تصدير PDF")</span></a>
+    </div>
+</div>
 
-        <div class="table-responsive">
+@using (Html.BeginForm("Index", "Products", FormMethod.Get, new { @class = "filter-bar" }))
+{
+    <div class="form-group" style="max-width:280px">
+        <label for="categoryId">@WebApplication2.Resources.Labels.ProductCategory</label>
+        @Html.DropDownList("categoryId", new SelectList(ViewBag.Categories, "Value", "Text", ViewBag.CategoryId),
+            WebApplication2.Resources.Labels.SelectCategory, new { @class = "custom-select", onchange = "this.form.submit()" })
+    </div>
+    <div class="fb-actions">
+        <button type="submit" class="btn btn-primary">@Ui.Icon("funnel")<span>@WebApplication2.Resources.Labels.Filter</span></button>
+        <a href="/Products/Index" class="btn btn-light">@Ui.Icon("funnel-x")<span>@WebApplication2.Resources.Labels.ClearFilter</span></a>
+    </div>
+    if (low != null && low.Count > 0)
+    {
+        <div class="fb-actions">
+            @if (low.Count - low.OutOfStock > 0)
+            {
+                <span class="tag tag-low">@Ui.Icon("hourglass-low")@L((low.Count - low.OutOfStock) + " low stock", (low.Count - low.OutOfStock) + " منخفض المخزون")</span>
+            }
+            @if (low.OutOfStock > 0)
+            {
+                <span class="tag tag-out">@Ui.Icon("prohibit")@L(low.OutOfStock + " out of stock", low.OutOfStock + " نفد من المخزون")</span>
+            }
+        </div>
+    }
+}
+
+<section class="card table-card">
+    @if (!Model.Any())
+    {
+        @Html.Partial("_EmptyState", WebApplication2.Resources.Labels.NoData)
+    }
+    else
+    {
+        <div class="table-wrap">
             <table class="table table-hover">
                 <thead>
                     <tr>
-                        <th>#</th>
+                        <th class="col-idx">#</th>
                         <th>@WebApplication2.Resources.Labels.ProductNameEn</th>
                         <th>@WebApplication2.Resources.Labels.ProductNameAr</th>
                         <th>@WebApplication2.Resources.Labels.ProductCategory</th>
-                        <th>@WebApplication2.Resources.Labels.ProductPrice</th>
+                        <th class="num">@WebApplication2.Resources.Labels.ProductPrice</th>
                         <th>@WebApplication2.Resources.Labels.ProductStock</th>
-                        <th>@WebApplication2.Resources.Labels.Actions</th>
+                        <th class="col-actions">@WebApplication2.Resources.Labels.Actions</th>
                     </tr>
                 </thead>
                 <tbody>
-                    @if (!Model.Any())
+                    @foreach (var item in Model)
                     {
-                        <tr>
-                            <td colspan="7" class="text-center text-muted">
-                                @WebApplication2.Resources.Labels.NoData
+                        <tr id="row-@item.Id">
+                            <td class="col-idx">@(idx++)</td>
+                            <td class="cell-strong">@item.NameEn</td>
+                            <td class="ar" dir="rtl" lang="ar">@item.NameAr</td>
+                            <td><span class="badge badge-count" style="font-family:var(--font-body)">@item.CategoryName</span></td>
+                            <td class="num">@Ui.Amount(item.Price)</td>
+                            <td>
+                                <span class="stock-cell">
+                                    <span class="num cell-strong">@item.StockQuantity</span>
+                                    @if (item.StockQuantity == 0)
+                                    {
+                                        <span class="tag tag-out">@Ui.Icon("prohibit")@L("Out of stock", "نفد من المخزون")</span>
+                                    }
+                                    else if (low != null && item.StockQuantity <= low.Threshold)
+                                    {
+                                        <span class="tag tag-low">@Ui.Icon("hourglass-low")@item.StockQuantity @L("left", "متبقي")</span>
+                                    }
+                                </span>
+                            </td>
+                            <td class="col-actions">
+                                <a class="btn btn-ghost btn-icon btn-sm act" href="/Products/Edit/@item.Id" title="@L("Edit", "تعديل")" aria-label="@L("Edit", "تعديل")">@Ui.Icon("pencil-simple-line")</a>
+                                <button type="button" class="btn btn-ghost btn-icon btn-sm act-danger" title="@L("Delete", "حذف")" aria-label="@L("Delete", "حذف")"
+                                        data-id="@item.Id" data-name="@item.NameEn" onclick="confirmDelete(this)">@Ui.Icon("trash")</button>
                             </td>
                         </tr>
-                    }
-                    else
-                    {
-                        int i = 1;
-                        foreach (var item in Model)
-                        {
-                            <tr id="row-@item.Id">
-                                <td>@i</td>
-                                <td>@item.NameEn</td>
-                                <td>@item.NameAr</td>
-                                <td>@item.CategoryName</td>
-                                <td>@item.Price.ToString("N2")</td>
-                                <td>@item.StockQuantity</td>
-                                <td>
-                                    <a href="/Products/Edit/@item.Id" class="btn btn-sm btn-warning">
-                                        <i class="fas fa-edit"></i>
-                                    </a>
-                                    <button class="btn btn-sm btn-danger"
-                                            onclick="confirmDelete(@item.Id, '@item.NameEn')">
-                                        <i class="fas fa-trash"></i>
-                                    </button>
-                                </td>
-                            </tr>
-                            i++;
-                        }
                     }
                 </tbody>
             </table>
         </div>
-        @Html.Partial("_Pagination")
-    </div>
-</div>
+    }
+    @Html.Partial("_Pagination")
+</section>
 
 @Html.AntiForgeryToken()
 
 @section Scripts {
     <script>
-        $(document).ready(function () {
-            $('.select2').select2({
-                placeholder: '@WebApplication2.Resources.Labels.SelectCategory',
-                allowClear: true
-            });
-        });
-
-        function confirmDelete(id, name) {
-            Swal.fire({
+        function confirmDelete(btn) {
+            var id = $(btn).data('id'), name = $(btn).data('name');
+            VtsDialog.confirm({
+                danger: true,
                 title: '@WebApplication2.Resources.Labels.ConfirmDelete',
                 text: name,
-                icon: 'warning',
-                showCancelButton: true,
-                confirmButtonColor: '#d33',
-                cancelButtonColor: '#1F3864',
-                confirmButtonText: '@WebApplication2.Resources.Labels.Yes',
+                confirmButtonText: '@L("Delete", "حذف")',
                 cancelButtonText: '@WebApplication2.Resources.Labels.Cancel'
             }).then(function (result) {
-                if (result.isConfirmed) {
-                    $.ajax({
-                        url: '/Products/Delete/' + id,
-                        type: 'POST',
-                        data: {
-                            __RequestVerificationToken: $('input[name="__RequestVerificationToken"]').val()
-                        },
-                        success: function (response) {
-                            if (response.success) {
-                                $('#row-' + id).fadeOut(400, function () { $(this).remove(); });
-                                Swal.fire({
-                                    title: response.message,
-                                    icon: 'success',
-                                    timer: 1500,
-                                    showConfirmButton: false
-                                });
-                            } else {
-                                Swal.fire({
-                                    title: response.message,
-                                    icon: 'error'
-                                });
-                            }
-                        }
-                    });
-                }
+                if (!result.isConfirmed) return;
+                $.post('/Products/Delete/' + id, { __RequestVerificationToken: $('input[name="__RequestVerificationToken"]').val() }, function (response) {
+                    if (response.success) {
+                        $('#row-' + id).fadeOut(300, function () { $(this).remove(); });
+                        Swal.fire({ title: response.message, icon: 'success', timer: 1500, showConfirmButton: false });
+                    } else {
+                        VtsDialog.error(response.message);
+                    }
+                });
             });
         }
     </script>

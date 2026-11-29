@@ -1,246 +1,113 @@
 ﻿@model WebApplication2.Models.ViewModels.ReportsViewModel
+@using WebApplication2.Helpers
 @{
-    var ar = WebApplication2.Helpers.LanguageHelper.IsArabic();
-    Func<string, string, string> L = WebApplication2.Helpers.LanguageHelper.T;
-
+    bool ar = LanguageHelper.IsArabic();
+    Func<string, string, string> L = LanguageHelper.T;
     ViewBag.Title = L("Reports", "التقارير");
     var from = Model.From.ToString("yyyy-MM-dd");
     var to = Model.To.ToString("yyyy-MM-dd");
     var none = "—";
-
     var labels = Model.DateChart.Select(p => p.Label).ToList();
     var values = Model.DateChart.Select(p => p.Value).ToList();
+    var growth = Model.MonthGrowthPercent;
 }
 
-@Html.Partial("_KpiStyles")
-
-<style>
-    .page-head { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; margin-bottom: 16px; }
-    .page-head h4 { margin: 0; font-weight: 700; color: var(--primary); }
-    .page-head p { margin: 2px 0 0; color: var(--text-muted); font-size: 0.88rem; }
-
-
-    .section-title { font-size: 0.8rem; font-weight: 700; text-transform: uppercase; letter-spacing: .6px; color: var(--text-muted); margin: 6px 0 10px; }
-
-    .report-card { display: block; height: 100%; color: inherit; text-decoration: none !important; border-top: 4px solid var(--accent-color); transition: transform .2s, box-shadow .2s; }
-    .report-card:hover { transform: translateY(-4px); box-shadow: 0 10px 28px rgba(0,0,0,.12); color: inherit; }
-    .report-card .rc-icon { width: 44px; height: 44px; border-radius: 12px; display: flex; align-items: center; justify-content: center; background: var(--accent-bg); color: var(--accent-color); font-size: 1.1rem; }
-    .report-card h6 { font-weight: 700; margin: 12px 0 2px; }
-    .report-card .rc-desc { font-size: 0.82rem; color: var(--text-muted); min-height: 36px; }
-    .report-card .rc-stat { margin-top: 12px; padding: 10px 12px; border-radius: 10px; background: #F7F9FC; }
-    .report-card .rc-stat small { display: block; color: var(--text-muted); font-size: 0.72rem; text-transform: uppercase; letter-spacing: .4px; }
-    .report-card .rc-stat strong { display: block; font-size: 0.95rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .report-card .rc-stat span { font-size: 0.82rem; color: var(--text-muted); }
-    .report-card .rc-open { margin-top: 14px; font-size: 0.85rem; font-weight: 600; color: var(--accent-color); }
-</style>
-
 <div class="page-head">
-    <div>
-        <h4><i class="fas fa-chart-bar mr-2"></i>@L("Sales Reports", "تقارير المبيعات")</h4>
-        <p>@L("Performance overview for the selected period.", "نظرة عامة على الأداء خلال الفترة المحددة.")</p>
+    <div class="ph-title">
+        <h1>@Ui.Icon("chart-pie-slice")@L("Sales Reports", "تقارير المبيعات")</h1>
+        <p class="ph-sub">@L("Performance overview for the selected period.", "نظرة عامة على الأداء خلال الفترة المحددة.")</p>
     </div>
 </div>
 
-<!-- Period -->
-<div class="card mb-4">
-    <div class="card-body py-3">
-        @Html.Partial("_RangeFilter", new WebApplication2.Models.ViewModels.ReportRangeModel { Action = "Index", From = Model.From, To = Model.To })
+@Html.Partial("_RangeFilter", new WebApplication2.Models.ViewModels.ReportRangeModel { Action = "Index", From = Model.From, To = Model.To })
+
+<div class="kpis kpis-3">
+    <div class="kpi is-hero">
+        <div class="k-label">@Ui.Icon("money")@L("Total Sales", "إجمالي المبيعات")</div>
+        <div class="k-value">@Ui.Money(Model.TotalRevenue)</div>
+        <div class="k-meta">
+            @L("This month", "هذا الشهر") <b class="num">@Ui.Amount(Model.ThisMonthSales)</b>
+            @if (growth.HasValue)
+            {
+                <span class="trend @(growth > 0 ? "trend-up" : (growth < 0 ? "trend-down" : ""))">@Ui.Icon(growth >= 0 ? "trend-up" : "trend-down")<span dir="ltr">@(growth > 0 ? "+" : "")@growth.Value.ToString("N2")%</span></span>
+                @L("vs last month", "مقارنة بالشهر الماضي")
+            }
+            else
+            {
+                <span>· @L("no sales last month to compare", "لا مبيعات الشهر الماضي للمقارنة")</span>
+            }
+        </div>
+    </div>
+    <div class="kpi">
+        <div class="k-label">@Ui.Icon("receipt")@L("Invoices", "الفواتير")</div>
+        <div class="k-value"><span>@Model.InvoiceCount</span></div>
+    </div>
+    <div class="kpi">
+        <div class="k-label">@Ui.Icon("calculator")@L("Average Invoice", "متوسط الفاتورة")</div>
+        <div class="k-value">@Ui.Money(Model.AverageInvoice)</div>
+    </div>
+    <div class="kpi">
+        <div class="k-label">@Ui.Icon("package")@L("Items Sold", "الوحدات المباعة")</div>
+        <div class="k-value">@Model.ItemsSold</div>
+    </div>
+    <div class="kpi @(Model.TotalProfit < 0 ? "is-danger" : "is-ok")">
+        <div class="k-label">@Ui.Icon("hand-coins")@L("Profit", "الربح")</div>
+        <div class="k-value">@Ui.Money(Model.TotalProfit)</div>
+        <div class="k-meta">
+            @if (Model.MarginPercent.HasValue)
+            {
+                <b class="num">@Model.MarginPercent.Value.ToString("N2")%</b> @L("margin", "هامش")
+            }
+            else
+            {
+                @L("no sales in this period", "لا مبيعات في هذه الفترة")
+            }
+        </div>
+    </div>
+    <div class="kpi @(Model.LowStockCount > 0 ? "is-warn" : "is-ok")">
+        <div class="k-label">@Ui.Icon("hourglass-low")@L("Low stock items", "منتجات بمخزون منخفض")</div>
+        <div class="k-value">@Model.LowStockCount</div>
+        <div class="k-meta"><a href="@Url.Action("Inventory", new { lowOnly = true })">@L("at " + Model.LowStockThreshold + " units or fewer", "عند " + Model.LowStockThreshold + " وحدة أو أقل")</a></div>
     </div>
 </div>
 
-<!-- KPIs -->
-<div class="row mb-2">
-    <div class="col-12 col-md-6 col-xl-3 mb-3">
-        <div class="card kpi-hero h-100"><div class="card-body kpi">
-            <div class="kpi-icon"><i class="fas fa-coins"></i></div>
-            <div>
-                <div class="kpi-label">@L("Total Sales", "إجمالي المبيعات")</div>
-                <div class="kpi-value">@Model.TotalRevenue.ToString("N2")</div>
-            </div>
-        </div></div>
-    </div>
-    <div class="col-12 col-md-6 col-xl-3 mb-3">
-        <div class="card h-100"><div class="card-body kpi">
-            <div class="kpi-icon" style="background:#E8F1FA;color:#1B6CA8"><i class="fas fa-file-invoice"></i></div>
-            <div>
-                <div class="kpi-label">@L("Invoices", "الفواتير")</div>
-                <div class="kpi-value">@Model.InvoiceCount</div>
-            </div>
-        </div></div>
-    </div>
-    <div class="col-12 col-md-6 col-xl-3 mb-3">
-        <div class="card h-100"><div class="card-body kpi">
-            <div class="kpi-icon" style="background:#E6F5EE;color:#2D9B6F"><i class="fas fa-receipt"></i></div>
-            <div>
-                <div class="kpi-label">@L("Average Invoice", "متوسط الفاتورة")</div>
-                <div class="kpi-value">@Model.AverageInvoice.ToString("N2")</div>
-            </div>
-        </div></div>
-    </div>
-    <div class="col-12 col-md-6 col-xl-3 mb-3">
-        <div class="card h-100"><div class="card-body kpi">
-            <div class="kpi-icon" style="background:#FDF0E4;color:#F4A261"><i class="fas fa-cubes"></i></div>
-            <div>
-                <div class="kpi-label">@L("Items Sold", "الوحدات المباعة")</div>
-                <div class="kpi-value">@Model.ItemsSold</div>
-            </div>
-        </div></div>
-    </div>
+<div class="highlights">
+    <div class="hl"><span class="hl-ico">@Ui.Icon("trophy")</span><div><span class="hl-label">@L("Best day", "أفضل يوم")</span><span class="hl-value">@(Model.BestDay ?? none)</span>@if (Model.BestDay != null) { <span class="hl-sub">@Ui.Money(Model.BestDayTotal, "num")</span> }</div></div>
+    <div class="hl"><span class="hl-ico">@Ui.Icon("barcode")</span><div><span class="hl-label">@L("Top product", "أفضل منتج")</span><span class="hl-value">@(Model.TopProduct ?? none)</span>@if (Model.TopProduct != null) { <span class="hl-sub">@Ui.Money(Model.TopProductRevenue, "num")</span> }</div></div>
+    <div class="hl"><span class="hl-ico">@Ui.Icon("user-focus")</span><div><span class="hl-label">@L("Top customer", "أفضل عميل")</span><span class="hl-value">@(Model.TopCustomer ?? none)</span>@if (Model.TopCustomer != null) { <span class="hl-sub">@Ui.Money(Model.TopCustomerTotal, "num")</span> }</div></div>
+    <div class="hl"><span class="hl-ico">@Ui.Icon("chart-donut")</span><div><span class="hl-label">@L("Top category", "أفضل فئة")</span><span class="hl-value">@(Model.TopCategory ?? none)</span>@if (Model.TopCategory != null) { <span class="hl-sub">@Ui.Money(Model.TopCategoryRevenue, "num")</span> }</div></div>
 </div>
 
-<!-- Trend -->
-<div class="card mb-4">
-    <div class="card-header"><i class="fas fa-chart-line mr-2"></i>@L("Sales trend", "اتجاه المبيعات")</div>
-    <div class="card-body">
-        <div style="height:260px"><canvas id="trendChart"></canvas></div>
-    </div>
-</div>
+<section class="card chart-card mb-5">
+    <div class="card-header"><h2 class="card-title">@Ui.Icon("chart-line-up")@L("Sales trend", "اتجاه المبيعات")</h2></div>
+    <div class="card-body"><div class="chart-box" style="height:260px"><canvas id="trendChart" role="img" aria-label="@L("Sales trend", "اتجاه المبيعات")"></canvas></div></div>
+</section>
 
-<!-- Reports -->
-<div class="section-title">@L("Explore reports", "استعرض التقارير")</div>
-<div class="row">
-    <div class="col-md-6 col-xl-4 mb-3">
-        <a class="card report-card" style="--accent-color:#1B6CA8;--accent-bg:#E8F1FA" href="@Url.Action("ByDate", new { from = from, to = to })">
-            <div class="card-body">
-                <div class="rc-icon"><i class="fas fa-calendar-day"></i></div>
-                <h6>@L("Sales by Date", "المبيعات حسب التاريخ")</h6>
-                <div class="rc-desc">@L("Daily totals, invoice counts and averages.", "الإجماليات اليومية وعدد الفواتير والمتوسط.")</div>
-                <div class="rc-stat">
-                    <small>@L("Best day", "أفضل يوم")</small>
-                    <strong>@(Model.BestDay ?? none)</strong>
-                    @if (Model.BestDay != null) { <span>@Model.BestDayTotal.ToString("N2")</span> }
-                </div>
-                <div class="rc-open">@L("Open report", "فتح التقرير") <i class="fas fa-arrow-@(ar ? "left" : "right") ml-1"></i></div>
-            </div>
-        </a>
-    </div>
-    <div class="col-md-6 col-xl-4 mb-3">
-        <a class="card report-card" style="--accent-color:#0E9AA7;--accent-bg:#E1F4F6" href="@Url.Action("ByPeriod")">
-            <div class="card-body">
-                <div class="rc-icon"><i class="fas fa-chart-line"></i></div>
-                <h6>@L("Sales by Period", "المبيعات حسب الفترة")</h6>
-                <div class="rc-desc">@L("Weekly, monthly and yearly sales with growth.", "المبيعات الأسبوعية والشهرية والسنوية مع النمو.")</div>
-                <div class="rc-stat">
-                    <small>@L("This month", "هذا الشهر")</small>
-                    <strong>@Model.ThisMonthSales.ToString("N2")</strong>
-                    @if (Model.MonthGrowthPercent.HasValue)
-                    {
-                        <span class="@(Model.MonthGrowthPercent > 0 ? "text-success" : (Model.MonthGrowthPercent < 0 ? "text-danger" : ""))">
-                            @(Model.MonthGrowthPercent > 0 ? "+" : "")@Model.MonthGrowthPercent.Value.ToString("N2")% @L("vs last month", "مقارنة بالشهر الماضي")
-                        </span>
-                    }
-                    else
-                    {
-                        <span>@L("no sales last month to compare", "لا مبيعات الشهر الماضي للمقارنة")</span>
-                    }
-                </div>
-                <div class="rc-open">@L("Open report", "فتح التقرير") <i class="fas fa-arrow-@(ar ? "left" : "right") ml-1"></i></div>
-            </div>
-        </a>
-    </div>
-    <div class="col-md-6 col-xl-4 mb-3">
-        <a class="card report-card" style="--accent-color:#2D9B6F;--accent-bg:#E6F5EE" href="@Url.Action("ByCustomer", new { from = from, to = to })">
-            <div class="card-body">
-                <div class="rc-icon"><i class="fas fa-users"></i></div>
-                <h6>@L("Sales by Customer", "المبيعات حسب العميل")</h6>
-                <div class="rc-desc">@L("Who buys the most, with each customer's share.", "من يشتري أكثر، مع نسبة كل عميل.")</div>
-                <div class="rc-stat">
-                    <small>@L("Top customer", "أفضل عميل")</small>
-                    <strong>@(Model.TopCustomer ?? none)</strong>
-                    @if (Model.TopCustomer != null) { <span>@Model.TopCustomerTotal.ToString("N2")</span> }
-                </div>
-                <div class="rc-open">@L("Open report", "فتح التقرير") <i class="fas fa-arrow-@(ar ? "left" : "right") ml-1"></i></div>
-            </div>
-        </a>
-    </div>
-    <div class="col-md-6 col-xl-4 mb-3">
-        <a class="card report-card" style="--accent-color:#E08A3C;--accent-bg:#FDF0E4" href="@Url.Action("ByProduct", new { from = from, to = to })">
-            <div class="card-body">
-                <div class="rc-icon"><i class="fas fa-box"></i></div>
-                <h6>@L("Sales by Product", "المبيعات حسب المنتج")</h6>
-                <div class="rc-desc">@L("Quantity sold and revenue per product.", "الكمية المباعة والإيراد لكل منتج.")</div>
-                <div class="rc-stat">
-                    <small>@L("Top product", "أفضل منتج")</small>
-                    <strong>@(Model.TopProduct ?? none)</strong>
-                    @if (Model.TopProduct != null) { <span>@Model.TopProductRevenue.ToString("N2")</span> }
-                </div>
-                <div class="rc-open">@L("Open report", "فتح التقرير") <i class="fas fa-arrow-@(ar ? "left" : "right") ml-1"></i></div>
-            </div>
-        </a>
-    </div>
-    <div class="col-md-6 col-xl-4 mb-3">
-        <a class="card report-card" style="--accent-color:#9B5DE5;--accent-bg:#F1E8FC" href="@Url.Action("ByCategory", new { from = from, to = to })">
-            <div class="card-body">
-                <div class="rc-icon"><i class="fas fa-tags"></i></div>
-                <h6>@L("Sales by Category", "المبيعات حسب الفئة")</h6>
-                <div class="rc-desc">@L("Revenue and share for each product category.", "الإيراد ونسبة كل فئة من المنتجات.")</div>
-                <div class="rc-stat">
-                    <small>@L("Top category", "أفضل فئة")</small>
-                    <strong>@(Model.TopCategory ?? none)</strong>
-                    @if (Model.TopCategory != null) { <span>@Model.TopCategoryRevenue.ToString("N2")</span> }
-                </div>
-                <div class="rc-open">@L("Open report", "فتح التقرير") <i class="fas fa-arrow-@(ar ? "left" : "right") ml-1"></i></div>
-            </div>
-        </a>
-    </div>
-    <div class="col-md-6 col-xl-4 mb-3">
-        <a class="card report-card" style="--accent-color:#7B4FD1;--accent-bg:#F0EAFB" href="@Url.Action("Profit")">
-            <div class="card-body">
-                <div class="rc-icon"><i class="fas fa-percentage"></i></div>
-                <h6>@L("Profit & Margin", "الربح والهامش")</h6>
-                <div class="rc-desc">@L("Revenue minus cost, by product and category.", "الإيراد ناقص التكلفة، حسب المنتج والفئة.")</div>
-                <div class="rc-stat">
-                    <small>@L("Profit", "الربح")</small>
-                    <strong>@Model.TotalProfit.ToString("N2")</strong>
-                    @if (Model.MarginPercent.HasValue)
-                    {
-                        <span>@Model.MarginPercent.Value.ToString("N2")% @L("margin", "هامش")</span>
-                    }
-                    else
-                    {
-                        <span>@L("no sales in this period", "لا مبيعات في هذه الفترة")</span>
-                    }
-                </div>
-                <div class="rc-open">@L("Open report", "فتح التقرير") <i class="fas fa-arrow-@(ar ? "left" : "right") ml-1"></i></div>
-            </div>
-        </a>
-    </div>
-    <div class="col-md-6 col-xl-4 mb-3">
-        <a class="card report-card" style="--accent-color:#E63946;--accent-bg:#FDE8EA" href="@Url.Action("Inventory")">
-            <div class="card-body">
-                <div class="rc-icon"><i class="fas fa-boxes"></i></div>
-                <h6>@L("Inventory & Low Stock", "المخزون والمخزون المنخفض")</h6>
-                <div class="rc-desc">@L("Stock levels, stock value and products running out.", "مستويات المخزون وقيمته والمنتجات التي توشك على النفاد.")</div>
-                <div class="rc-stat">
-                    <small>@L("Low stock items", "منتجات بمخزون منخفض")</small>
-                    <strong>@Model.LowStockCount</strong>
-                    <span>@L("at " + Model.LowStockThreshold + " units or fewer", "عند " + Model.LowStockThreshold + " وحدة أو أقل")</span>
-                </div>
-                <div class="rc-open">@L("Open report", "فتح التقرير") <i class="fas fa-arrow-@(ar ? "left" : "right") ml-1"></i></div>
-            </div>
-        </a>
-    </div>
+<h2 class="h4 mb-3">@L("Explore reports", "استعرض التقارير")</h2>
+<div class="report-cards">
+    <a class="report-card" href="@Url.Action("ByDate", new { from, to })">@Ui.Icon("calendar-dots", "rc-ico")<h3>@L("Sales by Date", "المبيعات حسب التاريخ")</h3><p>@L("Daily totals, invoice counts and averages.", "الإجماليات اليومية وعدد الفواتير والمتوسط.")</p><span class="rc-link">@L("Open report", "فتح التقرير")@Ui.Icon("arrow-right", "flip-rtl")</span></a>
+    <a class="report-card" href="@Url.Action("ByPeriod")">@Ui.Icon("clock-counter-clockwise", "rc-ico")<h3>@L("Sales by Period", "المبيعات حسب الفترة")</h3><p>@L("Weekly, monthly and yearly sales with growth.", "المبيعات الأسبوعية والشهرية والسنوية مع النمو.")</p><span class="rc-link">@L("Open report", "فتح التقرير")@Ui.Icon("arrow-right", "flip-rtl")</span></a>
+    <a class="report-card" href="@Url.Action("ByCustomer", new { from, to })">@Ui.Icon("user-focus", "rc-ico")<h3>@L("Sales by Customer", "المبيعات حسب العميل")</h3><p>@L("Who buys the most, with each customer's share.", "من يشتري أكثر، مع نسبة كل عميل.")</p><span class="rc-link">@L("Open report", "فتح التقرير")@Ui.Icon("arrow-right", "flip-rtl")</span></a>
+    <a class="report-card" href="@Url.Action("ByProduct", new { from, to })">@Ui.Icon("barcode", "rc-ico")<h3>@L("Sales by Product", "المبيعات حسب المنتج")</h3><p>@L("Quantity sold and revenue per product.", "الكمية المباعة والإيراد لكل منتج.")</p><span class="rc-link">@L("Open report", "فتح التقرير")@Ui.Icon("arrow-right", "flip-rtl")</span></a>
+    <a class="report-card" href="@Url.Action("ByCategory", new { from, to })">@Ui.Icon("chart-donut", "rc-ico")<h3>@L("Sales by Category", "المبيعات حسب الفئة")</h3><p>@L("Revenue and share for each product category.", "الإيراد ونسبة كل فئة من المنتجات.")</p><span class="rc-link">@L("Open report", "فتح التقرير")@Ui.Icon("arrow-right", "flip-rtl")</span></a>
+    <a class="report-card" href="@Url.Action("Profit")">@Ui.Icon("hand-coins", "rc-ico")<h3>@L("Profit & Margin", "الربح والهامش")</h3><p>@L("Revenue minus cost, by product and category.", "الإيراد ناقص التكلفة، حسب المنتج والفئة.")</p><span class="rc-link">@L("Open report", "فتح التقرير")@Ui.Icon("arrow-right", "flip-rtl")</span></a>
+    <a class="report-card" href="@Url.Action("Inventory")">@Ui.Icon("warehouse", "rc-ico")<h3>@L("Inventory & Low Stock", "المخزون والمخزون المنخفض")</h3><p>@L("Stock levels, stock value and products running out.", "مستويات المخزون وقيمته والمنتجات التي توشك على النفاد.")</p><span class="rc-link">@L("Open report", "فتح التقرير")@Ui.Icon("arrow-right", "flip-rtl")</span></a>
 </div>
 
 @section Scripts {
     <script src="https://cdn.jsdelivr.net/npm/chart.js@3.9.1/dist/chart.min.js"></script>
+    <script src="~/Scripts/vts/vts-charts.js"></script>
     <script>
         var labels = @Html.Raw(Json.Encode(labels));
         var values = @Html.Raw(Json.Encode(values));
-
-        if (labels.length === 0) {
-            $('#trendChart').parent().html('<p class="text-center text-muted pt-5">@L("No sales in this period", "لا توجد مبيعات في هذه الفترة")</p>');
-        } else {
+        var el = document.getElementById('trendChart');
+        if (!labels.length) {
+            $(el).closest('.chart-box').replaceWith('<p class="text-center text-muted my-4">@L("No sales in this period", "لا توجد مبيعات في هذه الفترة")</p>');
+        } else if (labels.length < 4) {
             // a line needs several points; with only a few days a bar chart reads better
-            var asBars = labels.length < 4;
-            new Chart(document.getElementById('trendChart'), {
-                type: asBars ? 'bar' : 'line',
-                data: { labels: labels, datasets: [{ label: '@L("Sales", "المبيعات")', data: values, borderColor: '#1B6CA8',
-                    backgroundColor: asBars ? '#1B6CA8' : 'rgba(27,108,168,0.12)', fill: true, tension: 0.3, pointRadius: 3,
-                    maxBarThickness: 60 }] },
-                options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } },
-                    scales: { y: { beginAtZero: true } } }
-            });
+            VtsCharts.bar(el, labels, values, '@L("Sales", "المبيعات")');
+        } else {
+            VtsCharts.line(el, labels, values, '@L("Sales", "المبيعات")');
         }
     </script>
 }

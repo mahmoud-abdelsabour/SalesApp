@@ -1,0 +1,31 @@
+﻿@* Shared <head> links for the "Dukkan" design (layout and standalone pages).
+   Pass ViewData "LightOnly" = true for paper pages (invoice / report print) so they always print ink on white. *@
+@if (ViewData["LightOnly"] as bool? == true)
+{
+    <script>document.documentElement.setAttribute('data-theme', 'light');</script>
+}
+else
+{
+    <script>
+        // Theme before anything paints: the saved choice, or the device theme on the first visit (then saved)
+        (function () {
+            var t = null;
+            try { t = localStorage.getItem('vts.theme'); } catch (e) { }
+            if (t !== 'dark' && t !== 'light') {
+                t = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+                try { localStorage.setItem('vts.theme', t); } catch (e) { }
+            }
+            document.documentElement.setAttribute('data-theme', t);
+        })();
+    </script>
+}
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Reem+Kufi:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/css/bootstrap.min.css">
+<link rel="stylesheet" href="https://unpkg.com/%40phosphor-icons/web@2.1.1/src/duotone/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/sweetalert2@11.10.8/dist/sweetalert2.min.css">
+<link rel="stylesheet" href="~/Content/vts/tokens.css?v=22">
+<link rel="stylesheet" href="~/Content/vts/app.css?v=22">
+<link rel="stylesheet" href="~/Content/vts/app-extra.css?v=22">
+<link rel="icon" href="~/Content/logo.svg?v=2">

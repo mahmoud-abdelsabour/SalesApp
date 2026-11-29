@@ -1,129 +1,90 @@
 ﻿@model WebApplication2.Models.ViewModels.InvoiceDetailsViewModel
+@using WebApplication2.Helpers
 @{
     ViewBag.Title = WebApplication2.Resources.Labels.InvoiceNumber + " " + Model.InvoiceNumber;
+    Func<string, string, string> L = LanguageHelper.T;
+    bool cancelled = Model.Status == InvoiceStatus.Cancelled;
+    int i = 1;
 }
 
-<div class="d-flex justify-content-between mb-3 no-print">
-    <a href="/Invoices/Index" class="btn btn-secondary">
-        <i class="fas fa-arrow-left mr-1"></i>@WebApplication2.Resources.Labels.Cancel
-    </a>
-    <div>
-        <button onclick="window.print()" class="btn btn-outline-secondary">
-            <i class="fas fa-print mr-1"></i>@WebApplication2.Resources.Labels.Print
-        </button>
-        <a href="@Url.Action("ExportDetails", new { id = Model.Id })" class="btn btn-success">
-            <i class="fas fa-file-excel mr-1"></i>Excel
-        </a>
-        <a href="@Url.Action("Print", new { id = Model.Id })" target="_blank" class="btn btn-primary">
-            <i class="fas fa-file-pdf mr-1"></i>PDF
-        </a>
+<div class="page-head">
+    <div class="ph-title">
+        <a class="crumb" href="/Invoices/Index">@Ui.Icon("arrow-left", "flip-rtl")@WebApplication2.Resources.Labels.Invoices</a>
+        <h1>@Ui.Icon("receipt")<span class="inv-head-no">@Model.InvoiceNumber</span>@Html.Partial("_StatusBadge", Model.Status)</h1>
+    </div>
+    <div class="ph-actions">
+        <a class="btn btn-light" href="@Url.Action("Print", new { id = Model.Id })" target="_blank">@Ui.Icon("printer")<span>@WebApplication2.Resources.Labels.Print</span></a>
+        <a class="btn btn-success" href="@Url.Action("ExportDetails", new { id = Model.Id })">@Ui.Icon("file-xls")<span>Excel</span></a>
+        <button type="button" class="btn btn-outline-danger" id="cancelInvoice" @(cancelled ? "disabled" : "")>@Ui.Icon("receipt-x")<span>@L("Cancel invoice", "إلغاء الفاتورة")</span></button>
+        <a class="btn btn-ghost" href="/Invoices/Index">@Ui.Icon("arrow-left", "flip-rtl")<span>@L("Back", "رجوع")</span></a>
+        <a class="btn btn-primary" href="/Invoices/Create">@Ui.Icon("note-pencil")<span>@WebApplication2.Resources.Labels.CreateInvoice</span></a>
     </div>
 </div>
 
-<div class="card" id="invoicePrintArea">
-    <div class="card-body">
-        <!-- Invoice Header -->
-        <div class="row mb-4">
-            <div class="col-md-6">
-                <h4 class="text-primary font-weight-bold">@WebApplication2.Resources.Labels.AppName</h4>
-                <p class="text-muted mb-0">@WebApplication2.Resources.Labels.CreateInvoice</p>
-            </div>
-            <div class="col-md-6 text-right">
-                <h5 class="font-weight-bold">@WebApplication2.Resources.Labels.InvoiceNumber: @Model.InvoiceNumber</h5>
-                <p class="mb-0">@WebApplication2.Resources.Labels.InvoiceDate: @Model.InvoiceDate.ToString("yyyy-MM-dd HH:mm")</p>
-                <p class="mb-0">
-                    @if (Model.Status == InvoiceStatus.Confirmed)
-                    {
-                        <span class="badge badge-success">@WebApplication2.Resources.Labels.StatusConfirmed</span>
-                    }
-                    else if (Model.Status == InvoiceStatus.Cancelled)
-                    {
-                        <span class="badge badge-danger">@WebApplication2.Resources.Labels.StatusCancelled</span>
-                    }
-                    else
-                    {
-                        <span class="badge badge-warning">@WebApplication2.Resources.Labels.StatusDraft</span>
-                    }
-                </p>
-            </div>
+<section class="card mb-4">
+    <dl class="inv-meta m-0">
+        <div><dt>@WebApplication2.Resources.Labels.InvoiceDate</dt><dd class="num">@Model.InvoiceDate.ToString("yyyy-MM-dd HH:mm")</dd></div>
+        <div>
+            <dt>@WebApplication2.Resources.Labels.InvoiceCustomer</dt>
+            <dd>
+                @Model.CustomerName
+                @if (!string.IsNullOrEmpty(Model.CustomerPhone)) { <small class="d-block text-muted num" style="font-weight:400">@Model.CustomerPhone</small> }
+                @if (!string.IsNullOrEmpty(Model.CustomerEmail)) { <small class="d-block text-muted" style="font-weight:400">@Model.CustomerEmail</small> }
+            </dd>
         </div>
-
-        <hr />
-
-        <!-- Customer Info -->
-        <div class="row mb-4">
-            <div class="col-md-6">
-                <h6 class="font-weight-bold">@WebApplication2.Resources.Labels.InvoiceCustomer</h6>
-                <p class="mb-0">@Model.CustomerName</p>
-                <p class="mb-0">@Model.CustomerPhone</p>
-                <p class="mb-0">@Model.CustomerEmail</p>
-            </div>
-            <div class="col-md-6 text-right">
-                <h6 class="font-weight-bold">Created By</h6>
-                <p class="mb-0">@Model.CreatedBy</p>
-            </div>
-        </div>
-
-        <!-- Items Table -->
-        <div class="table-responsive">
-            <table class="table table-bordered">
-                <thead class="thead-light">
-                    <tr>
-                        <th>#</th>
-                        <th>@WebApplication2.Resources.Labels.InvoiceProducts</th>
-                        <th class="text-right">@WebApplication2.Resources.Labels.InvoiceUnitPrice</th>
-                        <th class="text-right">@WebApplication2.Resources.Labels.InvoiceQty</th>
-                        <th class="text-right">@WebApplication2.Resources.Labels.InvoiceDiscount</th>
-                        <th class="text-right">@WebApplication2.Resources.Labels.InvoiceLineTotal</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    @{int i = 1;}
-                    @foreach (var item in Model.Items)
-                    {
-                        <tr>
-                            <td>@i</td>
-                            <td>@item.ProductName</td>
-                            <td class="text-right">@item.UnitPrice.ToString("N2")</td>
-                            <td class="text-right">@item.Quantity</td>
-                            <td class="text-right">@item.DiscountPct.ToString("N2")%</td>
-                            <td class="text-right">@item.LineTotal.ToString("N2")</td>
-                        </tr>
-                        i++;
-                    }
-                </tbody>
-            </table>
-        </div>
-
-        <!-- Totals -->
-        <div class="row justify-content-end">
-            <div class="col-md-4">
-                <table class="table table-sm">
-                    <tr>
-                        <td><strong>@WebApplication2.Resources.Labels.InvoiceSubTotal</strong></td>
-                        <td class="text-right">@Model.SubTotal.ToString("N2")</td>
-                    </tr>
-                    <tr>
-                        <td><strong>@WebApplication2.Resources.Labels.InvoiceDiscountAmt (@Model.InvoiceDiscountPct%)</strong></td>
-                        <td class="text-right">@Model.InvoiceDiscountAmt.ToString("N2")</td>
-                    </tr>
-                    <tr class="table-primary">
-                        <td><strong>@WebApplication2.Resources.Labels.InvoiceTotal</strong></td>
-                        <td class="text-right"><strong>@Model.TotalAmount.ToString("N2")</strong></td>
-                    </tr>
-                </table>
-            </div>
-        </div>
-
+        <div><dt>@WebApplication2.Resources.Labels.InvoiceStatus</dt><dd>@Html.Partial("_StatusBadge", Model.Status)</dd></div>
+        <div><dt>@L("Created by", "أنشأها")</dt><dd class="num">@Model.CreatedBy</dd></div>
         @if (!string.IsNullOrEmpty(Model.Notes))
         {
-            <div class="mt-3">
-                <h6 class="font-weight-bold">@WebApplication2.Resources.Labels.InvoiceNotes</h6>
-                <p>@Model.Notes</p>
-            </div>
+            <div><dt>@WebApplication2.Resources.Labels.InvoiceNotes</dt><dd style="font-weight:400">@Model.Notes</dd></div>
         }
+    </dl>
+</section>
+
+<section class="card table-card mb-4">
+    <div class="card-header">
+        <h2 class="card-title">@Ui.Icon("list")@WebApplication2.Resources.Labels.InvoiceProducts</h2>
+        <div class="card-tools"><span class="badge badge-count">@Model.Items.Count()</span></div>
+    </div>
+    <div class="table-wrap">
+        <table class="table">
+            <thead>
+                <tr>
+                    <th class="col-idx">#</th>
+                    <th>@WebApplication2.Resources.Labels.InvoiceProducts</th>
+                    <th class="num">@WebApplication2.Resources.Labels.InvoiceQty</th>
+                    <th class="num">@WebApplication2.Resources.Labels.InvoiceUnitPrice</th>
+                    <th class="num">@WebApplication2.Resources.Labels.InvoiceDiscount</th>
+                    <th class="num">@WebApplication2.Resources.Labels.InvoiceLineTotal</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var item in Model.Items)
+                {
+                    <tr>
+                        <td class="col-idx">@(i++)</td>
+                        <td class="cell-strong">@item.ProductName</td>
+                        <td class="num">@item.Quantity</td>
+                        <td class="num">@Ui.Amount(item.UnitPrice)</td>
+                        <td class="num"><span dir="ltr">@item.DiscountPct.ToString("0.##")%</span></td>
+                        <td class="num cell-strong">@Ui.Amount(item.LineTotal)</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</section>
+
+<div class="receipt-shadow" style="max-width:380px;margin-inline-start:auto">
+    <div class="inv-summary receipt-edge" style="position:static">
+        <div class="rline"><span class="rl-label">@WebApplication2.Resources.Labels.InvoiceSubTotal</span><span class="rl-dots"></span><span class="rl-value">@Ui.Amount(Model.SubTotal)</span></div>
+        <div class="rline"><span class="rl-label">@WebApplication2.Resources.Labels.InvoiceDiscountAmt <span dir="ltr">(@Model.InvoiceDiscountPct.ToString("0.##")%)</span></span><span class="rl-dots"></span><span class="rl-value">@(Model.InvoiceDiscountAmt > 0 ? "−" : "")@Ui.Amount(Model.InvoiceDiscountAmt)</span></div>
+        <hr class="perf">
+        <div class="rline rl-total"><span class="rl-label">@WebApplication2.Resources.Labels.InvoiceTotal</span><span class="rl-dots"></span><span class="rl-value">@Ui.Money(Model.TotalAmount)</span></div>
     </div>
 </div>
+
+@Html.AntiForgeryToken()
 
 @if (Request.QueryString["print"] == "True" || Request.QueryString["print"] == "true")
 {
@@ -138,28 +99,25 @@
     </script>
 }
 
-<style>
-    @@media print {
-        .no-print {
-            display: none !important;
-        }
-
-        .navbar, .top-navbar, .sidebar, .sidebar-overlay {
-            display: none !important;
-        }
-
-        .main-wrapper {
-            margin: 0 !important;
-            padding: 0 !important;
-        }
-
-        .card {
-            box-shadow: none !important;
-            border: none !important;
-        }
-
-        body {
-            background: white !important;
-        }
-    }
-</style>
+@section Scripts {
+    <script>
+        $('#cancelInvoice').on('click', function () {
+            VtsDialog.confirm({
+                danger: true,
+                title: '@L("Cancel invoice", "إلغاء الفاتورة") @Model.InvoiceNumber?',
+                text: '@L("The invoice will be marked as cancelled and its items returned to stock.", "سيتم إلغاء الفاتورة وإرجاع أصنافها إلى المخزون.")',
+                confirmButtonText: '@L("Cancel invoice", "إلغاء الفاتورة")',
+                cancelButtonText: '@L("Keep invoice", "الإبقاء على الفاتورة")'
+            }).then(function (result) {
+                if (!result.isConfirmed) return;
+                $.post('/Invoices/Cancel/@Model.Id', { __RequestVerificationToken: $('input[name="__RequestVerificationToken"]').val() }, function (response) {
+                    if (response.success) {
+                        Swal.fire({ title: response.message, icon: 'success', timer: 1500, showConfirmButton: false }).then(function () { location.reload(); });
+                    } else {
+                        VtsDialog.error(response.message);
+                    }
+                });
+            });
+        });
+    </script>
+}

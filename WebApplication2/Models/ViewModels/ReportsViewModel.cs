@@ -54,7 +54,7 @@ namespace WebApplication2.Models.ViewModels
     {
         public string Action { get; set; }      // ByDate | ByCustomer | ByProduct | ByCategory
         public string Type { get; set; }        // date | customer | product | category (used by the exports)
-        public string Icon { get; set; }        // Font Awesome icon name
+        public string Icon { get; set; }        // Phosphor icon name
         public string ChartKind { get; set; }   // line | bar
         public string Note { get; set; }
 

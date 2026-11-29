@@ -1,59 +1,45 @@
 ﻿@model WebApplication2.Models.ViewModels.CategoryViewModel
+@using WebApplication2.Helpers
 @{
     ViewBag.Title = WebApplication2.Resources.Labels.AddCategory;
+    Func<string, string, string> L = LanguageHelper.T;
 }
 
-<div class="row justify-content-center">
-    <div class="col-md-8">
-        <div class="card">
-            <div class="card-header">
-                <i class="fas fa-plus mr-2"></i>@WebApplication2.Resources.Labels.AddCategory
-            </div>
-            <div class="card-body">
-                @using (Html.BeginForm("Create", "Categories", FormMethod.Post))
-                {
-                    @Html.AntiForgeryToken()
-
-                    if (!ViewData.ModelState.IsValid)
-                    {
-                        <div class="alert alert-danger">
-                            @Html.ValidationSummary(false)
-                        </div>
-                    }
-
-                    <div class="form-group">
-                        <label>@WebApplication2.Resources.Labels.CategoryNameEn <span class="text-danger">*</span></label>
-                        @Html.TextBoxFor(m => m.NameEn, new { @class = "form-control" })
-                        @Html.ValidationMessageFor(m => m.NameEn, "", new { @class = "text-danger small" })
-                    </div>
-
-                    <div class="form-group">
-                        <label>@WebApplication2.Resources.Labels.CategoryNameAr <span class="text-danger">*</span></label>
-                        @Html.TextBoxFor(m => m.NameAr, new { @class = "form-control", dir = "rtl" })
-                        @Html.ValidationMessageFor(m => m.NameAr, "", new { @class = "text-danger small" })
-                    </div>
-
-                    <div class="form-group">
-                        <label>@WebApplication2.Resources.Labels.CategoryDescription</label>
-                        @Html.TextAreaFor(m => m.Description, new { @class = "form-control", rows = "3" })
-                        @Html.ValidationMessageFor(m => m.Description, "", new { @class = "text-danger small" })
-                    </div>
-
-                    <div class="d-flex justify-content-between mt-4">
-                        <a href="/Categories/Index" class="btn btn-secondary">
-                            <i class="fas fa-arrow-left mr-1"></i>@WebApplication2.Resources.Labels.Cancel
-                        </a>
-                        <button type="submit" class="btn btn-primary">
-                            <i class="fas fa-save mr-1"></i>@WebApplication2.Resources.Labels.Save
-                        </button>
-                    </div>
-                }
-            </div>
-        </div>
+<div class="page-head">
+    <div class="ph-title">
+        <a class="crumb" href="/Categories/Index">@Ui.Icon("arrow-left", "flip-rtl")@WebApplication2.Resources.Labels.Categories</a>
+        <h1>@Ui.Icon("tag")@WebApplication2.Resources.Labels.AddCategory</h1>
     </div>
 </div>
 
-@section Scripts {
-    <script src="https://cdn.jsdelivr.net/npm/jquery-validation@1.19.5/dist/jquery.validate.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/jquery-validation-unobtrusive@3.2.12/dist/jquery.validate.unobtrusive.min.js"></script>
+@using (Html.BeginForm("Create", "Categories", FormMethod.Post, new { @class = "card form-card" }))
+{
+    @Html.AntiForgeryToken()
+    <div class="card-body">
+        @if (!ViewData.ModelState.IsValid && ViewData.ModelState[""] != null && ViewData.ModelState[""].Errors.Count > 0)
+        {
+            <div class="alert alert-danger mb-4" role="alert">@Ui.Icon("warning-circle")<div class="alert-body">@Html.ValidationSummary(true)</div></div>
+        }
+        <div class="form-grid">
+            <div class="form-group">
+                <label for="NameEn" class="req">@WebApplication2.Resources.Labels.CategoryNameEn</label>
+                @Html.TextBoxFor(m => m.NameEn, new { @class = "form-control" })
+                @Html.ValidationMessageFor(m => m.NameEn)
+            </div>
+            <div class="form-group">
+                <label for="NameAr" class="req">@WebApplication2.Resources.Labels.CategoryNameAr</label>
+                @Html.TextBoxFor(m => m.NameAr, new { @class = "form-control", dir = "rtl", lang = "ar" })
+                @Html.ValidationMessageFor(m => m.NameAr)
+            </div>
+            <div class="form-group span-2">
+                <label for="Description">@WebApplication2.Resources.Labels.CategoryDescription</label>
+                @Html.TextAreaFor(m => m.Description, new { @class = "form-control", rows = "3" })
+                @Html.ValidationMessageFor(m => m.Description)
+            </div>
+        </div>
+        <div class="form-actions">
+            <a class="btn btn-light" href="/Categories/Index">@Ui.Icon("x")<span>@WebApplication2.Resources.Labels.Cancel</span></a>
+            <button type="submit" class="btn btn-primary">@Ui.Icon("floppy-disk")<span>@WebApplication2.Resources.Labels.Save</span></button>
+        </div>
+    </div>
 }

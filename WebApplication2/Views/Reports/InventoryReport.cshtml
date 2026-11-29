@@ -1,10 +1,8 @@
 ﻿@model WebApplication2.Models.ViewModels.InventoryReportViewModel
+@using WebApplication2.Helpers
 @{
-    var ar = WebApplication2.Helpers.LanguageHelper.IsArabic();
-    Func<string, string, string> L = WebApplication2.Helpers.LanguageHelper.T;
-
+    Func<string, string, string> L = LanguageHelper.T;
     ViewBag.Title = Model.Table.Title;
-
     var labels = Model.Chart.Select(p => p.Label).ToList();
     var values = Model.Chart.Select(p => p.Value).ToList();
 
@@ -15,119 +13,142 @@
         { "categoryId", Model.CategoryId },
         { "lowOnly", Model.LowOnly }
     };
+
+    int inStock = Model.TotalProducts - Model.LowStockCount;
+    int lowOnlyCount = Model.LowStockCount - Model.OutOfStockCount;
+    var table = Model.Table;
 }
 
-@Html.Partial("_KpiStyles")
-
-<div class="card mb-3">
-    <div class="card-header d-flex justify-content-between align-items-center flex-wrap">
-        <span><i class="fas fa-boxes mr-2"></i>@Model.Table.Title</span>
-        <a href="@Url.Action("Index")" class="btn btn-sm btn-light">
-            <i class="fas fa-th-large mr-1"></i>@L("Overview", "نظرة عامة")
-        </a>
+<div class="page-head">
+    <div class="ph-title">
+        <a class="crumb" href="@Url.Action("Index")">@Ui.Icon("arrow-left", "flip-rtl")@L("Reports overview", "نظرة عامة على التقارير")</a>
+        <h1>@Ui.Icon("warehouse")@table.Title</h1>
+        <p class="ph-sub">@table.Subtitle</p>
     </div>
-    <div class="card-body">
-        <form method="get" action="@Url.Action("Inventory")" class="form-row align-items-end">
-            <div class="col-md-4 mb-2">
-                <label class="small text-muted mb-1">@L("Category", "الفئة")</label>
-                @Html.DropDownList("categoryId", Model.Categories, L("All categories", "كل الفئات"), new { @class = "form-control form-control-sm", style = "height:auto;line-height:1.5" })
-            </div>
-            <div class="col-md-3 mb-2">
-                <label class="small text-muted mb-1">@L("Low stock level (units or fewer)", "حد المخزون المنخفض (وحدة أو أقل)")</label>
-                <input type="number" min="0" name="threshold" value="@Model.Threshold" class="form-control form-control-sm" />
-            </div>
-            <div class="col-md-3 mb-2">
-                <div class="custom-control custom-checkbox">
-                    <input type="checkbox" class="custom-control-input" id="lowOnly" name="lowOnly" value="true" @(Model.LowOnly ? "checked" : "") />
-                    <label class="custom-control-label" for="lowOnly">@L("Low stock only", "المخزون المنخفض فقط")</label>
-                </div>
-            </div>
-            <div class="col-md-2 mb-2">
-                <button type="submit" class="btn btn-sm btn-primary btn-block">
-                    <i class="fas fa-check mr-1"></i>@L("Apply", "تطبيق")
-                </button>
-            </div>
-        </form>
+    <div class="ph-actions">
+        <a class="btn btn-success" href="@Url.Action("ExportInventory", filters)">@Ui.Icon("file-xls")<span>@L("Export Excel", "تصدير Excel")</span></a>
+        <a class="btn btn-pdf" target="_blank" href="@Url.Action("ExportInventoryPdf", filters)">@Ui.Icon("file-pdf")<span>@L("Export PDF", "تصدير PDF")</span></a>
     </div>
 </div>
 
-<!-- KPIs -->
-<div class="row mb-2">
-    <div class="col-12 col-md-6 col-xl-3 mb-3">
-        <div class="card kpi-hero h-100"><div class="card-body kpi">
-            <div class="kpi-icon"><i class="fas fa-coins"></i></div>
-            <div>
-                <div class="kpi-label">@L("Stock Value", "قيمة المخزون")</div>
-                <div class="kpi-value">@Model.StockValue.ToString("N2")</div>
-            </div>
-        </div></div>
-    </div>
-    <div class="col-12 col-md-6 col-xl-3 mb-3">
-        <div class="card h-100"><div class="card-body kpi">
-            <div class="kpi-icon" style="background:#E8F1FA;color:#1B6CA8"><i class="fas fa-box"></i></div>
-            <div>
-                <div class="kpi-label">@L("Products", "المنتجات")</div>
-                <div class="kpi-value">@Model.TotalProducts</div>
-            </div>
-        </div></div>
-    </div>
-    <div class="col-12 col-md-6 col-xl-3 mb-3">
-        <div class="card h-100"><div class="card-body kpi">
-            <div class="kpi-icon" style="background:#FDF0E4;color:#E08A3C"><i class="fas fa-exclamation-triangle"></i></div>
-            <div>
-                <div class="kpi-label">@L("Low Stock", "مخزون منخفض")</div>
-                <div class="kpi-value">@Model.LowStockCount</div>
-            </div>
-        </div></div>
-    </div>
-    <div class="col-12 col-md-6 col-xl-3 mb-3">
-        <div class="card h-100"><div class="card-body kpi">
-            <div class="kpi-icon" style="background:#FDE8EA;color:#E63946"><i class="fas fa-ban"></i></div>
-            <div>
-                <div class="kpi-label">@L("Out of Stock", "نفد المخزون")</div>
-                <div class="kpi-value">@Model.OutOfStockCount</div>
-            </div>
-        </div></div>
-    </div>
-</div>
-
-<div class="card">
-    <div class="card-body">
-        <div class="d-flex justify-content-between align-items-center flex-wrap mb-2">
-            <small class="text-muted">@Model.Table.Subtitle</small>
-            <div class="ml-auto">
-                <a class="btn btn-sm btn-success mr-1" href="@Url.Action("ExportInventory", filters)">
-                    <i class="fas fa-file-excel mr-1"></i>@L("Export Excel", "تصدير Excel")</a>
-                <a class="btn btn-sm btn-danger" target="_blank" href="@Url.Action("ExportInventoryPdf", filters)">
-                    <i class="fas fa-file-pdf mr-1"></i>@L("Export PDF", "تصدير PDF")</a>
-            </div>
+<form method="get" action="@Url.Action("Inventory")" class="range">
+    <div class="range-row">
+        <div class="form-group mb-0" style="width:220px;max-width:100%">
+            <label for="categoryId">@L("Category", "الفئة")</label>
+            @Html.DropDownList("categoryId", Model.Categories, L("All categories", "كل الفئات"), new { @class = "custom-select" })
         </div>
+        <div class="form-group mb-0" style="width:200px;max-width:100%">
+            <label for="threshold">@L("Low stock level (units or fewer)", "حد المخزون المنخفض (وحدة أو أقل)")</label>
+            <input type="number" min="0" id="threshold" name="threshold" value="@Model.Threshold" class="form-control" />
+        </div>
+        <label class="check mb-2"><input type="checkbox" id="lowOnly" name="lowOnly" value="true" @(Model.LowOnly ? "checked" : "") /> @L("Low stock only", "المخزون المنخفض فقط")</label>
+        <button class="btn btn-primary mb-0" type="submit">@Ui.Icon("funnel")<span>@L("Apply", "تطبيق")</span></button>
+    </div>
+</form>
 
-        <div class="section-note small text-muted mb-1">@L("Lowest stock first", "الأقل مخزوناً أولاً")</div>
-        <div style="height:300px" class="mb-3"><canvas id="stockChart"></canvas></div>
-
-        @Html.Partial("_ReportTable", Model.Table)
-        @Html.Partial("_ReportPager", new WebApplication2.Models.ViewModels.ReportPagerModel { Action = "Inventory", Table = Model.Table, Route = filters })
+<div class="kpis">
+    <div class="kpi">
+        <div class="k-label">@Ui.Icon("package")@L("Products", "المنتجات")</div>
+        <div class="k-value">@Model.TotalProducts</div>
+    </div>
+    <div class="kpi is-hero">
+        <div class="k-label">@Ui.Icon("money")@L("Stock Value", "قيمة المخزون")</div>
+        <div class="k-value">@Ui.Money(Model.StockValue)</div>
+    </div>
+    <div class="kpi is-ok">
+        <div class="k-label">@Ui.Icon("seal-check")@L("In Stock", "متوفر")</div>
+        <div class="k-value">@inStock</div>
+    </div>
+    <div class="kpi is-warn">
+        <div class="k-label">@Ui.Icon("hourglass-low")@L("Low Stock", "مخزون منخفض")</div>
+        <div class="k-value">@lowOnlyCount</div>
+    </div>
+    <div class="kpi is-danger">
+        <div class="k-label">@Ui.Icon("prohibit")@L("Out of Stock", "نفد المخزون")</div>
+        <div class="k-value">@Model.OutOfStockCount</div>
     </div>
 </div>
+
+<section class="card chart-card mb-4">
+    <div class="card-header">
+        <h2 class="card-title">@Ui.Icon("chart-bar")@L("Lowest stock first", "الأقل مخزوناً أولاً")</h2>
+        <div class="card-tools">
+            <span class="tag tag-in">@inStock @L("in stock", "متوفر")</span>
+            <span class="tag tag-low">@lowOnlyCount @L("low", "منخفض")</span>
+            <span class="tag tag-out">@Model.OutOfStockCount @L("out", "نفد")</span>
+        </div>
+    </div>
+    <div class="card-body"><div class="chart-box" style="height:300px"><canvas id="stockChart" role="img" aria-label="@L("Stock", "المخزون")"></canvas></div></div>
+</section>
+
+<section class="card table-card">
+    @if (table.Rows.Count == 0)
+    {
+        ViewData["Illo"] = "no-results";
+        @Html.Partial("_EmptyState", L("No products match", "لا توجد منتجات مطابقة"), ViewData)
+    }
+    else
+    {
+        <div class="table-wrap">
+            <table class="table table-hover">
+                <thead>
+                    <tr>
+                        <th>@table.Columns[0].Header</th>
+                        <th>@table.Columns[1].Header</th>
+                        <th class="num">@table.Columns[2].Header</th>
+                        <th class="num">@table.Columns[3].Header</th>
+                        <th class="num">@table.Columns[4].Header</th>
+                        <th>@table.Columns[5].Header</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var row in table.Rows)
+                    {
+                        int stock = Convert.ToInt32(row[2]);
+                        <tr>
+                            <td class="cell-strong">@row[0]</td>
+                            <td>@row[1]</td>
+                            <td class="num cell-strong">@stock</td>
+                            <td class="num">@Ui.Amount((decimal)row[3])</td>
+                            <td class="num">@Ui.Amount((decimal)row[4])</td>
+                            <td>
+                                @if (stock == 0)
+                                {
+                                    <span class="tag tag-out">@Ui.Icon("prohibit")@row[5]</span>
+                                }
+                                else if (stock <= Model.Threshold)
+                                {
+                                    <span class="tag tag-low">@Ui.Icon("hourglass-low")@stock @L("left", "متبقي")</span>
+                                }
+                                else
+                                {
+                                    <span class="tag tag-in">@Ui.Icon("seal-check")@row[5]</span>
+                                }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+    @Html.Partial("_ReportPager", new WebApplication2.Models.ViewModels.ReportPagerModel { Action = "Inventory", Table = table, Route = filters })
+</section>
 
 @section Scripts {
     <script src="https://cdn.jsdelivr.net/npm/chart.js@3.9.1/dist/chart.min.js"></script>
+    <script src="~/Scripts/vts/vts-charts.js"></script>
     <script>
         var labels = @Html.Raw(Json.Encode(labels));
         var values = @Html.Raw(Json.Encode(values));
         var threshold = @Model.Threshold;
-
-        if (labels.length === 0) {
-            $('#stockChart').parent().html('<p class="text-center text-muted pt-5">@L("No products match", "لا توجد منتجات مطابقة")</p>');
+        var el = document.getElementById('stockChart');
+        if (!labels.length) {
+            $(el).closest('.chart-box').replaceWith('<p class="text-center text-muted my-4">@L("No products match", "لا توجد منتجات مطابقة")</p>');
         } else {
-            // red = out of stock, orange = low, green = ok
-            var colors = values.map(function (v) { return v === 0 ? '#E63946' : (v <= threshold ? '#F4A261' : '#2D9B6F'); });
-            new Chart(document.getElementById('stockChart'), {
-                type: 'bar',
-                data: { labels: labels, datasets: [{ label: '@L("In Stock", "المخزون")', data: values, backgroundColor: colors }] },
-                options: { indexAxis: 'y', responsive: true, maintainAspectRatio: false,
-                    plugins: { legend: { display: false } }, scales: { x: { beginAtZero: true } } }
+            // red = out of stock, amber = low, green = ok (colours from the design tokens)
+            VtsCharts.bar(el, labels, values, '@L("In Stock", "المخزون")', {
+                horizontal: true, count: true,
+                color: function (v, i, tok) { return v === 0 ? tok('--stock-out') : (v <= threshold ? tok('--sign-500') : tok('--stock-in')); }
             });
         }
     </script>

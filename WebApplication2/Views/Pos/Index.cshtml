@@ -1,180 +1,141 @@
-﻿@{
-    Func<string, string, string> L = WebApplication2.Helpers.LanguageHelper.T;
+﻿@using WebApplication2.Helpers
+@{
+    Func<string, string, string> L = LanguageHelper.T;
     ViewBag.Title = L("Cashier (POS)", "الكاشير");
+    string cashier = User.Identity.Name ?? "";
+    string initials = cashier.Length >= 2 ? cashier.Substring(0, 2).ToUpperInvariant() : cashier.ToUpperInvariant();
 
     // Texts used by the script
     var T = new Dictionary<string, string>
     {
-        { "search", L("Search products", "ابحث عن منتج") },
         { "all", L("All", "الكل") },
         { "inStock", L("in stock", "في المخزون") },
+        { "onlyLeft", L("Only {0} left", "متبقي {0} فقط") },
         { "out", L("Out of stock", "نفد من المخزون") },
+        { "inCart", L("in cart", "في السلة") },
         { "noMatch", L("No products match.", "لا توجد منتجات مطابقة.") },
-        { "tap", L("Tap a product to add it", "اضغط على منتج لإضافته") },
-        { "charge", L("Charge", "تحصيل") },
+        { "items", L("{0} items", "{0} صنف") },
         { "none", L("None", "بدون") },
         { "custom", L("Custom", "مخصص") },
         { "walkIn", L("Walk-in customer", "عميل نقدي") },
-        { "saved", L("Invoice saved", "تم حفظ الفاتورة") },
+        { "walkInShort", L("Walk-in", "نقدي") },
+        { "default", L("default", "افتراضي") },
+        { "clearCustomer", L("Clear to walk-in customer", "الرجوع إلى العميل النقدي") },
+        { "saved", L("Sale completed", "تمت عملية البيع") },
+        { "total", L("Total", "الإجمالي") },
         { "print", L("Print again", "طباعة مرة أخرى") },
         { "view", L("View", "عرض") },
+        { "close", L("Close", "إغلاق") },
         { "maxStock", L("Only {0} in stock.", "المتاح {0} فقط في المخزون.") },
         { "empty", L("Add at least one product.", "أضف منتجاً واحداً على الأقل.") },
         { "failed", L("Couldn't save the invoice. Try again.", "تعذر حفظ الفاتورة. حاول مرة أخرى.") },
         { "loadFailed", L("Couldn't load the products. Refresh the page.", "تعذر تحميل المنتجات. حدّث الصفحة.") },
         { "noCustomer", L("No customers found.", "لا يوجد عملاء.") },
-        { "itemDisc", L("Disc.", "خصم") },
-        { "badDisc", L("Discount must be between 0 and 100.", "يجب أن يكون الخصم بين 0 و 100.") }
+        { "itemDisc", L("Item discount %", "خصم الصنف %") },
+        { "badDisc", L("Discount must be between 0 and 100.", "يجب أن يكون الخصم بين 0 و 100.") },
+        { "dec", L("Decrease quantity", "تقليل الكمية") },
+        { "inc", L("Increase quantity", "زيادة الكمية") },
+        { "qty", L("Quantity", "الكمية") },
+        { "remove", L("Remove line", "حذف السطر") },
+        { "cur", L("EGP", "ج.م") },
+        { "fsOn", L("Full screen", "ملء الشاشة") },
+        { "fsOff", L("Exit full screen", "إنهاء ملء الشاشة") }
     };
 }
 
 @Html.AntiForgeryToken()
 
-<div class="pos">
-    <!-- Products -->
-    <div class="pos-left">
-        <div class="pos-top">
-            <div class="pos-search">
-                <i class="fas fa-search"></i>
-                <input id="posSearch" type="text" autocomplete="off" class="form-control" placeholder="@T["search"]" />
-            </div>
-            <span class="pos-cashier"><i class="fas fa-user-circle mr-1"></i>@User.Identity.Name</span>
-            <button type="button" id="posFs" class="btn btn-outline-primary pos-fs-btn" title="@L("Full screen (F8)", "ملء الشاشة (F8)")">
-                <i class="fas fa-expand"></i><span class="ml-1 d-none d-md-inline" id="posFsText">@L("Full screen", "ملء الشاشة")</span>
-            </button>
-        </div>
-        <div id="posCats" class="pos-cats"></div>
-        <div id="posGrid" class="pos-grid"></div>
-    </div>
-
-    <!-- Order -->
-    <div class="pos-right">
-        <div class="pos-head">
-            <span class="pos-title">@L("Current order", "الطلب الحالي")</span>
-            <button type="button" id="posClear" class="btn btn-sm btn-light">@L("Clear", "مسح")</button>
-        </div>
-
-        <div class="pos-customer" id="posCustomerBox">
-            <div class="pos-customer-row">
-                <i class="fas fa-user"></i>
-                <span id="posCustomerName">@T["walkIn"]</span>
-                <button type="button" id="posCustomerChange" class="btn btn-link btn-sm ml-auto p-0">@L("Change", "تغيير")</button>
-            </div>
-            <div id="posCustomerSearch" class="pos-customer-search" style="display:none">
-                <input id="posCustomerInput" type="text" autocomplete="off" class="form-control form-control-sm" placeholder="@L("Name or phone", "الاسم أو الهاتف")" />
-                <div id="posCustomerResults" class="pos-results"></div>
-            </div>
-        </div>
-
-        <div id="posLines" class="pos-lines"></div>
-
-        <div class="pos-foot">
-            <div id="posError" class="alert alert-danger py-2 px-3 mb-2" style="display:none"></div>
-
-            <div class="small text-muted mb-1">@L("Invoice discount", "خصم الفاتورة")</div>
-            <div id="posDisc" class="pos-disc"></div>
-
-            <div class="pos-row"><span>@L("Subtotal", "المجموع الفرعي")</span><span id="posSub">0.00</span></div>
-            <div class="pos-row mb-2"><span>@L("Discount", "الخصم")</span><span id="posDsc">0.00</span></div>
-            <div class="pos-total"><span>@L("Total", "الإجمالي")</span><span id="posTot">0.00</span></div>
-
-            <button type="button" id="posCharge" class="pos-charge">
-                <i class="fas fa-receipt mr-2"></i><span id="posChargeText"></span>
-            </button>
-
-            <div class="custom-control custom-checkbox mt-2">
-                <input type="checkbox" class="custom-control-input" id="posAutoPrint" checked />
-                <label class="custom-control-label small text-muted" for="posAutoPrint">@L("Print the invoice after charging", "اطبع الفاتورة بعد التحصيل")</label>
-            </div>
-            <div class="small text-muted mt-1"><kbd>F2</kbd> @L("search", "بحث") &nbsp; <kbd>F9</kbd> @L("charge", "تحصيل")</div>
+<div class="pos-page">
+    <div class="pos-bar">
+        <h1>@Ui.Icon("cash-register")@L("Cashier", "الكاشير")</h1>
+        <span class="cashier"><span class="avatar">@initials</span>@L("Cashier", "الكاشير"): @cashier</span>
+        <div class="pos-bar-end">
+            <span class="pos-fs-only">@Html.Partial("_ThemeToggle")</span>
+            <a class="btn btn-ghost btn-sm pos-fs-only" href="/Auth/Logout">@Ui.Icon("sign-out")<span>@WebApplication2.Resources.Labels.Logout</span></a>
+            <button type="button" class="btn btn-light" id="posFs" aria-pressed="false" title="@L("Full screen (F8)", "ملء الشاشة (F8)")">@Ui.Icon("corners-out")<span id="posFsText">@T["fsOn"]</span><kbd class="kbd">F8</kbd></button>
         </div>
     </div>
+
+    <div class="pos">
+        <!-- Products -->
+        <div class="pos-catalog">
+            <div class="input-icon pos-search">
+                @Ui.Icon("magnifying-glass")
+                <label for="posSearch" class="sr-only">@L("Search products", "ابحث عن منتج")</label>
+                <input id="posSearch" type="search" autocomplete="off" class="form-control" placeholder="@L("Search product name or scan…", "ابحث باسم المنتج أو امسح الباركود…")" />
+                <span class="input-kbd"><kbd>F2</kbd></span>
+            </div>
+            <div id="posCats" class="chips pos-cats" role="group" aria-label="@WebApplication2.Resources.Labels.Categories"></div>
+            <div id="posGrid" class="pos-grid"></div>
+        </div>
+
+        <!-- Order -->
+        <aside class="pos-order receipt-shadow" aria-label="@L("Current order", "الطلب الحالي")">
+            <div class="order-paper">
+                <div class="order-head">
+                    <div class="oh-title">
+                        <h2>@Ui.Icon("receipt") @L("Current order", "الطلب الحالي")</h2>
+                        <span class="badge badge-count" id="posCount"></span>
+                    </div>
+                    <div id="posCustomerPill" class="cust-pill" style="display:none">
+                        @Ui.Icon("user-circle")
+                        <div><strong id="posCustomerName"></strong></div>
+                        <button type="button" id="posCustomerClear" class="btn btn-ghost btn-sm" title="@T["clearCustomer"]">@Ui.Icon("x")<span>@T["walkInShort"]</span></button>
+                    </div>
+                    <div id="posCustomerPick" class="cust-pick">
+                        <div class="input-icon">
+                            @Ui.Icon("user-focus")
+                            <label for="posCustomerInput" class="sr-only">@WebApplication2.Resources.Labels.InvoiceCustomer</label>
+                            <input id="posCustomerInput" type="text" autocomplete="off" class="form-control" placeholder="@L("Search customer by name or phone", "ابحث عن عميل بالاسم أو الهاتف")" aria-controls="posCustomerResults" />
+                        </div>
+                        <ul class="ac-list" id="posCustomerResults" role="listbox" style="display:none"></ul>
+                    </div>
+                </div>
+                <ul id="posLines" class="order-lines"></ul>
+            </div>
+
+            <div class="order-foot">
+                <div class="disc-row">
+                    <span class="dr-label">@L("Invoice discount", "خصم الفاتورة")</span>
+                    <div id="posDisc" class="chips"></div>
+                </div>
+                <div class="order-totals">
+                    <div class="rline"><span class="rl-label">@L("Subtotal", "المجموع الفرعي")</span><span class="rl-dots"></span><span class="rl-value" id="posSub">0.00</span></div>
+                    <div class="rline"><span class="rl-label">@L("Discount", "الخصم")</span><span class="rl-dots"></span><span class="rl-value" id="posDsc">0.00</span></div>
+                    <hr class="perf my-1">
+                    <div class="rline rl-total"><span class="rl-label">@L("Total", "الإجمالي")</span><span class="rl-dots"></span><span class="rl-value" id="posTot"></span></div>
+                </div>
+                <div id="posError" class="inline-error pb-2" style="display:none">@Ui.Icon("warning")<span></span></div>
+            </div>
+
+            <div class="order-actions receipt-edge">
+                <button type="button" id="posClear" class="btn btn-light btn-clear">@Ui.Icon("broom")<span>@L("Clear", "مسح")</span></button>
+                <button type="button" id="posCharge" class="btn btn-charge">
+                    <span>@Ui.Icon("cash-register") @L("Charge", "تحصيل") <kbd class="kbd">F9</kbd></span>
+                    <span id="posChargeAmt"></span>
+                </button>
+                <label class="check"><input type="checkbox" id="posAutoPrint" checked /> @L("Print the invoice after charging", "اطبع الفاتورة بعد التحصيل")</label>
+            </div>
+        </aside>
+    </div>
+
+    <!-- Last sale toast -->
+    <div class="toast-stack" role="status" aria-live="polite" id="posToast"></div>
 </div>
 
-<!-- Last sale toast -->
-<div id="posToast" class="pos-toast" style="display:none"></div>
+<!-- Empty cart template (inline SVG takes its colours from the CSS) -->
+<template id="posEmptyTpl">
+    <li class="cart-empty">@Ui.Illustration("empty-cart")<strong>@L("Cart is empty", "السلة فارغة")</strong>@L("Tap a product or search with F2 to start a sale.", "اضغط على منتج أو ابحث بـ F2 لبدء البيع.")</li>
+</template>
+<template id="posToastIllo">@Ui.Illustration("success-toast")</template>
+
 <iframe id="posPrintFrame" style="position:absolute;width:0;height:0;border:0;visibility:hidden" tabindex="-1"></iframe>
 
 <style>
-    .pos { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(300px, 1fr); gap: 16px; height: calc(100vh - 130px); min-height: 520px; }
-    .pos-left, .pos-right { min-height: 0; display: flex; flex-direction: column; }
-    .pos-left { background: #fff; border-radius: 14px; padding: 14px; box-shadow: 0 2px 10px rgba(0,0,0,.06); }
-    .pos-right { background: #fff; border-radius: 14px; padding: 14px; box-shadow: 0 2px 10px rgba(0,0,0,.06); }
-
-    .pos-top { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
-    .pos-top .pos-search { flex: 1; margin-bottom: 0; }
-    .pos-cashier { display: none; color: #5A6773; font-size: .85rem; white-space: nowrap; }
-    .pos-fs-btn { height: 40px; border-radius: 10px; white-space: nowrap; }
-
-    /* Full screen: hide the side menu and top bar so only the cashier screen is left */
-    body.pos-fs .top-navbar, body.pos-fs .sidebar, body.pos-fs .sidebar-overlay { display: none !important; }
-    body.pos-fs .main-wrapper { margin: 0 !important; padding: 12px; min-height: 100vh; }
-    body.pos-fs .pos { height: calc(100vh - 24px); }
-    body.pos-fs .pos-cashier { display: inline; }
-
-    .pos-search { position: relative; margin-bottom: 10px; }
-    .pos-search i { position: absolute; top: 12px; inset-inline-start: 12px; color: #9AA5B1; }
-    .pos-search input { padding-inline-start: 36px; height: 40px; border-radius: 10px; }
-
-    .pos-cats { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 12px; }
-    .pos-chip { border: 1px solid #DDE3EA; background: #fff; border-radius: 20px; padding: 4px 14px; font-size: .85rem; cursor: pointer; }
-    .pos-chip:hover { border-color: #1B6CA8; }
-    .pos-chip.on { background: #1B6CA8; border-color: #1B6CA8; color: #fff; }
-
-    .pos-grid { flex: 1; overflow-y: auto; display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; align-content: start; padding: 2px; }
-    .pos-tile { position: relative; text-align: start; background: #fff; border: 1px solid #E3E8EE; border-radius: 12px; padding: 12px; min-height: 92px; display: flex; flex-direction: column; gap: 4px; cursor: pointer; transition: border-color .12s, box-shadow .12s, transform .06s; }
-    .pos-tile:hover { border-color: #1B6CA8; box-shadow: 0 4px 14px rgba(27,108,168,.15); }
-    .pos-tile:active { transform: scale(.98); }
-    .pos-tile.on { border: 2px solid #1B6CA8; background: #EFF6FC; padding: 11px; }
-    .pos-tile.out { opacity: .5; cursor: not-allowed; }
-    .pos-tile .nm { font-weight: 600; font-size: .9rem; line-height: 1.3; }
-    .pos-tile .pr { color: #5A6773; font-size: .9rem; margin-top: auto; }
-    .pos-tile .st { font-size: .75rem; color: #8A95A1; }
-    .pos-tile .st.low { color: #B86A0C; font-weight: 600; }
-    .pos-tile .st.zero { color: #C42232; font-weight: 600; }
-    .pos-badge { position: absolute; top: 8px; inset-inline-end: 8px; background: #1B6CA8; color: #fff; border-radius: 20px; font-size: .75rem; font-weight: 700; padding: 1px 8px; }
-
-    .pos-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
-    .pos-title { font-weight: 700; font-size: 1.05rem; }
-    .pos-customer { background: #F3F6F9; border-radius: 10px; padding: 8px 10px; margin-bottom: 8px; font-size: .9rem; }
-    .pos-customer-row { display: flex; align-items: center; gap: 8px; }
-    .pos-customer-row i { color: #5A6773; }
-    .pos-customer-search { margin-top: 8px; position: relative; }
-    .pos-results { background: #fff; border: 1px solid #E3E8EE; border-radius: 8px; margin-top: 4px; max-height: 180px; overflow-y: auto; }
-    .pos-results div { padding: 7px 10px; cursor: pointer; font-size: .85rem; }
-    .pos-results div:hover { background: #EFF6FC; }
-
-    .pos-lines { flex: 1; overflow-y: auto; min-height: 0; }
-    .pos-empty { height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; color: #9AA5B1; font-size: .9rem; }
-    .pos-empty i { font-size: 1.8rem; margin-bottom: 6px; }
-    .pos-line { display: flex; align-items: center; gap: 8px; padding: 8px 0; border-bottom: 1px solid #EEF1F5; }
-    .pos-line .info { flex: 1; min-width: 0; }
-    .pos-line .nm { font-weight: 600; font-size: .88rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .pos-line .un { font-size: .78rem; color: #8A95A1; }
-    .pos-line .tt { min-width: 70px; text-align: end; font-weight: 600; font-size: .9rem; }
-    .pos-line .un label { margin: 0 0 0 0; margin-inline-start: 8px; }
-    .pos-idisc { width: 54px; margin-inline-start: 4px; padding: 0 4px; border: 1px solid #DDE3EA; border-radius: 6px; font-size: .78rem; text-align: center; }
-    .pos-idisc:focus { border-color: #1B6CA8; outline: none; }
-    .pos-idisc.is-bad, .pos-disc input.is-bad { border-color: #E63946; background: #FDE8EA; }
-    .pos-qty { width: 28px; height: 28px; border-radius: 8px; border: 1px solid #DDE3EA; background: #fff; line-height: 1; cursor: pointer; }
-    .pos-qty:hover { border-color: #1B6CA8; color: #1B6CA8; }
-    .pos-qn { min-width: 22px; text-align: center; font-weight: 600; }
-
-    .pos-foot { border-top: 1px solid #EEF1F5; padding-top: 10px; margin-top: 6px; }
-    .pos-disc { display: flex; gap: 4px; margin-bottom: 10px; }
-    .pos-disc button { flex: 1; font-size: .8rem; padding: 4px 0; border: 1px solid #DDE3EA; border-radius: 8px; background: #fff; cursor: pointer; }
-    .pos-disc button.on { background: #0D1B2A; border-color: #0D1B2A; color: #fff; }
-    .pos-disc input { flex: 1; width: 0; min-width: 0; text-align: center; border: 1px solid #1B6CA8; border-radius: 8px; font-size: .85rem; }
-    .pos-row { display: flex; justify-content: space-between; color: #5A6773; font-size: .88rem; }
-    .pos-total { display: flex; justify-content: space-between; font-size: 1.4rem; font-weight: 700; margin-bottom: 10px; }
-    .pos-charge { width: 100%; height: 52px; border: 0; border-radius: 12px; background: #1B6CA8; color: #fff; font-size: 1.05rem; font-weight: 700; cursor: pointer; }
-    .pos-charge:hover { background: #155A8E; }
-    .pos-charge:disabled { background: #9DB9CF; cursor: not-allowed; }
-
-    .pos-toast { position: fixed; bottom: 24px; inset-inline-end: 24px; background: #0D1B2A; color: #fff; border-radius: 12px; padding: 14px 18px; box-shadow: 0 8px 28px rgba(0,0,0,.25); z-index: 2000; font-size: .9rem; }
-    .pos-toast a { color: #8CC8F0; margin-inline-start: 12px; font-weight: 600; cursor: pointer; }
-
-    @@media (max-width: 900px) { .pos { grid-template-columns: 1fr; height: auto; } .pos-grid { max-height: 420px; } .pos-lines { max-height: 300px; } }
+    /* Only small additions; everything else comes from app.css */
+    .pos-fs-only { display: none; }
+    .pos-fullscreen .pos-fs-only { display: inline-flex; }
+    .pos-page .toast-stack:empty { display: none; }
 </style>
 
 @section Scripts {
@@ -184,12 +145,20 @@
         var catalog = { categories: [], products: [], lowStock: 10 };
         var cat = 0, cart = {}, discount = 0, customer = { id: 0, name: T.walkIn }, busy = false, lastInvoice = 0;
         var $ = window.jQuery;
+        var isRtl = $('html').attr('dir') === 'rtl';
 
-        function money(n) { return (Math.round(n * 100) / 100).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
+        function fmt(n) { return (Math.round(n * 100) / 100).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
+        function moneyHtml(n) {
+            var amt = '<span class="amt">' + fmt(n) + '</span>', cur = '<span class="cur">' + esc(T.cur) + '</span>';
+            return '<span class="money">' + (isRtl ? amt + cur : cur + amt) + '</span>';
+        }
         function esc(s) { return $('<div>').text(s == null ? '' : s).html(); }
+        function icon(n) { return '<i class="ph-duotone ph-' + n + '" aria-hidden="true"></i>'; }
         function byId(id) { for (var i = 0; i < catalog.products.length; i++) if (catalog.products[i].Id === id) return catalog.products[i]; return null; }
+        function catName(id) { for (var i = 0; i < catalog.categories.length; i++) if (catalog.categories[i].id === id) return catalog.categories[i].name; return ''; }
 
-        function showError(msg) { if (msg) $('#posError').text(msg).show(); else $('#posError').hide(); }
+        function showError(msg) { if (msg) $('#posError').show().find('span').text(msg); else $('#posError').hide().find('span').text(''); }
+        function errorText() { return $('#posError span').text(); }
 
         // ---------- data ----------
         function loadCatalog(done) {
@@ -207,10 +176,13 @@
 
         // ---------- products ----------
         function drawCats() {
-            var h = '<button type="button" class="pos-chip' + (cat === 0 ? ' on' : '') + '" data-c="0">' + esc(T.all) + '</button>';
-            catalog.categories.forEach(function (c) {
-                h += '<button type="button" class="pos-chip' + (cat === c.id ? ' on' : '') + '" data-c="' + c.id + '">' + esc(c.name) + '</button>';
-            });
+            function count(id) { return catalog.products.filter(function (p) { return id === 0 || p.CategoryId === id; }).length; }
+            function chip(id, name) {
+                return '<button type="button" class="chip' + (cat === id ? ' active' : '') + '" aria-pressed="' + (cat === id) + '" data-c="' + id + '">' +
+                       esc(name) + '<span class="chip-count">' + count(id) + '</span></button>';
+            }
+            var h = chip(0, T.all);
+            catalog.categories.forEach(function (c) { h += chip(c.id, c.name); });
             $('#posCats').html(h);
         }
 
@@ -224,15 +196,14 @@
         function drawGrid() {
             var list = matches(), h = '';
             list.forEach(function (p) {
-                var n = cart[p.Id] || 0;
-                var stCls = p.Stock <= 0 ? 'zero' : (p.Stock <= catalog.lowStock ? 'low' : '');
-                var stTxt = p.Stock <= 0 ? T.out : p.Stock + ' ' + T.inStock;
-                h += '<button type="button" class="pos-tile' + (n ? ' on' : '') + (p.Stock <= 0 ? ' out' : '') + '" data-id="' + p.Id + '">' +
-                     '<span class="nm">' + esc(p.Name) + '</span><span class="pr">' + money(p.Price) + '</span>' +
-                     '<span class="st ' + stCls + '">' + esc(stTxt) + '</span>' +
-                     (n ? '<span class="pos-badge">' + n + '</span>' : '') + '</button>';
+                var n = cart[p.Id] || 0, out = p.Stock <= 0, low = !out && p.Stock <= catalog.lowStock;
+                var stTxt = out ? T.out : (low ? T.onlyLeft.replace('{0}', p.Stock) : p.Stock + ' ' + T.inStock);
+                h += '<button type="button" class="pos-tile' + (n ? ' in-cart' : '') + (low ? ' is-low' : '') + (out ? ' is-out' : '') + '" data-id="' + p.Id + '"' + (out ? ' disabled aria-disabled="true"' : '') + '>' +
+                     (n ? '<span class="pt-qty" aria-label="' + esc(T.inCart) + '">' + n + '</span>' : '') +
+                     '<span class="pt-name">' + esc(p.Name) + '</span><span class="pt-cat">' + esc(catName(p.CategoryId)) + '</span>' +
+                     '<span class="pt-foot"><span class="pt-price">' + fmt(p.Price) + '</span><span class="pt-stock">' + esc(stTxt) + '</span></span></button>';
             });
-            $('#posGrid').html(h || '<p class="text-muted small">' + esc(T.noMatch) + '</p>');
+            $('#posGrid').html(h || '<p class="text-muted">' + esc(T.noMatch) + '</p>');
         }
 
         // ---------- cart ----------
@@ -242,6 +213,14 @@
             if (n >= p.Stock) { showError(T.maxStock.replace('{0}', p.Stock)); return; }
             showError(null);
             cart[id] = n + 1;
+            drawCart();
+        }
+
+        function setQty(id, n) {
+            var p = byId(id); if (!p) return;
+            if (isNaN(n) || n <= 0) { delete cart[id]; delete itemDisc[id]; showError(null); drawCart(); return; }
+            if (n > p.Stock) { n = p.Stock; showError(T.maxStock.replace('{0}', p.Stock)); } else showError(null);
+            cart[id] = n;
             drawCart();
         }
 
@@ -257,7 +236,8 @@
             return Object.keys(cart).some(function (k) { return pct(itemDisc[k]) === null; });
         }
 
-        function lineTotal(k) { return byId(+k).Price * cart[k] * (1 - (pct(itemDisc[k]) || 0) / 100); }
+        function grossTotal(k) { return byId(+k).Price * cart[k]; }
+        function lineTotal(k) { return grossTotal(k) * (1 - (pct(itemDisc[k]) || 0) / 100); }
 
         // Same order as the server: item discounts first, then the invoice discount on the subtotal
         function totals() {
@@ -270,19 +250,24 @@
         // Updates the amounts and validation marks without rebuilding the inputs being typed in
         function refreshAmounts() {
             Object.keys(cart).forEach(function (k) {
-                $('#posLines .tt[data-t="' + k + '"]').text(money(lineTotal(k)));
-                $('#posLines .pos-idisc[data-i="' + k + '"]').toggleClass('is-bad', pct(itemDisc[k]) === null);
+                var bad = pct(itemDisc[k]) === null, line = lineTotal(k), gross = grossTotal(k);
+                $('#posLines .ol-total[data-t="' + k + '"]').html((!bad && line < gross ? '<s>' + fmt(gross) + '</s>' : '') + fmt(line));
+                $('#posLines .ol-idisc[data-i="' + k + '"]').toggleClass('is-invalid', bad);
+                $('#posLines .ol-err[data-e="' + k + '"]').toggle(bad);
             });
-            $('#posCustomDisc').toggleClass('is-bad', pct(customRaw) === null);
+            $('#posCustomDisc').toggleClass('is-invalid', pct(customRaw) === null);
 
             var t = totals();
-            $('#posSub').text(money(t.sub)); $('#posDsc').text((t.d ? '-' : '') + money(t.d)); $('#posTot').text(money(t.total));
-            $('#posChargeText').text(T.charge + ' ' + money(t.total));
+            $('#posSub').text(fmt(t.sub)); $('#posDsc').text((t.d ? '−' : '') + fmt(t.d)); $('#posTot').html(moneyHtml(t.total));
+            $('#posChargeAmt').html(moneyHtml(t.total));
+
+            var n = Object.keys(cart).reduce(function (s, k) { return s + cart[k]; }, 0);
+            $('#posCount').text(T.items.replace('{0}', n));
 
             var bad = hasBadDiscount();
             $('#posCharge').prop('disabled', bad || busy);
             if (bad) showError(T.badDisc);
-            else if ($('#posError').text() === T.badDisc) showError(null);
+            else if (errorText() === T.badDisc) showError(null);
         }
 
         function resetDiscounts() { discount = 0; customDisc = false; customRaw = ''; itemDisc = {}; }
@@ -291,19 +276,26 @@
             var h = '';
             Object.keys(cart).forEach(function (k) {
                 var p = byId(+k), n = cart[k];
-                h += '<div class="pos-line"><div class="info"><div class="nm">' + esc(p.Name) + '</div><div class="un">' + money(p.Price) +
-                     '<label>' + esc(T.itemDisc) + '<input type="number" class="pos-idisc" data-i="' + k + '" min="0" max="100" step="0.5" placeholder="0" value="' + esc(itemDisc[k] || '') + '" />%</label></div></div>' +
-                     '<button type="button" class="pos-qty" data-m="' + k + '">-</button><span class="pos-qn">' + n + '</span>' +
-                     '<button type="button" class="pos-qty" data-p="' + k + '">+</button>' +
-                     '<span class="tt" data-t="' + k + '"></span></div>';
+                h += '<li class="oline"><div><div class="ol-name">' + esc(p.Name) + '</div><div class="ol-unit">' + fmt(p.Price) + ' × ' + n + '</div></div>' +
+                     '<div class="ol-total" data-t="' + k + '"></div>' +
+                     '<div class="ol-ctrl"><div class="stepper">' +
+                        '<button type="button" class="btn" data-m="' + k + '" aria-label="' + esc(T.dec) + '">' + icon('minus') + '</button>' +
+                        '<input type="number" class="ol-qty" data-q="' + k + '" value="' + n + '" min="1" aria-label="' + esc(T.qty) + '" />' +
+                        '<button type="button" class="btn" data-p="' + k + '" aria-label="' + esc(T.inc) + '">' + icon('plus') + '</button></div>' +
+                     '<label class="ol-disc m-0">' + icon('seal-percent') + '<input type="number" class="form-control ol-idisc" data-i="' + k + '" min="0" max="100" step="0.5" placeholder="0" value="' + esc(itemDisc[k] || '') + '" aria-label="' + esc(T.itemDisc) + '" />%</label>' +
+                     '<button type="button" class="btn btn-ghost btn-icon btn-sm act-danger ol-remove" data-r="' + k + '" aria-label="' + esc(T.remove) + '" title="' + esc(T.remove) + '">' + icon('trash') + '</button></div>' +
+                     '<div class="ol-err inline-error" data-e="' + k + '" style="display:none">' + icon('warning') + esc(T.badDisc) + '</div></li>';
             });
-            $('#posLines').html(h || '<div class="pos-empty"><i class="fas fa-shopping-cart"></i>' + esc(T.tap) + '</div>');
+            $('#posLines').html(h || $('#posEmptyTpl').html());
 
             var presets = [0, 5, 10, 15], dh = '', isPreset = presets.indexOf(discount) >= 0 && !customDisc;
-            presets.forEach(function (v) { dh += '<button type="button" data-d="' + v + '" class="' + (isPreset && discount === v ? 'on' : '') + '">' + (v ? v + '%' : esc(T.none)) + '</button>'; });
+            presets.forEach(function (v) {
+                var on = isPreset && discount === v;
+                dh += '<button type="button" data-d="' + v + '" class="chip' + (on ? ' active' : '') + '" aria-pressed="' + on + '">' + (v ? v + '%' : esc(T.none)) + '</button>';
+            });
             dh += customDisc
-                ? '<input type="number" id="posCustomDisc" min="0" max="100" step="0.5" value="' + esc(customRaw) + '" />'
-                : '<button type="button" data-d="custom">' + esc(T.custom) + '</button>';
+                ? '<input type="number" id="posCustomDisc" class="form-control disc-custom" min="0" max="100" step="0.5" value="' + esc(customRaw) + '" aria-label="' + esc(T.custom) + ' %" />'
+                : '<button type="button" data-d="custom" class="chip" aria-pressed="false">' + esc(T.custom) + '</button>';
             if (!$('#posCustomDisc').is(':focus')) $('#posDisc').html(dh);
             refreshAmounts();
             drawGrid();
@@ -311,13 +303,26 @@
         var customDisc = false, customRaw = '', itemDisc = {};
 
         // ---------- customer ----------
+        function drawCustomer() {
+            var named = customer.id !== 0;
+            $('#posCustomerPill').toggle(named);
+            $('#posCustomerPick').toggle(!named);
+            $('#posCustomerName').text(customer.name);
+            if (!named) { $('#posCustomerInput').val(''); $('#posCustomerResults').hide().empty(); }
+        }
+
         var custTimer;
         function searchCustomers() {
             var term = $.trim($('#posCustomerInput').val());
-            if (!term) { $('#posCustomerResults').empty(); return; }
+            if (!term) { $('#posCustomerResults').hide().empty(); return; }
             $.getJSON('/Customers/Search', { term: term }).done(function (r) {
-                var h = r.map(function (c) { return '<div data-id="' + c.id + '" data-name="' + esc(c.text) + '">' + esc(c.text) + '</div>'; }).join('');
-                $('#posCustomerResults').html(h || '<div class="text-muted">' + esc(T.noCustomer) + '</div>');
+                var re = new RegExp('(' + term.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + ')', 'ig');
+                var h = r.map(function (c) {
+                    return '<li role="option" data-id="' + c.id + '" data-name="' + esc(c.text) + '">' + icon('user') + '<span>' + esc(c.text).replace(re, '<mark>$1</mark>') + '</span></li>';
+                }).join('');
+                if (!r.length) h = '<li class="text-muted" aria-disabled="true">' + esc(T.noCustomer) + '</li>';
+                h += '<li role="option" data-id="0" data-name="' + esc(T.walkIn) + '">' + icon('storefront') + '<span>' + esc(T.walkIn) + '</span><span class="ac-meta">' + esc(T.default) + '</span></li>';
+                $('#posCustomerResults').html(h).show();
             });
         }
 
@@ -327,7 +332,7 @@
             if (!Object.keys(cart).length) { showError(T.empty); return; }
             if (hasBadDiscount()) { showError(T.badDisc); return; }
             showError(null);
-            busy = true; $('#posCharge').prop('disabled', true);
+            busy = true; $('#posCharge').prop('disabled', true).addClass('is-loading');
 
             var data = {
                 __RequestVerificationToken: $('input[name=__RequestVerificationToken]').first().val(),
@@ -344,12 +349,12 @@
                 if (!r.success) { showError(r.message || T.failed); return; }
                 lastInvoice = r.id;
                 cart = {}; resetDiscounts(); customer = { id: 0, name: T.walkIn };
-                $('#posCustomerName').text(customer.name);
+                drawCustomer();
                 toast(r);
                 if ($('#posAutoPrint').is(':checked')) printInvoice(r.id);
                 loadCatalog();
             }).fail(function () { showError(T.failed); })
-              .always(function () { busy = false; $('#posCharge').prop('disabled', hasBadDiscount()); $('#posSearch').focus(); });
+              .always(function () { busy = false; $('#posCharge').removeClass('is-loading').prop('disabled', hasBadDiscount()); $('#posSearch').focus(); });
         }
 
         function printInvoice(id) {
@@ -367,25 +372,33 @@
         var printing = false, printTimer, restoreFs = false;
         var toastTimer;
         function toast(r) {
-            $('#posToast').html('<i class="fas fa-check-circle mr-2" style="color:#5BD99B"></i>' + esc(T.saved) + ' <strong>' + esc(r.number) + '</strong> &middot; ' + money(r.total) +
-                ' <a data-print="' + r.id + '">' + esc(T.print) + '</a><a href="/Invoices/Details/' + r.id + '" target="_blank">' + esc(T.view) + '</a>').show();
-            clearTimeout(toastTimer); toastTimer = setTimeout(function () { $('#posToast').fadeOut(); }, 9000);
+            $('#posToast').html(
+                '<div class="toast-receipt receipt-edge receipt-shadow">' +
+                    '<div class="tr-head">' + $('#posToastIllo').html() + '<div><div class="tr-title">' + esc(T.saved) + '</div><div class="num">' + esc(r.number) + '</div></div>' +
+                    '<button type="button" class="btn btn-ghost btn-icon btn-sm tr-close" aria-label="' + esc(T.close) + '">' + icon('x') + '</button></div>' +
+                    '<hr class="perf my-2"><div class="rline"><span class="rl-label">' + esc(T.total) + '</span><span class="rl-dots"></span><span class="rl-value">' + moneyHtml(r.total) + '</span></div>' +
+                    '<div class="tr-actions"><button type="button" class="btn btn-primary btn-sm" data-print="' + r.id + '">' + icon('printer') + '<span>' + esc(T.print) + '</span></button>' +
+                    '<a class="btn btn-light btn-sm" href="/Invoices/Details/' + r.id + '" target="_blank">' + icon('eye') + '<span>' + esc(T.view) + '</span></a></div>' +
+                '</div>');
+            clearTimeout(toastTimer); toastTimer = setTimeout(function () { $('#posToast').empty(); }, 9000);
         }
 
         // ---------- events ----------
-        $('#posCats').on('click', '.pos-chip', function () { cat = +$(this).data('c'); drawCats(); drawGrid(); });
+        $('#posCats').on('click', '.chip', function () { cat = +$(this).data('c'); drawCats(); drawGrid(); });
         $('#posSearch').on('input', drawGrid).on('keydown', function (e) {
             if (e.which === 13) { var m = matches(); if (m.length === 1) { add(m[0].Id); $(this).val('').select(); drawGrid(); } e.preventDefault(); }
         });
         $('#posGrid').on('click', '.pos-tile', function () { add(+$(this).data('id')); });
-        $('#posLines').on('click', '.pos-qty', function () {
+        $('#posLines').on('click', '[data-m],[data-p]', function () {
             var m = $(this).data('m'), p = $(this).data('p');
             if (p !== undefined) add(+p);
             if (m !== undefined) { cart[m]--; if (cart[m] <= 0) { delete cart[m]; delete itemDisc[m]; } showError(null); drawCart(); }
         });
-        $('#posLines').on('input', '.pos-idisc', function () { itemDisc[$(this).data('i')] = $(this).val(); refreshAmounts(); });
-        // a discount is never negative, so don't let the signs / exponent be typed
-        $('.pos-right').on('keydown', '.pos-idisc, #posCustomDisc', function (e) {
+        $('#posLines').on('click', '.ol-remove', function () { var k = $(this).data('r'); delete cart[k]; delete itemDisc[k]; showError(null); drawCart(); });
+        $('#posLines').on('change', '.ol-qty', function () { setQty(+$(this).data('q'), parseInt($(this).val(), 10)); });
+        $('#posLines').on('input', '.ol-idisc', function () { itemDisc[$(this).data('i')] = $(this).val(); refreshAmounts(); });
+        // a discount or quantity is never negative, so don't let the signs / exponent be typed
+        $('.pos-order').on('keydown', '.ol-idisc, .ol-qty, #posCustomDisc', function (e) {
             if (e.key === '-' || e.key === '+' || e.key === 'e' || e.key === 'E') e.preventDefault();
         });
         $('#posClear').on('click', function () { cart = {}; resetDiscounts(); showError(null); drawCart(); });
@@ -398,14 +411,17 @@
             refreshAmounts();
         });
         $('#posCharge').on('click', charge);
-        $('#posToast').on('click', '[data-print]', function () { printInvoice($(this).data('print')); });
+        $('#posToast').on('click', '[data-print]', function () { printInvoice($(this).data('print')); })
+                      .on('click', '.tr-close', function () { $('#posToast').empty(); });
 
-        $('#posCustomerChange').on('click', function () { $('#posCustomerSearch').toggle(); $('#posCustomerInput').val('').focus(); $('#posCustomerResults').empty(); });
         $('#posCustomerInput').on('input', function () { clearTimeout(custTimer); custTimer = setTimeout(searchCustomers, 250); });
         $('#posCustomerResults').on('click', '[data-id]', function () {
             customer = { id: +$(this).data('id'), name: $(this).data('name') };
-            $('#posCustomerName').text(customer.name); $('#posCustomerSearch').hide();
+            if (customer.id === 0) customer.name = T.walkIn;
+            drawCustomer();
         });
+        $('#posCustomerClear').on('click', function () { customer = { id: 0, name: T.walkIn }; drawCustomer(); });
+        $(document).on('click', function (e) { if (!$(e.target).closest('#posCustomerPick').length) $('#posCustomerResults').hide(); });
 
         $(document).on('keydown', function (e) {
             if (e.which === 113) { e.preventDefault(); $('#posSearch').focus().select(); }          // F2
@@ -413,21 +429,20 @@
         });
 
         // ---------- full screen ----------
-        var fsLabels = { enter: @Html.Raw(Json.Encode(L("Full screen", "ملء الشاشة"))), exit: @Html.Raw(Json.Encode(L("Exit full screen", "إنهاء ملء الشاشة"))) };
         function setFs(on, useApi) {
-            document.body.classList.toggle('pos-fs', on);
-            $('#posFs i').attr('class', 'fas ' + (on ? 'fa-compress' : 'fa-expand'));
-            $('#posFsText').text(on ? fsLabels.exit : fsLabels.enter);
+            document.body.classList.toggle('pos-fullscreen', on);
+            $('#posFs').attr('aria-pressed', on).find('i').attr('class', 'ph-duotone ' + (on ? 'ph-corners-in' : 'ph-corners-out'));
+            $('#posFsText').text(on ? T.fsOff : T.fsOn);
             try { localStorage.setItem('posFs', on ? '1' : '0'); } catch (e) { }
             var el = document.documentElement;
             if (useApi && on && !document.fullscreenElement && el.requestFullscreen) { var p = el.requestFullscreen(); if (p && p.catch) p.catch(function () { }); }
             if (useApi && !on && document.fullscreenElement && document.exitFullscreen) { document.exitFullscreen(); }
         }
-        $('#posFs').on('click', function () { setFs(!document.body.classList.contains('pos-fs'), true); });
+        $('#posFs').on('click', function () { setFs(!document.body.classList.contains('pos-fullscreen'), true); });
         // Esc (or the browser's own exit) also leaves the cashier full screen mode - except when printing caused it
         document.addEventListener('fullscreenchange', function () {
             if (document.fullscreenElement) return;
-            if (printing && document.body.classList.contains('pos-fs')) restoreFs = true;
+            if (printing && document.body.classList.contains('pos-fullscreen')) restoreFs = true;
             else setFs(false, false);
         });
         // Browsers only allow full screen from a user action, so go back on the cashier's next tap or key press
@@ -435,7 +450,7 @@
             if (!restoreFs || e.key === 'Escape') return;
             restoreFs = false;
             if (e.target.closest && e.target.closest('#posFs')) return;
-            if (document.body.classList.contains('pos-fs') && !document.fullscreenElement) setFs(true, true);
+            if (document.body.classList.contains('pos-fullscreen') && !document.fullscreenElement) setFs(true, true);
         }
         document.addEventListener('pointerdown', resumeFs, true);
         document.addEventListener('keydown', resumeFs, true);
@@ -446,6 +461,7 @@
         try { $('#posAutoPrint').prop('checked', localStorage.getItem('posAutoPrint') !== '0'); } catch (e) { }
         $('#posAutoPrint').on('change', function () { try { localStorage.setItem('posAutoPrint', this.checked ? '1' : '0'); } catch (e) { } });
 
+        drawCustomer();
         loadCatalog(function () { $('#posSearch').focus(); });
     })();
     </script>

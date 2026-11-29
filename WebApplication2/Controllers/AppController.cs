@@ -1,4 +1,4 @@
-using System.Web.Mvc;
+﻿using System.Web.Mvc;
 using WebApplication2.Filters;
 using WebApplication2.Helpers;
 using WebApplication2.Models.Data;
@@ -21,6 +21,8 @@ namespace WebApplication2.Controllers
         {
             ViewBag.CurrentPage = page.Page;
             ViewBag.TotalPages = page.TotalPages;
+            ViewBag.TotalRecords = page.TotalRecords;
+            ViewBag.PageSize = page.PageSize;
             ViewBag.RouteValues = routeValues;
         }
 

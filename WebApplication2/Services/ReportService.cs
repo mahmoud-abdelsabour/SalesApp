@@ -98,7 +98,7 @@ namespace WebApplication2.Services
 
             return new ReportPageViewModel
             {
-                Action = "ByDate", Type = "date", Icon = "calendar-day", ChartKind = "line",
+                Action = "ByDate", Type = "date", Icon = "calendar-dots", ChartKind = "line",
                 From = f, To = t,
                 Table = BuildDateTable(f, t, page),
                 // the chart covers every day in the period, not only the table page
@@ -113,7 +113,7 @@ namespace WebApplication2.Services
 
             return new ReportPageViewModel
             {
-                Action = "ByCustomer", Type = "customer", Icon = "users", ChartKind = "bar",
+                Action = "ByCustomer", Type = "customer", Icon = "user-focus", ChartKind = "bar",
                 From = f, To = t,
                 Table = BuildCustomerTable(f, t, page),
                 Chart = CustomerGroups(f, t).Take(10).ToList()
@@ -128,7 +128,7 @@ namespace WebApplication2.Services
 
             return new ReportPageViewModel
             {
-                Action = "ByProduct", Type = "product", Icon = "box", ChartKind = "bar",
+                Action = "ByProduct", Type = "product", Icon = "barcode", ChartKind = "bar",
                 Note = LanguageHelper.T("Revenue is before invoice-level discount.", "الإيراد قبل خصم الفاتورة."),
                 From = f, To = t,
                 Table = BuildProductTable(f, t, page),
@@ -144,7 +144,7 @@ namespace WebApplication2.Services
 
             return new ReportPageViewModel
             {
-                Action = "ByCategory", Type = "category", Icon = "tags", ChartKind = "bar",
+                Action = "ByCategory", Type = "category", Icon = "chart-donut", ChartKind = "bar",
                 Note = LanguageHelper.T("Revenue is before invoice-level discount.", "الإيراد قبل خصم الفاتورة."),
                 From = f, To = t,
                 Table = BuildCategoryTable(f, t, page),
@@ -647,7 +647,7 @@ namespace WebApplication2.Services
                     new ExcelColumn(LanguageHelper.T("Customer", "العميل")),
                     new ExcelColumn(LanguageHelper.T("Invoices", "الفواتير")),
                     new ExcelColumn(LanguageHelper.T("Total Sales", "إجمالي المبيعات"), ExcelExportHelper.MoneyFormat),
-                    new ExcelColumn(LanguageHelper.T("Share %", "النسبة %"), ExcelExportHelper.MoneyFormat)
+                    new ExcelColumn(LanguageHelper.T("Share %", "النسبة %"), ExcelExportHelper.MoneyFormat) { Share = true }
                 }
             };
 
@@ -673,7 +673,7 @@ namespace WebApplication2.Services
                     new ExcelColumn(LanguageHelper.T("Product", "المنتج")),
                     new ExcelColumn(LanguageHelper.T("Quantity Sold", "الكمية المباعة")),
                     new ExcelColumn(LanguageHelper.T("Revenue", "الإيراد"), ExcelExportHelper.MoneyFormat),
-                    new ExcelColumn(LanguageHelper.T("Share %", "النسبة %"), ExcelExportHelper.MoneyFormat)
+                    new ExcelColumn(LanguageHelper.T("Share %", "النسبة %"), ExcelExportHelper.MoneyFormat) { Share = true }
                 }
             };
 
@@ -699,7 +699,7 @@ namespace WebApplication2.Services
                     new ExcelColumn(LanguageHelper.T("Invoices", "الفواتير")),
                     new ExcelColumn(LanguageHelper.T("Quantity Sold", "الكمية المباعة")),
                     new ExcelColumn(LanguageHelper.T("Revenue", "الإيراد"), ExcelExportHelper.MoneyFormat),
-                    new ExcelColumn(LanguageHelper.T("Share %", "النسبة %"), ExcelExportHelper.MoneyFormat)
+                    new ExcelColumn(LanguageHelper.T("Share %", "النسبة %"), ExcelExportHelper.MoneyFormat) { Share = true }
                 }
             };
 

@@ -1,142 +1,118 @@
 ﻿@model IEnumerable<WebApplication2.Models.ViewModels.CustomerViewModel>
+@using WebApplication2.Helpers
 @{
     ViewBag.Title = WebApplication2.Resources.Labels.Customers;
+    Func<string, string, string> L = LanguageHelper.T;
+    int idx = ((int)ViewBag.CurrentPage - 1) * ((int?)ViewBag.PageSize ?? 10) + 1;
+    string search = ViewBag.Search as string;
 }
 
-<div class="card">
-    <div class="card-header d-flex justify-content-between align-items-center">
-        <span><i class="fas fa-users mr-2"></i>@WebApplication2.Resources.Labels.Customers</span>
-        <div>
-            <a href="@Url.Action("Export", new { search = (string)ViewBag.Search })" class="btn btn-sm btn-success mr-1">
-                <i class="fas fa-file-excel mr-1"></i>@(WebApplication2.Helpers.LanguageHelper.IsArabic() ? "تصدير Excel" : "Export Excel")
-            </a>
-            <a href="@Url.Action("ExportPdf", new { search = (string)ViewBag.Search })" target="_blank" class="btn btn-sm btn-danger mr-1">
-                <i class="fas fa-file-pdf mr-1"></i>@(WebApplication2.Helpers.LanguageHelper.IsArabic() ? "تصدير PDF" : "Export PDF")
-            </a>
-            <a href="/Customers/Create" class="btn btn-sm btn-light">
-                <i class="fas fa-plus mr-1"></i>@WebApplication2.Resources.Labels.AddCustomer
-            </a>
-        </div>
+<div class="page-head">
+    <div class="ph-title">
+        <h1>@Ui.Icon("users-three")@WebApplication2.Resources.Labels.Customers</h1>
+        <p class="ph-sub">@L(ViewBag.TotalRecords + " customers", ViewBag.TotalRecords + " عميل")</p>
     </div>
-    <div class="card-body">
-        <!-- Search -->
-        <div class="row mb-3">
-            <div class="col-md-4">
-                @using (Html.BeginForm("Index", "Customers", FormMethod.Get))
-                {
-                    <div class="input-group">
-                        <input type="text" name="search" value="@ViewBag.Search"
-                               class="form-control"
-                               placeholder="@WebApplication2.Resources.Labels.Search..." />
-                        <div class="input-group-append">
-                            <button type="submit" class="btn btn-primary">
-                                <i class="fas fa-search"></i>
-                            </button>
-                            <a href="/Customers/Index" class="btn btn-secondary">
-                                <i class="fas fa-times"></i>
-                            </a>
-                        </div>
-                    </div>
-                }
-            </div>
-        </div>
+    <div class="ph-actions">
+        <a class="btn btn-primary" href="/Customers/Create">@Ui.Icon("plus-circle")<span>@WebApplication2.Resources.Labels.AddCustomer</span></a>
+        <a class="btn btn-success" href="@Url.Action("Export", new { search })">@Ui.Icon("file-xls")<span>@L("Export Excel", "تصدير Excel")</span></a>
+        <a class="btn btn-pdf" href="@Url.Action("ExportPdf", new { search })" target="_blank">@Ui.Icon("file-pdf")<span>@L("Export PDF", "تصدير PDF")</span></a>
+    </div>
+</div>
 
-        <div class="table-responsive">
+@using (Html.BeginForm("Index", "Customers", FormMethod.Get, new { @class = "filter-bar" }))
+{
+    <div class="input-icon search-box" style="flex:1;max-width:420px">
+        @Ui.Icon("magnifying-glass")
+        <label class="sr-only" for="search">@WebApplication2.Resources.Labels.Search</label>
+        <input id="search" name="search" type="search" class="form-control" value="@search" placeholder="@WebApplication2.Resources.Labels.Search..." />
+    </div>
+    <div class="fb-actions">
+        <button type="submit" class="btn btn-primary">@Ui.Icon("magnifying-glass")<span>@WebApplication2.Resources.Labels.Search</span></button>
+        @if (!string.IsNullOrEmpty(search))
+        {
+            <a href="/Customers/Index" class="btn btn-light">@Ui.Icon("funnel-x")<span>@WebApplication2.Resources.Labels.ClearFilter</span></a>
+        }
+    </div>
+}
+
+<section class="card table-card">
+    @if (!Model.Any())
+    {
+        if (string.IsNullOrEmpty(search))
+        {
+            @Html.Partial("_EmptyState", WebApplication2.Resources.Labels.NoData)
+        }
+        else
+        {
+            <div class="empty">
+                @Ui.Illustration("no-results")
+                <h3>@L("No results for “" + search + "”", "لا توجد نتائج لـ «" + search + "»")</h3>
+                <p>@L("Try a different spelling, or clear the search to see everything.", "جرّب كتابة مختلفة، أو امسح البحث لعرض الكل.")</p>
+                <a href="/Customers/Index" class="btn btn-light">@Ui.Icon("funnel-x")<span>@WebApplication2.Resources.Labels.ClearFilter</span></a>
+            </div>
+        }
+    }
+    else
+    {
+        <div class="table-wrap">
             <table class="table table-hover">
                 <thead>
                     <tr>
-                        <th>#</th>
+                        <th class="col-idx">#</th>
                         <th>@WebApplication2.Resources.Labels.CustomerFullName</th>
                         <th>@WebApplication2.Resources.Labels.CustomerPhone</th>
                         <th>@WebApplication2.Resources.Labels.CustomerEmail</th>
                         <th>@WebApplication2.Resources.Labels.CustomerAddress</th>
                         <th>@WebApplication2.Resources.Labels.Invoices2</th>
-                        <th>@WebApplication2.Resources.Labels.Actions</th>
+                        <th class="col-actions">@WebApplication2.Resources.Labels.Actions</th>
                     </tr>
                 </thead>
                 <tbody>
-                    @if (!Model.Any())
+                    @foreach (var item in Model)
                     {
-                        <tr>
-                            <td colspan="7" class="text-center text-muted">
-                                @WebApplication2.Resources.Labels.NoData
+                        <tr id="row-@item.Id">
+                            <td class="col-idx">@(idx++)</td>
+                            <td class="cell-strong">@item.FullName</td>
+                            <td class="num">@item.Phone</td>
+                            <td>@if (string.IsNullOrEmpty(item.Email)) { <span class="text-muted">—</span> } else { @item.Email }</td>
+                            <td class="text-muted">@item.Address</td>
+                            <td><span class="badge badge-count">@item.InvoiceCount</span></td>
+                            <td class="col-actions">
+                                <a class="btn btn-ghost btn-icon btn-sm act" href="/Customers/Edit/@item.Id" title="@L("Edit", "تعديل")" aria-label="@L("Edit", "تعديل")">@Ui.Icon("pencil-simple-line")</a>
+                                <button type="button" class="btn btn-ghost btn-icon btn-sm act-danger" title="@L("Delete", "حذف")" aria-label="@L("Delete", "حذف")"
+                                        data-id="@item.Id" data-name="@item.FullName" onclick="confirmDelete(this)">@Ui.Icon("trash")</button>
                             </td>
                         </tr>
-                    }
-                    else
-                    {
-                        int i = 1;
-                        foreach (var item in Model)
-                        {
-                            <tr id="row-@item.Id">
-                                <td>@i</td>
-                                <td>@item.FullName</td>
-                                <td>@item.Phone</td>
-                                <td>@item.Email</td>
-                                <td>@item.Address</td>
-                                <td>
-                                    <span class="badge badge-info">@item.InvoiceCount</span>
-                                </td>
-                                <td>
-                                    <a href="/Customers/Edit/@item.Id" class="btn btn-sm btn-warning">
-                                        <i class="fas fa-edit"></i>
-                                    </a>
-                                    <button class="btn btn-sm btn-danger"
-                                            onclick="confirmDelete(@item.Id, '@item.FullName')">
-                                        <i class="fas fa-trash"></i>
-                                    </button>
-                                </td>
-                            </tr>
-                            i++;
-                        }
                     }
                 </tbody>
             </table>
         </div>
-        @Html.Partial("_Pagination")
-    </div>
-</div>
+    }
+    @Html.Partial("_Pagination")
+</section>
 
 @Html.AntiForgeryToken()
 
 @section Scripts {
     <script>
-        function confirmDelete(id, name) {
-            Swal.fire({
+        function confirmDelete(btn) {
+            var id = $(btn).data('id'), name = $(btn).data('name');
+            VtsDialog.confirm({
+                danger: true,
                 title: '@WebApplication2.Resources.Labels.ConfirmDelete',
                 text: name,
-                icon: 'warning',
-                showCancelButton: true,
-                confirmButtonColor: '#d33',
-                cancelButtonColor: '#1F3864',
-                confirmButtonText: '@WebApplication2.Resources.Labels.Yes',
+                confirmButtonText: '@L("Delete", "حذف")',
                 cancelButtonText: '@WebApplication2.Resources.Labels.Cancel'
             }).then(function (result) {
-                if (result.isConfirmed) {
-                    $.ajax({
-                        url: '/Customers/Delete/' + id,
-                        type: 'POST',
-                        data: {
-                            __RequestVerificationToken: $('input[name="__RequestVerificationToken"]').val()
-                        },
-                        success: function (response) {
-                            if (response.success) {
-                                $('#row-' + id).fadeOut(400, function () { $(this).remove(); });
-                                Swal.fire({
-                                    title: response.message,
-                                    icon: 'success',
-                                    timer: 1500,
-                                    showConfirmButton: false
-                                });
-                            } else {
-                                Swal.fire({
-                                    title: response.message,
-                                    icon: 'error'
-                                });
-                            }
-                        }
-                    });
-                }
+                if (!result.isConfirmed) return;
+                $.post('/Customers/Delete/' + id, { __RequestVerificationToken: $('input[name="__RequestVerificationToken"]').val() }, function (response) {
+                    if (response.success) {
+                        $('#row-' + id).fadeOut(300, function () { $(this).remove(); });
+                        Swal.fire({ title: response.message, icon: 'success', timer: 1500, showConfirmButton: false });
+                    } else {
+                        VtsDialog.error(response.message);
+                    }
+                });
             });
         }
     </script>

@@ -1,114 +1,90 @@
 ﻿@model IEnumerable<WebApplication2.Models.ViewModels.UserViewModel>
+@using WebApplication2.Helpers
 @{
     ViewBag.Title = WebApplication2.Resources.Labels.Users;
+    Func<string, string, string> L = LanguageHelper.T;
+    int total = Model.Count(), activeCount = Model.Count(u => u.IsActive);
+    int idx = 1;
 }
 
-<div class="card">
-    <div class="card-header d-flex justify-content-between align-items-center">
-        <span><i class="fas fa-user-cog mr-2"></i>@WebApplication2.Resources.Labels.Users</span>
-        <a href="/Users/Create" class="btn btn-sm btn-light">
-            <i class="fas fa-plus mr-1"></i>@WebApplication2.Resources.Labels.AddUser
-        </a>
+<div class="page-head">
+    <div class="ph-title">
+        <h1>@Ui.Icon("identification-badge")@WebApplication2.Resources.Labels.Users</h1>
+        <p class="ph-sub">@L(total + " users · " + activeCount + " active", total + " مستخدم · " + activeCount + " نشط")</p>
     </div>
-    <div class="card-body">
-        <div class="table-responsive">
+    <div class="ph-actions">
+        <a class="btn btn-primary" href="/Users/Create">@Ui.Icon("plus-circle")<span>@WebApplication2.Resources.Labels.AddUser</span></a>
+    </div>
+</div>
+
+<section class="card table-card">
+    @if (!Model.Any())
+    {
+        @Html.Partial("_EmptyState", WebApplication2.Resources.Labels.NoData)
+    }
+    else
+    {
+        <div class="table-wrap">
             <table class="table table-hover">
                 <thead>
                     <tr>
-                        <th>#</th>
+                        <th class="col-idx">#</th>
                         <th>@WebApplication2.Resources.Labels.UserUsername</th>
                         <th>@WebApplication2.Resources.Labels.UserFullName</th>
                         <th>@WebApplication2.Resources.Labels.UserEmail</th>
                         <th>@WebApplication2.Resources.Labels.UserIsActive</th>
-                        <th>@WebApplication2.Resources.Labels.Actions</th>
+                        <th class="col-actions">@WebApplication2.Resources.Labels.Actions</th>
                     </tr>
                 </thead>
                 <tbody>
-                    @if (!Model.Any())
+                    @foreach (var item in Model)
                     {
-                        <tr>
-                            <td colspan="6" class="text-center text-muted">
-                                @WebApplication2.Resources.Labels.NoData
+                        string initials = (item.FullName ?? item.Username ?? "?").Trim();
+                        var parts = initials.Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries);
+                        initials = parts.Length >= 2 ? parts[0].Substring(0, 1) + parts[1].Substring(0, 1) : initials.Substring(0, Math.Min(2, initials.Length));
+                        string toggleLabel = item.IsActive ? WebApplication2.Resources.Labels.DeactivateUser : WebApplication2.Resources.Labels.ActivateUser;
+                        <tr id="row-@item.Id">
+                            <td class="col-idx">@(idx++)</td>
+                            <td><span class="d-inline-flex align-items-center" style="gap:10px"><span class="avatar">@initials.ToUpperInvariant()</span><span class="num cell-strong">@item.Username</span></span></td>
+                            <td>@item.FullName</td>
+                            <td>@if (string.IsNullOrEmpty(item.Email)) { <span class="text-muted">—</span> } else { @item.Email }</td>
+                            <td>
+                                <span class="badge @(item.IsActive ? "badge-active" : "badge-inactive")"><span class="dot"></span>@(item.IsActive ? WebApplication2.Resources.Labels.Active : WebApplication2.Resources.Labels.Inactive)</span>
+                            </td>
+                            <td class="col-actions">
+                                <a class="btn btn-ghost btn-icon btn-sm act" href="/Users/Edit/@item.Id" title="@L("Edit", "تعديل")" aria-label="@L("Edit", "تعديل")">@Ui.Icon("pencil-simple-line")</a>
+                                <a class="btn btn-ghost btn-icon btn-sm act" href="/Users/ResetPassword/@item.Id" title="@WebApplication2.Resources.Labels.ResetPassword" aria-label="@WebApplication2.Resources.Labels.ResetPassword">@Ui.Icon("key")</a>
+                                <button type="button" class="btn btn-ghost btn-icon btn-sm @(item.IsActive ? "act-warn" : "act")" title="@toggleLabel" aria-label="@toggleLabel"
+                                        data-id="@item.Id" data-name="@item.Username" data-active="@item.IsActive.ToString().ToLower()" onclick="toggleActive(this)">@Ui.Icon(item.IsActive ? "toggle-left" : "toggle-right")</button>
                             </td>
                         </tr>
-                    }
-                    else
-                    {
-                        int i = 1;
-                        foreach (var item in Model)
-                        {
-                            <tr id="row-@item.Id">
-                                <td>@i</td>
-                                <td>@item.Username</td>
-                                <td>@item.FullName</td>
-                                <td>@item.Email</td>
-                                <td>
-                                    <span class="badge @(item.IsActive ? "badge-success" : "badge-secondary")">
-                                        @(item.IsActive ? WebApplication2.Resources.Labels.Active : WebApplication2.Resources.Labels.Inactive)
-                                    </span>
-                                </td>
-                                <td>
-                                    <a href="/Users/Edit/@item.Id" class="btn btn-sm btn-warning">
-                                        <i class="fas fa-edit"></i>
-                                    </a>
-                                    <a href="/Users/ResetPassword/@item.Id" class="btn btn-sm btn-info">
-                                        <i class="fas fa-key"></i>
-                                    </a>
-                                    <button class="btn btn-sm @(item.IsActive ? "btn-danger" : "btn-success")"
-                                            onclick="toggleActive(@item.Id, '@item.Username', @item.IsActive.ToString().ToLower())">
-                                        <i class="fas @(item.IsActive ? "fa-user-slash" : "fa-user-check")"></i>
-                                    </button>
-                                </td>
-                            </tr>
-                            i++;
-                        }
                     }
                 </tbody>
             </table>
         </div>
-    </div>
-</div>
+    }
+</section>
 
 @Html.AntiForgeryToken()
 
 @section Scripts {
     <script>
-        function toggleActive(id, username, isActive) {
+        function toggleActive(btn) {
+            var id = $(btn).data('id'), username = $(btn).data('name'), isActive = $(btn).data('active') === true;
             var action = isActive ? '@WebApplication2.Resources.Labels.DeactivateUser' : '@WebApplication2.Resources.Labels.ActivateUser';
-            Swal.fire({
+            VtsDialog.confirm({
+                danger: isActive,
+                icon: 'question',
                 title: action + ' ' + username + '?',
-                icon: 'warning',
-                showCancelButton: true,
-                confirmButtonColor: isActive ? '#d33' : '#2D9B6F',
-                cancelButtonColor: '#1F3864',
-                confirmButtonText: 'Yes',
+                confirmButtonText: action,
                 cancelButtonText: '@WebApplication2.Resources.Labels.Cancel'
             }).then(function (result) {
-                if (result.isConfirmed) {
-                    $.ajax({
-                        url: '/Users/ToggleActive/' + id,
-                        type: 'POST',
-                        data: {
-                            __RequestVerificationToken: $('input[name="__RequestVerificationToken"]').val()
-                        },
-                        success: function (response) {
-                            if (response.success) {
-                                if (response.signOut) {
-                                    window.location.href = '/Auth/Logout';
-                                } else {
-                                    Swal.fire({
-                                        title: response.message,
-                                        icon: 'success',
-                                        timer: 1500,
-                                        showConfirmButton: false
-                                    }).then(function () { location.reload(); });
-                                }
-                            } else {
-                                Swal.fire({ title: response.message, icon: 'error' });
-                            }
-                        }
-                    });
-                }
+                if (!result.isConfirmed) return;
+                $.post('/Users/ToggleActive/' + id, { __RequestVerificationToken: $('input[name="__RequestVerificationToken"]').val() }, function (response) {
+                    if (!response.success) { VtsDialog.error(response.message); return; }
+                    if (response.signOut) { window.location.href = '/Auth/Logout'; return; }
+                    Swal.fire({ title: response.message, icon: 'success', timer: 1500, showConfirmButton: false }).then(function () { location.reload(); });
+                });
             });
         }
     </script>

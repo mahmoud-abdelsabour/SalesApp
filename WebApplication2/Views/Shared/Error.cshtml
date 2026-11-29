@@ -1,13 +1,30 @@
-﻿<!DOCTYPE html>
-<html>
+﻿@using WebApplication2.Helpers
+@{
+    Layout = null;
+    bool ar = LanguageHelper.IsArabic();
+    Func<string, string, string> L = LanguageHelper.T;
+}
+<!DOCTYPE html>
+<html lang="@(ar ? "ar" : "en")" dir="@(ar ? "rtl" : "ltr")">
 <head>
-    <meta name="viewport" content="width=device-width" />
-    <title>Error</title>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@L("Error", "خطأ") · @WebApplication2.Resources.Labels.AppName</title>
+    @Html.Partial("_VtsHead")
 </head>
 <body>
-    <hgroup>
-        <h1>Error.</h1>
-        <h2>An error occurred while processing your request.</h2>
-    </hgroup>
+    <main class="content">
+        <div class="content-inner">
+            <div class="error-page">
+                <div>
+                    @Ui.Illustration("error")
+                    <p class="err-code mt-3">@L("ERROR", "خطأ")</p>
+                    <h1 class="mb-2">@L("Something tore at the till", "حدث خطأ عند الخزينة")</h1>
+                    <p class="text-muted mb-4" style="max-width:440px;margin-inline:auto">@L("We couldn't complete that request. Your data is safe — please go back and try again.", "تعذر إكمال هذا الطلب. بياناتك آمنة — يرجى الرجوع والمحاولة مرة أخرى.")</p>
+                    <a class="btn btn-primary btn-lg" href="/Home/Index">@Ui.Icon("storefront")<span>@L("Back to Dashboard", "العودة إلى لوحة التحكم")</span></a>
+                </div>
+            </div>
+        </div>
+    </main>
 </body>
 </html>
