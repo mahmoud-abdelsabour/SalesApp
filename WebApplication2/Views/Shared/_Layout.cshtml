@@ -25,6 +25,7 @@
         <header class="topbar">
             <button type="button" class="btn btn-icon" data-toggle="sidebar" aria-label="@L("Toggle menu", "إظهار القائمة")" aria-controls="sidebar">@Ui.Icon("list")</button>
             <a class="brand" href="/Home/Index">@Ui.Logo()@Ui.BrandName()</a>
+            @Html.Partial("_QuickSearch")
             <span class="topbar-spacer"></span>
             @Html.Partial("_ThemeToggle")
             <div class="lang-switch" role="group" aria-label="Language">

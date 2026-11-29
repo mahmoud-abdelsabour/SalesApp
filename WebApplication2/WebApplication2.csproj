@@ -246,6 +246,7 @@
     <Content Include="Scripts\vts\vts-charts.js" />
     <Content Include="Views\Shared\_VtsHead.cshtml" />
     <Content Include="Views\Shared\_ThemeToggle.cshtml" />
+    <Content Include="Views\Shared\_QuickSearch.cshtml" />
     <Content Include="Views\Shared\_EmptyState.cshtml" />
     <Content Include="Views\Shared\_StatusBadge.cshtml" />
     <Content Include="Content\vts\illustrations\empty-cart.svg" />
