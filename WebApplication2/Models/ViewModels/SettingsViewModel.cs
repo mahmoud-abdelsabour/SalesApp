@@ -8,5 +8,8 @@
     {
         /// <summary>Products with this much stock or less are "low stock" (dashboard alert, inventory report).</summary>
         public int? LowStockThreshold { get; set; }
+
+        /// <summary>Show the low-stock alerts card on the home dashboard.</summary>
+        public bool ShowLowStockAlerts { get; set; }
     }
 }

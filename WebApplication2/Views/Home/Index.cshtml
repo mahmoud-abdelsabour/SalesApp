@@ -21,6 +21,18 @@
     </div>
 </div>
 
+<section class="mb-4" aria-labelledby="qa">
+    <h2 class="h4 mb-3" id="qa">@WebApplication2.Resources.Labels.QuickAccess</h2>
+    <div class="drawers is-compact">
+        <a class="drawer is-primary" href="/Reports/Index">@Ui.Icon("chart-pie-slice")<span>@L("Reports Overview", "نظرة عامة على التقارير")</span></a>
+        <a class="drawer" href="/Invoices/Index">@Ui.Icon("receipt")<span>@WebApplication2.Resources.Labels.Invoices</span></a>
+        <a class="drawer" href="/Customers/Index">@Ui.Icon("users-three")<span>@WebApplication2.Resources.Labels.Customers</span></a>
+        <a class="drawer" href="/Products/Index">@Ui.Icon("package")<span>@WebApplication2.Resources.Labels.Products</span></a>
+        <a class="drawer" href="/Settings/Index">@Ui.Icon("gear-six")<span>@L("Settings", "الإعدادات")</span></a>
+        <a class="drawer" href="/Categories/Index">@Ui.Icon("tag")<span>@WebApplication2.Resources.Labels.Categories</span></a>
+    </div>
+</section>
+
 <div class="dash">
     <aside class="dash-side">
         <div class="receipt-shadow">
@@ -42,54 +54,57 @@
     </aside>
 
     <div class="dash-main">
-        <!-- Low stock alert -->
-        <section class="card stock-alert @(hasLow ? (Model.OutOfStock > 0 ? "is-crit" : "is-warn") : "is-ok")" aria-labelledby="saT">
-            <div class="sa-head">
-                <div class="sa-icon">@Ui.Icon(hasLow ? "warning" : "check-circle")</div>
-                <div>
-                    <h2 class="sa-title" id="saT">@L("Low Stock Alerts", "تنبيهات المخزون المنخفض")</h2>
-                    <p class="sa-sub">
-                        @if (hasLow)
-                        {
-                            <b>@L(Model.Count + " product(s) at " + Model.Threshold + " units or fewer", Model.Count + " منتج عند " + Model.Threshold + " وحدة أو أقل")</b>
-                            if (Model.OutOfStock > 0)
+        <!-- Low stock alert (can be switched off in Settings) -->
+        @if ((bool)ViewBag.ShowLowStock)
+        {
+            <section class="card stock-alert @(hasLow ? (Model.OutOfStock > 0 ? "is-crit" : "is-warn") : "is-ok")" aria-labelledby="saT">
+                <div class="sa-head">
+                    <div class="sa-icon">@Ui.Icon(hasLow ? "warning" : "check-circle")</div>
+                    <div>
+                        <h2 class="sa-title" id="saT">@L("Low Stock Alerts", "تنبيهات المخزون المنخفض")</h2>
+                        <p class="sa-sub">
+                            @if (hasLow)
                             {
-                                <span> · </span><b class="text-danger">@L(Model.OutOfStock + " out of stock", Model.OutOfStock + " نفد من المخزون")</b>
-                            }
-                        }
-                        else
-                        {
-                            @L("All products are above " + Model.Threshold + " units", "كل المنتجات أعلى من " + Model.Threshold + " وحدة")
-                        }
-                        <span> · </span><a class="sa-change" href="@Url.Action("Index", "Settings")" title="@L("Change the low-stock level in Settings", "تغيير حد المخزون المنخفض من الإعدادات")">@L("Change", "تغيير")</a>
-                    </p>
-                </div>
-            </div>
-
-            @if (hasLow)
-            {
-                <div class="shelf">
-                    @foreach (var item in Model.Items)
-                    {
-                        <div class="shelf-item">
-                            <a href="@Url.Action("Edit", "Products", new { id = item.Id })">@item.Name</a>
-                            <span class="si-cat">@item.Category</span>
-                            @if (item.Stock == 0)
-                            {
-                                <span class="tag tag-out">@Ui.Icon("prohibit")@L("Out of stock", "نفد من المخزون")</span>
+                                <b>@L(Model.Count + " product(s) at " + Model.Threshold + " units or fewer", Model.Count + " منتج عند " + Model.Threshold + " وحدة أو أقل")</b>
+                                if (Model.OutOfStock > 0)
+                                {
+                                    <span> · </span><b class="text-danger">@L(Model.OutOfStock + " out of stock", Model.OutOfStock + " نفد من المخزون")</b>
+                                }
                             }
                             else
                             {
-                                <span class="tag tag-low">@Ui.Icon("hourglass-low")@item.Stock @L("left", "متبقي")</span>
+                                @L("All products are above " + Model.Threshold + " units", "كل المنتجات أعلى من " + Model.Threshold + " وحدة")
                             }
-                        </div>
-                    }
+                            <span> · </span><a class="sa-change" href="@Url.Action("Index", "Settings")" title="@L("Change the low-stock level in Settings", "تغيير حد المخزون المنخفض من الإعدادات")">@L("Change", "تغيير")</a>
+                        </p>
+                    </div>
                 </div>
-                <div class="sa-foot">
-                    <a class="btn btn-link btn-sm" href="@Url.Action("Inventory", "Reports", new { lowOnly = true })"><span>@L("View all in the Inventory report", "عرض الكل في تقرير المخزون")</span>@Ui.Icon("arrow-right", "flip-rtl")</a>
-                </div>
-            }
-        </section>
+
+                @if (hasLow)
+                {
+                    <div class="shelf">
+                        @foreach (var item in Model.Items)
+                        {
+                            <div class="shelf-item">
+                                <a href="@Url.Action("Edit", "Products", new { id = item.Id })">@item.Name</a>
+                                <span class="si-cat">@item.Category</span>
+                                @if (item.Stock == 0)
+                                {
+                                    <span class="tag tag-out">@Ui.Icon("prohibit")@L("Out of stock", "نفد من المخزون")</span>
+                                }
+                                else
+                                {
+                                    <span class="tag tag-low">@Ui.Icon("hourglass-low")@item.Stock @L("left", "متبقي")</span>
+                                }
+                            </div>
+                        }
+                    </div>
+                    <div class="sa-foot">
+                        <a class="btn btn-link btn-sm" href="@Url.Action("Inventory", "Reports", new { lowOnly = true })"><span>@L("View all in the Inventory report", "عرض الكل في تقرير المخزون")</span>@Ui.Icon("arrow-right", "flip-rtl")</a>
+                    </div>
+                }
+            </section>
+        }
 
         <section class="card chart-card">
             <div class="card-header">
@@ -109,18 +124,6 @@
                 <div class="card-body"><div class="chart-box" style="height:300px"><canvas id="productsChart" role="img" aria-label="@WebApplication2.Resources.Labels.TopProducts"></canvas></div></div>
             </section>
         </div>
-
-        <section aria-labelledby="qa">
-            <h2 class="h4 mb-3" id="qa">@WebApplication2.Resources.Labels.QuickAccess</h2>
-            <div class="drawers">
-                <a class="drawer is-primary" href="/Invoices/Create">@Ui.Icon("note-pencil")<span>@WebApplication2.Resources.Labels.CreateInvoice</span></a>
-                <a class="drawer" href="/Invoices/Index">@Ui.Icon("receipt")<span>@WebApplication2.Resources.Labels.Invoices</span></a>
-                <a class="drawer" href="/Customers/Index">@Ui.Icon("users-three")<span>@WebApplication2.Resources.Labels.Customers</span></a>
-                <a class="drawer" href="/Products/Index">@Ui.Icon("package")<span>@WebApplication2.Resources.Labels.Products</span></a>
-                <a class="drawer" href="/Home/Index">@Ui.Icon("storefront")<span>@WebApplication2.Resources.Labels.Dashboard</span></a>
-                <a class="drawer" href="/Categories/Index">@Ui.Icon("tag")<span>@WebApplication2.Resources.Labels.Categories</span></a>
-            </div>
-        </section>
     </div>
 </div>
 

@@ -13,6 +13,7 @@ namespace WebApplication2.Services
     public class SettingsService
     {
         public const string LowStockKey = "LowStockThreshold";
+        public const string ShowLowStockKey = "ShowLowStockAlerts";
         public const int DefaultLowStockThreshold = 10;
         public const int MaxLowStockThreshold = 100000;
 
@@ -35,10 +36,23 @@ namespace WebApplication2.Services
             return DefaultLowStockThreshold;
         }
 
+        /// <summary>Whether the dashboard shows the low-stock alerts card (shown unless switched off).</summary>
+        public bool GetShowLowStockAlerts()
+        {
+            var row = db.AppSettings.AsNoTracking().FirstOrDefault(s => s.Key == ShowLowStockKey);
+
+            bool value;
+            return row == null || !bool.TryParse(row.Value, out value) || value;
+        }
+
         /// <summary>Current value of every option, for the Settings page.</summary>
         public SettingsViewModel GetAll()
         {
-            return new SettingsViewModel { LowStockThreshold = GetLowStockThreshold() };
+            return new SettingsViewModel
+            {
+                LowStockThreshold = GetLowStockThreshold(),
+                ShowLowStockAlerts = GetShowLowStockAlerts()
+            };
         }
 
         /// <summary>Validates and saves every option on the Settings page.</summary>
@@ -47,6 +61,8 @@ namespace WebApplication2.Services
             var result = SetLowStockThreshold(model.LowStockThreshold);
             if (!result.Success)
                 return result;
+
+            SetValue(ShowLowStockKey, model.ShowLowStockAlerts.ToString());
 
             return ServiceResult.Ok(LanguageHelper.T("Settings saved.", "تم حفظ الإعدادات."));
         }
@@ -59,16 +75,21 @@ namespace WebApplication2.Services
                     "أدخل رقماً صحيحاً من 0 إلى " + MaxLowStockThreshold + "."), "LowStockThreshold");
 
             var text = threshold.Value.ToString(CultureInfo.InvariantCulture);
-            var row = db.AppSettings.FirstOrDefault(s => s.Key == LowStockKey);
-            if (row == null)
-                db.AppSettings.Add(new AppSetting { Key = LowStockKey, Value = text });
-            else
-                row.Value = text;
-            db.SaveChanges();
+            SetValue(LowStockKey, text);
 
             return ServiceResult.Ok(LanguageHelper.T(
                 "Low-stock level saved: " + text + " units or fewer.",
                 "تم حفظ حد المخزون المنخفض: " + text + " وحدة أو أقل."));
+        }
+
+        private void SetValue(string key, string value)
+        {
+            var row = db.AppSettings.FirstOrDefault(s => s.Key == key);
+            if (row == null)
+                db.AppSettings.Add(new AppSetting { Key = key, Value = value });
+            else
+                row.Value = value;
+            db.SaveChanges();
         }
     }
 }

@@ -186,6 +186,30 @@
   .qs-panel { width: 100%; }
 }
 
+/* Quick access at the top of the dashboard: short tiles, icon beside the label, one row on desktop */
+.drawers.is-compact { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+.drawers.is-compact .drawer { flex-direction: row; align-items: center; justify-content: flex-start; gap: 10px; min-height: 60px; padding: 10px 14px; }
+.drawers.is-compact .drawer::after { display: none; }
+.drawers.is-compact .drawer .ph-duotone { font-size: 24px; flex: none; margin: 0; }
+.drawers.is-compact .drawer span { min-width: 0; line-height: 1.25; margin: 0; }
+@media (max-width: 1199.98px) { .drawers.is-compact { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 575.98px) { .drawers.is-compact { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+/* Settings: two options side by side, stacked on narrow screens */
+.settings-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 0 var(--space-6); align-items: start; }
+.settings-label { display: block; margin-bottom: .5rem; font-weight: 600; font-size: var(--fs-sm); }
+.custom-switch { min-height: var(--control-h); display: flex; align-items: center; }
+.custom-switch .custom-control-label::before { border-radius: var(--radius-pill); top: .25rem; }
+.custom-switch .custom-control-label::after { top: calc(.25rem + 2px); }
+.custom-switch .custom-control-input:checked ~ .custom-control-label::before { background: var(--color-primary); border-color: var(--color-primary); }
+.custom-switch .custom-control-input:checked ~ .custom-control-label::after { background: var(--color-primary-text); }
+[data-theme="dark"] .custom-switch .custom-control-label::after { background: var(--color-text-muted); }
+[data-theme="dark"] .custom-switch .custom-control-input:checked ~ .custom-control-label::after { background: var(--color-primary-text); }
+[dir="rtl"] .custom-switch { padding-left: 0; padding-right: 2.25rem; }
+[dir="rtl"] .custom-switch .custom-control-label::before { left: auto; right: -2.25rem; }
+[dir="rtl"] .custom-switch .custom-control-label::after { left: auto; right: calc(-2.25rem + 2px); }
+[dir="rtl"] .custom-switch .custom-control-input:checked ~ .custom-control-label::after { transform: translateX(-.75rem); }
+
 /* Small helpers used by the ported views */
 .text-pos { color: var(--color-positive) !important; }
 .text-neg { color: var(--color-negative) !important; }

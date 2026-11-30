@@ -22,7 +22,8 @@
         @Html.AntiForgeryToken()
         <div class="card-header"><h2 class="card-title">@Ui.Icon("warehouse")@L("Inventory", "المخزون")</h2></div>
         <div class="card-body">
-            <div class="form-group" style="max-width:320px">
+            <div class="settings-row">
+            <div class="form-group">
                 <label for="LowStockThreshold" class="req">@L("Low-stock level", "حد المخزون المنخفض")</label>
                 <div class="input-group">
                     @Html.TextBoxFor(m => m.LowStockThreshold, new { @class = "form-control num", type = "number", min = "0", max = "100000", required = "required" })
@@ -33,6 +34,18 @@
                     @L("A product with this many units or fewer is flagged as low stock on the dashboard and in the Inventory report.",
                        "يُعتبر المنتج منخفض المخزون عندما تكون كميته بهذا العدد أو أقل، ويظهر ذلك في لوحة التحكم وتقرير المخزون.")
                 </small>
+            </div>
+            <div class="form-group">
+                <span class="settings-label">@L("Dashboard alerts", "تنبيهات لوحة التحكم")</span>
+                <div class="custom-control custom-switch">
+                    @Html.CheckBoxFor(m => m.ShowLowStockAlerts, new { @class = "custom-control-input" })
+                    <label class="custom-control-label" for="ShowLowStockAlerts">@L("Show low-stock alerts", "إظهار تنبيهات المخزون المنخفض")</label>
+                </div>
+                <small class="form-text">
+                    @L("When off, the low-stock card is hidden from the home dashboard. The Inventory report still shows low stock.",
+                       "عند الإيقاف، تُخفى بطاقة المخزون المنخفض من لوحة التحكم، ويظل تقرير المخزون يعرضها.")
+                </small>
+            </div>
             </div>
             <div class="form-actions">
                 <button type="submit" class="btn btn-primary">@Ui.Icon("floppy-disk")<span>@L("Save", "حفظ")</span></button>

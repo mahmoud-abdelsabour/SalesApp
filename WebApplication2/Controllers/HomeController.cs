@@ -22,6 +22,8 @@ namespace WebApplication2.Controllers
             ViewBag.TotalInvoices = summary.Invoices;
             ViewBag.TotalRevenue = summary.Revenue;
 
+            ViewBag.ShowLowStock = new SettingsService(Db).GetShowLowStockAlerts();
+
             return View(dashboard.GetLowStock());
         }
 
