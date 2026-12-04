@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Linq;
 using System.Web.Mvc;
 using WebApplication2.Security;
 
@@ -11,6 +12,9 @@ namespace WebApplication2.Filters
     [AttributeUsage(AttributeTargets.Class | AttributeTargets.Method, AllowMultiple = false, Inherited = true)]
     public class PermissionAttribute : FilterAttribute, IAuthorizationFilter
     {
+        /// <summary>For actions every signed-in user may use (such as changing their own password).</summary>
+        public const string AnySignedInUser = "*";
+
         private readonly string[] anyOf;
 
         public PermissionAttribute(params string[] anyOf)
@@ -21,7 +25,7 @@ namespace WebApplication2.Filters
 
         public void OnAuthorization(AuthorizationContext filterContext)
         {
-            if (filterContext.Result == null && !UserAccess.Current.HasAny(anyOf))
+            if (filterContext.Result == null && !anyOf.Contains(AnySignedInUser) && !UserAccess.Current.HasAny(anyOf))
                 filterContext.Result = AccessDenied.Result(filterContext.HttpContext);
         }
     }

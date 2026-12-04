@@ -1,4 +1,6 @@
 ﻿@model IEnumerable<WebApplication2.Models.ViewModels.ProductViewModel>
+@using WebApplication2.Security
+@{ Func<string, bool> can = UserAccess.Current.Has; }
 @using WebApplication2.Helpers
 @{
     ViewBag.Title = WebApplication2.Resources.Labels.Products;
@@ -13,7 +15,7 @@
         <p class="ph-sub">@L(ViewBag.TotalRecords + " products", ViewBag.TotalRecords + " منتج")</p>
     </div>
     <div class="ph-actions">
-        <a class="btn btn-primary" href="/Products/Create">@Ui.Icon("plus-circle")<span>@WebApplication2.Resources.Labels.AddProduct</span></a>
+        @if (can(Permissions.ProductsManage)) { <a class="btn btn-primary" href="/Products/Create">@Ui.Icon("plus-circle")<span>@WebApplication2.Resources.Labels.AddProduct</span></a> }
         <a class="btn btn-success" href="@Url.Action("Export", new { categoryId = (int?)ViewBag.CategoryId })">@Ui.Icon("file-xls")<span>@L("Export Excel", "تصدير Excel")</span></a>
         <a class="btn btn-pdf" href="@Url.Action("ExportPdf", new { categoryId = (int?)ViewBag.CategoryId })" target="_blank">@Ui.Icon("file-pdf")<span>@L("Export PDF", "تصدير PDF")</span></a>
     </div>
@@ -62,7 +64,7 @@
                         <th>@WebApplication2.Resources.Labels.ProductCategory</th>
                         <th class="num">@WebApplication2.Resources.Labels.ProductPrice</th>
                         <th>@WebApplication2.Resources.Labels.ProductStock</th>
-                        <th class="col-actions">@WebApplication2.Resources.Labels.Actions</th>
+                        @if (can(Permissions.ProductsManage)) { <th class="col-actions">@WebApplication2.Resources.Labels.Actions</th> }
                     </tr>
                 </thead>
                 <tbody>
@@ -87,11 +89,14 @@
                                     }
                                 </span>
                             </td>
-                            <td class="col-actions">
-                                <a class="btn btn-ghost btn-icon btn-sm act" href="/Products/Edit/@item.Id" title="@L("Edit", "تعديل")" aria-label="@L("Edit", "تعديل")">@Ui.Icon("pencil-simple-line")</a>
-                                <button type="button" class="btn btn-ghost btn-icon btn-sm act-danger" title="@L("Delete", "حذف")" aria-label="@L("Delete", "حذف")"
-                                        data-id="@item.Id" data-name="@item.NameEn" onclick="confirmDelete(this)">@Ui.Icon("trash")</button>
-                            </td>
+                            @if (can(Permissions.ProductsManage))
+                            {
+                                <td class="col-actions">
+                                    <a class="btn btn-ghost btn-icon btn-sm act" href="/Products/Edit/@item.Id" title="@L("Edit", "تعديل")" aria-label="@L("Edit", "تعديل")">@Ui.Icon("pencil-simple-line")</a>
+                                    <button type="button" class="btn btn-ghost btn-icon btn-sm act-danger" title="@L("Delete", "حذف")" aria-label="@L("Delete", "حذف")"
+                                            data-id="@item.Id" data-name="@item.NameEn" onclick="confirmDelete(this)">@Ui.Icon("trash")</button>
+                                </td>
+                            }
                         </tr>
                     }
                 </tbody>

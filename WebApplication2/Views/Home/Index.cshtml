@@ -1,4 +1,6 @@
 ﻿@model WebApplication2.Services.LowStockSummary
+@using WebApplication2.Security
+@{ Func<string, bool> can = UserAccess.Current.Has; }
 @using WebApplication2.Helpers
 @{
     ViewBag.Title = WebApplication2.Resources.Labels.Dashboard;
@@ -16,22 +18,25 @@
         <p class="ph-sub">@now.ToString("dddd, d MMMM yyyy", culture)</p>
     </div>
     <div class="ph-actions">
-        <a class="btn btn-secondary" href="/Pos">@Ui.Icon("cash-register")<span>@L("Cashier (POS)", "الكاشير")</span></a>
-        <a class="btn btn-primary" href="/Invoices/Create">@Ui.Icon("note-pencil")<span>@WebApplication2.Resources.Labels.CreateInvoice</span></a>
+        @if (can(Permissions.Pos)) { <a class="btn btn-secondary" href="/Pos">@Ui.Icon("cash-register")<span>@L("Cashier (POS)", "الكاشير")</span></a> }
+        @if (can(Permissions.InvoicesCreate)) { <a class="btn btn-primary" href="/Invoices/Create">@Ui.Icon("note-pencil")<span>@WebApplication2.Resources.Labels.CreateInvoice</span></a> }
     </div>
 </div>
 
-<section class="mb-4" aria-labelledby="qa">
-    <h2 class="h4 mb-3" id="qa">@WebApplication2.Resources.Labels.QuickAccess</h2>
-    <div class="drawers is-compact">
-        <a class="drawer is-primary" href="/Reports/Index">@Ui.Icon("chart-pie-slice")<span>@L("Reports Overview", "نظرة عامة على التقارير")</span></a>
-        <a class="drawer" href="/Invoices/Index">@Ui.Icon("receipt")<span>@WebApplication2.Resources.Labels.Invoices</span></a>
-        <a class="drawer" href="/Customers/Index">@Ui.Icon("users-three")<span>@WebApplication2.Resources.Labels.Customers</span></a>
-        <a class="drawer" href="/Products/Index">@Ui.Icon("package")<span>@WebApplication2.Resources.Labels.Products</span></a>
-        <a class="drawer" href="/Settings/Index">@Ui.Icon("gear-six")<span>@L("Settings", "الإعدادات")</span></a>
-        <a class="drawer" href="/Categories/Index">@Ui.Icon("tag")<span>@WebApplication2.Resources.Labels.Categories</span></a>
-    </div>
-</section>
+@if (UserAccess.Current.HasAny(Permissions.ReportsOverview, Permissions.InvoicesView, Permissions.CustomersView, Permissions.ProductsView, Permissions.SettingsManage, Permissions.CategoriesView))
+{
+    <section class="mb-4" aria-labelledby="qa">
+        <h2 class="h4 mb-3" id="qa">@WebApplication2.Resources.Labels.QuickAccess</h2>
+        <div class="drawers is-compact">
+            @if (can(Permissions.ReportsOverview)) { <a class="drawer is-primary" href="/Reports/Index">@Ui.Icon("chart-pie-slice")<span>@L("Reports Overview", "نظرة عامة على التقارير")</span></a> }
+            @if (can(Permissions.InvoicesView)) { <a class="drawer" href="/Invoices/Index">@Ui.Icon("receipt")<span>@WebApplication2.Resources.Labels.Invoices</span></a> }
+            @if (can(Permissions.CustomersView)) { <a class="drawer" href="/Customers/Index">@Ui.Icon("users-three")<span>@WebApplication2.Resources.Labels.Customers</span></a> }
+            @if (can(Permissions.ProductsView)) { <a class="drawer" href="/Products/Index">@Ui.Icon("package")<span>@WebApplication2.Resources.Labels.Products</span></a> }
+            @if (can(Permissions.SettingsManage)) { <a class="drawer" href="/Settings/Index">@Ui.Icon("gear-six")<span>@L("Settings", "الإعدادات")</span></a> }
+            @if (can(Permissions.CategoriesView)) { <a class="drawer" href="/Categories/Index">@Ui.Icon("tag")<span>@WebApplication2.Resources.Labels.Categories</span></a> }
+        </div>
+    </section>
+}
 
 <div class="dash">
     <aside class="dash-side">
@@ -41,10 +46,10 @@
                 <div class="till-total">@Ui.Money((decimal)ViewBag.TotalRevenue)</div>
                 <hr class="perf">
                 <div class="till-lines">
-                    <div class="rline"><span class="rl-label"><a href="/Categories/Index">@Ui.Icon("tag")@WebApplication2.Resources.Labels.Categories</a></span><span class="rl-dots"></span><span class="rl-value">@ViewBag.TotalCategories</span></div>
-                    <div class="rline"><span class="rl-label"><a href="/Products/Index">@Ui.Icon("package")@WebApplication2.Resources.Labels.Products</a></span><span class="rl-dots"></span><span class="rl-value">@ViewBag.TotalProducts</span></div>
-                    <div class="rline"><span class="rl-label"><a href="/Customers/Index">@Ui.Icon("users-three")@WebApplication2.Resources.Labels.Customers</a></span><span class="rl-dots"></span><span class="rl-value">@ViewBag.TotalCustomers</span></div>
-                    <div class="rline"><span class="rl-label"><a href="/Invoices/Index">@Ui.Icon("receipt")@WebApplication2.Resources.Labels.Invoices</a></span><span class="rl-dots"></span><span class="rl-value">@ViewBag.TotalInvoices</span></div>
+                    <div class="rline"><span class="rl-label"><a href="@(can(Permissions.CategoriesView) ? "/Categories/Index" : null)">@Ui.Icon("tag")@WebApplication2.Resources.Labels.Categories</a></span><span class="rl-dots"></span><span class="rl-value">@ViewBag.TotalCategories</span></div>
+                    <div class="rline"><span class="rl-label"><a href="@(can(Permissions.ProductsView) ? "/Products/Index" : null)">@Ui.Icon("package")@WebApplication2.Resources.Labels.Products</a></span><span class="rl-dots"></span><span class="rl-value">@ViewBag.TotalProducts</span></div>
+                    <div class="rline"><span class="rl-label"><a href="@(can(Permissions.CustomersView) ? "/Customers/Index" : null)">@Ui.Icon("users-three")@WebApplication2.Resources.Labels.Customers</a></span><span class="rl-dots"></span><span class="rl-value">@ViewBag.TotalCustomers</span></div>
+                    <div class="rline"><span class="rl-label"><a href="@(can(Permissions.InvoicesView) ? "/Invoices/Index" : null)">@Ui.Icon("receipt")@WebApplication2.Resources.Labels.Invoices</a></span><span class="rl-dots"></span><span class="rl-value">@ViewBag.TotalInvoices</span></div>
                 </div>
                 <hr class="perf">
                 <div class="till-barcode" aria-hidden="true"></div>
@@ -75,7 +80,7 @@
                             {
                                 @L("All products are above " + Model.Threshold + " units", "كل المنتجات أعلى من " + Model.Threshold + " وحدة")
                             }
-                            <span> · </span><a class="sa-change" href="@Url.Action("Index", "Settings")" title="@L("Change the low-stock level in Settings", "تغيير حد المخزون المنخفض من الإعدادات")">@L("Change", "تغيير")</a>
+                            @if (can(Permissions.SettingsManage)) { <text><span> · </span><a class="sa-change" href="@Url.Action("Index", "Settings")" title="@L("Change the low-stock level in Settings", "تغيير حد المخزون المنخفض من الإعدادات")">@L("Change", "تغيير")</a></text> }
                         </p>
                     </div>
                 </div>
@@ -86,7 +91,7 @@
                         @foreach (var item in Model.Items)
                         {
                             <div class="shelf-item">
-                                <a href="@Url.Action("Edit", "Products", new { id = item.Id })">@item.Name</a>
+                                <a href="@(can(Permissions.ProductsManage) ? Url.Action("Edit", "Products", new { id = item.Id }) : null)">@item.Name</a>
                                 <span class="si-cat">@item.Category</span>
                                 @if (item.Stock == 0)
                                 {
@@ -99,9 +104,12 @@
                             </div>
                         }
                     </div>
-                    <div class="sa-foot">
-                        <a class="btn btn-link btn-sm" href="@Url.Action("Inventory", "Reports", new { lowOnly = true })"><span>@L("View all in the Inventory report", "عرض الكل في تقرير المخزون")</span>@Ui.Icon("arrow-right", "flip-rtl")</a>
-                    </div>
+                    if (can(Permissions.ReportsInventory))
+                    {
+                        <div class="sa-foot">
+                            <a class="btn btn-link btn-sm" href="@Url.Action("Inventory", "Reports", new { lowOnly = true })"><span>@L("View all in the Inventory report", "عرض الكل في تقرير المخزون")</span>@Ui.Icon("arrow-right", "flip-rtl")</a>
+                        </div>
+                    }
                 }
             </section>
         }

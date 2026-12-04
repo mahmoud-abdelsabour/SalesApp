@@ -1,4 +1,6 @@
 ﻿@model IEnumerable<WebApplication2.Models.ViewModels.CategoryViewModel>
+@using WebApplication2.Security
+@{ Func<string, bool> can = UserAccess.Current.Has; }
 @using WebApplication2.Helpers
 @{
     ViewBag.Title = WebApplication2.Resources.Labels.Categories;
@@ -12,7 +14,7 @@
         <p class="ph-sub">@L(ViewBag.TotalRecords + " categories", ViewBag.TotalRecords + " فئة")</p>
     </div>
     <div class="ph-actions">
-        <a class="btn btn-primary" href="/Categories/Create">@Ui.Icon("plus-circle")<span>@WebApplication2.Resources.Labels.AddCategory</span></a>
+        @if (can(Permissions.CategoriesManage)) { <a class="btn btn-primary" href="/Categories/Create">@Ui.Icon("plus-circle")<span>@WebApplication2.Resources.Labels.AddCategory</span></a> }
     </div>
 </div>
 
@@ -32,7 +34,7 @@
                         <th>@WebApplication2.Resources.Labels.CategoryNameAr</th>
                         <th>@WebApplication2.Resources.Labels.CategoryDescription</th>
                         <th>@WebApplication2.Resources.Labels.Products</th>
-                        <th class="col-actions">@WebApplication2.Resources.Labels.Actions</th>
+                        @if (can(Permissions.CategoriesManage)) { <th class="col-actions">@WebApplication2.Resources.Labels.Actions</th> }
                     </tr>
                 </thead>
                 <tbody>
@@ -44,11 +46,14 @@
                             <td class="ar" dir="rtl" lang="ar">@item.NameAr</td>
                             <td class="text-muted">@item.Description</td>
                             <td><span class="badge badge-count">@item.ProductCount</span></td>
-                            <td class="col-actions">
-                                <a class="btn btn-ghost btn-icon btn-sm act" href="/Categories/Edit/@item.Id" title="@L("Edit", "تعديل")" aria-label="@L("Edit", "تعديل")">@Ui.Icon("pencil-simple-line")</a>
-                                <button type="button" class="btn btn-ghost btn-icon btn-sm act-danger" title="@L("Delete", "حذف")" aria-label="@L("Delete", "حذف")"
-                                        data-id="@item.Id" data-name="@item.NameEn" onclick="confirmDelete(this)">@Ui.Icon("trash")</button>
-                            </td>
+                            @if (can(Permissions.CategoriesManage))
+                            {
+                                <td class="col-actions">
+                                    <a class="btn btn-ghost btn-icon btn-sm act" href="/Categories/Edit/@item.Id" title="@L("Edit", "تعديل")" aria-label="@L("Edit", "تعديل")">@Ui.Icon("pencil-simple-line")</a>
+                                    <button type="button" class="btn btn-ghost btn-icon btn-sm act-danger" title="@L("Delete", "حذف")" aria-label="@L("Delete", "حذف")"
+                                            data-id="@item.Id" data-name="@item.NameEn" onclick="confirmDelete(this)">@Ui.Icon("trash")</button>
+                                </td>
+                            }
                         </tr>
                     }
                 </tbody>

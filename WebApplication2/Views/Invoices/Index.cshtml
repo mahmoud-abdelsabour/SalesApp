@@ -1,4 +1,6 @@
 ﻿@model IEnumerable<WebApplication2.Models.ViewModels.InvoiceListViewModel>
+@using WebApplication2.Security
+@{ Func<string, bool> can = UserAccess.Current.Has; }
 @using WebApplication2.Helpers
 @{
     ViewBag.Title = WebApplication2.Resources.Labels.Invoices;
@@ -14,7 +16,7 @@
         <p class="ph-sub">@L(ViewBag.TotalRecords + " invoices", ViewBag.TotalRecords + " فاتورة")</p>
     </div>
     <div class="ph-actions">
-        <a class="btn btn-primary" href="/Invoices/Create">@Ui.Icon("note-pencil")<span>@WebApplication2.Resources.Labels.CreateInvoice</span></a>
+        @if (can(Permissions.InvoicesCreate)) { <a class="btn btn-primary" href="/Invoices/Create">@Ui.Icon("note-pencil")<span>@WebApplication2.Resources.Labels.CreateInvoice</span></a> }
         <a class="btn btn-success" href="@Url.Action("Export", filter)">@Ui.Icon("file-xls")<span>@L("Export Excel", "تصدير Excel")</span></a>
         <a class="btn btn-pdf" href="@Url.Action("ExportPdf", filter)" target="_blank">@Ui.Icon("file-pdf")<span>@L("Export PDF", "تصدير PDF")</span></a>
     </div>
@@ -85,8 +87,11 @@
                             <td class="col-actions">
                                 <a class="btn btn-ghost btn-icon btn-sm act" href="/Invoices/Details/@item.Id" title="@L("View", "عرض")" aria-label="@L("View", "عرض")">@Ui.Icon("eye")</a>
                                 <a class="btn btn-ghost btn-icon btn-sm act" href="/Invoices/Print/@item.Id" target="_blank" title="@WebApplication2.Resources.Labels.Print" aria-label="@WebApplication2.Resources.Labels.Print">@Ui.Icon("printer")</a>
-                                <button type="button" class="btn btn-ghost btn-icon btn-sm act-danger" title="@L("Cancel invoice", "إلغاء الفاتورة")" aria-label="@L("Cancel invoice", "إلغاء الفاتورة")"
-                                        data-id="@item.Id" data-number="@item.InvoiceNumber" onclick="confirmCancel(this)" @(cancelled ? "disabled" : "")>@Ui.Icon("receipt-x")</button>
+                                @if (can(Permissions.InvoicesCancel))
+                                {
+                                    <button type="button" class="btn btn-ghost btn-icon btn-sm act-danger" title="@L("Cancel invoice", "إلغاء الفاتورة")" aria-label="@L("Cancel invoice", "إلغاء الفاتورة")"
+                                            data-id="@item.Id" data-number="@item.InvoiceNumber" onclick="confirmCancel(this)" @(cancelled ? "disabled" : "")>@Ui.Icon("receipt-x")</button>
+                                }
                             </td>
                         </tr>
                     }

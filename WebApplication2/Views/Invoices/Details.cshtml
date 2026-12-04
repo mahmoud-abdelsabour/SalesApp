@@ -1,4 +1,6 @@
 ﻿@model WebApplication2.Models.ViewModels.InvoiceDetailsViewModel
+@using WebApplication2.Security
+@{ Func<string, bool> can = UserAccess.Current.Has; }
 @using WebApplication2.Helpers
 @{
     ViewBag.Title = WebApplication2.Resources.Labels.InvoiceNumber + " " + Model.InvoiceNumber;
@@ -9,15 +11,15 @@
 
 <div class="page-head">
     <div class="ph-title">
-        <a class="crumb" href="/Invoices/Index">@Ui.Icon("arrow-left", "flip-rtl")@WebApplication2.Resources.Labels.Invoices</a>
+        @if (can(Permissions.InvoicesView)) { <a class="crumb" href="/Invoices/Index">@Ui.Icon("arrow-left", "flip-rtl")@WebApplication2.Resources.Labels.Invoices</a> }
         <h1>@Ui.Icon("receipt")<span class="inv-head-no">@Model.InvoiceNumber</span>@Html.Partial("_StatusBadge", Model.Status)</h1>
     </div>
     <div class="ph-actions">
         <a class="btn btn-light" href="@Url.Action("Print", new { id = Model.Id })" target="_blank">@Ui.Icon("printer")<span>@WebApplication2.Resources.Labels.Print</span></a>
-        <a class="btn btn-success" href="@Url.Action("ExportDetails", new { id = Model.Id })">@Ui.Icon("file-xls")<span>Excel</span></a>
-        <button type="button" class="btn btn-outline-danger" id="cancelInvoice" @(cancelled ? "disabled" : "")>@Ui.Icon("receipt-x")<span>@L("Cancel invoice", "إلغاء الفاتورة")</span></button>
-        <a class="btn btn-ghost" href="/Invoices/Index">@Ui.Icon("arrow-left", "flip-rtl")<span>@L("Back", "رجوع")</span></a>
-        <a class="btn btn-primary" href="/Invoices/Create">@Ui.Icon("note-pencil")<span>@WebApplication2.Resources.Labels.CreateInvoice</span></a>
+        @if (can(Permissions.InvoicesView)) { <a class="btn btn-success" href="@Url.Action("ExportDetails", new { id = Model.Id })">@Ui.Icon("file-xls")<span>Excel</span></a> }
+        @if (can(Permissions.InvoicesCancel)) { <button type="button" class="btn btn-outline-danger" id="cancelInvoice" @(cancelled ? "disabled" : "")>@Ui.Icon("receipt-x")<span>@L("Cancel invoice", "إلغاء الفاتورة")</span></button> }
+        @if (can(Permissions.InvoicesView)) { <a class="btn btn-ghost" href="/Invoices/Index">@Ui.Icon("arrow-left", "flip-rtl")<span>@L("Back", "رجوع")</span></a> }
+        @if (can(Permissions.InvoicesCreate)) { <a class="btn btn-primary" href="/Invoices/Create">@Ui.Icon("note-pencil")<span>@WebApplication2.Resources.Labels.CreateInvoice</span></a> }
     </div>
 </div>
 

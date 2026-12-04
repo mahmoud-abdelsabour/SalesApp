@@ -1,32 +1,33 @@
 ﻿@using WebApplication2.Helpers
+@using WebApplication2.Security
 @{
     bool ar = LanguageHelper.IsArabic();
     Func<string, string, string> L = LanguageHelper.T;
 
-    // Every page you can jump to: { url, icon, English title, Arabic title }. Add new pages here.
+    // Every page you can jump to: { url, icon, English title, Arabic title, permission }. Add new pages here.
     var pages = new[]
     {
-        new[] { "/Home/Index", "storefront", "Dashboard", "الرئيسية لوحة التحكم" },
-        new[] { "/Invoices/Create", "note-pencil", "Create Invoice", "إنشاء فاتورة" },
-        new[] { "/Pos", "cash-register", "Cashier (POS)", "الكاشير" },
-        new[] { "/Invoices/Index", "receipt", "Invoices", "الفواتير" },
-        new[] { "/Customers/Index", "users-three", "Customers", "العملاء" },
-        new[] { "/Customers/Create", "plus-circle", "Add Customer", "إضافة عميل" },
-        new[] { "/Products/Index", "package", "Products", "المنتجات" },
-        new[] { "/Products/Create", "plus-circle", "Add Product", "إضافة منتج" },
-        new[] { "/Categories/Index", "tag", "Categories", "الفئات" },
-        new[] { "/Categories/Create", "plus-circle", "Add Category", "إضافة فئة" },
-        new[] { "/Reports/Index", "chart-pie-slice", "Reports Overview", "نظرة عامة على التقارير" },
-        new[] { "/Reports/ByDate", "calendar-dots", "Sales by Date", "المبيعات حسب التاريخ" },
-        new[] { "/Reports/ByPeriod", "clock-counter-clockwise", "Sales by Period", "المبيعات حسب الفترة" },
-        new[] { "/Reports/ByCustomer", "user-focus", "Sales by Customer", "المبيعات حسب العميل" },
-        new[] { "/Reports/ByProduct", "barcode", "Sales by Product", "المبيعات حسب المنتج" },
-        new[] { "/Reports/ByCategory", "chart-donut", "Sales by Category", "المبيعات حسب الفئة" },
-        new[] { "/Reports/Profit", "hand-coins", "Profit & Margin", "الربح والهامش" },
-        new[] { "/Reports/Inventory", "warehouse", "Inventory & Low Stock", "المخزون والمخزون المنخفض" },
-        new[] { "/Users/Index", "identification-badge", "Users", "المستخدمون" },
-        new[] { "/Users/Create", "plus-circle", "Add User", "إضافة مستخدم" },
-        new[] { "/Settings/Index", "gear-six", "Settings", "الإعدادات" }
+        new[] { "/Home/Index", "storefront", "Dashboard", "الرئيسية لوحة التحكم", Permissions.Dashboard },
+        new[] { "/Invoices/Create", "note-pencil", "Create Invoice", "إنشاء فاتورة", Permissions.InvoicesCreate },
+        new[] { "/Pos", "cash-register", "Cashier (POS)", "الكاشير", Permissions.Pos },
+        new[] { "/Invoices/Index", "receipt", "Invoices", "الفواتير", Permissions.InvoicesView },
+        new[] { "/Customers/Index", "users-three", "Customers", "العملاء", Permissions.CustomersView },
+        new[] { "/Customers/Create", "plus-circle", "Add Customer", "إضافة عميل", Permissions.CustomersManage },
+        new[] { "/Products/Index", "package", "Products", "المنتجات", Permissions.ProductsView },
+        new[] { "/Products/Create", "plus-circle", "Add Product", "إضافة منتج", Permissions.ProductsManage },
+        new[] { "/Categories/Index", "tag", "Categories", "الفئات", Permissions.CategoriesView },
+        new[] { "/Categories/Create", "plus-circle", "Add Category", "إضافة فئة", Permissions.CategoriesManage },
+        new[] { "/Reports/Index", "chart-pie-slice", "Reports Overview", "نظرة عامة على التقارير", Permissions.ReportsOverview },
+        new[] { "/Reports/ByDate", "calendar-dots", "Sales by Date", "المبيعات حسب التاريخ", Permissions.ReportsByDate },
+        new[] { "/Reports/ByPeriod", "clock-counter-clockwise", "Sales by Period", "المبيعات حسب الفترة", Permissions.ReportsByPeriod },
+        new[] { "/Reports/ByCustomer", "user-focus", "Sales by Customer", "المبيعات حسب العميل", Permissions.ReportsByCustomer },
+        new[] { "/Reports/ByProduct", "barcode", "Sales by Product", "المبيعات حسب المنتج", Permissions.ReportsByProduct },
+        new[] { "/Reports/ByCategory", "chart-donut", "Sales by Category", "المبيعات حسب الفئة", Permissions.ReportsByCategory },
+        new[] { "/Reports/Profit", "hand-coins", "Profit & Margin", "الربح والهامش", Permissions.ReportsProfit },
+        new[] { "/Reports/Inventory", "warehouse", "Inventory & Low Stock", "المخزون والمخزون المنخفض", Permissions.ReportsInventory },
+        new[] { "/Users/Index", "identification-badge", "Users", "المستخدمون", Permissions.UsersManage },
+        new[] { "/Users/Create", "plus-circle", "Add User", "إضافة مستخدم", Permissions.UsersManage },
+        new[] { "/Settings/Index", "gear-six", "Settings", "الإعدادات", Permissions.SettingsManage }
     };
 }
 <div class="qs" id="quickSearch">
@@ -39,7 +40,7 @@
         <kbd class="qs-kbd">Ctrl K</kbd>
         <div class="qs-panel" hidden>
             <ul class="qs-list" id="qsList" role="listbox">
-                @foreach (var p in pages)
+                @foreach (var p in pages.Where(x => UserAccess.Current.Has(x[4])))
                 {
                     // "الرئيسية لوحة التحكم" holds a second Arabic name used only for matching
                     var arTitle = p[0] == "/Home/Index" ? "الرئيسية" : p[3];

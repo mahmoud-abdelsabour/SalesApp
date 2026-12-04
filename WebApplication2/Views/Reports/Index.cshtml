@@ -1,4 +1,6 @@
 ﻿@model WebApplication2.Models.ViewModels.ReportsViewModel
+@using WebApplication2.Security
+@{ Func<string, bool> can = UserAccess.Current.Has; }
 @using WebApplication2.Helpers
 @{
     bool ar = LanguageHelper.IsArabic();
@@ -67,7 +69,7 @@
     <div class="kpi @(Model.LowStockCount > 0 ? "is-warn" : "is-ok")">
         <div class="k-label">@Ui.Icon("hourglass-low")@L("Low stock items", "منتجات بمخزون منخفض")</div>
         <div class="k-value">@Model.LowStockCount</div>
-        <div class="k-meta"><a href="@Url.Action("Inventory", new { lowOnly = true })">@L("at " + Model.LowStockThreshold + " units or fewer", "عند " + Model.LowStockThreshold + " وحدة أو أقل")</a></div>
+        <div class="k-meta"><a href="@(can(Permissions.ReportsInventory) ? Url.Action("Inventory", new { lowOnly = true }) : null)">@L("at " + Model.LowStockThreshold + " units or fewer", "عند " + Model.LowStockThreshold + " وحدة أو أقل")</a></div>
     </div>
 </div>
 
@@ -83,15 +85,15 @@
     <div class="card-body"><div class="chart-box" style="height:260px"><canvas id="trendChart" role="img" aria-label="@L("Sales trend", "اتجاه المبيعات")"></canvas></div></div>
 </section>
 
-<h2 class="h4 mb-3">@L("Explore reports", "استعرض التقارير")</h2>
+@if (UserAccess.Current.HasAny(Permissions.ReportsByDate, Permissions.ReportsByPeriod, Permissions.ReportsByCustomer, Permissions.ReportsByProduct, Permissions.ReportsByCategory, Permissions.ReportsProfit, Permissions.ReportsInventory)) { <h2 class="h4 mb-3">@L("Explore reports", "استعرض التقارير")</h2> }
 <div class="report-cards">
-    <a class="report-card" href="@Url.Action("ByDate", new { from, to })">@Ui.Icon("calendar-dots", "rc-ico")<h3>@L("Sales by Date", "المبيعات حسب التاريخ")</h3><p>@L("Daily totals, invoice counts and averages.", "الإجماليات اليومية وعدد الفواتير والمتوسط.")</p><span class="rc-link">@L("Open report", "فتح التقرير")@Ui.Icon("arrow-right", "flip-rtl")</span></a>
-    <a class="report-card" href="@Url.Action("ByPeriod")">@Ui.Icon("clock-counter-clockwise", "rc-ico")<h3>@L("Sales by Period", "المبيعات حسب الفترة")</h3><p>@L("Weekly, monthly and yearly sales with growth.", "المبيعات الأسبوعية والشهرية والسنوية مع النمو.")</p><span class="rc-link">@L("Open report", "فتح التقرير")@Ui.Icon("arrow-right", "flip-rtl")</span></a>
-    <a class="report-card" href="@Url.Action("ByCustomer", new { from, to })">@Ui.Icon("user-focus", "rc-ico")<h3>@L("Sales by Customer", "المبيعات حسب العميل")</h3><p>@L("Who buys the most, with each customer's share.", "من يشتري أكثر، مع نسبة كل عميل.")</p><span class="rc-link">@L("Open report", "فتح التقرير")@Ui.Icon("arrow-right", "flip-rtl")</span></a>
-    <a class="report-card" href="@Url.Action("ByProduct", new { from, to })">@Ui.Icon("barcode", "rc-ico")<h3>@L("Sales by Product", "المبيعات حسب المنتج")</h3><p>@L("Quantity sold and revenue per product.", "الكمية المباعة والإيراد لكل منتج.")</p><span class="rc-link">@L("Open report", "فتح التقرير")@Ui.Icon("arrow-right", "flip-rtl")</span></a>
-    <a class="report-card" href="@Url.Action("ByCategory", new { from, to })">@Ui.Icon("chart-donut", "rc-ico")<h3>@L("Sales by Category", "المبيعات حسب الفئة")</h3><p>@L("Revenue and share for each product category.", "الإيراد ونسبة كل فئة من المنتجات.")</p><span class="rc-link">@L("Open report", "فتح التقرير")@Ui.Icon("arrow-right", "flip-rtl")</span></a>
-    <a class="report-card" href="@Url.Action("Profit")">@Ui.Icon("hand-coins", "rc-ico")<h3>@L("Profit & Margin", "الربح والهامش")</h3><p>@L("Revenue minus cost, by product and category.", "الإيراد ناقص التكلفة، حسب المنتج والفئة.")</p><span class="rc-link">@L("Open report", "فتح التقرير")@Ui.Icon("arrow-right", "flip-rtl")</span></a>
-    <a class="report-card" href="@Url.Action("Inventory")">@Ui.Icon("warehouse", "rc-ico")<h3>@L("Inventory & Low Stock", "المخزون والمخزون المنخفض")</h3><p>@L("Stock levels, stock value and products running out.", "مستويات المخزون وقيمته والمنتجات التي توشك على النفاد.")</p><span class="rc-link">@L("Open report", "فتح التقرير")@Ui.Icon("arrow-right", "flip-rtl")</span></a>
+    @if (can(Permissions.ReportsByDate)) { <a class="report-card" href="@Url.Action("ByDate", new { from, to })">@Ui.Icon("calendar-dots", "rc-ico")<h3>@L("Sales by Date", "المبيعات حسب التاريخ")</h3><p>@L("Daily totals, invoice counts and averages.", "الإجماليات اليومية وعدد الفواتير والمتوسط.")</p><span class="rc-link">@L("Open report", "فتح التقرير")@Ui.Icon("arrow-right", "flip-rtl")</span></a> }
+    @if (can(Permissions.ReportsByPeriod)) { <a class="report-card" href="@Url.Action("ByPeriod")">@Ui.Icon("clock-counter-clockwise", "rc-ico")<h3>@L("Sales by Period", "المبيعات حسب الفترة")</h3><p>@L("Weekly, monthly and yearly sales with growth.", "المبيعات الأسبوعية والشهرية والسنوية مع النمو.")</p><span class="rc-link">@L("Open report", "فتح التقرير")@Ui.Icon("arrow-right", "flip-rtl")</span></a> }
+    @if (can(Permissions.ReportsByCustomer)) { <a class="report-card" href="@Url.Action("ByCustomer", new { from, to })">@Ui.Icon("user-focus", "rc-ico")<h3>@L("Sales by Customer", "المبيعات حسب العميل")</h3><p>@L("Who buys the most, with each customer's share.", "من يشتري أكثر، مع نسبة كل عميل.")</p><span class="rc-link">@L("Open report", "فتح التقرير")@Ui.Icon("arrow-right", "flip-rtl")</span></a> }
+    @if (can(Permissions.ReportsByProduct)) { <a class="report-card" href="@Url.Action("ByProduct", new { from, to })">@Ui.Icon("barcode", "rc-ico")<h3>@L("Sales by Product", "المبيعات حسب المنتج")</h3><p>@L("Quantity sold and revenue per product.", "الكمية المباعة والإيراد لكل منتج.")</p><span class="rc-link">@L("Open report", "فتح التقرير")@Ui.Icon("arrow-right", "flip-rtl")</span></a> }
+    @if (can(Permissions.ReportsByCategory)) { <a class="report-card" href="@Url.Action("ByCategory", new { from, to })">@Ui.Icon("chart-donut", "rc-ico")<h3>@L("Sales by Category", "المبيعات حسب الفئة")</h3><p>@L("Revenue and share for each product category.", "الإيراد ونسبة كل فئة من المنتجات.")</p><span class="rc-link">@L("Open report", "فتح التقرير")@Ui.Icon("arrow-right", "flip-rtl")</span></a> }
+    @if (can(Permissions.ReportsProfit)) { <a class="report-card" href="@Url.Action("Profit")">@Ui.Icon("hand-coins", "rc-ico")<h3>@L("Profit & Margin", "الربح والهامش")</h3><p>@L("Revenue minus cost, by product and category.", "الإيراد ناقص التكلفة، حسب المنتج والفئة.")</p><span class="rc-link">@L("Open report", "فتح التقرير")@Ui.Icon("arrow-right", "flip-rtl")</span></a> }
+    @if (can(Permissions.ReportsInventory)) { <a class="report-card" href="@Url.Action("Inventory")">@Ui.Icon("warehouse", "rc-ico")<h3>@L("Inventory & Low Stock", "المخزون والمخزون المنخفض")</h3><p>@L("Stock levels, stock value and products running out.", "مستويات المخزون وقيمته والمنتجات التي توشك على النفاد.")</p><span class="rc-link">@L("Open report", "فتح التقرير")@Ui.Icon("arrow-right", "flip-rtl")</span></a> }
 </div>
 
 @section Scripts {

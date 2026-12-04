@@ -1,5 +1,8 @@
 ﻿@using WebApplication2.Helpers
+@using WebApplication2.Security
 @{
+    var access = UserAccess.Current;
+    Func<string, bool> can = access.Has;
     bool ar = LanguageHelper.IsArabic();
     Func<string, string, string> L = LanguageHelper.T;
     string controller = ViewContext.RouteData.Values["controller"].ToString();
@@ -24,7 +27,7 @@
     <div class="app">
         <header class="topbar">
             <button type="button" class="btn btn-icon" data-toggle="sidebar" aria-label="@L("Toggle menu", "إظهار القائمة")" aria-controls="sidebar">@Ui.Icon("list")</button>
-            <a class="brand" href="/Home/Index">@Ui.Logo()@Ui.BrandName()</a>
+            <a class="brand" href="/">@Ui.Logo()@Ui.BrandName()</a>
             @Html.Partial("_QuickSearch")
             <span class="topbar-spacer"></span>
             @Html.Partial("_ThemeToggle")
@@ -39,6 +42,7 @@
                 <div class="dropdown-menu dropdown-menu-right">
                     <span class="dropdown-header">@L("Signed in as", "مسجل الدخول باسم") <b>@userName</b></span>
                     <div class="dropdown-divider"></div>
+                    <a class="dropdown-item" href="/Users/MyPassword">@Ui.Icon("key")@L("Change password", "تغيير كلمة المرور")</a>
                     <a class="dropdown-item text-danger" href="/Auth/Logout">@Ui.Icon("sign-out")@WebApplication2.Resources.Labels.Logout</a>
                 </div>
             </div>
@@ -46,40 +50,52 @@
 
         <div class="shell">
             <nav class="sidebar" id="sidebar" aria-label="@L("Main navigation", "القائمة الرئيسية")">
-                <ul class="nav-shelf">
-                    <li><span class="nav-label">@L("Sell", "البيع")</span></li>
-                    <li class="nav-item"><a class="nav-link-v @active(controller == "Home")" href="/Home/Index" data-title="@WebApplication2.Resources.Labels.Dashboard">@Ui.Icon("storefront")<span class="nav-text">@WebApplication2.Resources.Labels.Dashboard</span></a></li>
-                    <li class="nav-item"><a class="nav-link-v @active(controller == "Invoices" && action == "Create")" href="/Invoices/Create" data-title="@WebApplication2.Resources.Labels.CreateInvoice">@Ui.Icon("note-pencil")<span class="nav-text">@WebApplication2.Resources.Labels.CreateInvoice</span></a></li>
-                    <li class="nav-item"><a class="nav-link-v @active(controller == "Pos")" href="/Pos" data-title="@L("Cashier (POS)", "الكاشير")">@Ui.Icon("cash-register")<span class="nav-text">@L("Cashier (POS)", "الكاشير")</span></a></li>
-                    <li class="nav-item"><a class="nav-link-v @active(controller == "Invoices" && action != "Create")" href="/Invoices/Index" data-title="@WebApplication2.Resources.Labels.Invoices">@Ui.Icon("receipt")<span class="nav-text">@WebApplication2.Resources.Labels.Invoices</span></a></li>
-                </ul>
-                <ul class="nav-shelf">
-                    <li><span class="nav-label">@L("Catalog", "الكتالوج")</span></li>
-                    <li class="nav-item"><a class="nav-link-v @active(controller == "Customers")" href="/Customers/Index" data-title="@WebApplication2.Resources.Labels.Customers">@Ui.Icon("users-three")<span class="nav-text">@WebApplication2.Resources.Labels.Customers</span></a></li>
-                    <li class="nav-item"><a class="nav-link-v @active(controller == "Products")" href="/Products/Index" data-title="@WebApplication2.Resources.Labels.Products">@Ui.Icon("package")<span class="nav-text">@WebApplication2.Resources.Labels.Products</span></a></li>
-                    <li class="nav-item"><a class="nav-link-v @active(controller == "Categories")" href="/Categories/Index" data-title="@WebApplication2.Resources.Labels.Categories">@Ui.Icon("tag")<span class="nav-text">@WebApplication2.Resources.Labels.Categories</span></a></li>
-                </ul>
-                <ul class="nav-shelf">
-                    <li><span class="nav-label">@L("Insights", "التقارير")</span></li>
-                    <li class="nav-item">
-                        <a class="nav-link-v @(isReports ? "active" : "")" href="#reportsMenu" data-toggle="collapse" role="button" aria-expanded="@(isReports ? "true" : "false")" aria-controls="reportsMenu" data-title="@L("Reports", "التقارير")">@Ui.Icon("chart-line-up")<span class="nav-text">@L("Reports", "التقارير")</span>@Ui.Icon("caret-down", "nav-caret")</a>
-                        <ul class="nav-sub collapse @(isReports ? "show" : "")" id="reportsMenu">
-                            <li class="nav-item"><a class="nav-link-v @active(isReports && action == "Index")" href="/Reports/Index" data-title="@L("Overview", "نظرة عامة")">@Ui.Icon("chart-pie-slice")<span class="nav-text">@L("Overview", "نظرة عامة")</span></a></li>
-                            <li class="nav-item"><a class="nav-link-v @active(isReports && action == "ByDate")" href="/Reports/ByDate" data-title="@L("Sales by Date", "حسب التاريخ")">@Ui.Icon("calendar-dots")<span class="nav-text">@L("Sales by Date", "حسب التاريخ")</span></a></li>
-                            <li class="nav-item"><a class="nav-link-v @active(isReports && action == "ByPeriod")" href="/Reports/ByPeriod" data-title="@L("Sales by Period", "حسب الفترة")">@Ui.Icon("clock-counter-clockwise")<span class="nav-text">@L("Sales by Period", "حسب الفترة")</span></a></li>
-                            <li class="nav-item"><a class="nav-link-v @active(isReports && action == "ByCustomer")" href="/Reports/ByCustomer" data-title="@L("Sales by Customer", "حسب العميل")">@Ui.Icon("user-focus")<span class="nav-text">@L("Sales by Customer", "حسب العميل")</span></a></li>
-                            <li class="nav-item"><a class="nav-link-v @active(isReports && action == "ByProduct")" href="/Reports/ByProduct" data-title="@L("Sales by Product", "حسب المنتج")">@Ui.Icon("barcode")<span class="nav-text">@L("Sales by Product", "حسب المنتج")</span></a></li>
-                            <li class="nav-item"><a class="nav-link-v @active(isReports && action == "ByCategory")" href="/Reports/ByCategory" data-title="@L("Sales by Category", "حسب الفئة")">@Ui.Icon("chart-donut")<span class="nav-text">@L("Sales by Category", "حسب الفئة")</span></a></li>
-                            <li class="nav-item"><a class="nav-link-v @active(isReports && action == "Profit")" href="/Reports/Profit" data-title="@L("Profit & Margin", "الربح والهامش")">@Ui.Icon("hand-coins")<span class="nav-text">@L("Profit & Margin", "الربح والهامش")</span></a></li>
-                            <li class="nav-item"><a class="nav-link-v @active(isReports && action == "Inventory")" href="/Reports/Inventory" data-title="@L("Inventory", "المخزون")">@Ui.Icon("warehouse")<span class="nav-text">@L("Inventory", "المخزون")</span></a></li>
-                        </ul>
-                    </li>
-                </ul>
-                <ul class="nav-shelf">
-                    <li><span class="nav-label">@L("Admin", "الإدارة")</span></li>
-                    <li class="nav-item"><a class="nav-link-v @active(controller == "Users")" href="/Users/Index" data-title="@WebApplication2.Resources.Labels.Users">@Ui.Icon("identification-badge")<span class="nav-text">@WebApplication2.Resources.Labels.Users</span></a></li>
-                    <li class="nav-item"><a class="nav-link-v @active(controller == "Settings")" href="/Settings/Index" data-title="@L("Settings", "الإعدادات")">@Ui.Icon("gear-six")<span class="nav-text">@L("Settings", "الإعدادات")</span></a></li>
-                </ul>
+                @if (access.HasAny(Permissions.Dashboard, Permissions.InvoicesCreate, Permissions.Pos, Permissions.InvoicesView))
+                {
+                    <ul class="nav-shelf">
+                        <li><span class="nav-label">@L("Sell", "البيع")</span></li>
+                        @if (can(Permissions.Dashboard)) { <li class="nav-item"><a class="nav-link-v @active(controller == "Home")" href="/Home/Index" data-title="@WebApplication2.Resources.Labels.Dashboard">@Ui.Icon("storefront")<span class="nav-text">@WebApplication2.Resources.Labels.Dashboard</span></a></li> }
+                        @if (can(Permissions.InvoicesCreate)) { <li class="nav-item"><a class="nav-link-v @active(controller == "Invoices" && action == "Create")" href="/Invoices/Create" data-title="@WebApplication2.Resources.Labels.CreateInvoice">@Ui.Icon("note-pencil")<span class="nav-text">@WebApplication2.Resources.Labels.CreateInvoice</span></a></li> }
+                        @if (can(Permissions.Pos)) { <li class="nav-item"><a class="nav-link-v @active(controller == "Pos")" href="/Pos" data-title="@L("Cashier (POS)", "الكاشير")">@Ui.Icon("cash-register")<span class="nav-text">@L("Cashier (POS)", "الكاشير")</span></a></li> }
+                        @if (can(Permissions.InvoicesView)) { <li class="nav-item"><a class="nav-link-v @active(controller == "Invoices" && action != "Create")" href="/Invoices/Index" data-title="@WebApplication2.Resources.Labels.Invoices">@Ui.Icon("receipt")<span class="nav-text">@WebApplication2.Resources.Labels.Invoices</span></a></li> }
+                    </ul>
+                }
+                @if (access.HasAny(Permissions.CustomersView, Permissions.ProductsView, Permissions.CategoriesView))
+                {
+                    <ul class="nav-shelf">
+                        <li><span class="nav-label">@L("Catalog", "الكتالوج")</span></li>
+                        @if (can(Permissions.CustomersView)) { <li class="nav-item"><a class="nav-link-v @active(controller == "Customers")" href="/Customers/Index" data-title="@WebApplication2.Resources.Labels.Customers">@Ui.Icon("users-three")<span class="nav-text">@WebApplication2.Resources.Labels.Customers</span></a></li> }
+                        @if (can(Permissions.ProductsView)) { <li class="nav-item"><a class="nav-link-v @active(controller == "Products")" href="/Products/Index" data-title="@WebApplication2.Resources.Labels.Products">@Ui.Icon("package")<span class="nav-text">@WebApplication2.Resources.Labels.Products</span></a></li> }
+                        @if (can(Permissions.CategoriesView)) { <li class="nav-item"><a class="nav-link-v @active(controller == "Categories")" href="/Categories/Index" data-title="@WebApplication2.Resources.Labels.Categories">@Ui.Icon("tag")<span class="nav-text">@WebApplication2.Resources.Labels.Categories</span></a></li> }
+                    </ul>
+                }
+                @if (access.HasAny(Permissions.ReportsOverview, Permissions.ReportsByDate, Permissions.ReportsByPeriod, Permissions.ReportsByCustomer, Permissions.ReportsByProduct, Permissions.ReportsByCategory, Permissions.ReportsProfit, Permissions.ReportsInventory))
+                {
+                    <ul class="nav-shelf">
+                        <li><span class="nav-label">@L("Insights", "التقارير")</span></li>
+                        <li class="nav-item">
+                            <a class="nav-link-v @(isReports ? "active" : "")" href="#reportsMenu" data-toggle="collapse" role="button" aria-expanded="@(isReports ? "true" : "false")" aria-controls="reportsMenu" data-title="@L("Reports", "التقارير")">@Ui.Icon("chart-line-up")<span class="nav-text">@L("Reports", "التقارير")</span>@Ui.Icon("caret-down", "nav-caret")</a>
+                            <ul class="nav-sub collapse @(isReports ? "show" : "")" id="reportsMenu">
+                                @if (can(Permissions.ReportsOverview)) { <li class="nav-item"><a class="nav-link-v @active(isReports && action == "Index")" href="/Reports/Index" data-title="@L("Overview", "نظرة عامة")">@Ui.Icon("chart-pie-slice")<span class="nav-text">@L("Overview", "نظرة عامة")</span></a></li> }
+                                @if (can(Permissions.ReportsByDate)) { <li class="nav-item"><a class="nav-link-v @active(isReports && action == "ByDate")" href="/Reports/ByDate" data-title="@L("Sales by Date", "حسب التاريخ")">@Ui.Icon("calendar-dots")<span class="nav-text">@L("Sales by Date", "حسب التاريخ")</span></a></li> }
+                                @if (can(Permissions.ReportsByPeriod)) { <li class="nav-item"><a class="nav-link-v @active(isReports && action == "ByPeriod")" href="/Reports/ByPeriod" data-title="@L("Sales by Period", "حسب الفترة")">@Ui.Icon("clock-counter-clockwise")<span class="nav-text">@L("Sales by Period", "حسب الفترة")</span></a></li> }
+                                @if (can(Permissions.ReportsByCustomer)) { <li class="nav-item"><a class="nav-link-v @active(isReports && action == "ByCustomer")" href="/Reports/ByCustomer" data-title="@L("Sales by Customer", "حسب العميل")">@Ui.Icon("user-focus")<span class="nav-text">@L("Sales by Customer", "حسب العميل")</span></a></li> }
+                                @if (can(Permissions.ReportsByProduct)) { <li class="nav-item"><a class="nav-link-v @active(isReports && action == "ByProduct")" href="/Reports/ByProduct" data-title="@L("Sales by Product", "حسب المنتج")">@Ui.Icon("barcode")<span class="nav-text">@L("Sales by Product", "حسب المنتج")</span></a></li> }
+                                @if (can(Permissions.ReportsByCategory)) { <li class="nav-item"><a class="nav-link-v @active(isReports && action == "ByCategory")" href="/Reports/ByCategory" data-title="@L("Sales by Category", "حسب الفئة")">@Ui.Icon("chart-donut")<span class="nav-text">@L("Sales by Category", "حسب الفئة")</span></a></li> }
+                                @if (can(Permissions.ReportsProfit)) { <li class="nav-item"><a class="nav-link-v @active(isReports && action == "Profit")" href="/Reports/Profit" data-title="@L("Profit & Margin", "الربح والهامش")">@Ui.Icon("hand-coins")<span class="nav-text">@L("Profit & Margin", "الربح والهامش")</span></a></li> }
+                                @if (can(Permissions.ReportsInventory)) { <li class="nav-item"><a class="nav-link-v @active(isReports && action == "Inventory")" href="/Reports/Inventory" data-title="@L("Inventory", "المخزون")">@Ui.Icon("warehouse")<span class="nav-text">@L("Inventory", "المخزون")</span></a></li> }
+                            </ul>
+                        </li>
+                    </ul>
+                }
+                @if (access.HasAny(Permissions.UsersManage, Permissions.SettingsManage))
+                {
+                    <ul class="nav-shelf">
+                        <li><span class="nav-label">@L("Admin", "الإدارة")</span></li>
+                        @if (can(Permissions.UsersManage)) { <li class="nav-item"><a class="nav-link-v @active(controller == "Users")" href="/Users/Index" data-title="@WebApplication2.Resources.Labels.Users">@Ui.Icon("identification-badge")<span class="nav-text">@WebApplication2.Resources.Labels.Users</span></a></li> }
+                        @if (can(Permissions.SettingsManage)) { <li class="nav-item"><a class="nav-link-v @active(controller == "Settings")" href="/Settings/Index" data-title="@L("Settings", "الإعدادات")">@Ui.Icon("gear-six")<span class="nav-text">@L("Settings", "الإعدادات")</span></a></li> }
+                    </ul>
+                }
                 <div class="sidebar-foot">Dukkan · دكان</div>
             </nav>
             <div class="sidebar-backdrop"></div>

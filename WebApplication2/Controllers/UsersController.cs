@@ -1,5 +1,6 @@
 ﻿using WebApplication2.Filters;
 using WebApplication2.Security;
+using System.Linq;
 using System.Web.Mvc;
 using WebApplication2.Helpers;
 using WebApplication2.Models.ViewModels;
@@ -91,7 +92,16 @@ namespace WebApplication2.Controllers
             return RedirectWithSuccess();
         }
 
-        // GET: Users/ResetPassword/5
+        // GET: Users/MyPassword  (the user menu's "Change password", open to every signed-in user)
+        [Permission(PermissionAttribute.AnySignedInUser)]
+        public ActionResult MyPassword()
+        {
+            var id = Db.Users.Where(u => u.Username == User.Identity.Name).Select(u => u.Id).First();
+            return RedirectToAction("ResetPassword", new { id });
+        }
+
+        // GET: Users/ResetPassword/5  (own password only; the service enforces it)
+        [Permission(PermissionAttribute.AnySignedInUser)]
         public ActionResult ResetPassword(int id)
         {
             var form = users.GetResetPasswordForm(id, User.Identity.Name);
@@ -100,13 +110,14 @@ namespace WebApplication2.Controllers
             if (!form.Success)
             {
                 TempData["Error"] = form.Error;
-                return RedirectToAction("Index");
+                return AfterPassword();
             }
 
             return View(form.Value);
         }
 
         // POST: Users/ResetPassword/5
+        [Permission(PermissionAttribute.AnySignedInUser)]
         [HttpPost]
         [ValidateAntiForgeryToken]
         public ActionResult ResetPassword(int id, ResetPasswordViewModel model)
@@ -120,10 +131,20 @@ namespace WebApplication2.Controllers
             if (!result.Success)
             {
                 TempData["Error"] = result.Error;
-                return RedirectToAction("Index");
+                return AfterPassword();
             }
 
-            return RedirectWithSuccess();
+            TempData["Success"] = Resources.Labels.SaveSuccess;
+            return AfterPassword();
+        }
+
+        // Back to the users list for those who manage users, otherwise to their own start page
+        private ActionResult AfterPassword()
+        {
+            if (UserAccess.Current.Has(Permissions.UsersManage))
+                return RedirectToAction("Index");
+
+            return Redirect(UserAccess.Current.LandingUrl ?? "~/");
         }
 
         // POST: Users/ToggleActive/5

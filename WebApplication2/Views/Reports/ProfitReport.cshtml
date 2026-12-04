@@ -1,4 +1,6 @@
 ﻿@model WebApplication2.Models.ViewModels.ProfitReportViewModel
+@using WebApplication2.Security
+@{ Func<string, bool> can = UserAccess.Current.Has; }
 @using WebApplication2.Helpers
 @{
     Func<string, string, string> L = LanguageHelper.T;
@@ -20,7 +22,7 @@
 
 <div class="page-head">
     <div class="ph-title">
-        <a class="crumb" href="@Url.Action("Index", new { from, to })">@Ui.Icon("arrow-left", "flip-rtl")@L("Reports overview", "نظرة عامة على التقارير")</a>
+        @if (can(Permissions.ReportsOverview)) { <a class="crumb" href="@Url.Action("Index", new { from, to })">@Ui.Icon("arrow-left", "flip-rtl")@L("Reports overview", "نظرة عامة على التقارير")</a> }
         <h1>@Ui.Icon("hand-coins")@Model.Table.Title</h1>
         @if (!string.IsNullOrEmpty(Model.Table.Subtitle))
         {

@@ -1,4 +1,6 @@
 ﻿@model WebApplication2.Models.ViewModels.InvoiceCreateViewModel
+@using WebApplication2.Security
+@{ Func<string, bool> can = UserAccess.Current.Has; }
 @using WebApplication2.Helpers
 @{
     ViewBag.Title = WebApplication2.Resources.Labels.CreateInvoice;
@@ -8,7 +10,7 @@
 
 <div class="page-head">
     <div class="ph-title">
-        <a class="crumb" href="/Invoices/Index">@Ui.Icon("arrow-left", "flip-rtl")@WebApplication2.Resources.Labels.Invoices</a>
+        @if (can(Permissions.InvoicesView)) { <a class="crumb" href="/Invoices/Index">@Ui.Icon("arrow-left", "flip-rtl")@WebApplication2.Resources.Labels.Invoices</a> }
         <h1>@Ui.Icon("note-pencil")@WebApplication2.Resources.Labels.CreateInvoice</h1>
     </div>
 </div>
@@ -103,7 +105,7 @@
             <div class="rline rl-total"><span class="rl-label">@WebApplication2.Resources.Labels.InvoiceTotal</span><span class="rl-dots"></span><span class="rl-value" id="totalDisplay">@Ui.Money(0)</span></div>
             <div class="mt-3">
                 <button type="submit" class="btn btn-primary btn-block btn-lg">@Ui.Icon("floppy-disk")<span>@WebApplication2.Resources.Labels.Save</span></button>
-                <a class="btn btn-light btn-block" href="/Invoices/Index">@Ui.Icon("x")<span>@WebApplication2.Resources.Labels.Cancel</span></a>
+                <a class="btn btn-light btn-block" href="@(can(Permissions.InvoicesView) ? "/Invoices/Index" : "/")">@Ui.Icon("x")<span>@WebApplication2.Resources.Labels.Cancel</span></a>
             </div>
         </div>
     </aside>
