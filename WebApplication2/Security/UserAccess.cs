@@ -30,6 +30,9 @@ namespace WebApplication2.Security
                     keys.Add(rule.Value);
         }
 
+        /// <summary>The signed-in user's name.</summary>
+        public string Username { get; private set; }
+
         /// <summary>The signed-in user's role (0 when nobody is signed in).</summary>
         public int RoleId { get; private set; }
 
@@ -68,7 +71,7 @@ namespace WebApplication2.Security
                 return new UserAccess(Enumerable.Empty<string>(), false, 0);
 
             // A system role (Administrator) always has every permission, including ones added later
-            return new UserAccess(user.Role.Permissions.Select(p => p.Permission), user.Role.IsSystem, user.RoleId);
+            return new UserAccess(user.Role.Permissions.Select(p => p.Permission), user.Role.IsSystem, user.RoleId) { Username = user.Username };
         }
 
         public bool Has(string permission)

@@ -1,10 +1,13 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
+using System.Data.Entity;
 using System.Linq;
+using System.Web.Mvc;
 using WebApplication2.Helpers;
 using WebApplication2.Models.Data;
 using WebApplication2.Models.Entities;
 using WebApplication2.Models.ViewModels;
+using WebApplication2.Security;
 using WebApplication2.Services.Common;
 
 namespace WebApplication2.Services
@@ -18,6 +21,10 @@ namespace WebApplication2.Services
         public bool SignOut { get; set; }
     }
 
+    /// <summary>
+    /// User accounts. Role safety rules: nobody changes their own role; there is always at least one
+    /// active administrator; and you can only manage users, or give roles, within your own permissions.
+    /// </summary>
     public class UserService
     {
         private const string OwnPasswordOnlyError = "You can only reset your own password.";
@@ -25,49 +32,70 @@ namespace WebApplication2.Services
         private readonly AppDbContext db;
         private readonly SessionService sessions;
 
-        public UserService(AppDbContext db, SessionService sessions)
+        private readonly UserAccess editor;
+
+        public UserService(AppDbContext db, SessionService sessions, UserAccess editor)
         {
             this.db = db;
             this.sessions = sessions;
+            this.editor = editor;
         }
 
-        public List<UserViewModel> GetAll()
+        public List<UserViewModel> GetAll(string currentUsername)
         {
-            return db.Users
-                .Select(u => new UserViewModel
-                {
-                    Id = u.Id,
-                    Username = u.Username,
-                    FullName = u.FullName,
-                    Email = u.Email,
-                    IsActive = u.IsActive,
-                    CreatedAt = u.CreatedAt
-                })
+            bool ar = LanguageHelper.IsArabic();
+
+            return db.Users.AsNoTracking()
+                .Include(u => u.Role.Permissions)
                 .OrderBy(u => u.Username)
+                .ToList()
+                .Select(u => ToModel(u, currentUsername, ar))
                 .ToList();
         }
 
         /// <summary>The user for editing (inactive users can be edited too), or null.</summary>
-        public UserViewModel Get(int id)
+        public UserViewModel Get(int id, string currentUsername)
         {
-            var user = db.Users.Find(id);
+            var user = Load(id);
             if (user == null)
                 return null;
 
-            return new UserViewModel
-            {
-                Id = user.Id,
-                Username = user.Username,
-                FullName = user.FullName,
-                Email = user.Email,
-                IsActive = user.IsActive
-            };
+            var model = ToModel(user, currentUsername, LanguageHelper.IsArabic());
+            FillRoleOptions(model);
+            return model;
+        }
+
+        /// <summary>The roles this editor may give, plus the one the user already has.</summary>
+        public void FillRoleOptions(UserViewModel model)
+        {
+            bool ar = LanguageHelper.IsArabic();
+            var stored = model.Id == 0 ? null : db.Users.AsNoTracking().Where(u => u.Id == model.Id).Select(u => new { u.RoleId, u.Username }).FirstOrDefault();
+            int? current = stored == null ? (int?)null : stored.RoleId;
+
+            model.IsSelf = stored != null && stored.Username == editor.Username;
+            model.RoleOptions = db.Roles.AsNoTracking()
+                .Include(r => r.Permissions)
+                .OrderBy(r => r.Id)
+                .ToList()
+                .Where(r => CanAssign(r) || r.Id == current)
+                .Select(r => new SelectListItem { Value = r.Id.ToString(), Text = ar ? r.NameAr : r.NameEn })
+                .ToList();
+
+            // a disabled drop-down isn't posted back: keep showing the stored role
+            if (!model.RoleId.HasValue)
+                model.RoleId = current;
         }
 
         public ServiceResult Create(UserViewModel model)
         {
             if (UsernameExists(model.Username, null))
                 return ServiceResult.Fail(Resources.Labels.UsernameDuplicate, "Username");
+
+            var role = model.RoleId.HasValue ? LoadRole(model.RoleId.Value) : null;
+            if (role == null)
+                return ServiceResult.Fail(ChooseRoleError, "RoleId");
+            if (!CanAssign(role))
+                return ServiceResult.Fail(RoleBeyondYoursError, "RoleId");
 
             db.Users.Add(new User
             {
@@ -76,7 +104,7 @@ namespace WebApplication2.Services
                 Email = model.Email,
                 PasswordEncrypted = PasswordHelper.Hash(model.Password),
                 IsActive = true,
-                RoleId = Role.CashierId,   // least access until the role picker (roles step 5) sets it
+                RoleId = role.Id,
                 CreatedAt = DateTime.Now
             });
             db.SaveChanges();
@@ -90,14 +118,35 @@ namespace WebApplication2.Services
         /// </summary>
         public ServiceResult<bool> Update(int id, UserViewModel model, string currentUsername)
         {
-            if (UsernameExists(model.Username, id))
-                return ServiceResult<bool>.Fail(Resources.Labels.UsernameDuplicate, "Username");
-
-            var user = db.Users.Find(id);
+            var user = Load(id);
             if (user == null)
                 return ServiceResult<bool>.NotFound();
 
-            bool renamedSelf = user.Username == currentUsername && user.Username != model.Username;
+            bool self = user.Username == currentUsername;
+            if (!self && !CanAssign(user.Role))
+                return ServiceResult<bool>.Fail(UserBeyondYoursError);
+
+            if (UsernameExists(model.Username, id))
+                return ServiceResult<bool>.Fail(Resources.Labels.UsernameDuplicate, "Username");
+
+            if (model.RoleId.HasValue && model.RoleId.Value != user.RoleId)
+            {
+                if (self)
+                    return ServiceResult<bool>.Fail(LanguageHelper.T("You can't change your own role.", "لا يمكنك تغيير دورك."), "RoleId");
+
+                var role = LoadRole(model.RoleId.Value);
+                if (role == null)
+                    return ServiceResult<bool>.Fail(ChooseRoleError, "RoleId");
+                if (!CanAssign(role))
+                    return ServiceResult<bool>.Fail(RoleBeyondYoursError, "RoleId");
+                if (IsLastActiveAdministrator(user) && !role.IsSystem)
+                    return ServiceResult<bool>.Fail(LastAdministratorError, "RoleId");
+
+                user.Role = role;
+                user.RoleId = role.Id;
+            }
+
+            bool renamedSelf = self && user.Username != model.Username;
 
             user.Username = model.Username;
             user.FullName = model.FullName;
@@ -140,17 +189,20 @@ namespace WebApplication2.Services
         }
 
         /// <summary>
-        /// Activates or deactivates a user. The last active user can't be deactivated, and a
+        /// Activates or deactivates a user. The last active administrator can't be deactivated, and a
         /// deactivated user loses all sessions (the caller's own session too when they deactivate themselves).
         /// </summary>
         public ServiceResult<ToggleActiveOutcome> ToggleActive(int id, string currentUsername, string currentSessionToken)
         {
-            var user = db.Users.Find(id);
+            var user = Load(id);
             if (user == null)
                 return ServiceResult<ToggleActiveOutcome>.Fail("User not found.");
 
-            if (user.IsActive && db.Users.Count(u => u.IsActive) <= 1)
-                return ServiceResult<ToggleActiveOutcome>.Fail(Resources.Labels.CannotDeactivateLastAdmin);
+            if (user.Username != currentUsername && !CanAssign(user.Role))
+                return ServiceResult<ToggleActiveOutcome>.Fail(UserBeyondYoursError);
+
+            if (IsLastActiveAdministrator(user))
+                return ServiceResult<ToggleActiveOutcome>.Fail(LastAdministratorError);
 
             user.IsActive = !user.IsActive;
 
@@ -167,6 +219,73 @@ namespace WebApplication2.Services
             return ServiceResult<ToggleActiveOutcome>.Ok(
                 new ToggleActiveOutcome { IsActive = user.IsActive, SignOut = signOut },
                 user.IsActive ? Resources.Labels.SaveSuccess : Resources.Labels.UserDeactivated);
+        }
+
+        /// <summary>May the editor change this user's account? (Their role must be within the editor's own permissions.)</summary>
+        public bool CanManage(int id, string currentUsername)
+        {
+            var user = Load(id);
+            return user != null && (user.Username == currentUsername || CanAssign(user.Role));
+        }
+
+        // Only an administrator deals in administrators; others stay within the permissions they hold
+        private bool CanAssign(Role role)
+        {
+            return editor.IsAdministrator || (!role.IsSystem && role.Permissions.All(p => editor.Has(p.Permission)));
+        }
+
+        private bool IsLastActiveAdministrator(User user)
+        {
+            return user.IsActive && user.Role.IsSystem && db.Users.Count(u => u.IsActive && u.Role.IsSystem) <= 1;
+        }
+
+        private User Load(int id)
+        {
+            return db.Users.Include(u => u.Role.Permissions).FirstOrDefault(u => u.Id == id);
+        }
+
+        private Role LoadRole(int id)
+        {
+            return db.Roles.Include(r => r.Permissions).FirstOrDefault(r => r.Id == id);
+        }
+
+        private UserViewModel ToModel(User user, string currentUsername, bool ar)
+        {
+            bool self = user.Username == currentUsername;
+            return new UserViewModel
+            {
+                Id = user.Id,
+                Username = user.Username,
+                FullName = user.FullName,
+                Email = user.Email,
+                IsActive = user.IsActive,
+                CreatedAt = user.CreatedAt,
+                RoleId = user.RoleId,
+                RoleName = ar ? user.Role.NameAr : user.Role.NameEn,
+                IsAdministrator = user.Role.IsSystem,
+                IsSelf = self,
+                CanManage = self || CanAssign(user.Role)
+            };
+        }
+
+        private static string ChooseRoleError
+        {
+            get { return LanguageHelper.T("Choose a role.", "اختر دوراً."); }
+        }
+
+        private static string RoleBeyondYoursError
+        {
+            get { return LanguageHelper.T("You can't give a role with more permissions than yours.", "لا يمكنك منح دور بصلاحيات أكثر من صلاحياتك."); }
+        }
+
+        private static string UserBeyondYoursError
+        {
+            get { return LanguageHelper.T("You can't manage a user with more permissions than yours.", "لا يمكنك إدارة مستخدم لديه صلاحيات أكثر من صلاحياتك."); }
+        }
+
+        private static string LastAdministratorError
+        {
+            get { return LanguageHelper.T("There must be at least one active administrator.", "يجب أن يبقى مدير نظام نشط واحد على الأقل."); }
         }
 
         private bool UsernameExists(string username, int? excludeId)

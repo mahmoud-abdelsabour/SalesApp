@@ -1,5 +1,7 @@
 ﻿using System;
+using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
+using System.Web.Mvc;
 
 namespace WebApplication2.Models.ViewModels
 {
@@ -24,6 +26,16 @@ namespace WebApplication2.Models.ViewModels
         public bool IsActive { get; set; } = true;
 
         public DateTime CreatedAt { get; set; }
+
+        /// <summary>The user's role (validated by the service; not posted when editing yourself).</summary>
+        public int? RoleId { get; set; }
+
+        // ----- display only -----
+        public string RoleName { get; set; }
+        public bool IsAdministrator { get; set; }
+        public bool IsSelf { get; set; }
+        public bool CanManage { get; set; }
+        public IEnumerable<SelectListItem> RoleOptions { get; set; }
     }
 
     public class ResetPasswordViewModel

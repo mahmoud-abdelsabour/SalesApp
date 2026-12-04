@@ -32,6 +32,7 @@
                         <th>@WebApplication2.Resources.Labels.UserUsername</th>
                         <th>@WebApplication2.Resources.Labels.UserFullName</th>
                         <th>@WebApplication2.Resources.Labels.UserEmail</th>
+                        <th>@L("Role", "الدور")</th>
                         <th>@WebApplication2.Resources.Labels.UserIsActive</th>
                         <th class="col-actions">@WebApplication2.Resources.Labels.Actions</th>
                     </tr>
@@ -48,14 +49,22 @@
                             <td><span class="d-inline-flex align-items-center" style="gap:10px"><span class="avatar">@initials.ToUpperInvariant()</span><span class="num cell-strong">@item.Username</span></span></td>
                             <td>@item.FullName</td>
                             <td>@if (string.IsNullOrEmpty(item.Email)) { <span class="text-muted">—</span> } else { @item.Email }</td>
+                            <td><span class="badge @(item.IsAdministrator ? "badge-confirmed" : "badge-count")" style="font-family:var(--font-body)">@item.RoleName</span></td>
                             <td>
                                 <span class="badge @(item.IsActive ? "badge-active" : "badge-inactive")"><span class="dot"></span>@(item.IsActive ? WebApplication2.Resources.Labels.Active : WebApplication2.Resources.Labels.Inactive)</span>
                             </td>
                             <td class="col-actions">
-                                <a class="btn btn-ghost btn-icon btn-sm act" href="/Users/Edit/@item.Id" title="@L("Edit", "تعديل")" aria-label="@L("Edit", "تعديل")">@Ui.Icon("pencil-simple-line")</a>
-                                @if (item.Username == User.Identity.Name) { <a class="btn btn-ghost btn-icon btn-sm act" href="/Users/ResetPassword/@item.Id" title="@WebApplication2.Resources.Labels.ResetPassword" aria-label="@WebApplication2.Resources.Labels.ResetPassword">@Ui.Icon("key")</a> }
-                                <button type="button" class="btn btn-ghost btn-icon btn-sm @(item.IsActive ? "act-warn" : "act")" title="@toggleLabel" aria-label="@toggleLabel"
-                                        data-id="@item.Id" data-name="@item.Username" data-active="@item.IsActive.ToString().ToLower()" onclick="toggleActive(this)">@Ui.Icon(item.IsActive ? "toggle-left" : "toggle-right")</button>
+                                @if (item.CanManage)
+                                {
+                                    <a class="btn btn-ghost btn-icon btn-sm act" href="/Users/Edit/@item.Id" title="@L("Edit", "تعديل")" aria-label="@L("Edit", "تعديل")">@Ui.Icon("pencil-simple-line")</a>
+                                    if (item.Username == User.Identity.Name) { <a class="btn btn-ghost btn-icon btn-sm act" href="/Users/ResetPassword/@item.Id" title="@WebApplication2.Resources.Labels.ResetPassword" aria-label="@WebApplication2.Resources.Labels.ResetPassword">@Ui.Icon("key")</a> }
+                                    <button type="button" class="btn btn-ghost btn-icon btn-sm @(item.IsActive ? "act-warn" : "act")" title="@toggleLabel" aria-label="@toggleLabel"
+                                            data-id="@item.Id" data-name="@item.Username" data-active="@item.IsActive.ToString().ToLower()" onclick="toggleActive(this)">@Ui.Icon(item.IsActive ? "toggle-left" : "toggle-right")</button>
+                                }
+                                else
+                                {
+                                    <span class="text-muted" title="@L("This user has more permissions than you", "لدى هذا المستخدم صلاحيات أكثر منك")">@Ui.Icon("lock-key")</span>
+                                }
                             </td>
                         </tr>
                     }

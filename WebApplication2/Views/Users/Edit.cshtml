@@ -37,6 +37,15 @@
                 @Html.TextBoxFor(m => m.Email, new { @class = "form-control", type = "email" })
                 @Html.ValidationMessageFor(m => m.Email)
             </div>
+            <div class="form-group">
+                <label for="RoleId" class="req">@L("Role", "الدور")</label>
+                @Html.DropDownListFor(m => m.RoleId, Model.RoleOptions, L("Select a role", "اختر دوراً"), Model.IsSelf ? (object)new { @class = "custom-select", disabled = "disabled" } : new { @class = "custom-select" })
+                @Html.ValidationMessageFor(m => m.RoleId)
+                @if (Model.IsSelf)
+                {
+                    <small class="form-text">@L("You can't change your own role.", "لا يمكنك تغيير دورك.")</small>
+                }
+            </div>
         </div>
         <div class="form-actions">
             <a class="btn btn-light" href="/Users/Index">@Ui.Icon("x")<span>@WebApplication2.Resources.Labels.Cancel</span></a>

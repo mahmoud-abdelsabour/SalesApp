@@ -11,23 +11,24 @@ namespace WebApplication2.Controllers
     [Permission(Permissions.UsersManage)]
     public class UsersController : AppController
     {
-        private readonly UserService users;
+        private UserService service;
 
-        public UsersController()
+        // created on first use: the signed-in user is only known once the request is running
+        private UserService users
         {
-            users = new UserService(Db, new SessionService(Db));
+            get { return service ?? (service = new UserService(Db, new SessionService(Db), UserAccess.Current)); }
         }
 
         // GET: Users
         public ActionResult Index()
         {
-            return View(users.GetAll());
+            return View(users.GetAll(User.Identity.Name));
         }
 
         // GET: Users/Create
         public ActionResult Create()
         {
-            return View(new UserViewModel());
+            return UserForm(new UserViewModel());
         }
 
         // POST: Users/Create
@@ -39,13 +40,13 @@ namespace WebApplication2.Controllers
                 ModelState.AddModelError("Password", "Password is required");
 
             if (!ModelState.IsValid)
-                return View(model);
+                return UserForm(model);
 
             var result = users.Create(model);
             if (!result.Success)
             {
                 AddModelError(result);
-                return View(model);
+                return UserForm(model);
             }
 
             return RedirectWithSuccess();
@@ -54,9 +55,11 @@ namespace WebApplication2.Controllers
         // GET: Users/Edit/5
         public ActionResult Edit(int id)
         {
-            var model = users.Get(id);
+            var model = users.Get(id, User.Identity.Name);
             if (model == null)
                 return HttpNotFound();
+            if (!model.CanManage)
+                return AccessDenied.Result(HttpContext);
 
             return View(model);
         }
@@ -68,9 +71,13 @@ namespace WebApplication2.Controllers
         {
             // The password isn't edited here
             ModelState.Remove("Password");
+            model.Id = id;
+
+            if (!users.CanManage(id, User.Identity.Name))
+                return AccessDenied.Result(HttpContext);
 
             if (!ModelState.IsValid)
-                return View(model);
+                return UserForm(model);
 
             var result = users.Update(id, model, User.Identity.Name);
             if (result.IsNotFound)
@@ -78,7 +85,7 @@ namespace WebApplication2.Controllers
             if (!result.Success)
             {
                 AddModelError(result);
-                return View(model);
+                return UserForm(model);
             }
 
             // The login cookie stores the username: reissue it so the current session keeps working
@@ -90,6 +97,13 @@ namespace WebApplication2.Controllers
             }
 
             return RedirectWithSuccess();
+        }
+
+        // The create / edit form with its role drop-down
+        private ActionResult UserForm(UserViewModel model)
+        {
+            users.FillRoleOptions(model);
+            return View(model);
         }
 
         // GET: Users/MyPassword  (the user menu's "Change password", open to every signed-in user)
