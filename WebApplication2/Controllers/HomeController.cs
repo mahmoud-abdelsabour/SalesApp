@@ -1,4 +1,6 @@
-﻿using System.Web.Mvc;
+﻿using WebApplication2.Filters;
+using WebApplication2.Security;
+using System.Web.Mvc;
 using WebApplication2.Services;
 
 namespace WebApplication2.Controllers
@@ -14,6 +16,16 @@ namespace WebApplication2.Controllers
 
         public ActionResult Index()
         {
+            var access = UserAccess.Current;
+            if (!access.Has(Permissions.Dashboard))
+            {
+                // The site's front door sends people to their own start page; asking for the dashboard is refused
+                if (Request.AppRelativeCurrentExecutionFilePath == "~/" && access.LandingUrl != null)
+                    return Redirect(access.LandingUrl);
+
+                return AccessDenied.Result(HttpContext);
+            }
+
             var summary = dashboard.GetSummary();
 
             ViewBag.TotalCategories = summary.Categories;
@@ -28,18 +40,21 @@ namespace WebApplication2.Controllers
         }
 
         // AJAX: Sales over last 30 days
+        [Permission(Permissions.Dashboard)]
         public JsonResult GetSalesChart()
         {
             return ChartJson(dashboard.GetSalesChart());
         }
 
         // AJAX: Top 5 products by quantity sold
+        [Permission(Permissions.Dashboard)]
         public JsonResult GetTopProducts()
         {
             return ChartJson(dashboard.GetTopProducts());
         }
 
         // AJAX: Revenue by category
+        [Permission(Permissions.Dashboard)]
         public JsonResult GetRevenueByCategory()
         {
             return ChartJson(dashboard.GetRevenueByCategory());

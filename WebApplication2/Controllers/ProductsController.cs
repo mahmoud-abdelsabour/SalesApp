@@ -1,9 +1,12 @@
-﻿using System.Web.Mvc;
+﻿using WebApplication2.Filters;
+using WebApplication2.Security;
+using System.Web.Mvc;
 using WebApplication2.Models.ViewModels;
 using WebApplication2.Services;
 
 namespace WebApplication2.Controllers
 {
+    [Permission(Permissions.ProductsView)]
     public class ProductsController : AppController
     {
         private readonly ProductService products;
@@ -37,12 +40,14 @@ namespace WebApplication2.Controllers
         }
 
         // GET: Products/Create
+        [Permission(Permissions.ProductsManage)]
         public ActionResult Create()
         {
             return View(products.NewForm());
         }
 
         // POST: Products/Create
+        [Permission(Permissions.ProductsManage)]
         [HttpPost]
         [ValidateAntiForgeryToken]
         public ActionResult Create(ProductViewModel model)
@@ -65,6 +70,7 @@ namespace WebApplication2.Controllers
         }
 
         // GET: Products/Edit/5
+        [Permission(Permissions.ProductsManage)]
         public ActionResult Edit(int id)
         {
             var model = products.GetForEdit(id);
@@ -75,6 +81,7 @@ namespace WebApplication2.Controllers
         }
 
         // POST: Products/Edit/5
+        [Permission(Permissions.ProductsManage)]
         [HttpPost]
         [ValidateAntiForgeryToken]
         public ActionResult Edit(int id, ProductViewModel model)
@@ -99,6 +106,7 @@ namespace WebApplication2.Controllers
         }
 
         // POST: Products/Delete/5
+        [Permission(Permissions.ProductsManage)]
         [HttpPost]
         [ValidateAntiForgeryToken]
         public JsonResult Delete(int id)

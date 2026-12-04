@@ -1,10 +1,13 @@
-﻿using System.Web.Mvc;
+﻿using WebApplication2.Filters;
+using WebApplication2.Security;
+using System.Web.Mvc;
 using WebApplication2.Helpers;
 using WebApplication2.Models.ViewModels;
 using WebApplication2.Services;
 
 namespace WebApplication2.Controllers
 {
+    [Permission(Permissions.UsersManage)]
     public class UsersController : AppController
     {
         private readonly UserService users;

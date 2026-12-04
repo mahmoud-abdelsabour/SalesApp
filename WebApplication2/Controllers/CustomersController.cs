@@ -1,10 +1,13 @@
-﻿using System.Linq;
+﻿using WebApplication2.Filters;
+using WebApplication2.Security;
+using System.Linq;
 using System.Web.Mvc;
 using WebApplication2.Models.ViewModels;
 using WebApplication2.Services;
 
 namespace WebApplication2.Controllers
 {
+    [Permission(Permissions.CustomersView)]
     public class CustomersController : AppController
     {
         private readonly CustomerService customers;
@@ -36,12 +39,14 @@ namespace WebApplication2.Controllers
         }
 
         // GET: Customers/Create
+        [Permission(Permissions.CustomersManage)]
         public ActionResult Create()
         {
             return View(new CustomerViewModel());
         }
 
         // POST: Customers/Create
+        [Permission(Permissions.CustomersManage)]
         [HttpPost]
         [ValidateAntiForgeryToken]
         public ActionResult Create(CustomerViewModel model)
@@ -60,6 +65,7 @@ namespace WebApplication2.Controllers
         }
 
         // GET: Customers/Edit/5
+        [Permission(Permissions.CustomersManage)]
         public ActionResult Edit(int id)
         {
             var model = customers.Get(id);
@@ -70,6 +76,7 @@ namespace WebApplication2.Controllers
         }
 
         // POST: Customers/Edit/5
+        [Permission(Permissions.CustomersManage)]
         [HttpPost]
         [ValidateAntiForgeryToken]
         public ActionResult Edit(int id, CustomerViewModel model)
@@ -90,6 +97,7 @@ namespace WebApplication2.Controllers
         }
 
         // POST: Customers/Delete/5
+        [Permission(Permissions.CustomersManage)]
         [HttpPost]
         [ValidateAntiForgeryToken]
         public JsonResult Delete(int id)
@@ -98,6 +106,7 @@ namespace WebApplication2.Controllers
         }
 
         // GET: Customers/Search?term=xxx (AJAX for the invoice customer picker)
+        [Permission(Permissions.CustomersView, Permissions.Pos, Permissions.InvoicesCreate, Permissions.InvoicesView)]
         public JsonResult Search(string term)
         {
             var items = customers.Search(term).Select(c => new { id = c.Id, text = c.Text });

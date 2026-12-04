@@ -1,0 +1,24 @@
+﻿@using WebApplication2.Helpers
+@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    Func<string, string, string> L = LanguageHelper.T;
+    ViewBag.Title = L("Access denied", "غير مسموح بالدخول");
+    string landing = WebApplication2.Security.UserAccess.Current.LandingUrl;
+}
+
+<div class="error-page">
+    <div>
+        @Ui.Illustration("error")
+        <p class="err-code mt-3">@L("ERROR 403", "خطأ 403")</p>
+        <h1 class="mb-2">@L("This drawer is locked", "هذا الدرج مقفل")</h1>
+        <p class="text-muted mb-4" style="max-width:440px;margin-inline:auto">@L("Your role doesn't allow you to open this page. Ask an administrator if you need access.", "دورك لا يسمح بفتح هذه الصفحة. اطلب من مدير النظام منحك الصلاحية إذا كنت بحاجة إليها.")</p>
+        @if (landing != null)
+        {
+            <a class="btn btn-primary btn-lg" href="@Url.Content(landing)">@Ui.Icon("arrow-left", "flip-rtl")<span>@L("Back to my start page", "العودة إلى صفحتي الرئيسية")</span></a>
+        }
+        else
+        {
+            <a class="btn btn-primary btn-lg" href="/Auth/Logout">@Ui.Icon("sign-out")<span>@WebApplication2.Resources.Labels.Logout</span></a>
+        }
+    </div>
+</div>

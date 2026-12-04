@@ -138,6 +138,12 @@
             Swal = Swal.mixin({ customClass: { container: 'swal2-rtl' } });
         }
 
+        // A background request the user's role doesn't allow (HTTP 403)
+        $(document).ajaxError(function (e, xhr) {
+            if (xhr.status === 403)
+                VtsDialog.error((xhr.responseJSON && xhr.responseJSON.message) || '@WebApplication2.Security.AccessDenied.Message');
+        });
+
         // Idle timeout: warn after 2 idle minutes
         var idleTime = 0, warningShown = false;
         setInterval(function () {

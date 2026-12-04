@@ -1,10 +1,13 @@
-﻿using System.Web.Mvc;
+﻿using WebApplication2.Filters;
+using WebApplication2.Security;
+using System.Web.Mvc;
 using WebApplication2.Models.ViewModels;
 using WebApplication2.Services;
 
 namespace WebApplication2.Controllers
 {
     /// <summary>The one place for application-wide options.</summary>
+    [Permission(Permissions.SettingsManage)]
     public class SettingsController : AppController
     {
         private readonly SettingsService settings;

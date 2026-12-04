@@ -1,9 +1,12 @@
-﻿using System.Web.Mvc;
+﻿using WebApplication2.Filters;
+using WebApplication2.Security;
+using System.Web.Mvc;
 using WebApplication2.Models.ViewModels;
 using WebApplication2.Services;
 
 namespace WebApplication2.Controllers
 {
+    [Permission(Permissions.CategoriesView)]
     public class CategoriesController : AppController
     {
         private readonly CategoryService categories;
@@ -22,12 +25,14 @@ namespace WebApplication2.Controllers
         }
 
         // GET: Categories/Create
+        [Permission(Permissions.CategoriesManage)]
         public ActionResult Create()
         {
             return View(new CategoryViewModel());
         }
 
         // POST: Categories/Create
+        [Permission(Permissions.CategoriesManage)]
         [HttpPost]
         [ValidateAntiForgeryToken]
         public ActionResult Create(CategoryViewModel model)
@@ -46,6 +51,7 @@ namespace WebApplication2.Controllers
         }
 
         // GET: Categories/Edit/5
+        [Permission(Permissions.CategoriesManage)]
         public ActionResult Edit(int id)
         {
             var model = categories.Get(id);
@@ -56,6 +62,7 @@ namespace WebApplication2.Controllers
         }
 
         // POST: Categories/Edit/5
+        [Permission(Permissions.CategoriesManage)]
         [HttpPost]
         [ValidateAntiForgeryToken]
         public ActionResult Edit(int id, CategoryViewModel model)
@@ -76,6 +83,7 @@ namespace WebApplication2.Controllers
         }
 
         // POST: Categories/Delete/5
+        [Permission(Permissions.CategoriesManage)]
         [HttpPost]
         [ValidateAntiForgeryToken]
         public JsonResult Delete(int id)

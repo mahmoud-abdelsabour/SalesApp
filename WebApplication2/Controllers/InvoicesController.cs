@@ -1,4 +1,6 @@
-﻿using System.Collections.Generic;
+﻿using WebApplication2.Filters;
+using WebApplication2.Security;
+using System.Collections.Generic;
 using System.Linq;
 using System.Web.Mvc;
 using WebApplication2.Helpers;
@@ -7,6 +9,7 @@ using WebApplication2.Services;
 
 namespace WebApplication2.Controllers
 {
+    [Permission(Permissions.InvoicesView)]
     public class InvoicesController : AppController
     {
         private readonly InvoiceService invoices;
@@ -59,6 +62,7 @@ namespace WebApplication2.Controllers
         }
 
         // GET: Invoices/Create
+        [Permission(Permissions.InvoicesCreate)]
         public ActionResult Create()
         {
             ViewBag.Categories = categories.GetActive();
@@ -66,6 +70,7 @@ namespace WebApplication2.Controllers
         }
 
         // POST: Invoices/Create
+        [Permission(Permissions.InvoicesCreate)]
         [HttpPost]
         [ValidateAntiForgeryToken]
         public ActionResult Create(InvoiceCreateViewModel model)
@@ -102,6 +107,7 @@ namespace WebApplication2.Controllers
         }
 
         // GET: Invoices/Details/5
+        [Permission(Permissions.InvoicesView, Permissions.InvoicesCreate, Permissions.Pos)]
         public ActionResult Details(int id)
         {
             var invoice = invoices.GetDetails(id);
@@ -112,6 +118,7 @@ namespace WebApplication2.Controllers
         }
 
         // GET: Invoices/Print/5  (standalone printable page; use the browser's "Save as PDF")
+        [Permission(Permissions.InvoicesView, Permissions.InvoicesCreate, Permissions.Pos)]
         public ActionResult Print(int id)
         {
             var invoice = invoices.GetDetails(id);
@@ -122,6 +129,7 @@ namespace WebApplication2.Controllers
         }
 
         // GET: Invoices/GetProducts?categoryId=1
+        [Permission(Permissions.InvoicesCreate)]
         public JsonResult GetProducts(int? categoryId)
         {
             var items = products.GetActiveOptions(categoryId)
@@ -131,6 +139,7 @@ namespace WebApplication2.Controllers
         }
 
         // POST: Invoices/Cancel/5
+        [Permission(Permissions.InvoicesCancel)]
         [HttpPost]
         [ValidateAntiForgeryToken]
         public JsonResult Cancel(int id)

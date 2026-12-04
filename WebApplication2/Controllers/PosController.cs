@@ -1,4 +1,6 @@
-﻿using System.Collections.Generic;
+﻿using WebApplication2.Filters;
+using WebApplication2.Security;
+using System.Collections.Generic;
 using System.Linq;
 using System.Web.Mvc;
 using WebApplication2.Helpers;
@@ -11,6 +13,7 @@ namespace WebApplication2.Controllers
     /// Fast cashier screen. It has no business rules of its own: sales are saved by the same
     /// InvoiceService as the regular Create Invoice page.
     /// </summary>
+    [Permission(Permissions.Pos)]
     public class PosController : AppController
     {
         private readonly InvoiceService invoices;

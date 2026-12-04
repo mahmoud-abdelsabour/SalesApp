@@ -3,6 +3,7 @@ using System.Web.Security;
 using WebApplication2.Helpers;
 using WebApplication2.Models.Data;
 using WebApplication2.Models.ViewModels;
+using WebApplication2.Security;
 using WebApplication2.Services;
 
 namespace WebApplication2.Controllers
@@ -21,7 +22,7 @@ namespace WebApplication2.Controllers
         public ActionResult Login()
         {
             if (User.Identity.IsAuthenticated)
-                return RedirectToAction("Index", "Home");
+                return Redirect(UserAccess.Current.LandingUrl ?? "~/Home/Index");
 
             return View();
         }
@@ -51,7 +52,7 @@ namespace WebApplication2.Controllers
             }
 
             Response.Cookies.Add(AuthCookieHelper.CreateLoginCookie(result.Username, result.SessionToken));
-            return RedirectToAction("Index", "Home");
+            return Redirect(UserAccess.ForUser(db, result.Username).LandingUrl ?? "~/Home/Index");
         }
 
         public ActionResult Logout()
