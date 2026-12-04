@@ -27,7 +27,7 @@ namespace WebApplication2.Services
         /// <summary>Products with this much stock or less count as "low stock".</summary>
         public int GetLowStockThreshold()
         {
-            var row = db.AppSettings.AsNoTracking().FirstOrDefault(s => s.Key == LowStockKey);
+            var row = db.AppSettings.AsNoTracking().FirstOrDefault(s => s.Key == LowStockKey && !s.IsDeleted);
 
             int value;
             if (row != null && int.TryParse(row.Value, NumberStyles.Integer, CultureInfo.InvariantCulture, out value) && value >= 0)
@@ -39,7 +39,7 @@ namespace WebApplication2.Services
         /// <summary>Whether the dashboard shows the low-stock alerts card (shown unless switched off).</summary>
         public bool GetShowLowStockAlerts()
         {
-            var row = db.AppSettings.AsNoTracking().FirstOrDefault(s => s.Key == ShowLowStockKey);
+            var row = db.AppSettings.AsNoTracking().FirstOrDefault(s => s.Key == ShowLowStockKey && !s.IsDeleted);
 
             bool value;
             return row == null || !bool.TryParse(row.Value, out value) || value;
@@ -84,7 +84,7 @@ namespace WebApplication2.Services
 
         private void SetValue(string key, string value)
         {
-            var row = db.AppSettings.FirstOrDefault(s => s.Key == key);
+            var row = db.AppSettings.FirstOrDefault(s => s.Key == key && !s.IsDeleted);
             if (row == null)
                 db.AppSettings.Add(new AppSetting { Key = key, Value = value });
             else

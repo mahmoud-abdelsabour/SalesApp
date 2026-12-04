@@ -1,3 +1,4 @@
+using WebApplication2.Security;
 using System;
 using System.Linq;
 using WebApplication2.Helpers;
@@ -43,6 +44,9 @@ namespace WebApplication2.Services
             if (user == null || !PasswordHelper.Verify(password, user.PasswordEncrypted))
                 return new LoginResult { Status = LoginStatus.InvalidCredentials };
 
+            // changes made while signing in are this user's own
+            CurrentUser.Set(user.Id);
+
             // Transparently upgrade legacy 3DES passwords to PBKDF2
             if (PasswordHelper.NeedsUpgrade(user.PasswordEncrypted))
             {
@@ -78,19 +82,19 @@ namespace WebApplication2.Services
         }
 
         /// <summary>
-        /// True when the token belongs to an active session; also records the activity time.
+        /// The user behind the token when it belongs to an active session (else null); also records the activity time.
         /// Used on every authorized request and by the idle-warning "keep alive".
         /// </summary>
-        public bool ValidateAndTouch(string sessionToken)
+        public Guid? ValidateAndTouch(string sessionToken)
         {
-            if (string.IsNullOrEmpty(sessionToken)) return false;
+            if (string.IsNullOrEmpty(sessionToken)) return null;
 
             var session = db.ConcurrentSessions.FirstOrDefault(s => s.SessionToken == sessionToken);
-            if (session == null) return false;
+            if (session == null) return null;
 
             session.LastActivity = DateTime.Now;
             db.SaveChanges();
-            return true;
+            return session.UserId;
         }
 
         /// <summary>Ends one session (logout).</summary>
@@ -110,7 +114,7 @@ namespace WebApplication2.Services
         /// Ends every session of a user (e.g. when the user is deactivated).
         /// Saves together with any other pending changes on the same context.
         /// </summary>
-        public void EndAllSessions(int userId)
+        public void EndAllSessions(Guid userId)
         {
             var sessions = db.ConcurrentSessions.Where(s => s.UserId == userId).ToList();
             db.ConcurrentSessions.RemoveRange(sessions);

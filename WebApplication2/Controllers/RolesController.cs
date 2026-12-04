@@ -1,4 +1,5 @@
-﻿using System.Web.Mvc;
+﻿using System;
+using System.Web.Mvc;
 using WebApplication2.Filters;
 using WebApplication2.Models.ViewModels;
 using WebApplication2.Security;
@@ -47,7 +48,7 @@ namespace WebApplication2.Controllers
         }
 
         // GET: Roles/Edit/5
-        public ActionResult Edit(int id)
+        public ActionResult Edit(Guid id)
         {
             var model = Roles.GetForEdit(id);
             if (model == null)
@@ -59,7 +60,7 @@ namespace WebApplication2.Controllers
         // POST: Roles/Edit/5
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public ActionResult Edit(int id, RoleViewModel model)
+        public ActionResult Edit(Guid id, RoleViewModel model)
         {
             model.Id = id;
             if (!ModelState.IsValid)
@@ -80,7 +81,7 @@ namespace WebApplication2.Controllers
         // POST: Roles/Delete/5
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public JsonResult Delete(int id)
+        public JsonResult Delete(Guid id)
         {
             return JsonOutcome(Roles.Delete(id));
         }

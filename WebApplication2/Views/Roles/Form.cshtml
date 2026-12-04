@@ -3,7 +3,7 @@
 @using WebApplication2.Security
 @{
     Func<string, string, string> L = LanguageHelper.T;
-    bool isNew = Model.Id == 0;
+    bool isNew = Model.Id == Guid.Empty;
     bool ar = LanguageHelper.IsArabic();
     var access = UserAccess.Current;
     ViewBag.Title = isNew ? L("Add role", "إضافة دور") : L("Edit role", "تعديل الدور");

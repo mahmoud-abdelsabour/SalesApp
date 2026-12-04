@@ -41,130 +41,149 @@ namespace WebApplication2.Services
         /// <summary>Summary cards, a headline per report and the daily trend for the period.</summary>
         public ReportsViewModel GetOverview(string from, string to)
         {
-            DateTime f, t;
-            ParseRange(from, to, out f, out t);
-
-            var sales = db.ConfirmedInvoices(f, t);
-            int invoiceCount = sales.Count();
-            decimal revenue = sales.Sum(i => (decimal?)i.TotalAmount) ?? 0m;
-
-            var days = DateGroups(f, t).ToList();
-            var bestDay = days.OrderByDescending(r => r.Total).FirstOrDefault();
-            var topCustomer = CustomerGroups(f, t).FirstOrDefault();
-            var topProduct = ProductGroups(f, t).FirstOrDefault();
-            var topCategory = CategoryGroups(f, t).FirstOrDefault();
-
-            int lowThreshold = SavedThreshold;
-
-            // profit of the chosen period (revenue after every discount minus cost)
-            decimal netRevenue = NetRevenue(db.ConfirmedItems(f, t));
-            decimal profit = netRevenue - Cost(db.ConfirmedItems(f, t));
-
-            // this calendar month against the previous one (independent of the chosen period)
-            var monthStart = new DateTime(DateTime.Today.Year, DateTime.Today.Month, 1);
-            decimal thisMonth = db.ConfirmedInvoices(monthStart, monthStart.AddMonths(1).AddDays(-1)).Sum(i => (decimal?)i.TotalAmount) ?? 0m;
-            decimal lastMonth = db.ConfirmedInvoices(monthStart.AddMonths(-1), monthStart.AddDays(-1)).Sum(i => (decimal?)i.TotalAmount) ?? 0m;
-
-            return new ReportsViewModel
+            using (db.IncludeDeleted())
             {
-                From = f,
-                To = t,
-                InvoiceCount = invoiceCount,
-                TotalRevenue = revenue,
-                AverageInvoice = invoiceCount == 0 ? 0m : Math.Round(revenue / invoiceCount, 2),
-                ItemsSold = db.ConfirmedItems(f, t).Sum(x => (int?)x.Quantity) ?? 0,
-                BestDay = bestDay == null ? null : bestDay.Day.Value.ToString("yyyy-MM-dd"),
-                BestDayTotal = bestDay == null ? 0m : bestDay.Total,
-                TopCustomer = topCustomer == null ? null : topCustomer.Name,
-                TopCustomerTotal = topCustomer == null ? 0m : topCustomer.Total,
-                TopProduct = topProduct == null ? null : topProduct.Name,
-                TopProductRevenue = topProduct == null ? 0m : topProduct.Revenue,
-                TopCategory = topCategory == null ? null : topCategory.Name,
-                TopCategoryRevenue = topCategory == null ? 0m : topCategory.Revenue,
-                DateChart = DateChart(days),
-                TotalProfit = profit,
-                MarginPercent = netRevenue == 0 ? (decimal?)null : Math.Round(profit * 100 / netRevenue, 2),
-                ThisMonthSales = thisMonth,
-                MonthGrowthPercent = lastMonth == 0 ? (decimal?)null : Math.Round((thisMonth - lastMonth) * 100 / lastMonth, 2),
-                LowStockThreshold = lowThreshold,
-                LowStockCount = db.Products.Count(p => p.IsActive && p.StockQuantity <= lowThreshold)
-            };
+                DateTime f, t;
+                ParseRange(from, to, out f, out t);
+
+                var sales = db.ConfirmedInvoices(f, t);
+                int invoiceCount = sales.Count();
+                decimal revenue = sales.Sum(i => (decimal?)i.TotalAmount) ?? 0m;
+
+                var days = DateGroups(f, t).ToList();
+                var bestDay = days.OrderByDescending(r => r.Total).FirstOrDefault();
+                var topCustomer = CustomerGroups(f, t).FirstOrDefault();
+                var topProduct = ProductGroups(f, t).FirstOrDefault();
+                var topCategory = CategoryGroups(f, t).FirstOrDefault();
+
+                int lowThreshold = SavedThreshold;
+
+                // profit of the chosen period (revenue after every discount minus cost)
+                decimal netRevenue = NetRevenue(db.ConfirmedItems(f, t));
+                decimal profit = netRevenue - Cost(db.ConfirmedItems(f, t));
+
+                // this calendar month against the previous one (independent of the chosen period)
+                var today = AppTime.Now.Date;
+                var monthStart = new DateTime(today.Year, today.Month, 1);
+                decimal thisMonth = db.ConfirmedInvoices(monthStart, monthStart.AddMonths(1).AddDays(-1)).Sum(i => (decimal?)i.TotalAmount) ?? 0m;
+                decimal lastMonth = db.ConfirmedInvoices(monthStart.AddMonths(-1), monthStart.AddDays(-1)).Sum(i => (decimal?)i.TotalAmount) ?? 0m;
+
+                return new ReportsViewModel
+                {
+                    From = f,
+                    To = t,
+                    InvoiceCount = invoiceCount,
+                    TotalRevenue = revenue,
+                    AverageInvoice = invoiceCount == 0 ? 0m : Math.Round(revenue / invoiceCount, 2),
+                    ItemsSold = db.ConfirmedItems(f, t).Sum(x => (int?)x.Quantity) ?? 0,
+                    BestDay = bestDay == null ? null : bestDay.Day.Value.ToString("yyyy-MM-dd"),
+                    BestDayTotal = bestDay == null ? 0m : bestDay.Total,
+                    TopCustomer = topCustomer == null ? null : topCustomer.Name,
+                    TopCustomerTotal = topCustomer == null ? 0m : topCustomer.Total,
+                    TopProduct = topProduct == null ? null : topProduct.Name,
+                    TopProductRevenue = topProduct == null ? 0m : topProduct.Revenue,
+                    TopCategory = topCategory == null ? null : topCategory.Name,
+                    TopCategoryRevenue = topCategory == null ? 0m : topCategory.Revenue,
+                    DateChart = DateChart(days),
+                    TotalProfit = profit,
+                    MarginPercent = netRevenue == 0 ? (decimal?)null : Math.Round(profit * 100 / netRevenue, 2),
+                    ThisMonthSales = thisMonth,
+                    MonthGrowthPercent = lastMonth == 0 ? (decimal?)null : Math.Round((thisMonth - lastMonth) * 100 / lastMonth, 2),
+                    LowStockThreshold = lowThreshold,
+                    LowStockCount = db.Products.Count(p => !p.IsDeleted && p.StockQuantity <= lowThreshold)
+                };
+            }
         }
 
         public ReportPageViewModel GetByDate(string from, string to, int page)
         {
-            DateTime f, t;
-            ParseRange(from, to, out f, out t);
-
-            return new ReportPageViewModel
+            using (db.IncludeDeleted())
             {
-                Action = "ByDate", Type = "date", Icon = "calendar-dots", ChartKind = "line",
-                From = f, To = t,
-                Table = BuildDateTable(f, t, page),
-                // the chart covers every day in the period, not only the table page
-                Chart = DateChart(DateGroups(f, t).ToList())
-            };
+                DateTime f, t;
+                ParseRange(from, to, out f, out t);
+
+                return new ReportPageViewModel
+                {
+                    Action = "ByDate", Type = "date", Icon = "calendar-dots", ChartKind = "line",
+                    From = f, To = t,
+                    Table = BuildDateTable(f, t, page),
+                    // the chart covers every day in the period, not only the table page
+                    Chart = DateChart(DateGroups(f, t).ToList())
+                };
+            }
         }
 
         public ReportPageViewModel GetByCustomer(string from, string to, int page)
         {
-            DateTime f, t;
-            ParseRange(from, to, out f, out t);
-
-            return new ReportPageViewModel
+            using (db.IncludeDeleted())
             {
-                Action = "ByCustomer", Type = "customer", Icon = "user-focus", ChartKind = "bar",
-                From = f, To = t,
-                Table = BuildCustomerTable(f, t, page),
-                Chart = CustomerGroups(f, t).Take(10).ToList()
-                    .Select(r => new ChartPoint { Label = r.Name, Value = r.Total }).ToList()
-            };
+                DateTime f, t;
+                ParseRange(from, to, out f, out t);
+
+                return new ReportPageViewModel
+                {
+                    Action = "ByCustomer", Type = "customer", Icon = "user-focus", ChartKind = "bar",
+                    From = f, To = t,
+                    Table = BuildCustomerTable(f, t, page),
+                    Chart = CustomerGroups(f, t).Take(10).ToList()
+                        .Select(r => new ChartPoint { Label = r.Name, Value = r.Total }).ToList()
+                };
+            }
         }
 
         public ReportPageViewModel GetByProduct(string from, string to, int page)
         {
-            DateTime f, t;
-            ParseRange(from, to, out f, out t);
-
-            return new ReportPageViewModel
+            using (db.IncludeDeleted())
             {
-                Action = "ByProduct", Type = "product", Icon = "barcode", ChartKind = "bar",
-                Note = LanguageHelper.T("Revenue is before invoice-level discount.", "الإيراد قبل خصم الفاتورة."),
-                From = f, To = t,
-                Table = BuildProductTable(f, t, page),
-                Chart = ProductGroups(f, t).Take(10).ToList()
-                    .Select(r => new ChartPoint { Label = r.Name, Value = r.Revenue }).ToList()
-            };
+                DateTime f, t;
+                ParseRange(from, to, out f, out t);
+
+                return new ReportPageViewModel
+                {
+                    Action = "ByProduct", Type = "product", Icon = "barcode", ChartKind = "bar",
+                    Note = LanguageHelper.T("Revenue is before invoice-level discount.", "الإيراد قبل خصم الفاتورة."),
+                    From = f, To = t,
+                    Table = BuildProductTable(f, t, page),
+                    Chart = ProductGroups(f, t).Take(10).ToList()
+                        .Select(r => new ChartPoint { Label = r.Name, Value = r.Revenue }).ToList()
+                };
+            }
         }
 
         public ReportPageViewModel GetByCategory(string from, string to, int page)
         {
-            DateTime f, t;
-            ParseRange(from, to, out f, out t);
-
-            return new ReportPageViewModel
+            using (db.IncludeDeleted())
             {
-                Action = "ByCategory", Type = "category", Icon = "chart-donut", ChartKind = "bar",
-                Note = LanguageHelper.T("Revenue is before invoice-level discount.", "الإيراد قبل خصم الفاتورة."),
-                From = f, To = t,
-                Table = BuildCategoryTable(f, t, page),
-                Chart = CategoryGroups(f, t).Take(10).ToList()
-                    .Select(r => new ChartPoint { Label = r.Name, Value = r.Revenue }).ToList()
-            };
+                DateTime f, t;
+                ParseRange(from, to, out f, out t);
+
+                return new ReportPageViewModel
+                {
+                    Action = "ByCategory", Type = "category", Icon = "chart-donut", ChartKind = "bar",
+                    Note = LanguageHelper.T("Revenue is before invoice-level discount.", "الإيراد قبل خصم الفاتورة."),
+                    From = f, To = t,
+                    Table = BuildCategoryTable(f, t, page),
+                    Chart = CategoryGroups(f, t).Take(10).ToList()
+                        .Select(r => new ChartPoint { Label = r.Name, Value = r.Revenue }).ToList()
+                };
+            }
         }
 
         /// <summary>A whole report (never paged) for the Excel / PDF exports. type: date | customer | product | category.</summary>
         public TableReport BuildTable(string type, string from, string to)
         {
-            DateTime f, t;
-            ParseRange(from, to, out f, out t);
-
-            switch ((type ?? "").ToLowerInvariant())
+            using (db.IncludeDeleted())
             {
-                case "customer": return BuildCustomerTable(f, t, null);
-                case "product": return BuildProductTable(f, t, null);
-                case "category": return BuildCategoryTable(f, t, null);
-                default: return BuildDateTable(f, t, null);
+                DateTime f, t;
+                ParseRange(from, to, out f, out t);
+
+                switch ((type ?? "").ToLowerInvariant())
+                {
+                    case "customer": return BuildCustomerTable(f, t, null);
+                    case "product": return BuildProductTable(f, t, null);
+                    case "category": return BuildCategoryTable(f, t, null);
+                    default: return BuildDateTable(f, t, null);
+                }
             }
         }
 
@@ -186,40 +205,46 @@ namespace WebApplication2.Services
         /// </summary>
         public PeriodReportViewModel GetByPeriod(string granularity, string from, string to, int page)
         {
-            string g = NormalizeGranularity(granularity);
-            DateTime start, end;
-            var rows = PeriodRows(g, from, to, out start, out end);
-
-            var table = BuildPeriodTable(g, start, end, rows, page);
-
-            decimal total = rows.Sum(r => r.Total);
-            var best = rows.OrderByDescending(r => r.Total).FirstOrDefault();
-            var latest = rows.LastOrDefault();
-
-            return new PeriodReportViewModel
+            using (db.IncludeDeleted())
             {
-                Granularity = g,
-                From = start,
-                To = end,
-                TotalSales = total,
-                AveragePerPeriod = rows.Count == 0 ? 0m : Math.Round(total / rows.Count, 2),
-                BestPeriod = best == null || best.Total == 0 ? null : PeriodLabel(g, best),
-                BestPeriodSales = best == null ? 0m : best.Total,
-                LatestPeriod = latest == null ? null : PeriodLabel(g, latest),
-                LatestChangePercent = latest == null ? null : latest.ChangePercent,
-                Table = table,
-                // the chart covers every period, not only the table page
-                Chart = rows.Select(r => new ChartPoint { Label = PeriodChartLabel(g, r.Start), Value = r.Total }).ToList()
-            };
+                string g = NormalizeGranularity(granularity);
+                DateTime start, end;
+                var rows = PeriodRows(g, from, to, out start, out end);
+
+                var table = BuildPeriodTable(g, start, end, rows, page);
+
+                decimal total = rows.Sum(r => r.Total);
+                var best = rows.OrderByDescending(r => r.Total).FirstOrDefault();
+                var latest = rows.LastOrDefault();
+
+                return new PeriodReportViewModel
+                {
+                    Granularity = g,
+                    From = start,
+                    To = end,
+                    TotalSales = total,
+                    AveragePerPeriod = rows.Count == 0 ? 0m : Math.Round(total / rows.Count, 2),
+                    BestPeriod = best == null || best.Total == 0 ? null : PeriodLabel(g, best),
+                    BestPeriodSales = best == null ? 0m : best.Total,
+                    LatestPeriod = latest == null ? null : PeriodLabel(g, latest),
+                    LatestChangePercent = latest == null ? null : latest.ChangePercent,
+                    Table = table,
+                    // the chart covers every period, not only the table page
+                    Chart = rows.Select(r => new ChartPoint { Label = PeriodChartLabel(g, r.Start), Value = r.Total }).ToList()
+                };
+            }
         }
 
         /// <summary>The whole period report (never paged) for the Excel / PDF exports.</summary>
         public TableReport BuildPeriodTable(string granularity, string from, string to)
         {
-            string g = NormalizeGranularity(granularity);
-            DateTime start, end;
-            var rows = PeriodRows(g, from, to, out start, out end);
-            return BuildPeriodTable(g, start, end, rows, null);
+            using (db.IncludeDeleted())
+            {
+                string g = NormalizeGranularity(granularity);
+                DateTime start, end;
+                var rows = PeriodRows(g, from, to, out start, out end);
+                return BuildPeriodTable(g, start, end, rows, null);
+            }
         }
 
         private TableReport BuildPeriodTable(string g, DateTime start, DateTime end, List<PeriodRow> rows, int? page)
@@ -401,36 +426,42 @@ namespace WebApplication2.Services
         /// </summary>
         public ProfitReportViewModel GetProfit(string groupBy, string from, string to, int page)
         {
-            DateTime f, t;
-            ParseRange(from, to, out f, out t);
-            string g = NormalizeProfitGroup(groupBy);
-
-            var items = db.ConfirmedItems(f, t);
-            decimal revenue = NetRevenue(items);
-            decimal cost = Cost(items);
-
-            return new ProfitReportViewModel
+            using (db.IncludeDeleted())
             {
-                GroupBy = g,
-                From = f,
-                To = t,
-                Revenue = revenue,
-                Cost = cost,
-                Profit = revenue - cost,
-                MarginPercent = revenue == 0 ? (decimal?)null : Math.Round((revenue - cost) * 100 / revenue, 2),
-                UncostedLines = items.Count(x => x.UnitCost == 0),
-                Table = BuildProfitTable(g, f, t, page),
-                Chart = ProfitGroups(g, f, t).Take(10).ToList()
-                    .Select(r => new ChartPoint { Label = r.Name, Value = r.Revenue - r.Cost }).ToList()
-            };
+                DateTime f, t;
+                ParseRange(from, to, out f, out t);
+                string g = NormalizeProfitGroup(groupBy);
+
+                var items = db.ConfirmedItems(f, t);
+                decimal revenue = NetRevenue(items);
+                decimal cost = Cost(items);
+
+                return new ProfitReportViewModel
+                {
+                    GroupBy = g,
+                    From = f,
+                    To = t,
+                    Revenue = revenue,
+                    Cost = cost,
+                    Profit = revenue - cost,
+                    MarginPercent = revenue == 0 ? (decimal?)null : Math.Round((revenue - cost) * 100 / revenue, 2),
+                    UncostedLines = items.Count(x => x.UnitCost == 0),
+                    Table = BuildProfitTable(g, f, t, page),
+                    Chart = ProfitGroups(g, f, t).Take(10).ToList()
+                        .Select(r => new ChartPoint { Label = r.Name, Value = r.Revenue - r.Cost }).ToList()
+                };
+            }
         }
 
         /// <summary>The whole profit report (never paged) for the Excel / PDF exports.</summary>
         public TableReport BuildProfitTable(string groupBy, string from, string to)
         {
-            DateTime f, t;
-            ParseRange(from, to, out f, out t);
-            return BuildProfitTable(NormalizeProfitGroup(groupBy), f, t, null);
+            using (db.IncludeDeleted())
+            {
+                DateTime f, t;
+                ParseRange(from, to, out f, out t);
+                return BuildProfitTable(NormalizeProfitGroup(groupBy), f, t, null);
+            }
         }
 
         private TableReport BuildProfitTable(string g, DateTime f, DateTime t, int? page)
@@ -516,7 +547,7 @@ namespace WebApplication2.Services
         /// Stock levels of active products: summary cards for the chosen category, the lowest-stock chart,
         /// and one page of the table (optionally only products at or below the threshold).
         /// </summary>
-        public InventoryReportViewModel GetInventory(int? thresholdOrSaved, int? categoryId, bool lowOnly, int page)
+        public InventoryReportViewModel GetInventory(int? thresholdOrSaved, Guid? categoryId, bool lowOnly, int page)
         {
             int threshold = Math.Max(0, thresholdOrSaved ?? SavedThreshold);
             var scope = InventoryScope(categoryId);
@@ -539,12 +570,12 @@ namespace WebApplication2.Services
         }
 
         /// <summary>The whole inventory report (never paged) for the Excel / PDF exports.</summary>
-        public TableReport BuildInventoryTable(int? thresholdOrSaved, int? categoryId, bool lowOnly)
+        public TableReport BuildInventoryTable(int? thresholdOrSaved, Guid? categoryId, bool lowOnly)
         {
             return BuildInventoryTable(Math.Max(0, thresholdOrSaved ?? SavedThreshold), categoryId, lowOnly, null);
         }
 
-        private TableReport BuildInventoryTable(int threshold, int? categoryId, bool lowOnly, int? page)
+        private TableReport BuildInventoryTable(int threshold, Guid? categoryId, bool lowOnly, int? page)
         {
             var subtitle = LanguageHelper.T("Low stock level", "حد انخفاض المخزون") + ": " + threshold;
             if (lowOnly)
@@ -574,9 +605,9 @@ namespace WebApplication2.Services
         }
 
         // Active products, optionally in one category
-        private IQueryable<Product> InventoryScope(int? categoryId)
+        private IQueryable<Product> InventoryScope(Guid? categoryId)
         {
-            var query = db.Products.Where(p => p.IsActive);
+            var query = db.Products.Where(p => !p.IsDeleted);
 
             if (categoryId.HasValue)
                 query = query.Where(p => p.CategoryId == categoryId.Value);
@@ -585,7 +616,7 @@ namespace WebApplication2.Services
         }
 
         // Lowest stock first, then by name
-        private IQueryable<InventoryRow> InventoryRows(int threshold, int? categoryId, bool lowOnly)
+        private IQueryable<InventoryRow> InventoryRows(int threshold, Guid? categoryId, bool lowOnly)
         {
             var query = InventoryScope(categoryId);
 
@@ -787,7 +818,7 @@ namespace WebApplication2.Services
             const string fmt = "yyyy-MM-dd";
 
             t = DateTime.TryParseExact(to, fmt, CultureInfo.InvariantCulture, DateTimeStyles.None, out tmp)
-                ? tmp.Date : DateTime.Today;
+                ? tmp.Date : AppTime.Now.Date;
             f = DateTime.TryParseExact(from, fmt, CultureInfo.InvariantCulture, DateTimeStyles.None, out tmp)
                 ? tmp.Date : t.AddDays(-29);
 

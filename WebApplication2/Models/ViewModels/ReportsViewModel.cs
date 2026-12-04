@@ -122,7 +122,7 @@ namespace WebApplication2.Models.ViewModels
     public class InventoryReportViewModel
     {
         public int Threshold { get; set; }
-        public int? CategoryId { get; set; }
+        public Guid? CategoryId { get; set; }
         public bool LowOnly { get; set; }
         public IEnumerable<SelectListItem> Categories { get; set; }
 

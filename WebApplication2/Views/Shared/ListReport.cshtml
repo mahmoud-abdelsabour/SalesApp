@@ -29,7 +29,7 @@
                 </div>
                 <div class="pd-title">
                     <h1>@Model.Title</h1>
-                    <div style="font-size:9pt;color:#444">@L("Generated", "تاريخ الإنشاء") @DateTime.Now.ToString("yyyy-MM-dd HH:mm") @L("by", "بواسطة") @User.Identity.Name</div>
+                    <div style="font-size:9pt;color:#444">@L("Generated", "تاريخ الإنشاء") @WebApplication2.Helpers.AppTime.Now.ToString("yyyy-MM-dd HH:mm") @L("by", "بواسطة") @User.Identity.Name</div>
                 </div>
             </header>
 

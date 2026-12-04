@@ -7,8 +7,8 @@ namespace WebApplication2.Models.ViewModels
 {
     public class InvoiceCreateViewModel
     {
-        [Required(ErrorMessage = "Customer is required")]
-        public int CustomerId { get; set; }
+        /// <summary>Empty when no customer was chosen (the cashier screen reads that as a walk-in sale).</summary>
+        public Guid? CustomerId { get; set; }
 
         public string CustomerName { get; set; }
 
@@ -24,7 +24,7 @@ namespace WebApplication2.Models.ViewModels
     public class InvoiceItemViewModel
     {
         [Required]
-        public int ProductId { get; set; }
+        public Guid ProductId { get; set; }
 
         public string ProductName { get; set; }
 
@@ -44,7 +44,7 @@ namespace WebApplication2.Models.ViewModels
 
     public class InvoiceListViewModel
     {
-        public int Id { get; set; }
+        public Guid Id { get; set; }
         public string InvoiceNumber { get; set; }
         public string CustomerName { get; set; }
         public DateTime InvoiceDate { get; set; }
@@ -54,7 +54,7 @@ namespace WebApplication2.Models.ViewModels
 
     public class InvoiceDetailsViewModel
     {
-        public int Id { get; set; }
+        public Guid Id { get; set; }
         public string InvoiceNumber { get; set; }
         public string CustomerName { get; set; }
         public string CustomerPhone { get; set; }

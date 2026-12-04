@@ -13,7 +13,7 @@ namespace WebApplication2.Services
     /// <summary>A product as offered on the invoice form.</summary>
     public class ProductOption
     {
-        public int Id { get; set; }
+        public Guid Id { get; set; }
         public string Text { get; set; }
         public decimal Price { get; set; }
         public int Stock { get; set; }
@@ -22,11 +22,11 @@ namespace WebApplication2.Services
     /// <summary>A product tile on the cashier screen.</summary>
     public class PosProduct
     {
-        public int Id { get; set; }
+        public Guid Id { get; set; }
         public string Name { get; set; }
         public decimal Price { get; set; }
         public int Stock { get; set; }
-        public int CategoryId { get; set; }
+        public Guid CategoryId { get; set; }
     }
 
     public class ProductService
@@ -43,9 +43,9 @@ namespace WebApplication2.Services
             this.categories = categories;
         }
 
-        public PagedResult<ProductViewModel> GetPage(int? categoryId, int page)
+        public PagedResult<ProductViewModel> GetPage(Guid? categoryId, int page)
         {
-            var query = Active(categoryId)
+            var query = Matching(categoryId)
                 .Select(p => new ProductViewModel
                 {
                     Id = p.Id,
@@ -56,8 +56,6 @@ namespace WebApplication2.Services
                     Price = p.Price,
                     StockQuantity = p.StockQuantity,
                     Description = p.Description,
-                    IsActive = p.IsActive,
-                    CreatedAt = p.CreatedAt
                 })
                 .OrderBy(p => p.NameEn);
 
@@ -65,15 +63,15 @@ namespace WebApplication2.Services
         }
 
         /// <summary>Category drop-down for the list filter.</summary>
-        public IEnumerable<SelectListItem> GetCategoryList(int? selectedId)
+        public IEnumerable<SelectListItem> GetCategoryList(Guid? selectedId)
         {
             return categories.GetSelectList(selectedId);
         }
 
         /// <summary>Active products (optionally one category) with price and stock, for the invoice form.</summary>
-        public List<ProductOption> GetActiveOptions(int? categoryId)
+        public List<ProductOption> GetActiveOptions(Guid? categoryId)
         {
-            return Active(categoryId)
+            return Matching(categoryId)
                 .OrderBy(p => p.NameEn)
                 .Select(p => new ProductOption
                 {
@@ -90,7 +88,7 @@ namespace WebApplication2.Services
         {
             bool ar = LanguageHelper.IsArabic();
 
-            return Active(null)
+            return Matching(null)
                 .OrderBy(p => p.NameEn)
                 .Select(p => new { p.Id, p.NameEn, p.NameAr, p.Price, p.StockQuantity, p.CategoryId })
                 .ToList()
@@ -114,10 +112,10 @@ namespace WebApplication2.Services
         }
 
         /// <summary>The product for editing (with categories), or null when it doesn't exist / was deleted.</summary>
-        public ProductViewModel GetForEdit(int id)
+        public ProductViewModel GetForEdit(Guid id)
         {
-            var product = db.Products.Find(id);
-            if (product == null || !product.IsActive)
+            var product = db.Products.FirstOrDefault(p => p.Id == id);
+            if (product == null)
                 return null;
 
             var model = new ProductViewModel
@@ -129,8 +127,7 @@ namespace WebApplication2.Services
                 Price = product.Price,
                 CostPrice = product.CostPrice,
                 StockQuantity = product.StockQuantity,
-                Description = product.Description,
-                IsActive = product.IsActive
+                Description = product.Description
             };
             FillCategories(model);
             return model;
@@ -144,6 +141,8 @@ namespace WebApplication2.Services
 
         public ServiceResult Create(ProductViewModel model)
         {
+            if (!CategoryExists(model.CategoryId))
+                return ServiceResult.Fail(Resources.Labels.SelectCategory, "CategoryId");
             if (NameExistsInCategory(model, null))
                 return ServiceResult.Fail(DuplicateNameError, "NameEn");
 
@@ -151,31 +150,31 @@ namespace WebApplication2.Services
             {
                 NameEn = model.NameEn,
                 NameAr = model.NameAr,
-                CategoryId = model.CategoryId,
+                CategoryId = model.CategoryId.Value,
                 Price = model.Price,
                 CostPrice = model.CostPrice,
                 StockQuantity = model.StockQuantity,
-                Description = model.Description,
-                IsActive = true,
-                CreatedAt = DateTime.Now
+                Description = model.Description
             });
             db.SaveChanges();
 
             return ServiceResult.Ok();
         }
 
-        public ServiceResult Update(int id, ProductViewModel model)
+        public ServiceResult Update(Guid id, ProductViewModel model)
         {
+            if (!CategoryExists(model.CategoryId))
+                return ServiceResult.Fail(Resources.Labels.SelectCategory, "CategoryId");
             if (NameExistsInCategory(model, id))
                 return ServiceResult.Fail(DuplicateNameError, "NameEn");
 
-            var product = db.Products.Find(id);
-            if (product == null || !product.IsActive)
+            var product = db.Products.FirstOrDefault(p => p.Id == id);
+            if (product == null)
                 return ServiceResult.NotFound();
 
             product.NameEn = model.NameEn;
             product.NameAr = model.NameAr;
-            product.CategoryId = model.CategoryId;
+            product.CategoryId = model.CategoryId.Value;
             product.Price = model.Price;
             product.CostPrice = model.CostPrice;
             product.StockQuantity = model.StockQuantity;
@@ -185,29 +184,22 @@ namespace WebApplication2.Services
             return ServiceResult.Ok();
         }
 
-        /// <summary>Products on invoices are only deactivated (history is kept); others are removed.</summary>
-        public ServiceResult Delete(int id)
+        /// <summary>Soft delete: past invoices and reports keep the product.</summary>
+        public ServiceResult Delete(Guid id)
         {
-            var product = db.Products.Find(id);
-            if (product == null || !product.IsActive)
+            var product = db.Products.FirstOrDefault(p => p.Id == id);
+            if (product == null)
                 return ServiceResult.Fail("Product not found.");
 
-            if (db.InvoiceItems.Any(i => i.ProductId == id))
-            {
-                product.IsActive = false;
-                db.SaveChanges();
-                return ServiceResult.Ok("Product deactivated (it has invoice history).");
-            }
-
-            db.Products.Remove(product);
+            product.IsDeleted = true;
             db.SaveChanges();
             return ServiceResult.Ok(Resources.Labels.DeleteSuccess);
         }
 
         /// <summary>Every matching product, for the Excel / PDF exports (no paging).</summary>
-        public TableReport BuildTable(int? categoryId)
+        public TableReport BuildTable(Guid? categoryId)
         {
-            var rows = Active(categoryId)
+            var rows = Matching(categoryId)
                 .OrderBy(p => p.NameEn)
                 .Select(p => new
                 {
@@ -217,7 +209,7 @@ namespace WebApplication2.Services
                     p.Price,
                     p.StockQuantity,
                     p.Description,
-                    p.CreatedAt
+                    p.CreatedOn
                 })
                 .ToList();
 
@@ -236,15 +228,15 @@ namespace WebApplication2.Services
                 },
                 Rows = rows.Select(r => new object[]
                 {
-                    r.NameEn, r.NameAr, r.Category, r.Price, r.StockQuantity, r.Description, r.CreatedAt
+                    r.NameEn, r.NameAr, r.Category, r.Price, r.StockQuantity, r.Description, AppTime.ToLocal(r.CreatedOn)
                 }).ToList()
             };
         }
 
-        // Active products, optionally in one category (shared by the list and the exports)
-        private IQueryable<Product> Active(int? categoryId)
+        // Products, optionally in one category (shared by the list and the exports)
+        private IQueryable<Product> Matching(Guid? categoryId)
         {
-            var query = db.Products.Where(p => p.IsActive);
+            var query = db.Products.AsQueryable();
 
             if (categoryId.HasValue)
                 query = query.Where(p => p.CategoryId == categoryId.Value);
@@ -252,12 +244,17 @@ namespace WebApplication2.Services
             return query;
         }
 
-        private bool NameExistsInCategory(ProductViewModel model, int? excludeId)
+        private bool CategoryExists(Guid? categoryId)
         {
+            return categoryId.HasValue && db.Categories.Any(c => c.Id == categoryId.Value);
+        }
+
+        private bool NameExistsInCategory(ProductViewModel model, Guid? excludeId)
+        {
+            var categoryId = model.CategoryId.GetValueOrDefault();
             return db.Products.Any(p =>
                 p.NameEn.ToLower() == model.NameEn.ToLower() &&
-                p.CategoryId == model.CategoryId &&
-                p.IsActive &&
+                p.CategoryId == categoryId &&
                 (!excludeId.HasValue || p.Id != excludeId.Value));
         }
     }

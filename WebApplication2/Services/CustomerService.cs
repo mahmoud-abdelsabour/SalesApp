@@ -12,7 +12,7 @@ namespace WebApplication2.Services
     /// <summary>One entry of an autocomplete / drop-down lookup.</summary>
     public class LookupItem
     {
-        public int Id { get; set; }
+        public Guid Id { get; set; }
         public string Text { get; set; }
     }
 
@@ -29,7 +29,7 @@ namespace WebApplication2.Services
 
         public PagedResult<CustomerViewModel> GetPage(string search, int page)
         {
-            var query = Active(search)
+            var query = Matching(search)
                 .Select(c => new CustomerViewModel
                 {
                     Id = c.Id,
@@ -37,8 +37,6 @@ namespace WebApplication2.Services
                     Phone = c.Phone,
                     Email = c.Email,
                     Address = c.Address,
-                    IsActive = c.IsActive,
-                    CreatedAt = c.CreatedAt,
                     InvoiceCount = c.Invoices.Count()
                 })
                 .OrderBy(c => c.FullName);
@@ -47,10 +45,10 @@ namespace WebApplication2.Services
         }
 
         /// <summary>The customer for editing, or null when it doesn't exist / was deleted.</summary>
-        public CustomerViewModel Get(int id)
+        public CustomerViewModel Get(Guid id)
         {
-            var customer = db.Customers.Find(id);
-            if (customer == null || !customer.IsActive)
+            var customer = db.Customers.FirstOrDefault(c => c.Id == id);
+            if (customer == null)
                 return null;
 
             return new CustomerViewModel
@@ -59,8 +57,7 @@ namespace WebApplication2.Services
                 FullName = customer.FullName,
                 Phone = customer.Phone,
                 Email = customer.Email,
-                Address = customer.Address,
-                IsActive = customer.IsActive
+                Address = customer.Address
             };
         }
 
@@ -74,22 +71,20 @@ namespace WebApplication2.Services
                 FullName = model.FullName,
                 Phone = model.Phone,
                 Email = model.Email,
-                Address = model.Address,
-                IsActive = true,
-                CreatedAt = DateTime.Now
+                Address = model.Address
             });
             db.SaveChanges();
 
             return ServiceResult.Ok();
         }
 
-        public ServiceResult Update(int id, CustomerViewModel model)
+        public ServiceResult Update(Guid id, CustomerViewModel model)
         {
             if (PhoneExists(model.Phone, id))
                 return ServiceResult.Fail(Resources.Labels.PhoneDuplicate, "Phone");
 
-            var customer = db.Customers.Find(id);
-            if (customer == null || !customer.IsActive)
+            var customer = db.Customers.FirstOrDefault(c => c.Id == id);
+            if (customer == null)
                 return ServiceResult.NotFound();
 
             customer.FullName = model.FullName;
@@ -101,21 +96,14 @@ namespace WebApplication2.Services
             return ServiceResult.Ok();
         }
 
-        /// <summary>Customers with invoices are only deactivated (history is kept); others are removed.</summary>
-        public ServiceResult Delete(int id)
+        /// <summary>Soft delete: the customer's invoices keep showing their name.</summary>
+        public ServiceResult Delete(Guid id)
         {
-            var customer = db.Customers.Find(id);
-            if (customer == null || !customer.IsActive)
+            var customer = db.Customers.FirstOrDefault(c => c.Id == id);
+            if (customer == null)
                 return ServiceResult.Fail("Customer not found.");
 
-            if (db.Invoices.Any(i => i.CustomerId == id))
-            {
-                customer.IsActive = false;
-                db.SaveChanges();
-                return ServiceResult.Ok("Customer deactivated (has invoice history).");
-            }
-
-            db.Customers.Remove(customer);
+            customer.IsDeleted = true;
             db.SaveChanges();
             return ServiceResult.Ok(Resources.Labels.DeleteSuccess);
         }
@@ -124,8 +112,7 @@ namespace WebApplication2.Services
         public List<LookupItem> Search(string term)
         {
             return db.Customers
-                .Where(c => c.IsActive &&
-                    (c.FullName.Contains(term) || c.Phone.Contains(term)))
+                .Where(c => c.FullName.Contains(term) || c.Phone.Contains(term))
                 .Select(c => new LookupItem
                 {
                     Id = c.Id,
@@ -138,7 +125,7 @@ namespace WebApplication2.Services
         /// <summary>Every matching customer, for the Excel / PDF exports (no paging).</summary>
         public TableReport BuildTable(string search)
         {
-            var rows = Active(search)
+            var rows = Matching(search)
                 .OrderBy(c => c.FullName)
                 .Select(c => new
                 {
@@ -147,7 +134,7 @@ namespace WebApplication2.Services
                     c.Email,
                     c.Address,
                     InvoiceCount = c.Invoices.Count(),
-                    c.CreatedAt
+                    c.CreatedOn
                 })
                 .ToList();
 
@@ -166,15 +153,15 @@ namespace WebApplication2.Services
                 },
                 Rows = rows.Select(r => new object[]
                 {
-                    r.FullName, r.Phone, r.Email, r.Address, r.InvoiceCount, r.CreatedAt
+                    r.FullName, r.Phone, r.Email, r.Address, r.InvoiceCount, AppTime.ToLocal(r.CreatedOn)
                 }).ToList()
             };
         }
 
-        // Active customers, optionally filtered by name or phone (shared by the list and the exports)
-        private IQueryable<Customer> Active(string search)
+        // Customers, optionally filtered by name or phone (shared by the list and the exports)
+        private IQueryable<Customer> Matching(string search)
         {
-            var query = db.Customers.Where(c => c.IsActive);
+            var query = db.Customers.AsQueryable();
 
             if (!string.IsNullOrEmpty(search))
                 query = query.Where(c => c.FullName.Contains(search) || c.Phone.Contains(search));
@@ -183,7 +170,7 @@ namespace WebApplication2.Services
         }
 
         /// <summary>The shared customer for counter sales with no named customer (created the first time it's needed).</summary>
-        public int GetOrCreateWalkInId()
+        public Guid GetOrCreateWalkInId()
         {
             const string walkInPhone = "0000000000";
 
@@ -193,27 +180,19 @@ namespace WebApplication2.Services
                 customer = new Customer
                 {
                     FullName = "Walk-in customer",
-                    Phone = walkInPhone,
-                    IsActive = true,
-                    CreatedAt = DateTime.Now
+                    Phone = walkInPhone
                 };
                 db.Customers.Add(customer);
-                db.SaveChanges();
-            }
-            else if (!customer.IsActive)
-            {
-                customer.IsActive = true;
                 db.SaveChanges();
             }
 
             return customer.Id;
         }
 
-        private bool PhoneExists(string phone, int? excludeId)
+        private bool PhoneExists(string phone, Guid? excludeId)
         {
             return db.Customers.Any(c =>
                 c.Phone == phone &&
-                c.IsActive &&
                 (!excludeId.HasValue || c.Id != excludeId.Value));
         }
     }

@@ -1,5 +1,6 @@
 ﻿using WebApplication2.Filters;
 using WebApplication2.Security;
+using System;
 using System.Linq;
 using System.Web.Mvc;
 using WebApplication2.Helpers;
@@ -53,7 +54,7 @@ namespace WebApplication2.Controllers
         }
 
         // GET: Users/Edit/5
-        public ActionResult Edit(int id)
+        public ActionResult Edit(Guid id)
         {
             var model = users.Get(id, User.Identity.Name);
             if (model == null)
@@ -67,7 +68,7 @@ namespace WebApplication2.Controllers
         // POST: Users/Edit/5
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public ActionResult Edit(int id, UserViewModel model)
+        public ActionResult Edit(Guid id, UserViewModel model)
         {
             // The password isn't edited here
             ModelState.Remove("Password");
@@ -116,7 +117,7 @@ namespace WebApplication2.Controllers
 
         // GET: Users/ResetPassword/5  (own password only; the service enforces it)
         [Permission(PermissionAttribute.AnySignedInUser)]
-        public ActionResult ResetPassword(int id)
+        public ActionResult ResetPassword(Guid id)
         {
             var form = users.GetResetPasswordForm(id, User.Identity.Name);
             if (form.IsNotFound)
@@ -134,7 +135,7 @@ namespace WebApplication2.Controllers
         [Permission(PermissionAttribute.AnySignedInUser)]
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public ActionResult ResetPassword(int id, ResetPasswordViewModel model)
+        public ActionResult ResetPassword(Guid id, ResetPasswordViewModel model)
         {
             if (!ModelState.IsValid)
                 return View(model);
@@ -164,7 +165,7 @@ namespace WebApplication2.Controllers
         // POST: Users/ToggleActive/5
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public JsonResult ToggleActive(int id)
+        public JsonResult ToggleActive(Guid id)
         {
             var result = users.ToggleActive(id, User.Identity.Name, AuthCookieHelper.GetSessionToken(Request));
             if (!result.Success)

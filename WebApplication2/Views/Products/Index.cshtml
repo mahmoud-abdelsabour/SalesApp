@@ -16,8 +16,8 @@
     </div>
     <div class="ph-actions">
         @if (can(Permissions.ProductsManage)) { <a class="btn btn-primary" href="/Products/Create">@Ui.Icon("plus-circle")<span>@WebApplication2.Resources.Labels.AddProduct</span></a> }
-        <a class="btn btn-success" href="@Url.Action("Export", new { categoryId = (int?)ViewBag.CategoryId })">@Ui.Icon("file-xls")<span>@L("Export Excel", "تصدير Excel")</span></a>
-        <a class="btn btn-pdf" href="@Url.Action("ExportPdf", new { categoryId = (int?)ViewBag.CategoryId })" target="_blank">@Ui.Icon("file-pdf")<span>@L("Export PDF", "تصدير PDF")</span></a>
+        <a class="btn btn-success" href="@Url.Action("Export", new { categoryId = (Guid?)ViewBag.CategoryId })">@Ui.Icon("file-xls")<span>@L("Export Excel", "تصدير Excel")</span></a>
+        <a class="btn btn-pdf" href="@Url.Action("ExportPdf", new { categoryId = (Guid?)ViewBag.CategoryId })" target="_blank">@Ui.Icon("file-pdf")<span>@L("Export PDF", "تصدير PDF")</span></a>
     </div>
 </div>
 

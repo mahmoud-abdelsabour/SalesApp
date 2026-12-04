@@ -143,7 +143,8 @@
     (function () {
         var T = @Html.Raw(Json.Encode(T));
         var catalog = { categories: [], products: [], lowStock: 10 };
-        var cat = 0, cart = {}, discount = 0, customer = { id: 0, name: T.walkIn }, busy = false, lastInvoice = 0;
+        // ids are GUID strings; an empty one means "all categories" / "walk-in customer"
+        var cat = '', cart = {}, discount = 0, customer = { id: '', name: T.walkIn }, busy = false;
         var $ = window.jQuery;
         var isRtl = $('html').attr('dir') === 'rtl';
 
@@ -166,7 +167,7 @@
                 catalog = d;
                 // drop cart lines for products that vanished or now have less stock
                 Object.keys(cart).forEach(function (k) {
-                    var p = byId(+k);
+                    var p = byId(k);
                     if (!p || p.Stock <= 0) delete cart[k]; else if (cart[k] > p.Stock) cart[k] = p.Stock;
                 });
                 drawCats(); drawGrid(); drawCart();
@@ -176,12 +177,12 @@
 
         // ---------- products ----------
         function drawCats() {
-            function count(id) { return catalog.products.filter(function (p) { return id === 0 || p.CategoryId === id; }).length; }
+            function count(id) { return catalog.products.filter(function (p) { return !id || p.CategoryId === id; }).length; }
             function chip(id, name) {
                 return '<button type="button" class="chip' + (cat === id ? ' active' : '') + '" aria-pressed="' + (cat === id) + '" data-c="' + id + '">' +
                        esc(name) + '<span class="chip-count">' + count(id) + '</span></button>';
             }
-            var h = chip(0, T.all);
+            var h = chip('', T.all);
             catalog.categories.forEach(function (c) { h += chip(c.id, c.name); });
             $('#posCats').html(h);
         }
@@ -189,7 +190,7 @@
         function matches() {
             var q = $.trim($('#posSearch').val()).toLowerCase();
             return catalog.products.filter(function (p) {
-                return (cat === 0 || p.CategoryId === cat) && (!q || p.Name.toLowerCase().indexOf(q) >= 0);
+                return (!cat || p.CategoryId === cat) && (!q || p.Name.toLowerCase().indexOf(q) >= 0);
             });
         }
 
@@ -236,7 +237,7 @@
             return Object.keys(cart).some(function (k) { return pct(itemDisc[k]) === null; });
         }
 
-        function grossTotal(k) { return byId(+k).Price * cart[k]; }
+        function grossTotal(k) { return byId(k).Price * cart[k]; }
         function lineTotal(k) { return grossTotal(k) * (1 - (pct(itemDisc[k]) || 0) / 100); }
 
         // Same order as the server: item discounts first, then the invoice discount on the subtotal
@@ -275,7 +276,7 @@
         function drawCart() {
             var h = '';
             Object.keys(cart).forEach(function (k) {
-                var p = byId(+k), n = cart[k];
+                var p = byId(k), n = cart[k];
                 h += '<li class="oline"><div><div class="ol-name">' + esc(p.Name) + '</div><div class="ol-unit">' + fmt(p.Price) + ' × ' + n + '</div></div>' +
                      '<div class="ol-total" data-t="' + k + '"></div>' +
                      '<div class="ol-ctrl"><div class="stepper">' +
@@ -304,7 +305,7 @@
 
         // ---------- customer ----------
         function drawCustomer() {
-            var named = customer.id !== 0;
+            var named = !!customer.id;
             $('#posCustomerPill').toggle(named);
             $('#posCustomerPick').toggle(!named);
             $('#posCustomerName').text(customer.name);
@@ -321,7 +322,7 @@
                     return '<li role="option" data-id="' + c.id + '" data-name="' + esc(c.text) + '">' + icon('user') + '<span>' + esc(c.text).replace(re, '<mark>$1</mark>') + '</span></li>';
                 }).join('');
                 if (!r.length) h = '<li class="text-muted" aria-disabled="true">' + esc(T.noCustomer) + '</li>';
-                h += '<li role="option" data-id="0" data-name="' + esc(T.walkIn) + '">' + icon('storefront') + '<span>' + esc(T.walkIn) + '</span><span class="ac-meta">' + esc(T.default) + '</span></li>';
+                h += '<li role="option" data-id="" data-name="' + esc(T.walkIn) + '">' + icon('storefront') + '<span>' + esc(T.walkIn) + '</span><span class="ac-meta">' + esc(T.default) + '</span></li>';
                 $('#posCustomerResults').html(h).show();
             });
         }
@@ -347,8 +348,7 @@
 
             $.post('/Pos/Checkout', data).done(function (r) {
                 if (!r.success) { showError(r.message || T.failed); return; }
-                lastInvoice = r.id;
-                cart = {}; resetDiscounts(); customer = { id: 0, name: T.walkIn };
+                cart = {}; resetDiscounts(); customer = { id: '', name: T.walkIn };
                 drawCustomer();
                 toast(r);
                 if ($('#posAutoPrint').is(':checked')) printInvoice(r.id);
@@ -384,18 +384,18 @@
         }
 
         // ---------- events ----------
-        $('#posCats').on('click', '.chip', function () { cat = +$(this).data('c'); drawCats(); drawGrid(); });
+        $('#posCats').on('click', '.chip', function () { cat = String($(this).attr('data-c') || ''); drawCats(); drawGrid(); });
         $('#posSearch').on('input', drawGrid).on('keydown', function (e) {
             if (e.which === 13) { var m = matches(); if (m.length === 1) { add(m[0].Id); $(this).val('').select(); drawGrid(); } e.preventDefault(); }
         });
-        $('#posGrid').on('click', '.pos-tile', function () { add(+$(this).data('id')); });
+        $('#posGrid').on('click', '.pos-tile', function () { add($(this).attr('data-id')); });
         $('#posLines').on('click', '[data-m],[data-p]', function () {
             var m = $(this).data('m'), p = $(this).data('p');
-            if (p !== undefined) add(+p);
+            if (p !== undefined) add(p);
             if (m !== undefined) { cart[m]--; if (cart[m] <= 0) { delete cart[m]; delete itemDisc[m]; } showError(null); drawCart(); }
         });
         $('#posLines').on('click', '.ol-remove', function () { var k = $(this).data('r'); delete cart[k]; delete itemDisc[k]; showError(null); drawCart(); });
-        $('#posLines').on('change', '.ol-qty', function () { setQty(+$(this).data('q'), parseInt($(this).val(), 10)); });
+        $('#posLines').on('change', '.ol-qty', function () { setQty($(this).attr('data-q'), parseInt($(this).val(), 10)); });
         $('#posLines').on('input', '.ol-idisc', function () { itemDisc[$(this).data('i')] = $(this).val(); refreshAmounts(); });
         // a discount or quantity is never negative, so don't let the signs / exponent be typed
         $('.pos-order').on('keydown', '.ol-idisc, .ol-qty, #posCustomDisc', function (e) {
@@ -416,11 +416,11 @@
 
         $('#posCustomerInput').on('input', function () { clearTimeout(custTimer); custTimer = setTimeout(searchCustomers, 250); });
         $('#posCustomerResults').on('click', '[data-id]', function () {
-            customer = { id: +$(this).data('id'), name: $(this).data('name') };
-            if (customer.id === 0) customer.name = T.walkIn;
+            customer = { id: String($(this).attr('data-id') || ''), name: $(this).data('name') };
+            if (!customer.id) customer.name = T.walkIn;
             drawCustomer();
         });
-        $('#posCustomerClear').on('click', function () { customer = { id: 0, name: T.walkIn }; drawCustomer(); });
+        $('#posCustomerClear').on('click', function () { customer = { id: '', name: T.walkIn }; drawCustomer(); });
         $(document).on('click', function (e) { if (!$(e.target).closest('#posCustomerPick').length) $('#posCustomerResults').hide(); });
 
         $(document).on('keydown', function (e) {

@@ -1,3 +1,4 @@
+using WebApplication2.Helpers;
 using System;
 using System.Collections.Generic;
 using System.Data.Entity;
@@ -17,7 +18,7 @@ namespace WebApplication2.Services
 
     public class LowStockItem
     {
-        public int Id { get; set; }
+        public Guid Id { get; set; }
         public string Name { get; set; }
         public string Category { get; set; }
         public int Stock { get; set; }
@@ -53,9 +54,9 @@ namespace WebApplication2.Services
         {
             return new DashboardSummary
             {
-                Categories = db.Categories.Count(c => c.IsActive),
-                Products = db.Products.Count(p => p.IsActive),
-                Customers = db.Customers.Count(c => c.IsActive),
+                Categories = db.Categories.Count(),
+                Products = db.Products.Count(),
+                Customers = db.Customers.Count(),
                 Invoices = db.Invoices.Count(),
                 Revenue = db.ConfirmedInvoices().Sum(i => (decimal?)i.TotalAmount) ?? 0
             };
@@ -67,7 +68,7 @@ namespace WebApplication2.Services
             int threshold = new SettingsService(db).GetLowStockThreshold();
             bool ar = WebApplication2.Helpers.LanguageHelper.IsArabic();
 
-            var low = db.Products.Where(p => p.IsActive && p.StockQuantity <= threshold);
+            var low = db.Products.Where(p => p.StockQuantity <= threshold);
 
             var items = low
                 .OrderBy(p => p.StockQuantity).ThenBy(p => p.NameEn)
@@ -101,7 +102,7 @@ namespace WebApplication2.Services
         /// <summary>Daily sales over the last 30 days.</summary>
         public ChartSeries GetSalesChart()
         {
-            var thirtyDaysAgo = DateTime.Now.AddDays(-30);
+            var thirtyDaysAgo = AppTime.Now.AddDays(-30);
 
             var data = db.ConfirmedInvoices()
                 .Where(i => i.InvoiceDate >= thirtyDaysAgo)
@@ -137,17 +138,20 @@ namespace WebApplication2.Services
         /// <summary>Revenue per product category.</summary>
         public ChartSeries GetRevenueByCategory()
         {
-            var data = db.ConfirmedItems()
-                .GroupBy(i => i.Product.Category.NameEn)
-                .Select(g => new { category = g.Key, revenue = g.Sum(i => i.LineTotal) })
-                .OrderByDescending(g => g.revenue)
-                .ToList();
-
-            return new ChartSeries
+            using (db.IncludeDeleted())
             {
-                Labels = data.Select(d => d.category).ToList(),
-                Values = data.Select(d => d.revenue).ToList()
-            };
+                var data = db.ConfirmedItems()
+                    .GroupBy(i => i.Product.Category.NameEn)
+                    .Select(g => new { category = g.Key, revenue = g.Sum(i => i.LineTotal) })
+                    .OrderByDescending(g => g.revenue)
+                    .ToList();
+
+                return new ChartSeries
+                {
+                    Labels = data.Select(d => d.category).ToList(),
+                    Values = data.Select(d => d.revenue).ToList()
+                };
+            }
         }
     }
 }

@@ -32,7 +32,7 @@ namespace WebApplication2.Services
         public PagedResult<RoleViewModel> GetPage(int page)
         {
             var query = db.Roles
-                .OrderBy(r => r.Id)
+                .OrderByDescending(r => r.IsSystem).ThenBy(r => r.CreatedOn).ThenBy(r => r.Id)
                 .Select(r => new RoleViewModel
                 {
                     Id = r.Id,
@@ -52,7 +52,7 @@ namespace WebApplication2.Services
         }
 
         /// <summary>The role for editing, or null when it doesn't exist or this user may not change it.</summary>
-        public RoleViewModel GetForEdit(int id)
+        public RoleViewModel GetForEdit(Guid id)
         {
             var role = Load(id);
             if (role == null || !CanChange(role.Id, role.IsSystem))
@@ -76,7 +76,7 @@ namespace WebApplication2.Services
             if (invalid != null)
                 return invalid;
 
-            var role = new Role { CreatedAt = DateTime.Now };
+            var role = new Role();
             Apply(role, model);
             foreach (var key in model.Selected)
                 role.Permissions.Add(new RolePermission { Permission = key });
@@ -87,7 +87,7 @@ namespace WebApplication2.Services
             return ServiceResult.Ok();
         }
 
-        public ServiceResult Update(int id, RoleViewModel model)
+        public ServiceResult Update(Guid id, RoleViewModel model)
         {
             var role = Load(id);
             if (role == null || !CanChange(role.Id, role.IsSystem))
@@ -102,7 +102,8 @@ namespace WebApplication2.Services
             Apply(role, model);
 
             var current = role.Permissions.ToList();
-            db.RolePermissions.RemoveRange(current.Where(p => !model.Selected.Contains(p.Permission)));
+            foreach (var removed in current.Where(p => !model.Selected.Contains(p.Permission)))
+                removed.IsDeleted = true;
             foreach (var key in model.Selected.Where(k => current.All(p => p.Permission != k)))
                 role.Permissions.Add(new RolePermission { RoleId = id, Permission = key });
 
@@ -111,7 +112,7 @@ namespace WebApplication2.Services
             return ServiceResult.Ok();
         }
 
-        public ServiceResult Delete(int id)
+        public ServiceResult Delete(Guid id)
         {
             var role = Load(id);
             if (role == null)
@@ -126,18 +127,20 @@ namespace WebApplication2.Services
                     "This role is assigned to " + users + " user(s). Give them another role first.",
                     "هذا الدور مُسند إلى " + users + " مستخدم. امنحهم دوراً آخر أولاً."));
 
-            db.Roles.Remove(role);   // its permission rows go with it (cascade)
+            foreach (var permission in role.Permissions)
+                permission.IsDeleted = true;
+            role.IsDeleted = true;
             db.SaveChanges();
 
             return ServiceResult.Ok(Resources.Labels.DeleteSuccess);
         }
 
-        private Role Load(int id)
+        private Role Load(Guid id)
         {
             return db.Roles.Include(r => r.Permissions).FirstOrDefault(r => r.Id == id);
         }
 
-        private bool CanChange(int roleId, bool isSystem)
+        private bool CanChange(Guid roleId, bool isSystem)
         {
             return !isSystem && (editor.IsAdministrator || editor.RoleId != roleId);
         }
@@ -157,7 +160,7 @@ namespace WebApplication2.Services
             return Permissions.All.Select(p => p.Key).Where(result.Contains).ToList();
         }
 
-        private ServiceResult Validate(RoleViewModel model, int? id)
+        private ServiceResult Validate(RoleViewModel model, Guid? id)
         {
             string en = (model.NameEn ?? "").Trim(), arName = (model.NameAr ?? "").Trim();
 

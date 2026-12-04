@@ -14,6 +14,7 @@ namespace WebApplication2.Services
     public class InvoiceService
     {
         private const int PageSize = 20;
+        private const string SystemName = "System";
 
         private readonly AppDbContext db;
 
@@ -24,103 +25,117 @@ namespace WebApplication2.Services
 
         // ---------- listing ----------
 
-        public PagedResult<InvoiceListViewModel> GetPage(int page, string dateFrom, string dateTo, int? customerId, string status)
+        public PagedResult<InvoiceListViewModel> GetPage(int page, string dateFrom, string dateTo, Guid? customerId, string status)
         {
-            var query = Filter(dateFrom, dateTo, customerId, status)
-                .Select(i => new InvoiceListViewModel
-                {
-                    Id = i.Id,
-                    InvoiceNumber = i.InvoiceNumber,
-                    CustomerName = i.Customer.FullName,
-                    InvoiceDate = i.InvoiceDate,
-                    TotalAmount = i.TotalAmount,
-                    Status = i.Status
-                })
-                .OrderByDescending(i => i.InvoiceDate);
+            using (db.IncludeDeleted())
+            {
+                var query = Filter(dateFrom, dateTo, customerId, status)
+                    .Select(i => new InvoiceListViewModel
+                    {
+                        Id = i.Id,
+                        InvoiceNumber = i.InvoiceNumber,
+                        CustomerName = i.Customer.FullName,
+                        InvoiceDate = i.InvoiceDate,
+                        TotalAmount = i.TotalAmount,
+                        Status = i.Status
+                    })
+                    .OrderByDescending(i => i.InvoiceDate);
 
-            return PagedResult<InvoiceListViewModel>.Create(query, page, PageSize);
+                return PagedResult<InvoiceListViewModel>.Create(query, page, PageSize);
+            }
         }
 
         /// <summary>Every matching invoice, for the Excel / PDF exports (no paging).</summary>
-        public TableReport BuildTable(string dateFrom, string dateTo, int? customerId, string status)
+        public TableReport BuildTable(string dateFrom, string dateTo, Guid? customerId, string status)
         {
-            var rows = Filter(dateFrom, dateTo, customerId, status)
-                .OrderByDescending(i => i.InvoiceDate)
-                .Select(i => new
-                {
-                    i.InvoiceNumber,
-                    Customer = i.Customer.FullName,
-                    i.InvoiceDate,
-                    i.SubTotal,
-                    i.InvoiceDiscountPct,
-                    i.InvoiceDiscountAmt,
-                    i.TotalAmount,
-                    i.Status,
-                    CreatedBy = i.CreatedByUser.FullName
-                })
-                .ToList();
-
-            var parts = new List<string>();
-            if (!string.IsNullOrEmpty(dateFrom)) parts.Add(Resources.Labels.FilterDateFrom + ": " + dateFrom);
-            if (!string.IsNullOrEmpty(dateTo)) parts.Add(Resources.Labels.FilterDateTo + ": " + dateTo);
-            if (!string.IsNullOrEmpty(status)) parts.Add(Resources.Labels.InvoiceStatus + ": " + status);
-
-            return new TableReport
+            using (db.IncludeDeleted())
             {
-                Title = Resources.Labels.Invoices,
-                Subtitle = string.Join(" | ", parts),
-                Columns = new List<ExcelColumn>
+                var rows = Filter(dateFrom, dateTo, customerId, status)
+                    .OrderByDescending(i => i.InvoiceDate)
+                    .Select(i => new
+                    {
+                        i.InvoiceNumber,
+                        Customer = i.Customer.FullName,
+                        i.InvoiceDate,
+                        i.SubTotal,
+                        i.InvoiceDiscountPct,
+                        i.InvoiceDiscountAmt,
+                        i.TotalAmount,
+                        i.Status,
+                        CreatedBy = db.Users.Where(u => u.Id == i.CreatedBy).Select(u => u.FullName).FirstOrDefault()
+                    })
+                    .ToList();
+
+                var parts = new List<string>();
+                if (!string.IsNullOrEmpty(dateFrom)) parts.Add(Resources.Labels.FilterDateFrom + ": " + dateFrom);
+                if (!string.IsNullOrEmpty(dateTo)) parts.Add(Resources.Labels.FilterDateTo + ": " + dateTo);
+                if (!string.IsNullOrEmpty(status)) parts.Add(Resources.Labels.InvoiceStatus + ": " + status);
+
+                return new TableReport
                 {
-                    new ExcelColumn(Resources.Labels.InvoiceNumber),
-                    new ExcelColumn(Resources.Labels.InvoiceCustomer),
-                    new ExcelColumn(Resources.Labels.InvoiceDate, ExcelExportHelper.DateTimeFormat),
-                    new ExcelColumn(Resources.Labels.InvoiceSubTotal, ExcelExportHelper.MoneyFormat),
-                    new ExcelColumn(Resources.Labels.InvoiceDiscount + " %", ExcelExportHelper.MoneyFormat),
-                    new ExcelColumn(Resources.Labels.InvoiceDiscountAmt, ExcelExportHelper.MoneyFormat),
-                    new ExcelColumn(Resources.Labels.InvoiceTotal, ExcelExportHelper.MoneyFormat),
-                    new ExcelColumn(Resources.Labels.InvoiceStatus),
-                    new ExcelColumn("Created By")
-                },
-                Rows = rows.Select(r => new object[]
-                {
-                    r.InvoiceNumber, r.Customer, r.InvoiceDate, r.SubTotal, r.InvoiceDiscountPct,
-                    r.InvoiceDiscountAmt, r.TotalAmount, r.Status, r.CreatedBy
-                }).ToList()
-            };
+                    Title = Resources.Labels.Invoices,
+                    Subtitle = string.Join(" | ", parts),
+                    Columns = new List<ExcelColumn>
+                    {
+                        new ExcelColumn(Resources.Labels.InvoiceNumber),
+                        new ExcelColumn(Resources.Labels.InvoiceCustomer),
+                        new ExcelColumn(Resources.Labels.InvoiceDate, ExcelExportHelper.DateTimeFormat),
+                        new ExcelColumn(Resources.Labels.InvoiceSubTotal, ExcelExportHelper.MoneyFormat),
+                        new ExcelColumn(Resources.Labels.InvoiceDiscount + " %", ExcelExportHelper.MoneyFormat),
+                        new ExcelColumn(Resources.Labels.InvoiceDiscountAmt, ExcelExportHelper.MoneyFormat),
+                        new ExcelColumn(Resources.Labels.InvoiceTotal, ExcelExportHelper.MoneyFormat),
+                        new ExcelColumn(Resources.Labels.InvoiceStatus),
+                        new ExcelColumn("Created By")
+                    },
+                    Rows = rows.Select(r => new object[]
+                    {
+                        r.InvoiceNumber, r.Customer, r.InvoiceDate, r.SubTotal, r.InvoiceDiscountPct,
+                        r.InvoiceDiscountAmt, r.TotalAmount, r.Status, r.CreatedBy ?? SystemName
+                    }).ToList()
+                };
+            }
         }
 
         /// <summary>One invoice with its customer and items (details, print and Excel), or null.</summary>
-        public InvoiceDetailsViewModel GetDetails(int id)
+        public InvoiceDetailsViewModel GetDetails(Guid id)
         {
-            return db.Invoices
-                .Where(i => i.Id == id)
-                .Select(i => new InvoiceDetailsViewModel
-                {
-                    Id = i.Id,
-                    InvoiceNumber = i.InvoiceNumber,
-                    CustomerName = i.Customer.FullName,
-                    CustomerPhone = i.Customer.Phone,
-                    CustomerEmail = i.Customer.Email,
-                    InvoiceDate = i.InvoiceDate,
-                    SubTotal = i.SubTotal,
-                    InvoiceDiscountPct = i.InvoiceDiscountPct,
-                    InvoiceDiscountAmt = i.InvoiceDiscountAmt,
-                    TotalAmount = i.TotalAmount,
-                    Notes = i.Notes,
-                    Status = i.Status,
-                    CreatedBy = i.CreatedByUser.FullName,
-                    Items = i.Items.Select(item => new InvoiceItemViewModel
+            using (db.IncludeDeleted())
+            {
+                var details = db.Invoices
+                    .Where(i => i.Id == id && !i.IsDeleted)
+                    .Select(i => new InvoiceDetailsViewModel
                     {
-                        ProductId = item.ProductId,
-                        ProductName = item.ProductName,
-                        UnitPrice = item.UnitPrice,
-                        Quantity = item.Quantity,
-                        DiscountPct = item.DiscountPct,
-                        DiscountAmt = item.DiscountAmt,
-                        LineTotal = item.LineTotal
-                    }).ToList()
-                })
-                .FirstOrDefault();
+                        Id = i.Id,
+                        InvoiceNumber = i.InvoiceNumber,
+                        CustomerName = i.Customer.FullName,
+                        CustomerPhone = i.Customer.Phone,
+                        CustomerEmail = i.Customer.Email,
+                        InvoiceDate = i.InvoiceDate,
+                        SubTotal = i.SubTotal,
+                        InvoiceDiscountPct = i.InvoiceDiscountPct,
+                        InvoiceDiscountAmt = i.InvoiceDiscountAmt,
+                        TotalAmount = i.TotalAmount,
+                        Notes = i.Notes,
+                        Status = i.Status,
+                        CreatedBy = db.Users.Where(u => u.Id == i.CreatedBy).Select(u => u.FullName).FirstOrDefault(),
+                        Items = i.Items.Where(x => !x.IsDeleted).Select(item => new InvoiceItemViewModel
+                        {
+                            ProductId = item.ProductId,
+                            ProductName = item.ProductName,
+                            UnitPrice = item.UnitPrice,
+                            Quantity = item.Quantity,
+                            DiscountPct = item.DiscountPct,
+                            DiscountAmt = item.DiscountAmt,
+                            LineTotal = item.LineTotal
+                        }).ToList()
+                    })
+                    .FirstOrDefault();
+
+                if (details != null && details.CreatedBy == null)
+                    details.CreatedBy = SystemName;
+
+                return details;
+            }
         }
 
         // ---------- creating ----------
@@ -128,7 +143,7 @@ namespace WebApplication2.Services
         /// <summary>Checks the submitted form (customer, items, quantities, discounts).</summary>
         public ServiceResult Validate(InvoiceCreateViewModel model)
         {
-            if (model.CustomerId == 0)
+            if (!model.CustomerId.HasValue)
                 return ServiceResult.Fail("Please select a customer.");
 
             if (model.Items.Count == 0)
@@ -153,9 +168,11 @@ namespace WebApplication2.Services
         /// Saves a confirmed invoice and deducts stock, all in one transaction.
         /// Returns the new invoice id.
         /// </summary>
-        public ServiceResult<int> Create(InvoiceCreateViewModel model, string username)
+        public ServiceResult<Guid> Create(InvoiceCreateViewModel model)
         {
-            var user = db.Users.FirstOrDefault(u => u.Username == username);
+            var customerId = model.CustomerId.GetValueOrDefault();
+            if (!db.Customers.Any(c => c.Id == customerId))
+                return ServiceResult<Guid>.Fail("Customer not found.");
 
             using (var transaction = db.Database.BeginTransaction())
             {
@@ -164,12 +181,10 @@ namespace WebApplication2.Services
                     var invoice = new Invoice
                     {
                         InvoiceNumber = GenerateNumber(),
-                        CustomerId = model.CustomerId,
-                        InvoiceDate = DateTime.Now,
+                        CustomerId = customerId,
+                        InvoiceDate = AppTime.Now,
                         InvoiceDiscountPct = model.InvoiceDiscountPct,
                         Notes = model.Notes,
-                        CreatedBy = user.Id,
-                        CreatedAt = DateTime.Now,
                         Status = InvoiceStatus.Confirmed
                     };
 
@@ -183,15 +198,15 @@ namespace WebApplication2.Services
 
                     foreach (var item in model.Items)
                     {
-                        var product = db.Products.Find(item.ProductId);
-                        if (product == null || !product.IsActive)
-                            return ServiceResult<int>.Fail("Product not found: " + item.ProductId);
+                        var product = db.Products.FirstOrDefault(p => p.Id == item.ProductId);
+                        if (product == null)
+                            return ServiceResult<Guid>.Fail("Product not found.");
 
                         if (item.Quantity <= 0)
-                            return ServiceResult<int>.Fail(Resources.Labels.InvoiceInvalidQty);
+                            return ServiceResult<Guid>.Fail(Resources.Labels.InvoiceInvalidQty);
 
                         if (requestedByProduct[item.ProductId] > product.StockQuantity)
-                            return ServiceResult<int>.Fail(product.NameEn + ": " + Resources.Labels.InvoiceExceedsStock +
+                            return ServiceResult<Guid>.Fail(product.NameEn + ": " + Resources.Labels.InvoiceExceedsStock +
                                 " (Available: " + product.StockQuantity + ")");
 
                         decimal discountAmt = product.Price * item.Quantity * item.DiscountPct / 100;
@@ -241,18 +256,18 @@ namespace WebApplication2.Services
                     db.SaveChanges();
 
                     transaction.Commit();
-                    return ServiceResult<int>.Ok(invoice.Id);
+                    return ServiceResult<Guid>.Ok(invoice.Id);
                 }
                 catch (DbUpdateConcurrencyException)
                 {
                     // Another invoice changed the same product's stock at the same time
                     transaction.Rollback();
-                    return ServiceResult<int>.Fail("Stock was changed by another transaction. Please review quantities and try again.");
+                    return ServiceResult<Guid>.Fail("Stock was changed by another transaction. Please review quantities and try again.");
                 }
                 catch (Exception ex)
                 {
                     transaction.Rollback();
-                    return ServiceResult<int>.Fail("Error saving invoice: " + ex.Message);
+                    return ServiceResult<Guid>.Fail("Error saving invoice: " + ex.Message);
                 }
             }
         }
@@ -260,9 +275,9 @@ namespace WebApplication2.Services
         // ---------- cancelling ----------
 
         /// <summary>Marks the invoice cancelled and returns each item's quantity to stock, in one transaction.</summary>
-        public ServiceResult Cancel(int id)
+        public ServiceResult Cancel(Guid id)
         {
-            var invoice = db.Invoices.Find(id);
+            var invoice = db.Invoices.FirstOrDefault(i => i.Id == id);
             if (invoice == null)
                 return ServiceResult.Fail("Invoice not found.");
 
@@ -274,11 +289,15 @@ namespace WebApplication2.Services
                 try
                 {
                     var items = db.InvoiceItems.Where(i => i.InvoiceId == id).ToList();
-                    foreach (var item in items)
+                    // the stock goes back even to a product that has been deleted since
+                    using (db.IncludeDeleted())
                     {
-                        var product = db.Products.Find(item.ProductId);
-                        if (product != null)
-                            product.StockQuantity += item.Quantity;
+                        foreach (var item in items)
+                        {
+                            var product = db.Products.FirstOrDefault(p => p.Id == item.ProductId);
+                            if (product != null)
+                                product.StockQuantity += item.Quantity;
+                        }
                     }
 
                     invoice.Status = InvoiceStatus.Cancelled;
@@ -303,9 +322,9 @@ namespace WebApplication2.Services
         // ---------- helpers ----------
 
         // Date / customer / status filters, shared by the list and the exports
-        private IQueryable<Invoice> Filter(string dateFrom, string dateTo, int? customerId, string status)
+        private IQueryable<Invoice> Filter(string dateFrom, string dateTo, Guid? customerId, string status)
         {
-            var query = db.Invoices.AsQueryable();
+            var query = db.Invoices.Where(i => !i.IsDeleted);
 
             if (!string.IsNullOrEmpty(dateFrom))
             {
@@ -336,12 +355,17 @@ namespace WebApplication2.Services
         // Next number for today: INV-yyyyMMdd-0001, 0002, ...
         private string GenerateNumber()
         {
-            string prefix = "INV-" + DateTime.Now.ToString("yyyyMMdd") + "-";
+            string prefix = "INV-" + AppTime.Now.ToString("yyyyMMdd") + "-";
 
-            var lastInvoice = db.Invoices
-                .Where(i => i.InvoiceNumber.StartsWith(prefix))
-                .OrderByDescending(i => i.InvoiceNumber)
-                .FirstOrDefault();
+            // a number is never reused, not even a deleted invoice's
+            Invoice lastInvoice;
+            using (db.IncludeDeleted())
+            {
+                lastInvoice = db.Invoices
+                    .Where(i => i.InvoiceNumber.StartsWith(prefix))
+                    .OrderByDescending(i => i.InvoiceNumber)
+                    .FirstOrDefault();
+            }
 
             int nextNumber = 1;
             if (lastInvoice != null)

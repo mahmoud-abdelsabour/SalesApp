@@ -1,5 +1,6 @@
 ﻿using WebApplication2.Filters;
 using WebApplication2.Security;
+using System;
 using System.Linq;
 using System.Web.Mvc;
 using WebApplication2.Models.ViewModels;
@@ -66,7 +67,7 @@ namespace WebApplication2.Controllers
 
         // GET: Customers/Edit/5
         [Permission(Permissions.CustomersManage)]
-        public ActionResult Edit(int id)
+        public ActionResult Edit(Guid id)
         {
             var model = customers.Get(id);
             if (model == null)
@@ -79,7 +80,7 @@ namespace WebApplication2.Controllers
         [Permission(Permissions.CustomersManage)]
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public ActionResult Edit(int id, CustomerViewModel model)
+        public ActionResult Edit(Guid id, CustomerViewModel model)
         {
             if (!ModelState.IsValid)
                 return View(model);
@@ -100,7 +101,7 @@ namespace WebApplication2.Controllers
         [Permission(Permissions.CustomersManage)]
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public JsonResult Delete(int id)
+        public JsonResult Delete(Guid id)
         {
             return JsonOutcome(customers.Delete(id));
         }

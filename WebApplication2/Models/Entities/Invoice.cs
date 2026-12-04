@@ -2,23 +2,23 @@
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
+using WebApplication2.Helpers;
+using WebApplication2.Models.Common;
 
 namespace WebApplication2.Models.Entities
 {
     [Table("Invoices")]
-    public class Invoice
+    public class Invoice : BaseModel
     {
-        [Key]
-        public int Id { get; set; }
-
         [Required]
         [MaxLength(50)]
         [Index("IX_Invoices_InvoiceNumber", IsUnique = true)]
         public string InvoiceNumber { get; set; }
 
-        public int CustomerId { get; set; }
+        public Guid CustomerId { get; set; }
 
-        public DateTime InvoiceDate { get; set; } = DateTime.Now;
+        /// <summary>The sale's date and time on the shop's clock (Egypt): it is printed, filtered and grouped by day.</summary>
+        public DateTime InvoiceDate { get; set; } = AppTime.Now;
 
         [Column(TypeName = "decimal")]
         public decimal SubTotal { get; set; }
@@ -35,18 +35,11 @@ namespace WebApplication2.Models.Entities
         [MaxLength(1000)]
         public string Notes { get; set; }
 
-        public int CreatedBy { get; set; }
-
-        public DateTime CreatedAt { get; set; } = DateTime.Now;
-
         [MaxLength(50)]
         public string Status { get; set; } = InvoiceStatus.Draft;
 
         [ForeignKey("CustomerId")]
         public virtual Customer Customer { get; set; }
-
-        [ForeignKey("CreatedBy")]
-        public virtual User CreatedByUser { get; set; }
 
         public virtual ICollection<InvoiceItem> Items { get; set; }
     }

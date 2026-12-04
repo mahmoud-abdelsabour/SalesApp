@@ -19,7 +19,7 @@ namespace WebApplication2.Security
         private readonly HashSet<string> keys;
         private readonly bool everything;
 
-        private UserAccess(IEnumerable<string> permissions, bool everything, int roleId)
+        private UserAccess(IEnumerable<string> permissions, bool everything, Guid roleId)
         {
             keys = new HashSet<string>(permissions, StringComparer.Ordinal);
             this.everything = everything;
@@ -33,8 +33,8 @@ namespace WebApplication2.Security
         /// <summary>The signed-in user's name.</summary>
         public string Username { get; private set; }
 
-        /// <summary>The signed-in user's role (0 when nobody is signed in).</summary>
-        public int RoleId { get; private set; }
+        /// <summary>The signed-in user's role (empty when nobody is signed in).</summary>
+        public Guid RoleId { get; private set; }
 
         /// <summary>True for the built-in system role, which can do everything.</summary>
         public bool IsAdministrator
@@ -68,7 +68,7 @@ namespace WebApplication2.Security
                     .FirstOrDefault(u => u.Username == username && u.IsActive);
 
             if (user == null)
-                return new UserAccess(Enumerable.Empty<string>(), false, 0);
+                return new UserAccess(Enumerable.Empty<string>(), false, Guid.Empty);
 
             // A system role (Administrator) always has every permission, including ones added later
             return new UserAccess(user.Role.Permissions.Select(p => p.Permission), user.Role.IsSystem, user.RoleId) { Username = user.Username };

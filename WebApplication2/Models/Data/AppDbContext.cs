@@ -1,6 +1,9 @@
-﻿using System.Data.Entity;
+﻿using System;
+using System.Data.Entity;
 using System.Threading;
 using System.Threading.Tasks;
+using EntityFramework.DynamicFilters;
+using WebApplication2.Models.Common;
 using WebApplication2.Models.Entities;
 using WebApplication2.Security;
 
@@ -8,6 +11,9 @@ namespace WebApplication2.Models.Data
 {
     public class AppDbContext : DbContext
     {
+        private const string SoftDeleteFilter = "SoftDelete";
+        private int includingDeleted;
+
         public AppDbContext() : base("name=DefaultConnection")
         {
         }
@@ -22,6 +28,40 @@ namespace WebApplication2.Models.Data
         public DbSet<AppSetting> AppSettings { get; set; }
         public DbSet<Role> Roles { get; set; }
         public DbSet<RolePermission> RolePermissions { get; set; }
+
+        /// <summary>
+        /// Deleted rows are hidden from every query. Inside this block they are visible again, for reading
+        /// history: an old invoice must still show the name of a customer or product deleted since.
+        /// Queries in the block that must not count deleted rows have to say so (!x.IsDeleted).
+        /// </summary>
+        public IDisposable IncludeDeleted()
+        {
+            if (includingDeleted++ == 0)
+                this.DisableFilter(SoftDeleteFilter);
+
+            return new Restore(() =>
+            {
+                if (--includingDeleted == 0)
+                    this.EnableFilter(SoftDeleteFilter);
+            });
+        }
+
+        private sealed class Restore : IDisposable
+        {
+            private Action action;
+
+            public Restore(Action action)
+            {
+                this.action = action;
+            }
+
+            public void Dispose()
+            {
+                var run = action;
+                action = null;
+                if (run != null) run();
+            }
+        }
 
         // Every save stamps who and when, and keeps "deleted" rows (see ModelStamper)
         public override int SaveChanges()
@@ -38,19 +78,23 @@ namespace WebApplication2.Models.Data
 
         protected override void OnModelCreating(DbModelBuilder modelBuilder)
         {
-            // Category -> Products: cascade delete
+            // Soft delete: queries skip deleted rows (see IncludeDeleted)
+            modelBuilder.Filter(SoftDeleteFilter, (BaseModel m) => m.IsDeleted, false);
+
+            // Nothing is ever removed from the database, so no relationship cascades
+            // Category -> Products
             modelBuilder.Entity<Product>()
                 .HasRequired(p => p.Category)
                 .WithMany(c => c.Products)
                 .HasForeignKey(p => p.CategoryId)
-                .WillCascadeOnDelete(true);
+                .WillCascadeOnDelete(false);
 
-            // Invoice -> InvoiceItems: cascade delete
+            // Invoice -> InvoiceItems
             modelBuilder.Entity<InvoiceItem>()
                 .HasRequired(i => i.Invoice)
                 .WithMany(inv => inv.Items)
                 .HasForeignKey(i => i.InvoiceId)
-                .WillCascadeOnDelete(true);
+                .WillCascadeOnDelete(false);
 
             // InvoiceItem -> Product: NO cascade (preserve history)
             modelBuilder.Entity<InvoiceItem>()
@@ -66,13 +110,6 @@ namespace WebApplication2.Models.Data
                 .HasForeignKey(i => i.CustomerId)
                 .WillCascadeOnDelete(false);
 
-            // Invoice -> User (CreatedBy): no cascade
-            modelBuilder.Entity<Invoice>()
-                .HasRequired(i => i.CreatedByUser)
-                .WithMany()
-                .HasForeignKey(i => i.CreatedBy)
-                .WillCascadeOnDelete(false);
-
             // User -> Role: a role in use can't be deleted
             modelBuilder.Entity<User>()
                 .HasRequired(u => u.Role)
@@ -80,12 +117,12 @@ namespace WebApplication2.Models.Data
                 .HasForeignKey(u => u.RoleId)
                 .WillCascadeOnDelete(false);
 
-            // Role -> RolePermissions: removed with the role
+            // Role -> RolePermissions
             modelBuilder.Entity<RolePermission>()
                 .HasRequired(rp => rp.Role)
                 .WithMany(r => r.Permissions)
                 .HasForeignKey(rp => rp.RoleId)
-                .WillCascadeOnDelete(true);
+                .WillCascadeOnDelete(false);
 
             // Decimal precision for all decimal columns
             modelBuilder.Entity<Product>()

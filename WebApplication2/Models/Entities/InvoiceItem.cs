@@ -1,17 +1,16 @@
-﻿using System.ComponentModel.DataAnnotations;
+﻿using System;
+using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
+using WebApplication2.Models.Common;
 
 namespace WebApplication2.Models.Entities
 {
     [Table("InvoiceItems")]
-    public class InvoiceItem
+    public class InvoiceItem : BaseModel
     {
-        [Key]
-        public int Id { get; set; }
+        public Guid InvoiceId { get; set; }
 
-        public int InvoiceId { get; set; }
-
-        public int ProductId { get; set; }
+        public Guid ProductId { get; set; }
 
         [Required]
         [MaxLength(200)]

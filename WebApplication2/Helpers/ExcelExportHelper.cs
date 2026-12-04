@@ -176,7 +176,7 @@ namespace WebApplication2.Helpers
 
         public static string FileName(string baseName)
         {
-            return baseName + "_" + DateTime.Now.ToString("yyyyMMdd_HHmm") + ".xlsx";
+            return baseName + "_" + AppTime.Now.ToString("yyyyMMdd_HHmm") + ".xlsx";
         }
     }
 }

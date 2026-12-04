@@ -49,6 +49,9 @@
     <Reference Include="EntityFramework, Version=6.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089, processorArchitecture=MSIL">
       <HintPath>..\packages\EntityFramework.6.5.2\lib\net45\EntityFramework.dll</HintPath>
     </Reference>
+    <Reference Include="EntityFramework.DynamicFilters, Version=3.2.4.0, Culture=neutral, PublicKeyToken=59b66d028979105b, processorArchitecture=MSIL">
+      <HintPath>..\packages\EntityFramework.DynamicFilters.3.2.4\lib\net40\EntityFramework.DynamicFilters.dll</HintPath>
+    </Reference>
     <Reference Include="EntityFramework.SqlServer, Version=6.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089, processorArchitecture=MSIL">
       <HintPath>..\packages\EntityFramework.6.5.2\lib\net45\EntityFramework.SqlServer.dll</HintPath>
     </Reference>
@@ -153,45 +156,17 @@
     <Compile Include="Helpers\Ui.cs" />
     <Compile Include="Helpers\AppTime.cs" />
     <Compile Include="Helpers\SequentialGuid.cs" />
-    <Compile Include="Migrations\202611302027356_AddRoles.cs" />
-    <Compile Include="Migrations\202611302027356_AddRoles.Designer.cs">
-      <DependentUpon>202611302027356_AddRoles.cs</DependentUpon>
-    </Compile>
     <Compile Include="Filters\PermissionAttribute.cs" />
+    <Compile Include="Migrations\202612041759250_InitialCreate.cs" />
+    <Compile Include="Migrations\202612041759250_InitialCreate.Designer.cs">
+      <DependentUpon>202612041759250_InitialCreate.cs</DependentUpon>
+    </Compile>
     <Compile Include="Security\AccessDenied.cs" />
     <Compile Include="Security\Permissions.cs" />
     <Compile Include="Security\CurrentUser.cs" />
     <Compile Include="Services\RoleService.cs" />
     <Compile Include="Security\UserAccess.cs" />
     <Compile Include="Helpers\PasswordHelper.cs" />
-    <Compile Include="Migrations\202605051401527_InitialUser.cs" />
-    <Compile Include="Migrations\202605051401527_InitialUser.Designer.cs">
-      <DependentUpon>202605051401527_InitialUser.cs</DependentUpon>
-    </Compile>
-    <Compile Include="Migrations\202605051602318_AddConcurrentSessions.cs" />
-    <Compile Include="Migrations\202605051602318_AddConcurrentSessions.Designer.cs">
-      <DependentUpon>202605051602318_AddConcurrentSessions.cs</DependentUpon>
-    </Compile>
-    <Compile Include="Migrations\202605051905519_SeedAdminUser.cs" />
-    <Compile Include="Migrations\202605051905519_SeedAdminUser.Designer.cs">
-      <DependentUpon>202605051905519_SeedAdminUser.cs</DependentUpon>
-    </Compile>
-    <Compile Include="Migrations\202605052019170_FullSchema.cs" />
-    <Compile Include="Migrations\202605052019170_FullSchema.Designer.cs">
-      <DependentUpon>202605052019170_FullSchema.cs</DependentUpon>
-    </Compile>
-    <Compile Include="Migrations\202611162114345_AddRowVersionAndUniqueInvoiceNumber.cs" />
-    <Compile Include="Migrations\202611162114345_AddRowVersionAndUniqueInvoiceNumber.Designer.cs">
-      <DependentUpon>202611162114345_AddRowVersionAndUniqueInvoiceNumber.cs</DependentUpon>
-    </Compile>
-    <Compile Include="Migrations\202611201826372_AddCostPrice.cs" />
-    <Compile Include="Migrations\202611201826372_AddCostPrice.Designer.cs">
-      <DependentUpon>202611201826372_AddCostPrice.cs</DependentUpon>
-    </Compile>
-    <Compile Include="Migrations\202611201929156_AddAppSettings.cs" />
-    <Compile Include="Migrations\202611201929156_AddAppSettings.Designer.cs">
-      <DependentUpon>202611201929156_AddAppSettings.cs</DependentUpon>
-    </Compile>
     <Compile Include="Migrations\Configuration.cs" />
     <Compile Include="Models\ConcurrentSession.cs" />
     <Compile Include="Models\Data\AppDbContext.cs" />
@@ -369,29 +344,8 @@
     <Content Include="Scripts\jquery-3.7.0.min.map" />
   </ItemGroup>
   <ItemGroup>
-    <EmbeddedResource Include="Migrations\202605051401527_InitialUser.resx">
-      <DependentUpon>202605051401527_InitialUser.cs</DependentUpon>
-    </EmbeddedResource>
-    <EmbeddedResource Include="Migrations\202605051602318_AddConcurrentSessions.resx">
-      <DependentUpon>202605051602318_AddConcurrentSessions.cs</DependentUpon>
-    </EmbeddedResource>
-    <EmbeddedResource Include="Migrations\202605051905519_SeedAdminUser.resx">
-      <DependentUpon>202605051905519_SeedAdminUser.cs</DependentUpon>
-    </EmbeddedResource>
-    <EmbeddedResource Include="Migrations\202605052019170_FullSchema.resx">
-      <DependentUpon>202605052019170_FullSchema.cs</DependentUpon>
-    </EmbeddedResource>
-    <EmbeddedResource Include="Migrations\202611162114345_AddRowVersionAndUniqueInvoiceNumber.resx">
-      <DependentUpon>202611162114345_AddRowVersionAndUniqueInvoiceNumber.cs</DependentUpon>
-    </EmbeddedResource>
-    <EmbeddedResource Include="Migrations\202611201826372_AddCostPrice.resx">
-      <DependentUpon>202611201826372_AddCostPrice.cs</DependentUpon>
-    </EmbeddedResource>
-    <EmbeddedResource Include="Migrations\202611201929156_AddAppSettings.resx">
-      <DependentUpon>202611201929156_AddAppSettings.cs</DependentUpon>
-    </EmbeddedResource>
-    <EmbeddedResource Include="Migrations\202611302027356_AddRoles.resx">
-      <DependentUpon>202611302027356_AddRoles.cs</DependentUpon>
+    <EmbeddedResource Include="Migrations\202612041759250_InitialCreate.resx">
+      <DependentUpon>202612041759250_InitialCreate.cs</DependentUpon>
     </EmbeddedResource>
     <EmbeddedResource Include="Resources\Labels.ar.resx" />
     <EmbeddedResource Include="Resources\Labels.resx">

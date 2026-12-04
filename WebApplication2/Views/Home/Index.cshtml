@@ -9,7 +9,7 @@
     bool hasLow = Model.Count > 0;
     var culture = new System.Globalization.CultureInfo(ar ? "ar-EG" : "en-GB");
     culture.DateTimeFormat.Calendar = new System.Globalization.GregorianCalendar();
-    var now = DateTime.Now;
+    var now = WebApplication2.Helpers.AppTime.Now;
 }
 
 <div class="page-head">

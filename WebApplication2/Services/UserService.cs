@@ -54,7 +54,7 @@ namespace WebApplication2.Services
         }
 
         /// <summary>The user for editing (inactive users can be edited too), or null.</summary>
-        public UserViewModel Get(int id, string currentUsername)
+        public UserViewModel Get(Guid id, string currentUsername)
         {
             var user = Load(id);
             if (user == null)
@@ -69,13 +69,13 @@ namespace WebApplication2.Services
         public void FillRoleOptions(UserViewModel model)
         {
             bool ar = LanguageHelper.IsArabic();
-            var stored = model.Id == 0 ? null : db.Users.AsNoTracking().Where(u => u.Id == model.Id).Select(u => new { u.RoleId, u.Username }).FirstOrDefault();
-            int? current = stored == null ? (int?)null : stored.RoleId;
+            var stored = model.Id == Guid.Empty ? null : db.Users.AsNoTracking().Where(u => u.Id == model.Id).Select(u => new { u.RoleId, u.Username }).FirstOrDefault();
+            Guid? current = stored == null ? (Guid?)null : stored.RoleId;
 
             model.IsSelf = stored != null && stored.Username == editor.Username;
             model.RoleOptions = db.Roles.AsNoTracking()
                 .Include(r => r.Permissions)
-                .OrderBy(r => r.Id)
+                .OrderByDescending(r => r.IsSystem).ThenBy(r => r.CreatedOn).ThenBy(r => r.Id)
                 .ToList()
                 .Where(r => CanAssign(r) || r.Id == current)
                 .Select(r => new SelectListItem { Value = r.Id.ToString(), Text = ar ? r.NameAr : r.NameEn })
@@ -104,8 +104,7 @@ namespace WebApplication2.Services
                 Email = model.Email,
                 PasswordEncrypted = PasswordHelper.Hash(model.Password),
                 IsActive = true,
-                RoleId = role.Id,
-                CreatedAt = DateTime.Now
+                RoleId = role.Id
             });
             db.SaveChanges();
 
@@ -116,7 +115,7 @@ namespace WebApplication2.Services
         /// Updates a user. The result value is true when the signed-in user renamed their own account,
         /// so the caller can reissue the login cookie (it stores the username).
         /// </summary>
-        public ServiceResult<bool> Update(int id, UserViewModel model, string currentUsername)
+        public ServiceResult<bool> Update(Guid id, UserViewModel model, string currentUsername)
         {
             var user = Load(id);
             if (user == null)
@@ -157,9 +156,9 @@ namespace WebApplication2.Services
         }
 
         /// <summary>The reset-password form, only for the signed-in user's own account.</summary>
-        public ServiceResult<ResetPasswordViewModel> GetResetPasswordForm(int id, string currentUsername)
+        public ServiceResult<ResetPasswordViewModel> GetResetPasswordForm(Guid id, string currentUsername)
         {
-            var user = db.Users.Find(id);
+            var user = db.Users.FirstOrDefault(u => u.Id == id);
             if (user == null)
                 return ServiceResult<ResetPasswordViewModel>.NotFound();
 
@@ -173,9 +172,9 @@ namespace WebApplication2.Services
             });
         }
 
-        public ServiceResult ResetPassword(int id, ResetPasswordViewModel model, string currentUsername)
+        public ServiceResult ResetPassword(Guid id, ResetPasswordViewModel model, string currentUsername)
         {
-            var user = db.Users.Find(id);
+            var user = db.Users.FirstOrDefault(u => u.Id == id);
             if (user == null)
                 return ServiceResult.NotFound();
 
@@ -192,7 +191,7 @@ namespace WebApplication2.Services
         /// Activates or deactivates a user. The last active administrator can't be deactivated, and a
         /// deactivated user loses all sessions (the caller's own session too when they deactivate themselves).
         /// </summary>
-        public ServiceResult<ToggleActiveOutcome> ToggleActive(int id, string currentUsername, string currentSessionToken)
+        public ServiceResult<ToggleActiveOutcome> ToggleActive(Guid id, string currentUsername, string currentSessionToken)
         {
             var user = Load(id);
             if (user == null)
@@ -222,7 +221,7 @@ namespace WebApplication2.Services
         }
 
         /// <summary>May the editor change this user's account? (Their role must be within the editor's own permissions.)</summary>
-        public bool CanManage(int id, string currentUsername)
+        public bool CanManage(Guid id, string currentUsername)
         {
             var user = Load(id);
             return user != null && (user.Username == currentUsername || CanAssign(user.Role));
@@ -239,12 +238,12 @@ namespace WebApplication2.Services
             return user.IsActive && user.Role.IsSystem && db.Users.Count(u => u.IsActive && u.Role.IsSystem) <= 1;
         }
 
-        private User Load(int id)
+        private User Load(Guid id)
         {
             return db.Users.Include(u => u.Role.Permissions).FirstOrDefault(u => u.Id == id);
         }
 
-        private Role LoadRole(int id)
+        private Role LoadRole(Guid id)
         {
             return db.Roles.Include(r => r.Permissions).FirstOrDefault(r => r.Id == id);
         }
@@ -259,7 +258,6 @@ namespace WebApplication2.Services
                 FullName = user.FullName,
                 Email = user.Email,
                 IsActive = user.IsActive,
-                CreatedAt = user.CreatedAt,
                 RoleId = user.RoleId,
                 RoleName = ar ? user.Role.NameAr : user.Role.NameEn,
                 IsAdministrator = user.Role.IsSystem,
@@ -288,7 +286,7 @@ namespace WebApplication2.Services
             get { return LanguageHelper.T("There must be at least one active administrator.", "يجب أن يبقى مدير نظام نشط واحد على الأقل."); }
         }
 
-        private bool UsernameExists(string username, int? excludeId)
+        private bool UsernameExists(string username, Guid? excludeId)
         {
             return db.Users.Any(u =>
                 u.Username.ToLower() == username.ToLower() &&

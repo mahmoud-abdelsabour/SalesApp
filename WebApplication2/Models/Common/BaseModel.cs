@@ -1,4 +1,5 @@
 ﻿using System;
+using WebApplication2.Helpers;
 
 namespace WebApplication2.Models.Common
 {
@@ -9,7 +10,7 @@ namespace WebApplication2.Models.Common
     /// </summary>
     public abstract class BaseModel
     {
-        public Guid Id { get; set; }
+        public Guid Id { get; set; } = SequentialGuid.NewGuid();
 
         public DateTime CreatedOn { get; set; }
         public Guid CreatedBy { get; set; }

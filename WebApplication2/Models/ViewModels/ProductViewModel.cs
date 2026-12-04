@@ -7,7 +7,7 @@ namespace WebApplication2.Models.ViewModels
 {
     public class ProductViewModel
     {
-        public int Id { get; set; }
+        public Guid Id { get; set; }
 
         [Required(ErrorMessage = "English name is required")]
         [MaxLength(200)]
@@ -18,7 +18,7 @@ namespace WebApplication2.Models.ViewModels
         public string NameAr { get; set; }
 
         [Required(ErrorMessage = "Category is required")]
-        public int CategoryId { get; set; }
+        public Guid? CategoryId { get; set; }
 
         public string CategoryName { get; set; }
 
@@ -34,10 +34,6 @@ namespace WebApplication2.Models.ViewModels
 
         [MaxLength(500)]
         public string Description { get; set; }
-
-        public bool IsActive { get; set; } = true;
-
-        public DateTime CreatedAt { get; set; }
 
         public IEnumerable<SelectListItem> Categories { get; set; }
     }

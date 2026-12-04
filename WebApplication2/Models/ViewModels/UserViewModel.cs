@@ -7,7 +7,7 @@ namespace WebApplication2.Models.ViewModels
 {
     public class UserViewModel
     {
-        public int Id { get; set; }
+        public Guid Id { get; set; }
 
         [Required(ErrorMessage = "Username is required")]
         [MaxLength(100)]
@@ -25,10 +25,8 @@ namespace WebApplication2.Models.ViewModels
 
         public bool IsActive { get; set; } = true;
 
-        public DateTime CreatedAt { get; set; }
-
         /// <summary>The user's role (validated by the service; not posted when editing yourself).</summary>
-        public int? RoleId { get; set; }
+        public Guid? RoleId { get; set; }
 
         // ----- display only -----
         public string RoleName { get; set; }
@@ -40,7 +38,7 @@ namespace WebApplication2.Models.ViewModels
 
     public class ResetPasswordViewModel
     {
-        public int Id { get; set; }
+        public Guid Id { get; set; }
 
         public string Username { get; set; }
 

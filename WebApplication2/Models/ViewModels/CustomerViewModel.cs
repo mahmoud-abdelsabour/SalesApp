@@ -5,7 +5,7 @@ namespace WebApplication2.Models.ViewModels
 {
     public class CustomerViewModel
     {
-        public int Id { get; set; }
+        public Guid Id { get; set; }
 
         [Required(ErrorMessage = "Full name is required")]
         [MaxLength(200)]
@@ -22,10 +22,6 @@ namespace WebApplication2.Models.ViewModels
 
         [MaxLength(500)]
         public string Address { get; set; }
-
-        public bool IsActive { get; set; } = true;
-
-        public DateTime CreatedAt { get; set; }
 
         public int InvoiceCount { get; set; }
     }

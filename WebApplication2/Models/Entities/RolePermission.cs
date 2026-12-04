@@ -1,16 +1,17 @@
-﻿using System.ComponentModel.DataAnnotations;
+﻿using System;
+using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
+using WebApplication2.Models.Common;
 
 namespace WebApplication2.Models.Entities
 {
     /// <summary>One permission granted to a role. The keys are defined in Security/Permissions.cs.</summary>
     [Table("RolePermissions")]
-    public class RolePermission
+    public class RolePermission : BaseModel
     {
-        [Key, Column(Order = 0)]
-        public int RoleId { get; set; }
+        public Guid RoleId { get; set; }
 
-        [Key, Column(Order = 1)]
+        [Required]
         [MaxLength(100)]
         public string Permission { get; set; }
 

@@ -1,5 +1,6 @@
 ﻿using WebApplication2.Filters;
 using WebApplication2.Security;
+using System;
 using System.Web.Mvc;
 using WebApplication2.Services;
 
@@ -105,21 +106,21 @@ namespace WebApplication2.Controllers
 
         // GET: Reports/Inventory?threshold=10&categoryId=..&lowOnly=true&page=1
         [Permission(Permissions.ReportsInventory)]
-        public ActionResult Inventory(int? threshold = null, int? categoryId = null, bool lowOnly = false, int page = 1)
+        public ActionResult Inventory(int? threshold = null, Guid? categoryId = null, bool lowOnly = false, int page = 1)
         {
             return View("InventoryReport", reports.GetInventory(threshold, categoryId, lowOnly, page));
         }
 
         // GET: Reports/ExportInventory  (Excel, all rows)
         [Permission(Permissions.ReportsInventory)]
-        public ActionResult ExportInventory(int? threshold = null, int? categoryId = null, bool lowOnly = false)
+        public ActionResult ExportInventory(int? threshold = null, Guid? categoryId = null, bool lowOnly = false)
         {
             return ExcelFile(reports.BuildInventoryTable(threshold, categoryId, lowOnly), "Report_inventory");
         }
 
         // GET: Reports/ExportInventoryPdf  (printable, all rows; use the browser's "Save as PDF")
         [Permission(Permissions.ReportsInventory)]
-        public ActionResult ExportInventoryPdf(int? threshold = null, int? categoryId = null, bool lowOnly = false)
+        public ActionResult ExportInventoryPdf(int? threshold = null, Guid? categoryId = null, bool lowOnly = false)
         {
             return PrintableReport(reports.BuildInventoryTable(threshold, categoryId, lowOnly));
         }

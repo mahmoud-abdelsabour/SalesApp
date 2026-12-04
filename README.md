@@ -275,7 +275,7 @@ Saving an invoice validates every line against available stock and deducts it in
 3. **Check the connection string** in `Web.config`:
    ```xml
    <add name="DefaultConnection"
-        connectionString="Data Source=(localdb)\MSSQLLocalDB;Initial Catalog=VTSSalesDB;Integrated Security=True;MultipleActiveResultSets=True"
+        connectionString="Data Source=(localdb)\MSSQLLocalDB;Initial Catalog=DukkanDB;Integrated Security=True;MultipleActiveResultSets=True"
         providerName="System.Data.SqlClient" />
    ```
 
@@ -283,7 +283,7 @@ Saving an invoice validates every line against available stock and deducts it in
    ```
    Update-Database
    ```
-   This creates the schema, the admin user and the three ready-made roles.
+   This creates the schema, the admin user, the three ready-made roles and a small demo catalogue.
 
 5. **Run** with `F5`
 

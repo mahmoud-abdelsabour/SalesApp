@@ -6,7 +6,7 @@
     ViewBag.Title = WebApplication2.Resources.Labels.Invoices;
     Func<string, string, string> L = LanguageHelper.T;
     int idx = ((int)ViewBag.CurrentPage - 1) * ((int?)ViewBag.PageSize ?? 10) + 1;
-    var filter = new { dateFrom = (string)ViewBag.DateFrom, dateTo = (string)ViewBag.DateTo, customerId = (int?)ViewBag.CustomerId, status = (string)ViewBag.Status };
+    var filter = new { dateFrom = (string)ViewBag.DateFrom, dateTo = (string)ViewBag.DateTo, customerId = (Guid?)ViewBag.CustomerId, status = (string)ViewBag.Status };
     bool filtered = !string.IsNullOrEmpty(filter.dateFrom) || !string.IsNullOrEmpty(filter.dateTo) || filter.customerId.HasValue || !string.IsNullOrEmpty(filter.status);
 }
 

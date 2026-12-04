@@ -48,7 +48,7 @@ namespace WebApplication2.Controllers
             }, JsonRequestBehavior.AllowGet);
         }
 
-        // POST: Pos/Checkout  (CustomerId 0 = walk-in customer)
+        // POST: Pos/Checkout  (no CustomerId = walk-in customer)
         [HttpPost]
         [ValidateAntiForgeryToken]
         public JsonResult Checkout(InvoiceCreateViewModel model)
@@ -59,14 +59,14 @@ namespace WebApplication2.Controllers
             if (model.Items == null)
                 model.Items = new List<InvoiceItemViewModel>();
 
-            if (model.CustomerId == 0)
+            if (!model.CustomerId.HasValue)
                 model.CustomerId = customers.GetOrCreateWalkInId();
 
             var validation = invoices.Validate(model);
             if (!validation.Success)
                 return Json(new { success = false, message = validation.Error });
 
-            var result = invoices.Create(model, User.Identity.Name);
+            var result = invoices.Create(model);
             if (!result.Success)
                 return Json(new { success = false, message = result.Error });
 

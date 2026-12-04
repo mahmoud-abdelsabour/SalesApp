@@ -23,16 +23,13 @@ namespace WebApplication2.Services
         public PagedResult<CategoryViewModel> GetPage(int page)
         {
             var query = db.Categories
-                .Where(c => c.IsActive)
                 .Select(c => new CategoryViewModel
                 {
                     Id = c.Id,
                     NameEn = c.NameEn,
                     NameAr = c.NameAr,
                     Description = c.Description,
-                    IsActive = c.IsActive,
-                    CreatedAt = c.CreatedAt,
-                    ProductCount = c.Products.Count(p => p.IsActive)
+                    ProductCount = c.Products.Count()
                 })
                 .OrderBy(c => c.NameEn);
 
@@ -40,10 +37,10 @@ namespace WebApplication2.Services
         }
 
         /// <summary>The category for editing, or null when it doesn't exist / was deleted.</summary>
-        public CategoryViewModel Get(int id)
+        public CategoryViewModel Get(Guid id)
         {
-            var category = db.Categories.Find(id);
-            if (category == null || !category.IsActive)
+            var category = db.Categories.FirstOrDefault(c => c.Id == id);
+            if (category == null)
                 return null;
 
             return new CategoryViewModel
@@ -51,8 +48,7 @@ namespace WebApplication2.Services
                 Id = category.Id,
                 NameEn = category.NameEn,
                 NameAr = category.NameAr,
-                Description = category.Description,
-                IsActive = category.IsActive
+                Description = category.Description
             };
         }
 
@@ -65,22 +61,20 @@ namespace WebApplication2.Services
             {
                 NameEn = model.NameEn,
                 NameAr = model.NameAr,
-                Description = model.Description,
-                IsActive = true,
-                CreatedAt = DateTime.Now
+                Description = model.Description
             });
             db.SaveChanges();
 
             return ServiceResult.Ok();
         }
 
-        public ServiceResult Update(int id, CategoryViewModel model)
+        public ServiceResult Update(Guid id, CategoryViewModel model)
         {
             if (NameExists(model.NameEn, id))
                 return ServiceResult.Fail("A category with this English name already exists.", "NameEn");
 
-            var category = db.Categories.Find(id);
-            if (category == null || !category.IsActive)
+            var category = db.Categories.FirstOrDefault(c => c.Id == id);
+            if (category == null)
                 return ServiceResult.NotFound();
 
             category.NameEn = model.NameEn;
@@ -92,17 +86,17 @@ namespace WebApplication2.Services
         }
 
         /// <summary>Soft delete; refused while the category still has active products.</summary>
-        public ServiceResult Delete(int id)
+        public ServiceResult Delete(Guid id)
         {
-            var category = db.Categories.Find(id);
-            if (category == null || !category.IsActive)
+            var category = db.Categories.FirstOrDefault(c => c.Id == id);
+            if (category == null)
                 return ServiceResult.Fail("Category not found.");
 
-            bool hasProducts = db.Products.Any(p => p.CategoryId == id && p.IsActive);
+            bool hasProducts = db.Products.Any(p => p.CategoryId == id);
             if (hasProducts)
                 return ServiceResult.Fail("Cannot delete a category that has active products.");
 
-            category.IsActive = false;
+            category.IsDeleted = true;
             db.SaveChanges();
 
             return ServiceResult.Ok(Resources.Labels.DeleteSuccess);
@@ -111,14 +105,13 @@ namespace WebApplication2.Services
         /// <summary>Active categories by name (the invoice form's category picker).</summary>
         public List<Category> GetActive()
         {
-            return db.Categories.Where(c => c.IsActive).OrderBy(c => c.NameEn).ToList();
+            return db.Categories.OrderBy(c => c.NameEn).ToList();
         }
 
         /// <summary>Active categories for drop-downs, with one optionally pre-selected.</summary>
-        public IEnumerable<SelectListItem> GetSelectList(int? selectedId = null)
+        public IEnumerable<SelectListItem> GetSelectList(Guid? selectedId = null)
         {
             return db.Categories
-                .Where(c => c.IsActive)
                 .OrderBy(c => c.NameEn)
                 .ToList()
                 .Select(c => new SelectListItem
@@ -129,11 +122,10 @@ namespace WebApplication2.Services
                 });
         }
 
-        private bool NameExists(string nameEn, int? excludeId)
+        private bool NameExists(string nameEn, Guid? excludeId)
         {
             return db.Categories.Any(c =>
                 c.NameEn.ToLower() == nameEn.ToLower() &&
-                c.IsActive &&
                 (!excludeId.HasValue || c.Id != excludeId.Value));
         }
     }

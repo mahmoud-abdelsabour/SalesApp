@@ -1,4 +1,5 @@
-﻿using System.Collections.Generic;
+﻿using System;
+using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
 
 namespace WebApplication2.Models.ViewModels
@@ -6,7 +7,7 @@ namespace WebApplication2.Models.ViewModels
     /// <summary>A role on the Roles pages (list row and create / edit form).</summary>
     public class RoleViewModel
     {
-        public int Id { get; set; }
+        public Guid Id { get; set; }
 
         [StringLength(100)]
         public string NameEn { get; set; }

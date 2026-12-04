@@ -1,5 +1,6 @@
 ﻿using WebApplication2.Filters;
 using WebApplication2.Security;
+using System;
 using System.Web.Mvc;
 using WebApplication2.Models.ViewModels;
 using WebApplication2.Services;
@@ -17,7 +18,7 @@ namespace WebApplication2.Controllers
         }
 
         // GET: Products
-        public ActionResult Index(int? categoryId, int page = 1)
+        public ActionResult Index(Guid? categoryId, int page = 1)
         {
             var paged = products.GetPage(categoryId, page);
             SetPaging(paged, new { categoryId });
@@ -28,13 +29,13 @@ namespace WebApplication2.Controllers
         }
 
         // GET: Products/Export  (Excel, all rows)
-        public ActionResult Export(int? categoryId)
+        public ActionResult Export(Guid? categoryId)
         {
             return ExcelFile(products.BuildTable(categoryId), "Products");
         }
 
         // GET: Products/ExportPdf  (printable list; use the browser's "Save as PDF")
-        public ActionResult ExportPdf(int? categoryId)
+        public ActionResult ExportPdf(Guid? categoryId)
         {
             return PrintableReport(products.BuildTable(categoryId));
         }
@@ -71,7 +72,7 @@ namespace WebApplication2.Controllers
 
         // GET: Products/Edit/5
         [Permission(Permissions.ProductsManage)]
-        public ActionResult Edit(int id)
+        public ActionResult Edit(Guid id)
         {
             var model = products.GetForEdit(id);
             if (model == null)
@@ -84,7 +85,7 @@ namespace WebApplication2.Controllers
         [Permission(Permissions.ProductsManage)]
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public ActionResult Edit(int id, ProductViewModel model)
+        public ActionResult Edit(Guid id, ProductViewModel model)
         {
             if (!ModelState.IsValid)
             {
@@ -109,7 +110,7 @@ namespace WebApplication2.Controllers
         [Permission(Permissions.ProductsManage)]
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public JsonResult Delete(int id)
+        public JsonResult Delete(Guid id)
         {
             return JsonOutcome(products.Delete(id));
         }

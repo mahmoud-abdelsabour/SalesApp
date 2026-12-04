@@ -1,4 +1,5 @@
 ﻿using System;
+using WebApplication2.Helpers;
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 
@@ -8,9 +9,9 @@ namespace WebApplication2.Models.Entities
     public class ConcurrentSession
     {
         [Key]
-        public int Id { get; set; }
+        public Guid Id { get; set; } = SequentialGuid.NewGuid();
 
-        public int UserId { get; set; }
+        public Guid UserId { get; set; }
 
         [Required]
         [MaxLength(500)]

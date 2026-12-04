@@ -1,4 +1,5 @@
-﻿using System.Web;
+﻿using WebApplication2.Security;
+using System.Web;
 using System.Web.Mvc;
 using System.Web.Security;
 using WebApplication2.Helpers;
@@ -31,7 +32,13 @@ namespace WebApplication2.Filters
                 // The cookie is only valid while its session row exists (single-session control)
                 using (var db = new AppDbContext())
                 {
-                    return new SessionService(db).ValidateAndTouch(ticket.UserData);
+                    var userId = new SessionService(db).ValidateAndTouch(ticket.UserData);
+                    if (!userId.HasValue)
+                        return false;
+
+                    // every change saved during this request is stamped with this user
+                    CurrentUser.Set(userId.Value);
+                    return true;
                 }
             }
             catch

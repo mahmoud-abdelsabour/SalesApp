@@ -13,7 +13,7 @@ namespace WebApplication2.Services
     {
         public static IQueryable<Invoice> ConfirmedInvoices(this AppDbContext db)
         {
-            return db.Invoices.Where(i => i.Status == InvoiceStatus.Confirmed);
+            return db.Invoices.Where(i => !i.IsDeleted && i.Status == InvoiceStatus.Confirmed);
         }
 
         /// <summary>Confirmed invoices dated from <paramref name="from"/> to the end of <paramref name="toInclusive"/>'s day.</summary>
@@ -25,7 +25,7 @@ namespace WebApplication2.Services
 
         public static IQueryable<InvoiceItem> ConfirmedItems(this AppDbContext db)
         {
-            return db.InvoiceItems.Where(x => x.Invoice.Status == InvoiceStatus.Confirmed);
+            return db.InvoiceItems.Where(x => !x.IsDeleted && !x.Invoice.IsDeleted && x.Invoice.Status == InvoiceStatus.Confirmed);
         }
 
         /// <summary>Items of confirmed invoices dated from <paramref name="from"/> to the end of <paramref name="toInclusive"/>'s day.</summary>
