@@ -17,6 +17,8 @@ namespace WebApplication2.Models.Data
         public DbSet<Invoice> Invoices { get; set; }
         public DbSet<InvoiceItem> InvoiceItems { get; set; }
         public DbSet<AppSetting> AppSettings { get; set; }
+        public DbSet<Role> Roles { get; set; }
+        public DbSet<RolePermission> RolePermissions { get; set; }
 
         protected override void OnModelCreating(DbModelBuilder modelBuilder)
         {
@@ -54,6 +56,20 @@ namespace WebApplication2.Models.Data
                 .WithMany()
                 .HasForeignKey(i => i.CreatedBy)
                 .WillCascadeOnDelete(false);
+
+            // User -> Role: a role in use can't be deleted
+            modelBuilder.Entity<User>()
+                .HasRequired(u => u.Role)
+                .WithMany()
+                .HasForeignKey(u => u.RoleId)
+                .WillCascadeOnDelete(false);
+
+            // Role -> RolePermissions: removed with the role
+            modelBuilder.Entity<RolePermission>()
+                .HasRequired(rp => rp.Role)
+                .WithMany(r => r.Permissions)
+                .HasForeignKey(rp => rp.RoleId)
+                .WillCascadeOnDelete(true);
 
             // Decimal precision for all decimal columns
             modelBuilder.Entity<Product>()

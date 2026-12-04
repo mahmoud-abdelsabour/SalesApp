@@ -27,6 +27,11 @@ namespace WebApplication2.Models.Entities
 
         public bool IsActive { get; set; } = true;
 
+        /// <summary>The user's role; decides which pages and actions they can use.</summary>
+        public int RoleId { get; set; }
+
+        public virtual Role Role { get; set; }
+
         public DateTime CreatedAt { get; set; } = DateTime.Now;
     }
 }

@@ -76,6 +76,7 @@ namespace WebApplication2.Services
                 Email = model.Email,
                 PasswordEncrypted = PasswordHelper.Hash(model.Password),
                 IsActive = true,
+                RoleId = Role.CashierId,   // least access until the role picker (roles step 5) sets it
                 CreatedAt = DateTime.Now
             });
             db.SaveChanges();

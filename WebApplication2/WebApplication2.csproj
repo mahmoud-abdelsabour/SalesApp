@@ -150,6 +150,11 @@
     <Compile Include="Helpers\ExcelExportHelper.cs" />
     <Compile Include="Helpers\LanguageHelper.cs" />
     <Compile Include="Helpers\Ui.cs" />
+    <Compile Include="Migrations\202611302027356_AddRoles.cs" />
+    <Compile Include="Migrations\202611302027356_AddRoles.Designer.cs">
+      <DependentUpon>202611302027356_AddRoles.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Security\Permissions.cs" />
     <Compile Include="Helpers\PasswordHelper.cs" />
     <Compile Include="Migrations\202605051401527_InitialUser.cs" />
     <Compile Include="Migrations\202605051401527_InitialUser.Designer.cs">
@@ -189,6 +194,8 @@
     <Compile Include="Models\Entities\InvoiceItem.cs" />
     <Compile Include="Models\Entities\AppSetting.cs" />
     <Compile Include="Models\Entities\Product.cs" />
+    <Compile Include="Models\Entities\Role.cs" />
+    <Compile Include="Models\Entities\RolePermission.cs" />
     <Compile Include="Models\Entities\User.cs" />
     <Compile Include="Models\ViewModels\CategoryViewModel.cs" />
     <Compile Include="Models\ViewModels\CustomerViewModel.cs" />
@@ -368,6 +375,9 @@
     </EmbeddedResource>
     <EmbeddedResource Include="Migrations\202611201929156_AddAppSettings.resx">
       <DependentUpon>202611201929156_AddAppSettings.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Migrations\202611302027356_AddRoles.resx">
+      <DependentUpon>202611302027356_AddRoles.cs</DependentUpon>
     </EmbeddedResource>
     <EmbeddedResource Include="Resources\Labels.ar.resx" />
     <EmbeddedResource Include="Resources\Labels.resx">
