@@ -1,6 +1,6 @@
-﻿# VTS Sales Web Application
+﻿# Dukkan | دكان
 
-> A full-featured sales management system built with ASP.NET MVC, Entity Framework 6, and SQL Server.
+> A bilingual (Arabic / English) point-of-sale and sales management system for retail shops, built with ASP.NET MVC 5, Entity Framework 6 and SQL Server.
 
 ---
 
@@ -10,30 +10,41 @@
 |----------|------|
 | **Live URL** | http://mahmoudahmed2003-001-site1.ltempurl.com |
 | **Default Login** | Username: `admin` / Password: `Admin@123` |
-| **GitHub Repo** | *https://github.com/mahmoud-abdelsabour/SalesApp* |
+| **GitHub Repo** | https://github.com/mahmoud-abdelsabour/SalesApp |
 
 ---
 
 ## 📋 Table of Contents
 
 1. [Project Overview](#project-overview)
-2. [Technology Stack](#technology-stack)
-3. [Features](#features)
-4. [Database Schema](#database-schema)
-5. [Project Structure](#project-structure)
-6. [Security Implementation](#security-implementation)
-7. [Internationalization](#internationalization)
-8. [UI & Responsiveness](#ui--responsiveness)
-9. [Business Logic](#business-logic)
-10. [Local Setup](#local-setup)
-11. [Deployment](#deployment)
-12. [Screenshots](#screenshots)
+2. [Highlights](#highlights)
+3. [Technology Stack](#technology-stack)
+4. [Features](#features)
+5. [Roles & Permissions](#roles--permissions)
+6. [Database Schema](#database-schema)
+7. [Project Structure](#project-structure)
+8. [Security Implementation](#security-implementation)
+9. [Design, Themes & Languages](#design-themes--languages)
+10. [Business Logic](#business-logic)
+11. [Local Setup](#local-setup)
+12. [Deployment](#deployment)
+13. [Screenshots](#screenshots)
 
 ---
 
 ## Project Overview
 
-VTS Sales is a web-based point-of-sale and sales management system designed for retail stores. It supports the full sales cycle from product catalog management through customer management and invoice creation, with multi-language support (Arabic and English) and full mobile responsiveness.
+Dukkan ("shop" in Arabic) covers the full sales cycle of a small retail business: product catalog, customers, a fast cashier screen, invoices, stock, reports and user access control. Every screen works in English and Arabic (right-to-left), in light and dark themes, from phones to desktops.
+
+---
+
+## Highlights
+
+- **Cashier (POS) screen** with keyboard shortcuts, item and invoice discounts, automatic receipt printing and a full-screen mode
+- **Roles and permissions**: ready-made and custom roles, enforced on the server and reflected in the interface
+- **Eight reports** with charts, server-side paging and Excel / PDF export, including profit & margin
+- **Custom visual identity** with its own logo, light and dark themes and full RTL support
+- **Layered architecture**: thin controllers, services holding the application logic
 
 ---
 
@@ -42,324 +53,251 @@ VTS Sales is a web-based point-of-sale and sales management system designed for 
 | Layer | Technology |
 |-------|-----------|
 | Framework | ASP.NET MVC 5 (.NET Framework 4.8.1) |
-| Language | C# 7.3+ |
-| ORM | Entity Framework 6 (Code First) |
-| Database | SQL Server 2019 |
-| Frontend | Bootstrap 4.6, HTML5, CSS3 |
-| UI Libraries | Select2 4.x (searchable dropdowns), SweetAlert2 (alerts & confirms) |
-| Charts | Chart.js 3.9 |
-| Auth | FormsAuthentication with custom concurrent-session control |
+| Language | C# |
+| ORM | Entity Framework 6.5 (Code First) |
+| Database | SQL Server / LocalDB |
+| Frontend | Bootstrap 4.6, jQuery, Razor, custom CSS design tokens |
+| UI Libraries | Select2 (searchable drop-downs), SweetAlert2 11 (dialogs) |
+| Charts | Chart.js 3.9.1 |
+| Icons & fonts | Phosphor Duotone icons; Reem Kufi, IBM Plex Sans Arabic, IBM Plex Mono |
+| Auth | FormsAuthentication with single-session control and role-based permissions |
 | Password hashing | PBKDF2 (HMAC-SHA256, 100,000 iterations, per-user salt) |
 | Excel export | EPPlus 4.5.3.3 |
 | PDF | Printable, RTL-aware pages saved as PDF from the browser's print dialog |
-| i18n | .resx Resource Files (en-US + ar-EG) |
-| Icons | Font Awesome 6 |
-| Hosting | SmarterASP.NET (free tier) |
+| i18n | .resx resource files (en-US + ar-EG) and inline bilingual text |
+
+> Front-end libraries, icons and fonts are loaded from public CDNs, so the browser needs internet access.
 
 ---
 
 ## Features
 
-### Core Requirements and Features
-- **Login** with 3-hour session, auto-redirect if already logged in within session window
-- **Concurrent login prevention** — same account cannot be logged in from two devices simultaneously
-- **Categories CRUD** (a category can't be deleted while it has active products)
-- **Products CRUD** with soft delete for products with invoice history
-- **Customers CRUD** with phone uniqueness validation
-- **Sales Invoice** — multi-product, per-line discount, invoice-level discount
-- **Idle timeout** — 2-minute inactivity warning via SweetAlert2 dialog
-- **One-way password hashing** with PBKDF2; old reversible passwords are upgraded on first login
-- **Client-side + server-side validation** on all forms
-- **Responsive mobile layout** with different icon order on mobile vs desktop
-- **Arabic + English** language support with RTL layout for Arabic
-- **Code First** database using Entity Framework migrations
-- **Stock management** — stock deducted on invoice save, validation prevents overselling
-- **User management** — create/edit users, reset own password, activate/deactivate
-- **Dashboard charts** — sales over 30 days (line), top 5 products (bar), revenue by category (doughnut)
-- **Pagination** on all list pages (Categories: 10/page, Products/Customers: 15/page, Invoices: 20/page)
-- **Invoice search & filter** — by date range, customer, and status
-- **Collapsible sidebar navigation** — collapses to icon-only, mobile overlay, state persisted in localStorage, RTL-aware
-- **Take over session** — signing in while already logged in elsewhere offers a confirmed take-over
-- **Printable invoice / PDF** — standalone A4 invoice page with logo (Arabic/RTL-aware), opens the print dialog automatically after an invoice is created
-- **Excel + PDF exports** for invoices, products and customers (honouring the current filters, never paginated), plus a single-invoice Excel export
-- **Sales reports** — overview plus Sales by Date, by Customer and by Product, each with a chart, a server-side paginated table and Excel/PDF export
-- **Concurrency safety** — row-version check on products, unique invoice numbers with retry, transactional stock deduction and restore on cancel
+### Sales
+- **Cashier (POS)**: product search and category filters, stock-aware product tiles, customer search with a walk-in default, per-item and invoice discounts, automatic printing
+  - Shortcuts: `F2` search, `Enter` add the only match, `F9` charge, `F8` full screen
+- **Create Invoice**: multi-line back-office invoice with per-line and invoice-level discounts and stock warnings
+- **Invoices**: search and filter by date range, customer and status; details; cancel (returns the stock)
+- **Printing**: A4 invoice or 80 mm thermal receipt layout; the choice is remembered on that computer
+
+### Catalog
+- **Products, Categories, Customers**: add, edit and delete, with bilingual names where relevant
+- **Cost price** per product, used for profit reporting
+- **Unique customer phone numbers**; a category can't be deleted while it has active products
+
+### Dashboard & Reports
+- **Dashboard**: quick access tiles, total confirmed revenue, record counts, sales over 30 days, revenue by category, top 5 products
+- **Low-stock alerts** on the dashboard, with a configurable level and a show / hide switch
+- **Reports**: Overview, Sales by Date, by Period (week / month / year with growth; weeks start on Sunday), by Customer, by Product, by Category, Profit & Margin, Inventory & Low Stock
+- **Exports**: Excel and PDF for reports, invoices, products and customers (honouring the current filters, never paginated), plus a single-invoice Excel export
+
+### Administration
+- **Users**: create, edit, assign a role, activate / deactivate; everyone can change their own password
+- **Roles**: create custom roles and choose exactly which pages and actions they allow
+- **Settings**: one place for shop-wide options
+
+### Experience
+- **Quick page search** in the top bar (`Ctrl+K`), matching English or Arabic page names
+- **Light and dark themes**: follows the device on the first visit, then remembers your choice
+- **Responsive layout** with a collapsible sidebar
+- **Idle warning** after 2 minutes of inactivity
+- **Take over session** when the same account is already signed in elsewhere
+
+---
+
+## Roles & Permissions
+
+Permissions are defined in code (`Security/Permissions.cs`); roles are stored in the database as a chosen set of them. Each user has one role.
+
+### Ready-made roles
+
+| Role | Access |
+|------|--------|
+| **Administrator** | Everything. Built in: it can't be edited or deleted |
+| **Store Manager** | Sales, catalog and all reports. No users, roles or settings |
+| **Cashier** | POS, create invoices, view and print invoices |
+
+Store Manager and Cashier can be edited, and new roles can be added.
+
+### Permission groups
+
+| Group | Permissions |
+|-------|-------------|
+| Sales | Dashboard, Cashier (POS), create invoices, view / print / export invoices, cancel invoices |
+| Catalog | Customers, Products and Categories, each split into *view* and *add / edit / delete* |
+| Reports | Overview and each of the seven reports separately |
+| Administration | Manage users, manage roles, settings |
+
+### How it is enforced
+- Every controller action declares the permission it needs (`[Permission(...)]`), so typing a URL doesn't bypass anything
+- A refused page shows an **Access denied** (403) screen; a refused background request shows a dialog
+- The sidebar, top search, dashboard and buttons only show what the role allows
+- After sign-in, users land on the first page they are allowed to open
+- Role changes apply on the user's next request
+
+### Safety rules
+- Users can't change their own role
+- At least one active administrator must always remain
+- A role that is assigned to users can't be deleted
+- Non-administrators can only manage users, roles and permissions within their own permissions
 
 ---
 
 ## Database Schema
 
-The database consists of 7 tables managed via Entity Framework Code First migrations.
+Ten tables managed by Entity Framework Code First migrations.
 
-### Tables
+| Table | Columns |
+|-------|---------|
+| **Users** | Id, Username, PasswordEncrypted (holds a PBKDF2 hash), FullName, Email, IsActive, RoleId → Roles, CreatedAt |
+| **Roles** | Id, NameEn, NameAr, Description, IsSystem, CreatedAt |
+| **RolePermissions** | RoleId → Roles, Permission |
+| **ConcurrentSessions** | Id, UserId → Users, SessionToken, LoginTime, LastActivity, DeviceInfo |
+| **Categories** | Id, NameEn, NameAr, Description, IsActive, CreatedAt |
+| **Products** | Id, NameEn, NameAr, CategoryId → Categories, Price, CostPrice, StockQuantity, Description, IsActive, RowVersion, CreatedAt |
+| **Customers** | Id, FullName, Phone, Email, Address, IsActive, CreatedAt |
+| **Invoices** | Id, InvoiceNumber (unique), CustomerId → Customers, InvoiceDate, SubTotal, InvoiceDiscountPct, InvoiceDiscountAmt, TotalAmount, Notes, CreatedBy → Users, CreatedAt, Status |
+| **InvoiceItems** | Id, InvoiceId → Invoices, ProductId → Products, ProductName, UnitPrice, UnitCost, Quantity, DiscountPct, DiscountAmt, LineTotal |
+| **AppSettings** | Key, Value |
 
-#### Users
-Stores login accounts. Passwords are stored as PBKDF2 hashes (`PBKDF2$iterations$salt$hash`), never plaintext or reversible. The column is still named `PasswordEncrypted`.
-```
-Id | Username | PasswordEncrypted | FullName | Email | IsActive | CreatedAt
-```
-
-#### ConcurrentSessions
-Tracks active login tokens to enforce single-device login. A row is inserted on login and deleted on logout or session expiry.
-```
-Id | UserId (FK→Users) | SessionToken | LoginTime | LastActivity | DeviceInfo
-```
-
-#### Categories
-Product groupings with bilingual names. Deleting a category cascades to delete all its products (if no invoice history exists).
-```
-Id | NameEn | NameAr | Description | IsActive | CreatedAt
-```
-
-#### Products
-Items for sale. Linked to a Category. Uses soft delete (IsActive=false) if the product appears in any invoice, to preserve invoice history.
-```
-Id | NameEn | NameAr | CategoryId (FK→Categories) | Price | StockQuantity | Description | IsActive | CreatedAt
-```
-
-#### Customers
-Buyer profiles. Phone number is unique. Soft-deleted if they have invoices.
-```
-Id | FullName | Phone | Email | Address | IsActive | CreatedAt
-```
-
-#### Invoices
-Sales invoice header. InvoiceNumber is auto-generated as `INV-YYYYMMDD-####`. Status can be Draft, Confirmed, or Cancelled. Invoices are never hard-deleted.
-```
-Id | InvoiceNumber | CustomerId (FK→Customers) | InvoiceDate | SubTotal | InvoiceDiscountPct | InvoiceDiscountAmt | TotalAmount | Notes | CreatedBy (FK→Users) | CreatedAt | Status
-```
-
-#### InvoiceItems
-Line items within an invoice. ProductName and UnitPrice are **snapshotted** at time of sale so invoice history is preserved even if the product price changes later.
-```
-Id | InvoiceId (FK→Invoices, CASCADE) | ProductId (FK→Products, NO CASCADE) | ProductName | UnitPrice | Quantity | DiscountPct | DiscountAmt | LineTotal
-```
-
-### Key Relationships
-- `Categories → Products`: **CASCADE DELETE** — deleting a category deletes all its products
-- `Invoices → InvoiceItems`: **CASCADE DELETE** — deleting an invoice deletes its line items
-- `Products → InvoiceItems`: **NO CASCADE** — product history preserved in invoices
-- `Customers → Invoices`: **NO CASCADE** — customer history preserved
+### Key relationships
+- `Invoices → InvoiceItems`: cascade delete
+- `Products → InvoiceItems`, `Customers → Invoices`, `Users → Invoices`: no cascade, so history is preserved
+- `Roles → RolePermissions`: cascade delete
+- `Roles → Users`: no cascade; a role in use can't be removed
 
 ---
 
 ## Project Structure
 
-The app is layered: **controllers stay thin** (read the request, call a service, return a view / JSON / file) and **all application logic lives in services**.
+**Controllers stay thin** (read the request, call a service, return a view / JSON / file) and **application logic lives in services**.
 
 ```
 WebApplication2/
-├── Controllers/
-│   ├── AppController.cs           Base class: login required, DbContext, shared HTTP helpers
-│   ├── AuthController.cs          Login, take-over, logout, keep-alive, language switch
-│   ├── HomeController.cs          Dashboard + chart data AJAX endpoints
-│   ├── CategoriesController.cs    CRUD
-│   ├── ProductsController.cs      CRUD + exports
-│   ├── CustomersController.cs     CRUD + search AJAX + exports
-│   ├── InvoicesController.cs      Create, list, details, print, cancel, exports
-│   ├── ReportsController.cs       Reports overview + by date / customer / product
-│   └── UsersController.cs         Create, edit, reset password, toggle active
-│
-├── Services/                      Application logic (one DbContext per request)
-│   ├── Common/                    ServiceResult, PagedResult
-│   ├── SessionService.cs          Login, take-over, single-session control
-│   ├── UserService.cs
-│   ├── CategoryService.cs
-│   ├── CustomerService.cs
-│   ├── ProductService.cs
-│   ├── InvoiceService.cs          Create (stock, numbering, retry), cancel, details, exports
-│   ├── DashboardService.cs
-│   ├── ReportService.cs
-│   └── SalesQueries.cs            One definition of "a sale" (Confirmed invoices)
-│
+├── Controllers/        AppController (base), Auth, Home, Pos, Invoices, Products,
+│                       Categories, Customers, Reports, Users, Roles, Settings
+├── Services/           Session, User, Role, Category, Customer, Product, Invoice,
+│   └── Common/         Dashboard, Report, Settings, SalesQueries; ServiceResult, PagedResult
+├── Security/           Permissions (the list), UserAccess (current user's rights), AccessDenied
+├── Filters/            CustomAuthorize (login + session), Permission (role rules)
 ├── Models/
-│   ├── Entities/                  EF entity classes (7 tables) + InvoiceStatus constants
-│   ├── ViewModels/                DTOs for views (incl. TableReport shared by Excel/PDF)
-│   └── Data/
-│       └── AppDbContext.cs        DbContext with relationship config
-│
-├── Helpers/
-│   ├── PasswordHelper.cs          PBKDF2 hashing / verification
-│   ├── EncryptionHelper.cs        LEGACY 3DES (only to upgrade old passwords)
-│   ├── AuthCookieHelper.cs        Login cookie / session token handling
-│   ├── ExcelExportHelper.cs       Styled .xlsx files (tables + single invoice)
-│   └── LanguageHelper.cs          Language cookie, culture, T(en, ar)
-│
-├── Filters/
-│   └── CustomAuthorizeAttribute.cs  Session token validation on every request
-│
-├── Resources/
-│   ├── Labels.resx                English strings
-│   └── Labels.ar.resx             Arabic strings
-│
-├── Views/
-│   ├── Auth/Login.cshtml
-│   ├── Home/Index.cshtml          Dashboard with charts + icon grid
-│   ├── Categories/ Products/ Customers/ Users/
-│   ├── Invoices/                  Index, Create, Details, Print
-│   ├── Reports/                   Index (overview), ReportPage, shared partials
-│   └── Shared/
-│       ├── _Layout.cshtml         Master layout: sidebar, navbar, idle timer
-│       ├── _Pagination.cshtml     Shared pagination partial
-│       └── ListReport.cshtml      Printable list / report page (PDF)
-│
-├── Migrations/                    EF Code First migration files
-├── Web.config                     Connection string, Forms auth config
-└── Web.Release.config             Production connection string transform
+│   ├── Entities/       EF entity classes
+│   ├── ViewModels/     View data (incl. TableReport shared by reports, Excel and PDF)
+│   └── Data/           AppDbContext
+├── Helpers/            Password hashing, auth cookie, Excel export, language, UI markup
+├── Views/              One folder per controller, plus shared layout and partials
+├── Content/vts/        Design tokens, stylesheets, illustrations
+├── Scripts/vts/        Shell behaviour and chart theme
+├── Resources/          Labels.resx, Labels.ar.resx
+└── Migrations/         EF Code First migrations
 ```
 
 ---
 
 ## Security Implementation
 
-### Password Hashing
-Passwords are hashed with **PBKDF2 (HMAC-SHA256, 100,000 iterations, 16-byte random salt per user)** and compared in constant time. The stored value is `PBKDF2$iterations$salt$hash`; `PasswordHelper` provides `Hash`, `Verify` and `NeedsUpgrade`.
+### Password hashing
+Passwords are hashed with **PBKDF2 (HMAC-SHA256, 100,000 iterations, 16-byte random salt per user)** and compared in constant time. The stored value is `PBKDF2$iterations$salt$hash`.
 
-Accounts created before this change still hold the old reversible 3DES value. They keep working and are re-saved as PBKDF2 hashes the first time they log in. `EncryptionHelper` and the `EncryptionKey` setting only exist for that upgrade and can be removed once every user has logged in once.
+Accounts created before this change hold an older reversible value. They keep working and are re-saved as PBKDF2 hashes at their first login; `EncryptionHelper` and the `EncryptionKey` setting exist only for that upgrade.
 
-### Session Management
-- FormsAuthentication with a 3-hour sliding expiration
-- A custom `FormsAuthenticationTicket` stores a GUID session token in the `UserData` field
-- On every request, `CustomAuthorizeAttribute` decrypts the ticket, extracts the token, and verifies it exists in the `ConcurrentSessions` table
-- If the token is missing or expired: cookie cleared, session row deleted, redirect to login
+### Sessions
+- FormsAuthentication; the ticket carries a random session token
+- Every request checks that token against `ConcurrentSessions`
+- Signing in while already signed in elsewhere offers a confirmed **take over**, which signs the other browser out
+- Sessions are removed on logout, expiry (3 hours) and user deactivation
 
-### Concurrent Login Prevention
-When a user logs in, the system checks `ConcurrentSessions` for an existing row with the same `UserId`. If found, the login page explains the account is already in use and offers **Take over session** (with a confirmation and a password re-entry). Taking over deletes the old session row, so the other browser is signed out on its next request. Session rows are also deleted on logout, session expiry and when a user is deactivated.
-
-Expired sessions (older than 3 hours) are automatically cleaned up on every login attempt.
+### Authorization
+Role permissions are loaded on each request and checked on the server. See [Roles & Permissions](#roles--permissions).
 
 ### Anti-CSRF
-All POST forms include `@Html.AntiForgeryToken()` and all POST actions are decorated with `[ValidateAntiForgeryToken]`.
+Forms and data-changing requests validate an anti-forgery token (the idle keep-alive ping is the exception).
+
+### Data integrity
+A row version on products prevents two sales from overselling the same stock, invoice numbers are unique with automatic retry, and stock is deducted and restored inside database transactions.
 
 ---
 
-## Internationalization
+## Design, Themes & Languages
 
-The app supports Arabic (ar-EG) and English (en-US) using .NET Resource Files.
-
-- `Resources/Labels.resx` — English (default, generates `Labels` class)
-- `Resources/Labels.ar.resx` — Arabic (no code generation; auto-selected when culture is ar-EG)
-
-The user's language preference is stored in a 1-year cookie named `lang`. On every request, `Application_BeginRequest` in `Global.asax` reads the cookie and sets `Thread.CurrentThread.CurrentCulture` and `CurrentUICulture`.
-
-RTL layout for Arabic is implemented via CSS variables and direction overrides in the `_Layout.cshtml` `<style>` block, applied when `dir="rtl"` is set on the `<html>` tag.
-
----
-
-## UI & Responsiveness
-
-### Sidebar Navigation
-The sidebar is fixed to the left (right in Arabic RTL mode) and contains all navigation links. It:
-- Collapses to icon-only mode on desktop (toggle button in navbar)
-- Appears as a full-width overlay on mobile, hidden by default
-- Remembers collapsed/expanded state in `localStorage`
-- Highlights the active page link with a teal left-border accent
-
-### Home Page Icon Order
-The Quick Access icon grid uses Bootstrap's `order-*` and `order-md-*` classes to display icons in a different order on mobile vs desktop:
-
-| Icon | Desktop | Mobile |
-|------|---------|--------|
-| Dashboard | 1st | 5th |
-| Create Invoice | 2nd | 1st |
-| Invoices | 3rd | 2nd |
-| Customers | 4th | 3rd |
-| Products | 5th | 4th |
-| Categories | 6th | 6th |
-
-### Idle Timeout
-A JavaScript timer resets on every `mousemove`, `keydown`, `click`, and `scroll` event. After 2 minutes of inactivity a SweetAlert2 dialog appears with "Continue" and "Logout" buttons. If the user clicks Continue, an AJAX POST to `/Auth/KeepAlive` updates the `LastActivity` timestamp in `ConcurrentSessions`. If they click Logout, they are redirected to `/Auth/Logout`. If they ignore the dialog, it stays open indefinitely (no auto-logout per business requirement).
+- **"Dukkan" design system** inspired by the shop counter: receipt paper, price-tag stock chips and a signage-yellow accent, with all colors and sizes defined as CSS variables
+- **Light and dark themes**; printed invoices and PDF pages are always light
+- **Arabic and English** with a mirrored right-to-left layout; the choice is stored in a cookie
+- **Responsive**: the sidebar collapses to icons on desktop and slides over on smaller screens; the POS stacks vertically on phones
 
 ---
 
 ## Business Logic
 
-### Invoice Calculation
+### Invoice calculation
 ```
-LineTotal = (UnitPrice × Quantity) - (UnitPrice × Quantity × LineDiscountPct / 100)
-SubTotal  = Σ LineTotals
+LineTotal          = (UnitPrice × Quantity) × (1 − LineDiscountPct / 100)
+SubTotal           = Σ LineTotal
 InvoiceDiscountAmt = SubTotal × InvoiceDiscountPct / 100
-TotalAmount = SubTotal - InvoiceDiscountAmt
+TotalAmount        = SubTotal − InvoiceDiscountAmt
 ```
+Totals are previewed in the browser and calculated again on the server when saving.
 
-All calculations happen both client-side (live JS preview) and server-side (authoritative save).
+### Snapshots
+Product name, unit price and unit cost are copied into each invoice line, so history and profit reports don't change when a product is edited later.
 
-### Price Snapshot
-When an invoice is saved, `ProductName` and `UnitPrice` are copied from the Product record into `InvoiceItems`. This means if a product's price changes later, all historical invoices retain the price at time of sale.
+### Stock
+Saving an invoice validates every line against available stock and deducts it in one transaction. Cancelling an invoice returns the stock. Only confirmed invoices count as sales in reports.
 
-### Stock Management
-When an invoice is saved (status = Confirmed):
-1. Server validates each line: `Quantity > 0` and `Quantity <= Product.StockQuantity`
-2. If any line fails: invoice is rejected with an error message
-3. If all lines pass: stock is deducted inside the same database transaction
+### Deleting records
 
-### Soft Delete Rules
-| Entity | Condition | Action |
-|--------|-----------|--------|
-| Category | Has active products | Block delete, show error |
-| Category | No active products | Hard delete (cascades to products) |
-| Product | Has invoice history | Soft delete (IsActive=false) |
-| Product | No invoice history | Hard delete |
-| Customer | Has invoices | Soft delete |
-| Customer | No invoices | Hard delete |
-| User | Is last active user | Block deactivation |
-| User | Deactivates self | Soft delete + auto logout |
+| Record | Rule |
+|--------|------|
+| Category | Blocked while it has active products; otherwise hidden (soft delete) |
+| Product | Soft delete if it appears on an invoice, otherwise removed |
+| Customer | Soft delete if they have invoices, otherwise removed |
+| Invoice | Never deleted, only cancelled |
+| User | Deactivated, never deleted |
+| Role | Blocked while assigned to users |
 
 ---
 
 ## Local Setup
 
 ### Prerequisites
-- Visual Studio 2022 Community
-- SQL Server 2022 Developer Edition (or LocalDB)
-- SQL Server Management Studio (SSMS)
+- Visual Studio 2022 or later with the ASP.NET workload
+- .NET Framework 4.8.1
+- SQL Server LocalDB (or any SQL Server edition)
 
 ### Steps
 
 1. **Clone the repository**
    ```
-   git clone https://github.com/YOURUSERNAME/VTSSales.git
+   git clone https://github.com/mahmoud-abdelsabour/SalesApp.git
    ```
 
-2. **Open the solution**
-   Open `WebApplication2.sln` in Visual Studio 2022
+2. **Open the solution**: `WebApplication2.sln`
 
-3. **Update the connection string**
-   In `Web.config`, update `DefaultConnection`:
+3. **Check the connection string** in `Web.config`:
    ```xml
    <add name="DefaultConnection"
         connectionString="Data Source=(localdb)\MSSQLLocalDB;Initial Catalog=VTSSalesDB;Integrated Security=True;MultipleActiveResultSets=True"
         providerName="System.Data.SqlClient" />
    ```
 
-4. **Run migrations**
-   In Package Manager Console:
+4. **Create the database** from the Package Manager Console:
    ```
    Update-Database
    ```
-   This creates the database and seeds the admin user.
+   This creates the schema, the admin user and the three ready-made roles.
 
-5. **Run the project**
-   Press `F5`. The browser opens at the login page.
+5. **Run** with `F5`
 
-6. **Login**
-   - Username: `admin`
-   - Password: `Admin@123`
+6. **Sign in** with `admin` / `Admin@123`, then change the password from the user menu
 
 ---
 
 ## Deployment
 
-The app is hosted on **SmarterASP.NET** (free tier, supports .NET Framework 4.8.1).
+Hosted on **SmarterASP.NET** (.NET Framework 4.8.1).
 
-**Production database:** `sql6030.site4now.net` (SQL Server 2019)
-
-To update production after making changes:
-1. Change build config to **Release** in Visual Studio
-2. Build → Build Solution
-3. Open FileZilla, connect to `win6215.site4now.net` with FTP credentials
-4. Upload contents of `obj/Release/Package/PackageTmp/` to the `site1/` folder on the server
-5. If migrations were added: connect to production DB in SSMS and run the migration SQL script
+1. Switch the build configuration to **Release** and publish
+2. Upload the published files to the site folder over FTP
+3. Apply any new migrations to the production database (generate a script with `Update-Database -Script`)
 
 ---
 
@@ -369,6 +307,8 @@ To update production after making changes:
 
 ## Screenshots
 
+<!-- These images were taken before the Dukkan redesign: replace them with current ones. -->
+
 ![Login page](screenshots/01-login.png)
 ![Dashboard](screenshots/02-dashboard.png)
 ![Dashboard Arabic RTL](screenshots/03-dashboard-arabic.png)
@@ -377,6 +317,7 @@ To update production after making changes:
 ![Products list](screenshots/06-products.png)
 ![Mobile view](screenshots/07-mobile.png)
 ![Idle timeout warning](screenshots/08-idle-warning.png)
+
 ---
 
 ## License

@@ -1,5 +1,8 @@
 ﻿using System.Data.Entity;
+using System.Threading;
+using System.Threading.Tasks;
 using WebApplication2.Models.Entities;
+using WebApplication2.Security;
 
 namespace WebApplication2.Models.Data
 {
@@ -19,6 +22,19 @@ namespace WebApplication2.Models.Data
         public DbSet<AppSetting> AppSettings { get; set; }
         public DbSet<Role> Roles { get; set; }
         public DbSet<RolePermission> RolePermissions { get; set; }
+
+        // Every save stamps who and when, and keeps "deleted" rows (see ModelStamper)
+        public override int SaveChanges()
+        {
+            ModelStamper.Apply(ChangeTracker, CurrentUser.Id);
+            return base.SaveChanges();
+        }
+
+        public override Task<int> SaveChangesAsync(CancellationToken cancellationToken)
+        {
+            ModelStamper.Apply(ChangeTracker, CurrentUser.Id);
+            return base.SaveChangesAsync(cancellationToken);
+        }
 
         protected override void OnModelCreating(DbModelBuilder modelBuilder)
         {

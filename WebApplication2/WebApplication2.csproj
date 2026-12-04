@@ -151,6 +151,8 @@
     <Compile Include="Helpers\ExcelExportHelper.cs" />
     <Compile Include="Helpers\LanguageHelper.cs" />
     <Compile Include="Helpers\Ui.cs" />
+    <Compile Include="Helpers\AppTime.cs" />
+    <Compile Include="Helpers\SequentialGuid.cs" />
     <Compile Include="Migrations\202611302027356_AddRoles.cs" />
     <Compile Include="Migrations\202611302027356_AddRoles.Designer.cs">
       <DependentUpon>202611302027356_AddRoles.cs</DependentUpon>
@@ -158,6 +160,7 @@
     <Compile Include="Filters\PermissionAttribute.cs" />
     <Compile Include="Security\AccessDenied.cs" />
     <Compile Include="Security\Permissions.cs" />
+    <Compile Include="Security\CurrentUser.cs" />
     <Compile Include="Services\RoleService.cs" />
     <Compile Include="Security\UserAccess.cs" />
     <Compile Include="Helpers\PasswordHelper.cs" />
@@ -192,6 +195,8 @@
     <Compile Include="Migrations\Configuration.cs" />
     <Compile Include="Models\ConcurrentSession.cs" />
     <Compile Include="Models\Data\AppDbContext.cs" />
+    <Compile Include="Models\Common\BaseModel.cs" />
+    <Compile Include="Models\Data\ModelStamper.cs" />
     <Compile Include="Models\Entities\Category.cs" />
     <Compile Include="Models\Entities\Customer.cs" />
     <Compile Include="Models\Entities\Invoice.cs" />
