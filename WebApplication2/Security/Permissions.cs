@@ -89,6 +89,15 @@ namespace WebApplication2.Security
         /// <summary>Ready-made Cashier: sell and look up invoices.</summary>
         public static readonly IReadOnlyList<string> CashierDefaults = new[] { Pos, InvoicesCreate, InvoicesView };
 
+        /// <summary>Permissions that bring another one with them: being allowed to change includes seeing.</summary>
+        public static readonly IReadOnlyDictionary<string, string> Implies = new Dictionary<string, string>
+        {
+            { CustomersManage, CustomersView },
+            { ProductsManage, ProductsView },
+            { CategoriesManage, CategoriesView },
+            { InvoicesCancel, InvoicesView }
+        };
+
         public static bool IsKnown(string key)
         {
             return All.Any(p => p.Key == key);

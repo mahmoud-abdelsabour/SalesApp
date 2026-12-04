@@ -135,6 +135,7 @@
     <Compile Include="Controllers\CategoriesController.cs" />
     <Compile Include="Controllers\CustomersController.cs" />
     <Compile Include="Controllers\PosController.cs" />
+    <Compile Include="Controllers\RolesController.cs" />
     <Compile Include="Controllers\HomeController.cs" />
     <Compile Include="Controllers\InvoicesController.cs" />
     <Compile Include="Controllers\ReportsController.cs" />
@@ -157,6 +158,7 @@
     <Compile Include="Filters\PermissionAttribute.cs" />
     <Compile Include="Security\AccessDenied.cs" />
     <Compile Include="Security\Permissions.cs" />
+    <Compile Include="Services\RoleService.cs" />
     <Compile Include="Security\UserAccess.cs" />
     <Compile Include="Helpers\PasswordHelper.cs" />
     <Compile Include="Migrations\202605051401527_InitialUser.cs" />
@@ -208,6 +210,7 @@
     <Compile Include="Models\ViewModels\LoginViewModel.cs" />
     <Compile Include="Models\ViewModels\ProductViewModel.cs" />
     <Compile Include="Models\ViewModels\SettingsViewModel.cs" />
+    <Compile Include="Models\ViewModels\RoleViewModel.cs" />
     <Compile Include="Models\ViewModels\UserViewModel.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
     <Compile Include="Services\Common\PagedResult.cs" />
@@ -257,6 +260,8 @@
     <Content Include="Views\Shared\_VtsHead.cshtml" />
     <Content Include="Views\Shared\_ThemeToggle.cshtml" />
     <Content Include="Views\Shared\AccessDenied.cshtml" />
+    <Content Include="Views\Roles\Index.cshtml" />
+    <Content Include="Views\Roles\Form.cshtml" />
     <Content Include="Views\Shared\_QuickSearch.cshtml" />
     <Content Include="Views\Shared\_EmptyState.cshtml" />
     <Content Include="Views\Shared\_StatusBadge.cshtml" />

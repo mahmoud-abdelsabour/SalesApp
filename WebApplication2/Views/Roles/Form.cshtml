@@ -1,0 +1,123 @@
+﻿@model WebApplication2.Models.ViewModels.RoleViewModel
+@using WebApplication2.Helpers
+@using WebApplication2.Security
+@{
+    Func<string, string, string> L = LanguageHelper.T;
+    bool isNew = Model.Id == 0;
+    bool ar = LanguageHelper.IsArabic();
+    var access = UserAccess.Current;
+    ViewBag.Title = isNew ? L("Add role", "إضافة دور") : L("Edit role", "تعديل الدور");
+
+    var groups = new[]
+    {
+        new[] { Permissions.GroupSales, "storefront", L("Sales", "البيع") },
+        new[] { Permissions.GroupCatalog, "package", L("Catalog", "الكتالوج") },
+        new[] { Permissions.GroupReports, "chart-line-up", L("Reports", "التقارير") },
+        new[] { Permissions.GroupAdmin, "gear-six", L("Administration", "الإدارة") }
+    };
+}
+
+<div class="page-head">
+    <div class="ph-title">
+        <a class="crumb" href="/Roles/Index">@Ui.Icon("arrow-left", "flip-rtl")@L("Roles", "الأدوار")</a>
+        <h1>@Ui.Icon("shield-check")@ViewBag.Title</h1>
+    </div>
+</div>
+
+@using (Html.BeginForm(isNew ? "Create" : "Edit", "Roles", FormMethod.Post, new { @class = "role-form" }))
+{
+    @Html.AntiForgeryToken()
+
+    if (!ViewData.ModelState.IsValid && ViewData.ModelState[""] != null && ViewData.ModelState[""].Errors.Count > 0)
+    {
+        <div class="alert alert-danger mb-4" role="alert">@Ui.Icon("warning-circle")<div class="alert-body">@Html.ValidationSummary(true)</div></div>
+    }
+
+    <section class="card mb-4">
+        <div class="card-body">
+            <div class="form-grid">
+                <div class="form-group">
+                    <label for="NameEn" class="req">@L("Name (English)", "الاسم (إنجليزي)")</label>
+                    @Html.TextBoxFor(m => m.NameEn, new { @class = "form-control", maxlength = "100", required = "required", dir = "ltr" })
+                    @Html.ValidationMessageFor(m => m.NameEn)
+                </div>
+                <div class="form-group">
+                    <label for="NameAr" class="req">@L("Name (Arabic)", "الاسم (عربي)")</label>
+                    @Html.TextBoxFor(m => m.NameAr, new { @class = "form-control", maxlength = "100", required = "required", dir = "rtl", lang = "ar" })
+                    @Html.ValidationMessageFor(m => m.NameAr)
+                </div>
+                <div class="form-group span-2 mb-0">
+                    <label for="Description">@L("Description", "الوصف")</label>
+                    @Html.TextBoxFor(m => m.Description, new { @class = "form-control", maxlength = "300", dir = "auto" })
+                    @Html.ValidationMessageFor(m => m.Description)
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <h2 class="h4 mb-3">@L("Permissions", "الصلاحيات")</h2>
+    <div class="perm-grid">
+        @foreach (var g in groups)
+        {
+            var items = Permissions.All.Where(p => p.Group == g[0]).ToList();
+            <section class="card perm-card">
+                <div class="card-header">
+                    <h3 class="card-title">@Ui.Icon(g[1])@g[2]</h3>
+                    <div class="card-tools"><label class="check perm-all"><input type="checkbox" /> @L("All", "الكل")</label></div>
+                </div>
+                <div class="card-body">
+                    @foreach (var p in items)
+                    {
+                        string implies;
+                        Permissions.Implies.TryGetValue(p.Key, out implies);
+                        <label class="check perm">
+                            <input type="checkbox" name="Selected" value="@p.Key" data-implies="@implies"
+                                   @(Model.Selected.Contains(p.Key) ? "checked" : "") @(access.Has(p.Key) ? "" : "disabled") />
+                            <span>@(ar ? p.NameAr : p.NameEn)</span>
+                        </label>
+                    }
+                </div>
+            </section>
+        }
+    </div>
+
+    <div class="form-actions">
+        <a class="btn btn-light" href="/Roles/Index">@Ui.Icon("x")<span>@WebApplication2.Resources.Labels.Cancel</span></a>
+        <button type="submit" class="btn btn-primary">@Ui.Icon("floppy-disk")<span>@WebApplication2.Resources.Labels.Save</span></button>
+    </div>
+}
+
+@section Scripts {
+    <script>
+        (function () {
+            function box(key) { return $('.perm input[value="' + key + '"]'); }
+
+            // "All" in a card header mirrors that card's boxes
+            function refresh() {
+                $('.perm-card').each(function () {
+                    var boxes = $(this).find('.perm input:enabled');
+                    var on = boxes.filter(':checked').length;
+                    $(this).find('.perm-all input')
+                        .prop('checked', boxes.length > 0 && on === boxes.length)
+                        .prop('indeterminate', on > 0 && on < boxes.length)
+                        .prop('disabled', boxes.length === 0);
+                });
+            }
+
+            // Allowing changes includes allowing viewing; removing viewing removes the changes
+            function follow(input) {
+                var implied = $(input).data('implies');
+                if (input.checked && implied) box(implied).filter(':enabled').prop('checked', true);
+                if (!input.checked) $('.perm input[data-implies="' + input.value + '"]:enabled').prop('checked', false);
+            }
+
+            $('.perm input').on('change', function () { follow(this); refresh(); });
+            $('.perm-all input').on('change', function () {
+                var on = this.checked;
+                $(this).closest('.perm-card').find('.perm input:enabled').prop('checked', on).each(function () { follow(this); });
+                refresh();
+            });
+            refresh();
+        })();
+    </script>
+}

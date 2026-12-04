@@ -19,16 +19,24 @@ namespace WebApplication2.Security
         private readonly HashSet<string> keys;
         private readonly bool everything;
 
-        private UserAccess(IEnumerable<string> permissions, bool everything)
+        private UserAccess(IEnumerable<string> permissions, bool everything, int roleId)
         {
             keys = new HashSet<string>(permissions, StringComparer.Ordinal);
             this.everything = everything;
+            RoleId = roleId;
 
-            // Being allowed to change something includes being allowed to see it
-            Imply(Permissions.CustomersManage, Permissions.CustomersView);
-            Imply(Permissions.ProductsManage, Permissions.ProductsView);
-            Imply(Permissions.CategoriesManage, Permissions.CategoriesView);
-            Imply(Permissions.InvoicesCancel, Permissions.InvoicesView);
+            foreach (var rule in Permissions.Implies)
+                if (keys.Contains(rule.Key))
+                    keys.Add(rule.Value);
+        }
+
+        /// <summary>The signed-in user's role (0 when nobody is signed in).</summary>
+        public int RoleId { get; private set; }
+
+        /// <summary>True for the built-in system role, which can do everything.</summary>
+        public bool IsAdministrator
+        {
+            get { return everything; }
         }
 
         /// <summary>The current request's user (nothing is allowed when nobody is signed in).</summary>
@@ -57,10 +65,10 @@ namespace WebApplication2.Security
                     .FirstOrDefault(u => u.Username == username && u.IsActive);
 
             if (user == null)
-                return new UserAccess(Enumerable.Empty<string>(), false);
+                return new UserAccess(Enumerable.Empty<string>(), false, 0);
 
             // A system role (Administrator) always has every permission, including ones added later
-            return new UserAccess(user.Role.Permissions.Select(p => p.Permission), user.Role.IsSystem);
+            return new UserAccess(user.Role.Permissions.Select(p => p.Permission), user.Role.IsSystem, user.RoleId);
         }
 
         public bool Has(string permission)
@@ -96,18 +104,13 @@ namespace WebApplication2.Security
                     new[] { Permissions.ReportsProfit, "~/Reports/Profit" },
                     new[] { Permissions.ReportsInventory, "~/Reports/Inventory" },
                     new[] { Permissions.UsersManage, "~/Users/Index" },
+                    new[] { Permissions.RolesManage, "~/Roles/Index" },
                     new[] { Permissions.SettingsManage, "~/Settings/Index" }
                 };
 
                 var first = pages.FirstOrDefault(p => Has(p[0]));
                 return first == null ? null : first[1];
             }
-        }
-
-        private void Imply(string has, string alsoHas)
-        {
-            if (keys.Contains(has))
-                keys.Add(alsoHas);
         }
     }
 }

@@ -1,0 +1,101 @@
+﻿@model IEnumerable<WebApplication2.Models.ViewModels.RoleViewModel>
+@using WebApplication2.Helpers
+@using WebApplication2.Security
+@{
+    Func<string, string, string> L = LanguageHelper.T;
+    ViewBag.Title = L("Roles", "الأدوار");
+    bool ar = LanguageHelper.IsArabic();
+    int idx = ((int)ViewBag.CurrentPage - 1) * ((int?)ViewBag.PageSize ?? 10) + 1;
+}
+
+<div class="page-head">
+    <div class="ph-title">
+        <h1>@Ui.Icon("shield-check")@L("Roles", "الأدوار")</h1>
+        <p class="ph-sub">@L("Choose what each kind of user can open and do.", "حدد ما يمكن لكل نوع من المستخدمين فتحه وتنفيذه.")</p>
+    </div>
+    <div class="ph-actions">
+        <a class="btn btn-primary" href="/Roles/Create">@Ui.Icon("plus-circle")<span>@L("Add role", "إضافة دور")</span></a>
+    </div>
+</div>
+
+<section class="card table-card">
+    <div class="table-wrap">
+        <table class="table table-hover">
+            <thead>
+                <tr>
+                    <th class="col-idx">#</th>
+                    <th>@L("Role", "الدور")</th>
+                    <th>@L("Description", "الوصف")</th>
+                    <th>@L("Permissions", "الصلاحيات")</th>
+                    <th>@WebApplication2.Resources.Labels.Users</th>
+                    <th class="col-actions">@WebApplication2.Resources.Labels.Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var role in Model)
+                {
+                    string name = ar ? role.NameAr : role.NameEn;
+                    <tr id="row-@role.Id">
+                        <td class="col-idx">@(idx++)</td>
+                        <td>
+                            <span class="cell-strong d-block">@name</span>
+                            <small class="text-muted" dir="auto">@(ar ? role.NameEn : role.NameAr)</small>
+                        </td>
+                        <td class="text-muted" dir="auto">@role.Description</td>
+                        <td>
+                            @if (role.IsSystem)
+                            {
+                                <span class="badge badge-confirmed">@Ui.Icon("check-circle")@L("Everything", "كل الصلاحيات")</span>
+                            }
+                            else
+                            {
+                                <span class="badge badge-count" dir="ltr">@role.PermissionCount / @Permissions.All.Count</span>
+                            }
+                        </td>
+                        <td><span class="badge badge-count">@role.UserCount</span></td>
+                        <td class="col-actions">
+                            @if (role.CanChange)
+                            {
+                                <a class="btn btn-ghost btn-icon btn-sm act" href="/Roles/Edit/@role.Id" title="@L("Edit", "تعديل")" aria-label="@L("Edit", "تعديل")">@Ui.Icon("pencil-simple-line")</a>
+                                <button type="button" class="btn btn-ghost btn-icon btn-sm act-danger" title="@L("Delete", "حذف")" aria-label="@L("Delete", "حذف")"
+                                        data-id="@role.Id" data-name="@name" onclick="confirmDelete(this)">@Ui.Icon("trash")</button>
+                            }
+                            else
+                            {
+                                <span class="text-muted" title="@(role.IsSystem ? L("Built-in role", "دور أساسي") : L("You can't change your own role", "لا يمكنك تعديل دورك"))">@Ui.Icon("lock-key")</span>
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+    @Html.Partial("_Pagination")
+</section>
+
+@Html.AntiForgeryToken()
+
+@section Scripts {
+    <script>
+        function confirmDelete(btn) {
+            var id = $(btn).data('id'), name = $(btn).data('name');
+            VtsDialog.confirm({
+                danger: true,
+                title: '@WebApplication2.Resources.Labels.ConfirmDelete',
+                text: name,
+                confirmButtonText: '@L("Delete", "حذف")',
+                cancelButtonText: '@WebApplication2.Resources.Labels.Cancel'
+            }).then(function (result) {
+                if (!result.isConfirmed) return;
+                $.post('/Roles/Delete/' + id, { __RequestVerificationToken: $('input[name="__RequestVerificationToken"]').val() }, function (response) {
+                    if (response.success) {
+                        $('#row-' + id).fadeOut(300, function () { $(this).remove(); });
+                        Swal.fire({ title: response.message, icon: 'success', timer: 1500, showConfirmButton: false });
+                    } else {
+                        VtsDialog.error(response.message);
+                    }
+                });
+            });
+        }
+    </script>
+}

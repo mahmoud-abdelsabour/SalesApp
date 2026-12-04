@@ -210,6 +210,13 @@
 [dir="rtl"] .custom-switch .custom-control-label::after { left: auto; right: calc(-2.25rem + 2px); }
 [dir="rtl"] .custom-switch .custom-control-input:checked ~ .custom-control-label::after { transform: translateX(-.75rem); }
 
+/* Roles: permission groups as cards */
+.perm-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: var(--space-4); align-items: start; margin-bottom: var(--space-5); }
+.perm-card .card-body { display: grid; gap: 10px; }
+.perm-card .check { display: flex; align-items: flex-start; gap: 10px; font-size: var(--fs-sm); }
+.perm-card .check input { flex: none; margin-top: 2px; }
+.perm-card .perm input:disabled + span { color: var(--color-text-muted); }
+
 /* Small helpers used by the ported views */
 .text-pos { color: var(--color-positive) !important; }
 .text-neg { color: var(--color-negative) !important; }

@@ -88,11 +88,12 @@
                         </li>
                     </ul>
                 }
-                @if (access.HasAny(Permissions.UsersManage, Permissions.SettingsManage))
+                @if (access.HasAny(Permissions.UsersManage, Permissions.RolesManage, Permissions.SettingsManage))
                 {
                     <ul class="nav-shelf">
                         <li><span class="nav-label">@L("Admin", "الإدارة")</span></li>
                         @if (can(Permissions.UsersManage)) { <li class="nav-item"><a class="nav-link-v @active(controller == "Users")" href="/Users/Index" data-title="@WebApplication2.Resources.Labels.Users">@Ui.Icon("identification-badge")<span class="nav-text">@WebApplication2.Resources.Labels.Users</span></a></li> }
+                        @if (can(Permissions.RolesManage)) { <li class="nav-item"><a class="nav-link-v @active(controller == "Roles")" href="/Roles/Index" data-title="@L("Roles", "الأدوار")">@Ui.Icon("shield-check")<span class="nav-text">@L("Roles", "الأدوار")</span></a></li> }
                         @if (can(Permissions.SettingsManage)) { <li class="nav-item"><a class="nav-link-v @active(controller == "Settings")" href="/Settings/Index" data-title="@L("Settings", "الإعدادات")">@Ui.Icon("gear-six")<span class="nav-text">@L("Settings", "الإعدادات")</span></a></li> }
                     </ul>
                 }
