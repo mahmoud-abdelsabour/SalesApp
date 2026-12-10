@@ -1,4 +1,5 @@
 ﻿using System.Web.Mvc;
+using WebApplication2.Auditing;
 using WebApplication2.Filters;
 using WebApplication2.Helpers;
 using WebApplication2.Models.Data;
@@ -49,13 +50,21 @@ namespace WebApplication2.Controllers
         protected ActionResult ExcelFile(TableReport table, string baseName)
         {
             var bytes = ExcelExportHelper.Build(table.Title, table.Columns, table.Rows);
+            Audit.Log(AuditActions.ExportExcel, ExportName());
             return File(bytes, ExcelExportHelper.ContentType, ExcelExportHelper.FileName(baseName));
         }
 
         /// <summary>Printable page for a table (the browser's "Save as PDF").</summary>
         protected ActionResult PrintableReport(TableReport table)
         {
+            Audit.Log(AuditActions.ExportPdf, ExportName());
             return View("~/Views/Shared/ListReport.cshtml", table);
+        }
+
+        // what was exported, with the filters applied; the same whatever language the user reads
+        private string ExportName()
+        {
+            return Request.Url.PathAndQuery.TrimStart('/');
         }
 
         protected override void Dispose(bool disposing)

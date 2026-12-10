@@ -1,6 +1,7 @@
 using WebApplication2.Security;
 using System;
 using System.Linq;
+using WebApplication2.Auditing;
 using WebApplication2.Helpers;
 using WebApplication2.Models.Data;
 using WebApplication2.Models.Entities;
@@ -42,10 +43,15 @@ namespace WebApplication2.Services
             var user = db.Users.FirstOrDefault(u => u.Username == username && u.IsActive);
 
             if (user == null || !PasswordHelper.Verify(password, user.PasswordEncrypted))
+            {
+                // the name that was tried (never the password), tied to the account if there is one
+                var known = db.Users.Where(u => u.Username == username).Select(u => (Guid?)u.Id).FirstOrDefault();
+                Audit.LogFor(known, username, AuditActions.LoginFailed);
                 return new LoginResult { Status = LoginStatus.InvalidCredentials };
+            }
 
             // changes made while signing in are this user's own
-            CurrentUser.Set(user.Id);
+            CurrentUser.Set(user.Id, user.Username);
 
             // Transparently upgrade legacy 3DES passwords to PBKDF2
             if (PasswordHelper.NeedsUpgrade(user.PasswordEncrypted))
@@ -60,11 +66,15 @@ namespace WebApplication2.Services
             if (existingSessions.Any())
             {
                 if (!takeOver)
+                {
+                    Audit.Log(AuditActions.LoginBlocked, "Already signed in elsewhere");
                     return new LoginResult { Status = LoginStatus.AlreadyLoggedIn };
+                }
 
                 // Take over: end the old session(s); the old browser is logged out on its next request
                 db.ConcurrentSessions.RemoveRange(existingSessions);
                 db.SaveChanges();
+                Audit.Log(AuditActions.SessionTakeOver, "Ended the session signed in elsewhere");
             }
 
             var sessionToken = Guid.NewGuid().ToString();
@@ -77,6 +87,8 @@ namespace WebApplication2.Services
                 DeviceInfo = deviceInfo
             });
             db.SaveChanges();
+
+            Audit.Log(AuditActions.Login);
 
             return new LoginResult { Status = LoginStatus.Success, Username = user.Username, SessionToken = sessionToken };
         }
@@ -97,7 +109,21 @@ namespace WebApplication2.Services
             return session.UserId;
         }
 
-        /// <summary>Ends one session (logout).</summary>
+        /// <summary>Signs out: ends the session and records who left.</summary>
+        public void Logout(string sessionToken)
+        {
+            if (string.IsNullOrEmpty(sessionToken)) return;
+
+            var user = db.ConcurrentSessions.Where(s => s.SessionToken == sessionToken)
+                .Select(s => new { s.UserId, s.User.Username })
+                .FirstOrDefault();
+            if (user == null) return;
+
+            EndSession(sessionToken);
+            Audit.LogFor(user.UserId, user.Username, AuditActions.Logout);
+        }
+
+        /// <summary>Ends one session.</summary>
         public void EndSession(string sessionToken)
         {
             if (string.IsNullOrEmpty(sessionToken)) return;

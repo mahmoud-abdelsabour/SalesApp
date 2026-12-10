@@ -57,7 +57,7 @@ namespace WebApplication2.Controllers
 
         public ActionResult Logout()
         {
-            sessions.EndSession(AuthCookieHelper.GetSessionToken(Request));
+            sessions.Logout(AuthCookieHelper.GetSessionToken(Request));
             FormsAuthentication.SignOut();
             return RedirectToAction("Login");
         }

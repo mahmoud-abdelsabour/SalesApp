@@ -37,7 +37,7 @@ namespace WebApplication2.Filters
                         return false;
 
                     // every change saved during this request is stamped with this user
-                    CurrentUser.Set(userId.Value);
+                    CurrentUser.Set(userId.Value, httpContext.User.Identity.Name);
                     return true;
                 }
             }

@@ -9,3 +9,6 @@ packages/
 **/bin/*.exe.config
 # Design handoff files (local only)
 docs/
+
+# demo data generator build output
+tools/DemoData/bin/

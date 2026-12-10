@@ -1,5 +1,6 @@
 ﻿using System.Web;
 using System.Web.Mvc;
+using WebApplication2.Auditing;
 using WebApplication2.Helpers;
 
 namespace WebApplication2.Security
@@ -9,6 +10,8 @@ namespace WebApplication2.Security
     {
         public static ActionResult Result(HttpContextBase context)
         {
+            Audit.Log(AuditActions.AccessDenied, context.Request.Path);
+
             context.Response.StatusCode = 403;
             context.Response.TrySkipIisCustomErrors = true;   // keep our own body
 

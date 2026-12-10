@@ -155,6 +155,14 @@
     <Compile Include="Helpers\LanguageHelper.cs" />
     <Compile Include="Helpers\Ui.cs" />
     <Compile Include="Helpers\AppTime.cs" />
+    <Compile Include="Auditing\Audit.cs" />
+    <Compile Include="Auditing\AuditActions.cs" />
+    <Compile Include="Auditing\AuditTrail.cs" />
+    <Compile Include="Migrations\202612041846510_AddAuditLog.cs" />
+    <Compile Include="Migrations\202612041846510_AddAuditLog.Designer.cs">
+      <DependentUpon>202612041846510_AddAuditLog.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Models\Entities\AuditLog.cs" />
     <Compile Include="Helpers\SequentialGuid.cs" />
     <Compile Include="Filters\PermissionAttribute.cs" />
     <Compile Include="Migrations\202612041759250_InitialCreate.cs" />
@@ -346,6 +354,9 @@
   <ItemGroup>
     <EmbeddedResource Include="Migrations\202612041759250_InitialCreate.resx">
       <DependentUpon>202612041759250_InitialCreate.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Migrations\202612041846510_AddAuditLog.resx">
+      <DependentUpon>202612041846510_AddAuditLog.cs</DependentUpon>
     </EmbeddedResource>
     <EmbeddedResource Include="Resources\Labels.ar.resx" />
     <EmbeddedResource Include="Resources\Labels.resx">

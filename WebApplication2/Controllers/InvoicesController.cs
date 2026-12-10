@@ -4,6 +4,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Web.Mvc;
+using WebApplication2.Auditing;
 using WebApplication2.Helpers;
 using WebApplication2.Models.ViewModels;
 using WebApplication2.Services;
@@ -59,6 +60,7 @@ namespace WebApplication2.Controllers
                 return HttpNotFound();
 
             var bytes = ExcelExportHelper.BuildInvoice(invoice);
+            Audit.Log(AuditActions.ExportExcel, invoice.InvoiceNumber, "Invoice", invoice.Id);
             return File(bytes, ExcelExportHelper.ContentType, ExcelExportHelper.FileName("Invoice_" + invoice.InvoiceNumber));
         }
 
@@ -125,6 +127,8 @@ namespace WebApplication2.Controllers
             var invoice = invoices.GetDetails(id);
             if (invoice == null)
                 return HttpNotFound();
+
+            Audit.Log(AuditActions.Print, invoice.InvoiceNumber, "Invoice", invoice.Id);
 
             return View(invoice);
         }

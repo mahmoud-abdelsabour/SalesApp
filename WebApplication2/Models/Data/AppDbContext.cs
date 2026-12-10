@@ -1,8 +1,10 @@
 ﻿using System;
 using System.Data.Entity;
+using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using EntityFramework.DynamicFilters;
+using WebApplication2.Auditing;
 using WebApplication2.Models.Common;
 using WebApplication2.Models.Entities;
 using WebApplication2.Security;
@@ -28,6 +30,7 @@ namespace WebApplication2.Models.Data
         public DbSet<AppSetting> AppSettings { get; set; }
         public DbSet<Role> Roles { get; set; }
         public DbSet<RolePermission> RolePermissions { get; set; }
+        public DbSet<AuditLog> AuditLogs { get; set; }
 
         /// <summary>
         /// Deleted rows are hidden from every query. Inside this block they are visible again, for reading
@@ -63,17 +66,57 @@ namespace WebApplication2.Models.Data
             }
         }
 
-        // Every save stamps who and when, and keeps "deleted" rows (see ModelStamper)
+        /// <summary>
+        /// Every save stamps who and when, keeps "deleted" rows (see ModelStamper) and writes the audit
+        /// log (see AuditTrail) in the same transaction: a change is never saved without its record.
+        /// </summary>
         public override int SaveChanges()
         {
+            DiscardUnsavedAudit();
             ModelStamper.Apply(ChangeTracker, CurrentUser.Id);
-            return base.SaveChanges();
+            var changes = AuditTrail.Capture(this);
+
+            if (changes.Count == 0)
+                return base.SaveChanges();
+
+            // join the caller's transaction when there is one
+            using (var own = Database.CurrentTransaction == null ? Database.BeginTransaction() : null)
+            {
+                int saved = base.SaveChanges();
+
+                AuditLogs.AddRange(AuditTrail.Build(this, changes));
+                base.SaveChanges();
+
+                if (own != null)
+                    own.Commit();
+
+                return saved;
+            }
         }
 
         public override Task<int> SaveChangesAsync(CancellationToken cancellationToken)
         {
-            ModelStamper.Apply(ChangeTracker, CurrentUser.Id);
-            return base.SaveChangesAsync(cancellationToken);
+            return Task.FromResult(SaveChanges());
+        }
+
+        /// <summary>Stores one event row (see Audit).</summary>
+        internal void WriteEvent(AuditLog entry)
+        {
+            AuditLogs.Add(entry);
+            base.SaveChanges();
+        }
+
+        // The log is only ever added to. Rows left over from a failed save are dropped and rebuilt,
+        // so a retried save isn't logged twice.
+        private void DiscardUnsavedAudit()
+        {
+            foreach (var entry in ChangeTracker.Entries<AuditLog>().ToList())
+            {
+                if (entry.State == EntityState.Added)
+                    entry.State = EntityState.Detached;
+                else if (entry.State != EntityState.Unchanged)
+                    throw new InvalidOperationException("The audit log can't be changed or deleted.");
+            }
         }
 
         protected override void OnModelCreating(DbModelBuilder modelBuilder)

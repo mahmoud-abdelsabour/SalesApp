@@ -261,7 +261,7 @@ Saving an invoice validates every line against available stock and deducts it in
 ### Prerequisites
 - Visual Studio 2022 or later with the ASP.NET workload
 - .NET Framework 4.8.1
-- SQL Server LocalDB (or any SQL Server edition)
+- SQL Server (any edition: Express, Developer or LocalDB)
 
 ### Steps
 
@@ -275,9 +275,10 @@ Saving an invoice validates every line against available stock and deducts it in
 3. **Check the connection string** in `Web.config`:
    ```xml
    <add name="DefaultConnection"
-        connectionString="Data Source=(localdb)\MSSQLLocalDB;Initial Catalog=DukkanDB;Integrated Security=True;MultipleActiveResultSets=True"
+        connectionString="Data Source=.;Initial Catalog=DukkanDB;Integrated Security=True;MultipleActiveResultSets=True"
         providerName="System.Data.SqlClient" />
    ```
+   `.` is the default SQL Server instance on this machine; use `.\SQLEXPRESS` for Express or `(localdb)\MSSQLLocalDB` for LocalDB.
 
 4. **Create the database** from the Package Manager Console:
    ```

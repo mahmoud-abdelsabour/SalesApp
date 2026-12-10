@@ -2,6 +2,16 @@
   "version": "0.0.1",
   "configurations": [
     {
+      "name": "iis-express",
+      "runtimeExecutable": "C:\\Program Files\\IIS Express\\iisexpress.exe",
+      "runtimeArgs": [
+        "/config:D:\\Portfolio\\WebApplication2\\.vs\\WebApplication2\\config\\applicationhost.config",
+        "/site:WebApplication2"
+      ],
+      "url": "https://localhost:44384",
+      "port": 44384
+    },
+    {
       "name": "vs-running-app",
       "url": "https://localhost:44384",
       "port": 44384
