@@ -69,7 +69,7 @@ namespace WebApplication2.Services
                 var parts = new List<string>();
                 if (!string.IsNullOrEmpty(dateFrom)) parts.Add(Resources.Labels.FilterDateFrom + ": " + dateFrom);
                 if (!string.IsNullOrEmpty(dateTo)) parts.Add(Resources.Labels.FilterDateTo + ": " + dateTo);
-                if (!string.IsNullOrEmpty(status)) parts.Add(Resources.Labels.InvoiceStatus + ": " + status);
+                if (!string.IsNullOrEmpty(status)) parts.Add(Resources.Labels.InvoiceStatus + ": " + InvoiceStatus.Text(status));
 
                 return new TableReport
                 {
@@ -81,16 +81,16 @@ namespace WebApplication2.Services
                         new ExcelColumn(Resources.Labels.InvoiceCustomer),
                         new ExcelColumn(Resources.Labels.InvoiceDate, ExcelExportHelper.DateTimeFormat),
                         new ExcelColumn(Resources.Labels.InvoiceSubTotal, ExcelExportHelper.MoneyFormat),
-                        new ExcelColumn(Resources.Labels.InvoiceDiscount + " %", ExcelExportHelper.MoneyFormat),
+                        new ExcelColumn(Resources.Labels.InvoiceDiscount, ExcelExportHelper.MoneyFormat),
                         new ExcelColumn(Resources.Labels.InvoiceDiscountAmt, ExcelExportHelper.MoneyFormat),
                         new ExcelColumn(Resources.Labels.InvoiceTotal, ExcelExportHelper.MoneyFormat),
                         new ExcelColumn(Resources.Labels.InvoiceStatus),
-                        new ExcelColumn("Created By")
+                        new ExcelColumn(LanguageHelper.T("Created by", "أنشأها"))
                     },
                     Rows = rows.Select(r => new object[]
                     {
                         r.InvoiceNumber, r.Customer, r.InvoiceDate, r.SubTotal, r.InvoiceDiscountPct,
-                        r.InvoiceDiscountAmt, r.TotalAmount, r.Status, r.CreatedBy ?? SystemName
+                        r.InvoiceDiscountAmt, r.TotalAmount, InvoiceStatus.Text(r.Status), r.CreatedBy ?? SystemName
                     }).ToList()
                 };
             }

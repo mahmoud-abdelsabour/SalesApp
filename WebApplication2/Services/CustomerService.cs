@@ -149,7 +149,7 @@ namespace WebApplication2.Services
                     new ExcelColumn(Resources.Labels.CustomerEmail),
                     new ExcelColumn(Resources.Labels.CustomerAddress),
                     new ExcelColumn(Resources.Labels.Invoices),
-                    new ExcelColumn("Created", ExcelExportHelper.DateFormat)
+                    new ExcelColumn(LanguageHelper.T("Added on", "تاريخ الإضافة"), ExcelExportHelper.DateFormat)
                 },
                 Rows = rows.Select(r => new object[]
                 {

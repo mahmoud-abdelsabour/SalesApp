@@ -5,6 +5,8 @@
     var isArabic = LanguageHelper.IsArabic();
     Func<string, string, string> L = LanguageHelper.T;
     int n = 1;
+    // wide lists (such as invoices) are laid out and printed on landscape paper so every column fits
+    bool wide = Model.Columns.Count >= 8;
 }
 <!DOCTYPE html>
 <html lang="@(isArabic ? "ar" : "en")" dir="@(isArabic ? "rtl" : "ltr")">
@@ -13,15 +15,19 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>@Model.Title · @WebApplication2.Resources.Labels.AppName</title>
     @Html.Partial("_VtsHead", new ViewDataDictionary { { "LightOnly", true } })
+    @if (wide)
+    {
+        <style>@@media print { @@page { size: A4 landscape; margin: 10mm; } }</style>
+    }
 </head>
 <body>
     <div class="print-page">
-        <div class="print-toolbar no-print">
+        <div class="print-toolbar no-print@(wide ? " is-wide" : "")">
             <a class="btn btn-light" href="javascript:history.back()">@Ui.Icon("arrow-left", "flip-rtl")<span>@L("Back", "رجوع")</span></a>
             <button type="button" class="btn btn-primary" onclick="window.print()">@Ui.Icon("printer")<span>@L("Print / Save as PDF", "طباعة / حفظ PDF")</span></button>
         </div>
 
-        <article class="print-doc">
+        <article class="print-doc is-list@(wide ? " is-wide" : "")">
             <header class="pd-head">
                 <div class="pd-shop">
                     @Ui.Logo()
@@ -61,7 +67,7 @@
                             {
                                 var value = row[c];
                                 string text;
-                                bool numeric = false;
+                                bool numeric = false, nowrap = false;
                                 if (value == null) { text = ""; }
                                 else if (value is DateTime)
                                 {
@@ -71,8 +77,13 @@
                                 }
                                 else if (value is decimal) { text = Ui.Amount((decimal)value); numeric = true; }
                                 else if (value is int) { text = value.ToString(); numeric = true; }
-                                else { text = value.ToString(); }
-                                <td class="@(numeric ? "num" : "")">@text</td>
+                                else
+                                {
+                                    text = value.ToString();
+                                    // codes and single words (invoice numbers, phones, statuses) stay on one line
+                                    nowrap = text.Length <= 24 && !text.Any(char.IsWhiteSpace);
+                                }
+                                <td class="@(numeric ? "num" : nowrap ? "nowrap" : "")">@text</td>
                             }
                         </tr>
                     }

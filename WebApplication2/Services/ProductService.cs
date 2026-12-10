@@ -224,7 +224,7 @@ namespace WebApplication2.Services
                     new ExcelColumn(Resources.Labels.ProductPrice, ExcelExportHelper.MoneyFormat),
                     new ExcelColumn(Resources.Labels.ProductStock),
                     new ExcelColumn(Resources.Labels.ProductDescription),
-                    new ExcelColumn("Created", ExcelExportHelper.DateFormat)
+                    new ExcelColumn(LanguageHelper.T("Added on", "تاريخ الإضافة"), ExcelExportHelper.DateFormat)
                 },
                 Rows = rows.Select(r => new object[]
                 {

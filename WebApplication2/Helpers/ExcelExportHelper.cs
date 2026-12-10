@@ -103,11 +103,11 @@ namespace WebApplication2.Helpers
 
                 info(Resources.Labels.InvoiceNumber, inv.InvoiceNumber, null);
                 info(Resources.Labels.InvoiceDate, inv.InvoiceDate, DateTimeFormat);
-                info(Resources.Labels.InvoiceStatus, inv.Status, null);
+                info(Resources.Labels.InvoiceStatus, WebApplication2.Models.Entities.InvoiceStatus.Text(inv.Status), null);
                 info(Resources.Labels.InvoiceCustomer, inv.CustomerName, null);
                 info(Resources.Labels.CustomerPhone, inv.CustomerPhone, null);
                 info(Resources.Labels.CustomerEmail, inv.CustomerEmail, null);
-                info("Created By", inv.CreatedBy, null);
+                info(LanguageHelper.T("Created by", "أنشأها"), inv.CreatedBy, null);
 
                 // Items table
                 r += 1;
@@ -115,7 +115,7 @@ namespace WebApplication2.Helpers
                 string[] heads =
                 {
                     "#", Resources.Labels.InvoiceProducts, Resources.Labels.InvoiceUnitPrice, Resources.Labels.InvoiceQty,
-                    Resources.Labels.InvoiceDiscount + " %", Resources.Labels.InvoiceLineTotal
+                    Resources.Labels.InvoiceDiscount, Resources.Labels.InvoiceLineTotal
                 };
                 for (int c = 0; c < heads.Length; c++)
                     ws.Cells[headerRow, c + 1].Value = heads[c];

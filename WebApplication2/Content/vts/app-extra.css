@@ -223,3 +223,17 @@
 .w-auto-sm { width: auto; }
 .chart-box { position: relative; }
 .inline-form { display: inline; }
+
+/* Printable lists (Excel / PDF exports): compact, and never wider than the sheet.
+   Long text may break anywhere as a last resort; numbers, dates and codes stay on one line. */
+.print-doc.is-list table { font-size: 9pt; }
+.print-doc.is-list th, .print-doc.is-list td { padding: 5px; }
+.print-doc.is-list td { overflow-wrap: anywhere; }
+.print-doc.is-list td.num, .print-doc.is-list td.nowrap { overflow-wrap: normal; white-space: nowrap; }
+@media screen {
+  .print-doc.is-list { overflow-x: auto; }
+  /* wide lists print on landscape paper: show the same sheet on screen */
+  .print-doc.is-wide, .print-toolbar.is-wide { max-width: 297mm; }
+}
+/* column headings are words, not figures: keep them in the text font (the mono font has no Arabic) */
+.print-doc th.num { font-family: var(--font-body); }

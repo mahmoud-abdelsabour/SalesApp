@@ -902,6 +902,9 @@ input[type="number"].form-control, .form-control.num { font-family: var(--font-m
 @media print {
   @page { size: A4; margin: 12mm; }
   html, body { background: #fff !important; }
+  /* Bootstrap prints at 992px or wider: an A4 page is narrower, so English pages came out shrunk
+     and right-to-left (Arabic) pages lost their left side. Lay out at the paper's own width. */
+  body { min-width: 0 !important; }
   .no-print, .print-toolbar, .topbar, .sidebar, .toast-stack { display: none !important; }
   .print-page { background: #fff; padding: 0; min-height: 0; }
   .print-doc { box-shadow: none; max-width: none; margin: 0; padding: 0; }
