@@ -189,6 +189,8 @@ namespace WebApplication2.Auditing
             switch (key)
             {
                 case "LowStockThreshold": return T("Low-stock level", "حد المخزون المنخفض");
+                case "ShopOpensAt": return T("Shop opens at", "ساعة الفتح");
+                case "ShopClosesAt": return T("Shop closes at", "ساعة الإغلاق");
                 case "ShowLowStockAlerts": return T("Low-stock alerts on the dashboard", "تنبيهات المخزون المنخفض في الرئيسية");
                 default: return key;
             }

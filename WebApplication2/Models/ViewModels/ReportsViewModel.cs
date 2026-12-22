@@ -68,6 +68,12 @@ namespace WebApplication2.Models.ViewModels
     /// <summary>Date-range filter used by the overview and every report page.</summary>
     public class ReportRangeModel
     {
+        /// <summary>The controller the filter submits to (Reports unless said otherwise).</summary>
+        public string Controller { get; set; } = "Reports";
+
+        /// <summary>The line under the dates; the sales reports' own note when empty.</summary>
+        public string Note { get; set; }
+
         public string Action { get; set; }
         public DateTime From { get; set; }
         public DateTime To { get; set; }

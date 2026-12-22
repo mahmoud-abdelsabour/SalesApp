@@ -140,6 +140,16 @@ namespace WebApplication2.Services
             };
         }
 
+        /// <summary>The given requests as feed items, newest first.</summary>
+        public List<ActivityGroup> GetGroups(List<Guid> requestIds)
+        {
+            return db.AuditLogs.AsNoTracking().Where(a => requestIds.Contains(a.RequestId)).ToList()
+                .GroupBy(a => a.RequestId)
+                .OrderByDescending(g => g.Max(a => a.OccurredOn))
+                .Select(g => Group(g.ToList(), new HashSet<Guid>(g.Select(a => a.Id))))
+                .ToList();
+        }
+
         private static ActivityGroup Group(List<AuditLog> rows, HashSet<Guid> matching)
         {
             // in time order; rows saved together list the record's own lines first, then the rest by type

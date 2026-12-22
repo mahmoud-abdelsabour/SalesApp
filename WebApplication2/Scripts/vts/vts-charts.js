@@ -94,6 +94,18 @@
           options: { indexAxis: horizontal ? 'y' : 'x', scales: axes(horizontal), plugins: { legend: { display: false }, tooltip: opts.count ? {} : moneyTooltip() } } };
       });
     },
+    /* counts stacked by series: [{ Label, Data }] */
+    stacked: function (el, labels, series) {
+      return make(el, function () {
+        var p = palette(), scales = axes(false);
+        scales.x.stacked = true; scales.y.stacked = true;
+        scales.y.ticks.precision = 0;
+        return { type: 'bar',
+          data: { labels: labels, datasets: series.map(function (s, i) { return { label: s.Label, data: s.Data, backgroundColor: p[i % p.length], maxBarThickness: 34 }; }) },
+          options: { interaction: { mode: 'index', intersect: false }, scales: scales,
+            plugins: { legend: { position: 'bottom' }, tooltip: { filter: function (c) { return c.parsed.y > 0; } } } } };
+      });
+    },
     doughnut: function (el, labels, data) {
       return make(el, function () {
         return { type: 'doughnut',

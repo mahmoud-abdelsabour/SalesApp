@@ -3,7 +3,7 @@
 @{
     Func<string, string, string> L = LanguageHelper.T;
 }
-<form method="get" action="@Url.Action(Model.Action, "Reports")" id="rangeForm" class="range" role="search" aria-label="@L("Date range", "الفترة")">
+<form method="get" action="@Url.Action(Model.Action, Model.Controller)" id="rangeForm" class="range" role="search" aria-label="@L("Date range", "الفترة")">
     @if (Model.Extra != null)
     {
         foreach (var item in Model.Extra)
@@ -34,7 +34,7 @@
             <button type="submit" class="btn btn-primary">@Ui.Icon("funnel")<span>@L("Apply", "تطبيق")</span></button>
         </div>
     </div>
-    <p class="note mb-0">@Ui.Icon("info")<span>@L("Only confirmed invoices are counted; cancelled invoices are excluded.", "تُحتسب الفواتير المؤكدة فقط؛ الفواتير الملغاة مستبعدة.")</span></p>
+    <p class="note mb-0">@Ui.Icon("info")<span>@(Model.Note ?? L("Only confirmed invoices are counted; cancelled invoices are excluded.", "تُحتسب الفواتير المؤكدة فقط؛ الفواتير الملغاة مستبعدة."))</span></p>
 </form>
 
 <script>

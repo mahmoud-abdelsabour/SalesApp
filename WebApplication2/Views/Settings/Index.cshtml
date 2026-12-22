@@ -1,8 +1,13 @@
 ﻿@model WebApplication2.Models.ViewModels.SettingsViewModel
 @using WebApplication2.Helpers
+@using WebApplication2.Services
 @{
     Func<string, string, string> L = LanguageHelper.T;
     ViewBag.Title = L("Settings", "الإعدادات");
+    Func<int?, List<SelectListItem>> hourList = selected => Enumerable.Range(0, 24).Select(h => new SelectListItem
+    {
+        Value = h.ToString(), Text = SettingsService.HourText(h) + (h == 0 ? L(" (midnight)", " (منتصف الليل)") : ""), Selected = h == selected
+    }).ToList();
 }
 
 <div class="page-head">
@@ -12,16 +17,17 @@
     </div>
 </div>
 
-<div class="settings-layout">
-    <ul class="settings-nav">
-        <li><a class="nav-link-v active" href="#inventory">@Ui.Icon("warehouse")<span class="nav-text">@L("Inventory", "المخزون")</span></a></li>
-    </ul>
+<div class="settings-tabs-page">
+    @* the tabs sit on the card like browser tabs; without scripts every section simply shows *@
+    <div class="settings-tabs" role="tablist" aria-label="@L("Settings sections", "أقسام الإعدادات")">
+        <a class="settings-tab active" role="tab" id="tab-inventory" href="#inventory" aria-controls="inventory" aria-selected="true">@Ui.Icon("warehouse")<span>@L("Inventory", "المخزون")</span></a>
+        <a class="settings-tab" role="tab" id="tab-hours" href="#hours" aria-controls="hours" aria-selected="false">@Ui.Icon("clock")<span>@L("Shop hours", "ساعات العمل")</span></a>
+    </div>
 
-    @using (Html.BeginForm("Index", "Settings", FormMethod.Post, new { @class = "card form-card settings-section", id = "inventory" }))
+    @using (Html.BeginForm("Index", "Settings", FormMethod.Post, new { @class = "card settings-card", id = "settingsForm" }))
     {
         @Html.AntiForgeryToken()
-        <div class="card-header"><h2 class="card-title">@Ui.Icon("warehouse")@L("Inventory", "المخزون")</h2></div>
-        <div class="card-body">
+        <div class="card-body settings-panel" id="inventory" role="tabpanel" aria-labelledby="tab-inventory">
             <div class="settings-row">
             <div class="form-group">
                 <label for="LowStockThreshold" class="req">@L("Low-stock level", "حد المخزون المنخفض")</label>
@@ -47,9 +53,72 @@
                 </small>
             </div>
             </div>
+        </div>
+
+        <div class="card-body settings-panel" id="hours" role="tabpanel" aria-labelledby="tab-hours">
+            <div class="settings-row">
+                <div class="form-group">
+                    <label for="OpensAt" class="req">@L("Opens at", "يفتح الساعة")</label>
+                    @Html.DropDownListFor(m => m.OpensAt, hourList(Model.OpensAt), new { @class = "custom-select" })
+                    @Html.ValidationMessageFor(m => m.OpensAt)
+                </div>
+                <div class="form-group">
+                    <label for="ClosesAt" class="req">@L("Closes at", "يغلق الساعة")</label>
+                    @Html.DropDownListFor(m => m.ClosesAt, hourList(Model.ClosesAt), new { @class = "custom-select" })
+                    @Html.ValidationMessageFor(m => m.ClosesAt)
+                </div>
+            </div>
+            <small class="form-text mb-3">
+                @L("Activity outside these hours is flagged in the activity reports. Closing can be after midnight; choose the same hour twice if the shop never closes.",
+                   "يُميَّز النشاط خارج هذه الساعات في تقارير النشاط. يمكن أن يكون الإغلاق بعد منتصف الليل؛ واختر الساعة نفسها مرتين إذا كان المتجر لا يغلق.")
+            </small>
+        </div>
+
+        <div class="settings-save">
             <div class="form-actions">
                 <button type="submit" class="btn btn-primary">@Ui.Icon("floppy-disk")<span>@L("Save", "حفظ")</span></button>
             </div>
         </div>
     }
 </div>
+
+@section Scripts {
+    <script>
+        // Tabs: one form, one visible section. The address keeps the open tab (/Settings#hours), also after saving.
+        (function () {
+            var form = document.getElementById('settingsForm');
+            var tabs = [].slice.call(document.querySelectorAll('.settings-tab'));
+
+            function open(id, focus) {
+                if (!tabs.some(function (t) { return t.hash === '#' + id; })) id = tabs[0].hash.slice(1);
+                tabs.forEach(function (t) {
+                    var on = t.hash === '#' + id;
+                    t.classList.toggle('active', on);
+                    t.setAttribute('aria-selected', on ? 'true' : 'false');
+                    t.tabIndex = on ? 0 : -1;
+                    document.getElementById(t.hash.slice(1)).hidden = !on;
+                    if (on && focus) t.focus();
+                });
+                history.replaceState(null, '', '#' + id);
+                form.action = location.pathname + '#' + id;
+            }
+
+            tabs.forEach(function (t, i) {
+                t.addEventListener('click', function (e) { e.preventDefault(); open(t.hash.slice(1)); });
+                t.addEventListener('keydown', function (e) {
+                    var rtl = document.documentElement.dir === 'rtl';
+                    var step = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
+                    if (!step) return;
+                    e.preventDefault();
+                    open(tabs[(i + (rtl ? -step : step) + tabs.length) % tabs.length].hash.slice(1), true);
+                });
+            });
+            window.addEventListener('hashchange', function () { open(location.hash.slice(1)); });
+
+            // a field with a problem brings its own tab forward (a hidden field would block saving silently)
+            form.addEventListener('invalid', function (e) { open(e.target.closest('.settings-panel').id); }, true);
+            var wrong = form.querySelector('.settings-panel .field-validation-error');
+            open(wrong ? wrong.closest('.settings-panel').id : location.hash.slice(1));
+        })();
+    </script>
+}

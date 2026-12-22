@@ -11,5 +11,9 @@
 
         /// <summary>Show the low-stock alerts card on the home dashboard.</summary>
         public bool ShowLowStockAlerts { get; set; }
+
+        /// <summary>The shop's working hours (0 to 23; a closing hour of 0 is midnight). Activity outside them is flagged.</summary>
+        public int? OpensAt { get; set; }
+        public int? ClosesAt { get; set; }
     }
 }

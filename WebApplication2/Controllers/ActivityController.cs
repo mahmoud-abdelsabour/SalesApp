@@ -15,10 +15,12 @@ namespace WebApplication2.Controllers
     public class ActivityController : AppController
     {
         private readonly ActivityService activity;
+        private readonly ActivityInsightsService insights;
 
         public ActivityController()
         {
             activity = new ActivityService(Db);
+            insights = new ActivityInsightsService(Db);
         }
 
         // GET: Activity?from=..&to=..&userId=..&kind=..&type=..&q=..&page=1
@@ -75,6 +77,35 @@ namespace WebApplication2.Controllers
 
             SetPaging(model.Feed, new { id, type = record.Type, hideSales = filter.HideSales ? (bool?)true : null });
             return View(model);
+        }
+
+        // GET: Activity/Insights?from=..&to=..  (reports on the log; the last 30 days by default)
+        public ActionResult Insights(string from = null, string to = null)
+        {
+            var range = InsightsRange(from, to);
+            return View(insights.Get(range.From.Value, range.To.Value));
+        }
+
+        // GET: Activity/ExportInsights?report=users|daily|records  (Excel)
+        public ActionResult ExportInsights(string report = "users", string from = null, string to = null)
+        {
+            var range = InsightsRange(from, to);
+            return ExcelFile(insights.BuildTable(report, range.From.Value, range.To.Value), "Activity_report");
+        }
+
+        // GET: Activity/ExportInsightsPdf?report=users|daily|records  (printable)
+        public ActionResult ExportInsightsPdf(string report = "users", string from = null, string to = null)
+        {
+            var range = InsightsRange(from, to);
+            return PrintableReport(insights.BuildTable(report, range.From.Value, range.To.Value));
+        }
+
+        private static ActivityFilter InsightsRange(string from, string to)
+        {
+            var range = ActivityFilter.FromQuery(from, to, null, null, null, null);
+            if (string.IsNullOrEmpty(from))
+                range.From = range.To.Value.AddDays(-29);
+            return range;
         }
 
         // GET: Activity/Export  (Excel, every row of the filter)
