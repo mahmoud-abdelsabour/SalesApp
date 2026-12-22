@@ -109,7 +109,8 @@ namespace WebApplication2.Security
                     new[] { Permissions.UsersManage, "~/Users/Index" },
                     new[] { Permissions.RolesManage, "~/Roles/Index" },
                     new[] { Permissions.SettingsManage, "~/Settings/Index" },
-                    new[] { Permissions.ActivityView, "~/Activity" }
+                    new[] { Permissions.ActivityView, "~/Activity" },
+                    new[] { Permissions.RecycleBin, "~/RecycleBin" }
                 };
 
                 var first = pages.FirstOrDefault(p => Has(p[0]));

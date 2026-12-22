@@ -1,0 +1,109 @@
+﻿@model IEnumerable<WebApplication2.Models.ViewModels.RecycleBinItem>
+@using WebApplication2.Auditing
+@using WebApplication2.Helpers
+@using WebApplication2.Security
+@using WebApplication2.Services
+@{
+    Func<string, string, string> L = LanguageHelper.T;
+    ViewBag.Title = L("Recycle bin", "سلة المحذوفات");
+    string type = ViewBag.Type, search = ViewBag.Search;
+    bool filtered = type != null || !string.IsNullOrWhiteSpace(search);
+    bool canAudit = UserAccess.Current.Has(Permissions.ActivityView);
+    int total = ViewBag.TotalRecords;
+}
+
+<div class="page-head">
+    <div class="ph-title">
+        <h1>@Ui.Icon("recycle")@ViewBag.Title</h1>
+        <p class="ph-sub">@L(total + " deleted records", total + " سجل محذوف") · @L("Old invoices and reports still show them", "تظل ظاهرة في الفواتير والتقارير القديمة")</p>
+    </div>
+</div>
+
+@using (Html.BeginForm("Index", "RecycleBin", FormMethod.Get, new { @class = "filter-bar", role = "search" }))
+{
+    <div class="form-group">
+        <label for="binType">@L("Record", "السجل")</label>
+        <select name="type" id="binType" class="custom-select">
+            <option value="">@L("All records", "كل السجلات")</option>
+            @foreach (var t in RecycleBinService.Types)
+            {
+                <option value="@t" selected="@(type == t ? "selected" : null)">@AuditText.TypeName(t)</option>
+            }
+        </select>
+    </div>
+    <div class="form-group">
+        <label for="binSearch">@L("Search", "بحث")</label>
+        <input type="search" name="q" id="binSearch" value="@search" maxlength="100" class="form-control" placeholder="@L("Name or phone", "الاسم أو الهاتف")" />
+    </div>
+    <div class="fb-actions">
+        <button type="submit" class="btn btn-primary">@Ui.Icon("funnel")<span>@L("Apply", "تطبيق")</span></button>
+        <a class="btn btn-light" href="/RecycleBin">@Ui.Icon("funnel-x")<span>@L("Clear", "مسح")</span></a>
+    </div>
+}
+
+<section class="card table-card">
+    @if (!Model.Any())
+    {
+        ViewData["Illo"] = filtered ? "no-results" : "empty-table";
+        @Html.Partial("_EmptyState", filtered ? L("No deleted record matches.", "لا يوجد سجل محذوف مطابق.") : L("The recycle bin is empty.", "سلة المحذوفات فارغة."), ViewData)
+    }
+    else
+    {
+        <div class="table-wrap">
+            <table class="table table-hover">
+                <thead>
+                    <tr>
+                        <th>@L("Record", "السجل")</th>
+                        <th>@L("Name", "الاسم")</th>
+                        <th class="num">@L("Deleted on", "تاريخ الحذف")</th>
+                        <th>@L("Deleted by", "حذفه")</th>
+                        <th class="col-actions">@WebApplication2.Resources.Labels.Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in Model)
+                    {
+                        <tr id="row-@item.Id">
+                            <td><span class="d-inline-flex align-items-center" style="gap:8px">@Ui.Icon(AuditText.TypeIcon(item.Type))@AuditText.TypeName(item.Type)</span></td>
+                            <td class="cell-strong"><bdi>@item.Name</bdi>@if (!string.IsNullOrEmpty(item.Sub)) { <span class="cell-sub"><bdi>@item.Sub</bdi></span> }</td>
+                            <td class="num">@(item.DeletedOn.HasValue ? item.DeletedOn.Value.ToString("yyyy-MM-dd HH:mm") : "—")</td>
+                            <td>
+                                @if (canAudit && item.DeletedById.HasValue) { <a class="act-user" href="/Activity/ByUser/@item.DeletedById"><span class="avatar">@AuditText.Initials(item.DeletedByName)</span><span>@item.DeletedByName</span></a> }
+                                else { @item.DeletedByName }
+                            </td>
+                            <td class="col-actions">
+                                @if (canAudit) { <a class="btn btn-ghost btn-icon btn-sm act" href="/Activity/Record/@item.Id?type=@item.Type" title="@L("History", "السجل")" aria-label="@L("History", "السجل")">@Ui.Icon("clock-counter-clockwise")</a> }
+                                <button type="button" class="btn btn-light btn-sm" data-id="@item.Id" data-type="@item.Type" data-name="@item.Name" onclick="confirmRestore(this)">@Ui.Icon("arrow-counter-clockwise")<span>@L("Restore", "استعادة")</span></button>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+    @Html.Partial("_Pagination")
+</section>
+
+@Html.AntiForgeryToken()
+
+@section Scripts {
+    <script>
+        function confirmRestore(btn) {
+            var id = $(btn).data('id');
+            VtsDialog.confirm({
+                title: '@L("Restore this record?", "استعادة هذا السجل؟")',
+                text: String($(btn).data('name')),
+                confirmButtonText: '@L("Restore", "استعادة")',
+                cancelButtonText: '@WebApplication2.Resources.Labels.Cancel'
+            }).then(function (result) {
+                if (!result.isConfirmed) return;
+                $.post('/RecycleBin/Restore/' + id, { type: $(btn).data('type'), __RequestVerificationToken: $('input[name="__RequestVerificationToken"]').val() }, function (response) {
+                    if (response.success)
+                        Swal.fire({ title: response.message, icon: 'success', timer: 1500, showConfirmButton: false }).then(function () { location.reload(); });
+                    else
+                        VtsDialog.error(response.message);
+                });
+            });
+        }
+    </script>
+}

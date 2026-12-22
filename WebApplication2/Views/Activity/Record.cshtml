@@ -43,6 +43,10 @@
         {
             <a class="btn btn-light" href="/Activity/ByUser/@r.Id" title="@L("What this user did", "نشاط هذا المستخدم")">@Ui.Icon("footprints")<span>@L("User's activity", "نشاط المستخدم")</span></a>
         }
+        @if (r.IsDeleted && can(Permissions.RecycleBin))
+        {
+            <a class="btn btn-primary" href="@Url.Action("Index", "RecycleBin", new { type = r.Type, q = r.Name })">@Ui.Icon("recycle")<span>@L("Show in recycle bin", "عرض في سلة المحذوفات")</span></a>
+        }
         @if (open != null)
         {
             <a class="btn btn-primary" href="@open">@Ui.Icon(AuditText.TypeIcon(r.Type))<span>@L("Open", "فتح")</span></a>

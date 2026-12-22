@@ -49,6 +49,7 @@ namespace WebApplication2.Security
         public const string RolesManage = "roles.manage";
         public const string SettingsManage = "settings.manage";
         public const string ActivityView = "activity.view";
+        public const string RecycleBin = "recyclebin.restore";
 
         public const string GroupSales = "sales", GroupCatalog = "catalog", GroupReports = "reports", GroupAdmin = "admin";
 
@@ -79,7 +80,8 @@ namespace WebApplication2.Security
             P(UsersManage, GroupAdmin, "Manage users", "إدارة المستخدمين"),
             P(RolesManage, GroupAdmin, "Manage roles", "إدارة الأدوار"),
             P(SettingsManage, GroupAdmin, "Settings", "الإعدادات"),
-            P(ActivityView, GroupAdmin, "View the activity log (who did what, and when)", "عرض سجل النشاط (من فعل ماذا ومتى)")
+            P(ActivityView, GroupAdmin, "View the activity log (who did what, and when)", "عرض سجل النشاط (من فعل ماذا ومتى)"),
+            P(RecycleBin, GroupAdmin, "Recycle bin (restore deleted records)", "سلة المحذوفات (استعادة السجلات المحذوفة)")
         };
 
         /// <summary>Ready-made Store Manager: everything except administration.</summary>

@@ -88,7 +88,7 @@
                         </li>
                     </ul>
                 }
-                @if (access.HasAny(Permissions.UsersManage, Permissions.RolesManage, Permissions.SettingsManage, Permissions.ActivityView))
+                @if (access.HasAny(Permissions.UsersManage, Permissions.RolesManage, Permissions.SettingsManage, Permissions.ActivityView, Permissions.RecycleBin))
                 {
                     <ul class="nav-shelf">
                         <li><span class="nav-label">@L("Admin", "الإدارة")</span></li>
@@ -97,6 +97,7 @@
                         @if (can(Permissions.SettingsManage)) { <li class="nav-item"><a class="nav-link-v @active(controller == "Settings")" href="/Settings/Index" data-title="@L("Settings", "الإعدادات")">@Ui.Icon("gear-six")<span class="nav-text">@L("Settings", "الإعدادات")</span></a></li> }
                         @if (can(Permissions.ActivityView)) { <li class="nav-item"><a class="nav-link-v @active(controller == "Activity" && action != "Insights")" href="/Activity" data-title="@L("Activity log", "سجل النشاط")">@Ui.Icon("footprints")<span class="nav-text">@L("Activity log", "سجل النشاط")</span></a></li> }
                         @if (can(Permissions.ActivityView)) { <li class="nav-item"><a class="nav-link-v @active(controller == "Activity" && action == "Insights")" href="/Activity/Insights" data-title="@L("Activity reports", "تقارير النشاط")">@Ui.Icon("chart-line-up")<span class="nav-text">@L("Activity reports", "تقارير النشاط")</span></a></li> }
+                        @if (can(Permissions.RecycleBin)) { <li class="nav-item"><a class="nav-link-v @active(controller == "RecycleBin")" href="/RecycleBin" data-title="@L("Recycle bin", "سلة المحذوفات")">@Ui.Icon("recycle")<span class="nav-text">@L("Recycle bin", "سلة المحذوفات")</span></a></li> }
                     </ul>
                 }
                 <div class="sidebar-foot">Dukkan · دكان</div>
