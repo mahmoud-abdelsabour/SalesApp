@@ -18,6 +18,7 @@
         <a class="btn btn-light" href="@Url.Action("Print", new { id = Model.Id })" target="_blank">@Ui.Icon("printer")<span>@WebApplication2.Resources.Labels.Print</span></a>
         @if (can(Permissions.InvoicesView)) { <a class="btn btn-success" href="@Url.Action("ExportDetails", new { id = Model.Id })">@Ui.Icon("file-xls")<span>Excel</span></a> }
         @if (can(Permissions.InvoicesCancel)) { <button type="button" class="btn btn-outline-danger" id="cancelInvoice" @(cancelled ? "disabled" : "")>@Ui.Icon("receipt-x")<span>@L("Cancel invoice", "إلغاء الفاتورة")</span></button> }
+        @if (can(Permissions.ActivityView)) { <a class="btn btn-light" href="/Activity/Record/@Model.Id?type=Invoice">@Ui.Icon("clock-counter-clockwise")<span>@L("History", "السجل")</span></a> }
         @if (can(Permissions.InvoicesView)) { <a class="btn btn-ghost" href="/Invoices/Index">@Ui.Icon("arrow-left", "flip-rtl")<span>@L("Back", "رجوع")</span></a> }
         @if (can(Permissions.InvoicesCreate)) { <a class="btn btn-primary" href="/Invoices/Create">@Ui.Icon("note-pencil")<span>@WebApplication2.Resources.Labels.CreateInvoice</span></a> }
     </div>

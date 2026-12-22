@@ -22,6 +22,12 @@
         <a class="crumb" href="/Roles/Index">@Ui.Icon("arrow-left", "flip-rtl")@L("Roles", "الأدوار")</a>
         <h1>@Ui.Icon("shield-check")@ViewBag.Title</h1>
     </div>
+    @if (!isNew && UserAccess.Current.Has(Permissions.ActivityView))
+    {
+        <div class="ph-actions">
+            <a class="btn btn-light" href="/Activity/Record/@Model.Id?type=Role">@Ui.Icon("clock-counter-clockwise")<span>@L("History", "السجل")</span></a>
+        </div>
+    }
 </div>
 
 @using (Html.BeginForm(isNew ? "Create" : "Edit", "Roles", FormMethod.Post, new { @class = "role-form" }))

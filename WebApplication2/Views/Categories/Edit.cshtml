@@ -10,6 +10,12 @@
         <a class="crumb" href="/Categories/Index">@Ui.Icon("arrow-left", "flip-rtl")@WebApplication2.Resources.Labels.Categories</a>
         <h1>@Ui.Icon("tag")@WebApplication2.Resources.Labels.EditCategory</h1>
     </div>
+    @if (WebApplication2.Security.UserAccess.Current.Has(WebApplication2.Security.Permissions.ActivityView))
+    {
+        <div class="ph-actions">
+            <a class="btn btn-light" href="/Activity/Record/@Model.Id?type=Category">@Ui.Icon("clock-counter-clockwise")<span>@L("History", "السجل")</span></a>
+        </div>
+    }
 </div>
 
 @using (Html.BeginForm("Edit", "Categories", FormMethod.Post, new { @class = "card form-card" }))

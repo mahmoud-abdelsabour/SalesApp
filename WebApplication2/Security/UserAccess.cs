@@ -108,7 +108,8 @@ namespace WebApplication2.Security
                     new[] { Permissions.ReportsInventory, "~/Reports/Inventory" },
                     new[] { Permissions.UsersManage, "~/Users/Index" },
                     new[] { Permissions.RolesManage, "~/Roles/Index" },
-                    new[] { Permissions.SettingsManage, "~/Settings/Index" }
+                    new[] { Permissions.SettingsManage, "~/Settings/Index" },
+                    new[] { Permissions.ActivityView, "~/Activity" }
                 };
 
                 var first = pages.FirstOrDefault(p => Has(p[0]));

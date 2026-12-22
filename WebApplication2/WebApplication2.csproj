@@ -158,6 +158,11 @@
     <Compile Include="Auditing\Audit.cs" />
     <Compile Include="Auditing\AuditActions.cs" />
     <Compile Include="Auditing\AuditTrail.cs" />
+    <Compile Include="Auditing\AuditText.cs" />
+    <Compile Include="Auditing\ActivitySummary.cs" />
+    <Compile Include="Controllers\ActivityController.cs" />
+    <Compile Include="Models\ViewModels\ActivityViewModels.cs" />
+    <Compile Include="Services\ActivityService.cs" />
     <Compile Include="Migrations\202612041846510_AddAuditLog.cs" />
     <Compile Include="Migrations\202612041846510_AddAuditLog.Designer.cs">
       <DependentUpon>202612041846510_AddAuditLog.cs</DependentUpon>
@@ -313,6 +318,13 @@
     <Content Include="Views\Reports\_ReportPager.cshtml" />
     <Content Include="Views\Reports\_ReportTable.cshtml" />
     <Content Include="Views\Shared\ListReport.cshtml" />
+    <Content Include="Views\Activity\Index.cshtml" />
+    <Content Include="Views\Activity\ByUser.cshtml" />
+    <Content Include="Views\Activity\Record.cshtml" />
+    <Content Include="Views\Activity\_Filter.cshtml" />
+    <Content Include="Views\Activity\_Feed.cshtml" />
+    <Content Include="Views\Activity\_Entry.cshtml" />
+    <Content Include="Views\Activity\Print.cshtml" />
     <Content Include="Views\Shared\_Pagination.cshtml" />
     <Content Include="Views\Pos\Index.cshtml" />
     <Content Include="Views\Settings\Index.cshtml" />

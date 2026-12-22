@@ -57,8 +57,14 @@ namespace WebApplication2.Controllers
         /// <summary>Printable page for a table (the browser's "Save as PDF").</summary>
         protected ActionResult PrintableReport(TableReport table)
         {
+            return PrintablePage("~/Views/Shared/ListReport.cshtml", table);
+        }
+
+        /// <summary>A printable page with its own layout; recorded as a PDF export like the tables.</summary>
+        protected ActionResult PrintablePage(string viewName, object model)
+        {
             Audit.Log(AuditActions.ExportPdf, ExportName());
-            return View("~/Views/Shared/ListReport.cshtml", table);
+            return View(viewName, model);
         }
 
         // what was exported, with the filters applied; the same whatever language the user reads

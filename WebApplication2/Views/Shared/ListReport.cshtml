@@ -67,7 +67,7 @@
                             {
                                 var value = row[c];
                                 string text;
-                                bool numeric = false, nowrap = false;
+                                bool numeric = false, nowrap = false, longToken = false;
                                 if (value == null) { text = ""; }
                                 else if (value is DateTime)
                                 {
@@ -80,10 +80,13 @@
                                 else
                                 {
                                     text = value.ToString();
-                                    // codes and single words (invoice numbers, phones, statuses) stay on one line
-                                    nowrap = text.Length <= 24 && !text.Any(char.IsWhiteSpace);
+                                    // codes and single words (invoice numbers, phones, statuses) stay on one line;
+                                    // a long one (a web address) may break anywhere; text breaks between words
+                                    bool token = !text.Any(char.IsWhiteSpace);
+                                    nowrap = token && text.Length <= 24;
+                                    longToken = token && !nowrap;
                                 }
-                                <td class="@(numeric ? "num" : nowrap ? "nowrap" : "")">@text</td>
+                                <td class="@(numeric ? "num" : nowrap ? "nowrap" : longToken ? "token" : "")">@text</td>
                             }
                         </tr>
                     }

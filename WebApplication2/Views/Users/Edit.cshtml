@@ -10,6 +10,13 @@
         <a class="crumb" href="/Users/Index">@Ui.Icon("arrow-left", "flip-rtl")@WebApplication2.Resources.Labels.Users</a>
         <h1>@Ui.Icon("identification-badge")@WebApplication2.Resources.Labels.EditUser</h1>
     </div>
+    @if (WebApplication2.Security.UserAccess.Current.Has(WebApplication2.Security.Permissions.ActivityView))
+    {
+        <div class="ph-actions">
+            <a class="btn btn-light" href="/Activity/ByUser/@Model.Id" title="@L("What this user did", "نشاط هذا المستخدم")">@Ui.Icon("footprints")<span>@L("User's activity", "نشاط المستخدم")</span></a>
+            <a class="btn btn-light" href="/Activity/Record/@Model.Id?type=User" title="@L("Changes made to this account", "التغييرات على هذا الحساب")">@Ui.Icon("clock-counter-clockwise")<span>@L("Account history", "سجل الحساب")</span></a>
+        </div>
+    }
 </div>
 
 @using (Html.BeginForm("Edit", "Users", FormMethod.Post, new { @class = "card form-card" }))

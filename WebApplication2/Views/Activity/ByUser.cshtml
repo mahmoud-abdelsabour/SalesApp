@@ -1,0 +1,65 @@
+﻿@model WebApplication2.Models.ViewModels.ActivityPageViewModel
+@using WebApplication2.Auditing
+@using WebApplication2.Helpers
+@{
+    Func<string, string, string> L = LanguageHelper.T;
+    var p = Model.Person;
+    ViewBag.Title = L("Activity", "النشاط") + " · " + p.Username;
+    Func<DateTime?, string> when = d => d.HasValue ? d.Value.ToString("yyyy-MM-dd HH:mm") : "—";
+}
+
+<div class="page-head">
+    <div class="ph-title">
+        <a class="crumb" href="/Activity">@Ui.Icon("arrow-left", "flip-rtl")@L("Activity log", "سجل النشاط")</a>
+        <h1 class="act-person"><span class="avatar avatar-lg">@AuditText.Initials(p.Username)</span><span>@p.FullName</span></h1>
+        <p class="ph-sub">
+            <span class="num">@p.Username</span> · @p.RoleName
+            @if (!p.IsSystem)
+            {
+                <span class="badge @(p.IsActive ? "badge-active" : "badge-inactive")"><span class="dot"></span>@(p.IsActive ? WebApplication2.Resources.Labels.Active : WebApplication2.Resources.Labels.Inactive)</span>
+            }
+        </p>
+    </div>
+    <div class="ph-actions">
+        @if (!p.IsSystem)
+        {
+            <a class="btn btn-light" href="/Activity/Record/@p.Id?type=User" title="@L("Changes made to this account", "التغييرات على هذا الحساب")">@Ui.Icon("clock-counter-clockwise")<span>@L("Account history", "سجل الحساب")</span></a>
+        }
+        <a class="btn btn-success" href="@Url.Action("Export", Model.Filter.RouteValues())">@Ui.Icon("file-xls")<span>@L("Export Excel", "تصدير Excel")</span></a>
+        <a class="btn btn-pdf" href="@Url.Action("ExportPdf", Model.Filter.RouteValues())" target="_blank">@Ui.Icon("file-pdf")<span>@L("Export PDF", "تصدير PDF")</span></a>
+    </div>
+</div>
+
+<dl class="act-facts-bar">
+    <div><dt>@L("Last signed in", "آخر تسجيل دخول")</dt><dd class="num">@when(p.LastSignIn)</dd></div>
+    <div><dt>@L("Last seen", "آخر نشاط")</dt><dd class="num">@when(p.LastSeen)</dd></div>
+    @if (!string.IsNullOrEmpty(p.LastIp)) { <div><dt>@L("Last IP address", "آخر عنوان IP")</dt><dd class="num">@p.LastIp</dd></div> }
+    @if (!string.IsNullOrEmpty(p.LastDevice)) { <div><dt>@L("Last device", "آخر جهاز")</dt><dd>@p.LastDevice</dd></div> }
+</dl>
+
+<div class="kpis">
+    <div class="kpi is-hero">
+        <div class="k-label">@Ui.Icon("footprints")@L("Actions", "الإجراءات")</div>
+        <div class="k-value">@p.Actions</div>
+        <div class="k-meta">@L("in the chosen period", "في الفترة المختارة")</div>
+    </div>
+    <div class="kpi">
+        <div class="k-label">@Ui.Icon("receipt")@L("Invoices created", "فواتير أنشأها")</div>
+        <div class="k-value">@p.InvoicesCreated</div>
+        <div class="k-meta">@L("sales, cancelled ones included", "مبيعات، بما فيها الملغاة")</div>
+    </div>
+    <div class="kpi">
+        <div class="k-label">@Ui.Icon("sign-in")@L("Sign-ins", "مرات الدخول")</div>
+        <div class="k-value">@p.SignIns</div>
+        <div class="k-meta">@L("successful", "ناجحة")</div>
+    </div>
+    <div class="kpi @(p.Warnings > 0 ? "is-warn" : "")">
+        <div class="k-label">@Ui.Icon("warning-circle")@L("Warnings", "تنبيهات")</div>
+        <div class="k-value">@p.Warnings</div>
+        <div class="k-meta">@L("failed or blocked sign-ins, refused pages", "دخول فاشل أو محجوب، صفحات مرفوضة")</div>
+    </div>
+</div>
+
+@Html.Partial("_Filter", Model)
+@{ ViewData["EmptyText"] = L("This user did nothing that matches the filter.", "لا يوجد نشاط لهذا المستخدم يطابق الاختيار."); }
+@Html.Partial("_Feed", Model.Feed, ViewData)

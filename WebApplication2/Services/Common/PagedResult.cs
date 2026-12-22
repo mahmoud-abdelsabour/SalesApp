@@ -38,5 +38,18 @@ namespace WebApplication2.Services.Common
                 TotalPages = totalPages
             };
         }
+
+        /// <summary>The same page with its items turned into something else (such as view models).</summary>
+        public PagedResult<TOut> Map<TOut>(Func<List<T>, List<TOut>> convert)
+        {
+            return new PagedResult<TOut>
+            {
+                Items = convert(Items),
+                Page = Page,
+                PageSize = PageSize,
+                TotalRecords = TotalRecords,
+                TotalPages = TotalPages
+            };
+        }
     }
 }

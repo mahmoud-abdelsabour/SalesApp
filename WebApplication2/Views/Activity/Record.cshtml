@@ -1,0 +1,66 @@
+﻿@model WebApplication2.Models.ViewModels.RecordHistoryViewModel
+@using WebApplication2.Auditing
+@using WebApplication2.Helpers
+@using WebApplication2.Security
+@{
+    Func<string, string, string> L = LanguageHelper.T;
+    Func<string, bool> can = UserAccess.Current.Has;
+    var r = Model.Record;
+    ViewBag.Title = L("History", "السجل") + " · " + r.Name;
+    int entries = Model.Feed.TotalRecords;
+
+    // the record's own page, when it still exists and this user may open it
+    string open = null;
+    if (r.Exists && !r.IsDeleted)
+    {
+        switch (r.Type)
+        {
+            case "Invoice": if (can(Permissions.InvoicesView)) { open = "/Invoices/Details/" + r.Id; } break;
+            case "Product": if (can(Permissions.ProductsManage)) { open = "/Products/Edit/" + r.Id; } break;
+            case "Customer": if (can(Permissions.CustomersManage)) { open = "/Customers/Edit/" + r.Id; } break;
+            case "Category": if (can(Permissions.CategoriesManage)) { open = "/Categories/Edit/" + r.Id; } break;
+            case "User": if (can(Permissions.UsersManage)) { open = "/Users/Edit/" + r.Id; } break;
+            case "Role": if (can(Permissions.RolesManage) && !r.IsSystem) { open = "/Roles/Edit/" + r.Id; } break;
+            case "AppSetting": if (can(Permissions.SettingsManage)) { open = "/Settings/Index"; } break;
+        }
+    }
+    Func<WebApplication2.Models.ViewModels.ActivityEntry, string> by = e => e.When.ToString("yyyy-MM-dd HH:mm") + " · " + e.UserName;
+}
+
+<div class="page-head">
+    <div class="ph-title">
+        <a class="crumb" href="/Activity">@Ui.Icon("arrow-left", "flip-rtl")@L("Activity log", "سجل النشاط")</a>
+        <h1>@Ui.Icon(AuditText.TypeIcon(r.Type))<span class="act-title">@r.Name</span>
+            @if (r.IsDeleted) { <span class="badge badge-danger">@L("Deleted", "محذوف")</span> }
+            else if (r.Type == "Invoice" && r.Status != null) { @Html.Partial("_StatusBadge", r.Status) }
+            else if (r.IsInactive) { <span class="badge badge-inactive"><span class="dot"></span>@WebApplication2.Resources.Labels.Inactive</span> }
+            else if (r.IsSystem) { <span class="badge badge-confirmed">@L("System role", "دور النظام")</span> }
+        </h1>
+        <p class="ph-sub">@L("History of this " + AuditText.TypeName(r.Type).ToLowerInvariant(), "سجل " + AuditText.TypeName(r.Type))@if (!string.IsNullOrEmpty(r.Sub)) { <span> · @r.Sub</span> } · @L(entries + (entries == 1 ? " action" : " actions"), entries + " إجراء")</p>
+    </div>
+    <div class="ph-actions">
+        @if (r.Type == "User")
+        {
+            <a class="btn btn-light" href="/Activity/ByUser/@r.Id" title="@L("What this user did", "نشاط هذا المستخدم")">@Ui.Icon("footprints")<span>@L("User's activity", "نشاط المستخدم")</span></a>
+        }
+        @if (open != null)
+        {
+            <a class="btn btn-primary" href="@open">@Ui.Icon(AuditText.TypeIcon(r.Type))<span>@L("Open", "فتح")</span></a>
+        }
+    </div>
+</div>
+
+<dl class="act-facts-bar">
+    @if (Model.Record.Created != null) { <div><dt>@(Model.Record.Created.Action == AuditActions.Create ? L("Created", "تاريخ الإنشاء") : L("First recorded", "أول تسجيل"))</dt><dd><bdi class="num">@by(Model.Record.Created)</bdi></dd></div> }
+    @if (Model.Record.LastChange != null) { <div><dt>@L("Last change", "آخر تغيير")</dt><dd><bdi class="num">@by(Model.Record.LastChange)</bdi></dd></div> }
+    @if (r.Type == "Product")
+    {
+        <div class="act-facts-tools">
+            <a class="chip @(Model.Filter.HideSales ? "active" : "")" aria-pressed="@(Model.Filter.HideSales ? "true" : "false")"
+               href="@Url.Action("Record", new { id = r.Id, type = r.Type, hideSales = Model.Filter.HideSales ? (bool?)null : true })">@Ui.Icon("eye-slash")<span>@L("Hide stock changes from sales", "إخفاء تغييرات المخزون بسبب البيع")</span></a>
+        </div>
+    }
+</dl>
+
+@{ ViewData["EmptyText"] = L("Nothing has been recorded for this yet.", "لم يُسجل شيء لهذا العنصر بعد."); }
+@Html.Partial("_Feed", Model.Feed, ViewData)

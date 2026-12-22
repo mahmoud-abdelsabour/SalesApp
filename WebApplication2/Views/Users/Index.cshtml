@@ -5,6 +5,7 @@
     Func<string, string, string> L = LanguageHelper.T;
     int total = Model.Count(), activeCount = Model.Count(u => u.IsActive);
     int idx = 1;
+    bool canAudit = WebApplication2.Security.UserAccess.Current.Has(WebApplication2.Security.Permissions.ActivityView);
 }
 
 <div class="page-head">
@@ -54,6 +55,7 @@
                                 <span class="badge @(item.IsActive ? "badge-active" : "badge-inactive")"><span class="dot"></span>@(item.IsActive ? WebApplication2.Resources.Labels.Active : WebApplication2.Resources.Labels.Inactive)</span>
                             </td>
                             <td class="col-actions">
+                                @if (canAudit) { <a class="btn btn-ghost btn-icon btn-sm act" href="/Activity/ByUser/@item.Id" title="@L("What this user did", "نشاط هذا المستخدم")" aria-label="@L("What this user did", "نشاط هذا المستخدم")">@Ui.Icon("footprints")</a> }
                                 @if (item.CanManage)
                                 {
                                     <a class="btn btn-ghost btn-icon btn-sm act" href="/Users/Edit/@item.Id" title="@L("Edit", "تعديل")" aria-label="@L("Edit", "تعديل")">@Ui.Icon("pencil-simple-line")</a>
