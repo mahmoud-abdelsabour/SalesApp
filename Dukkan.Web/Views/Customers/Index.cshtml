@@ -1,0 +1,126 @@
+﻿@model IEnumerable<Dukkan.Services.Models.CustomerViewModel>
+@using Dukkan.Data.Security
+@using Dukkan.Services.Helpers
+@using Dukkan.Services.Security
+@using Dukkan.Web.Helpers
+@{ Func<string, bool> can = UserAccess.Current.Has; }
+@{
+    ViewBag.Title = Labels.Customers;
+    Func<string, string, string> L = LanguageHelper.T;
+    int idx = ((int)ViewBag.CurrentPage - 1) * ((int?)ViewBag.PageSize ?? 10) + 1;
+    string search = ViewBag.Search as string;
+}
+
+<div class="page-head">
+    <div class="ph-title">
+        <h1>@Ui.Icon("users-three")@Labels.Customers</h1>
+        <p class="ph-sub">@L(ViewBag.TotalRecords + " customers", ViewBag.TotalRecords + " عميل")</p>
+    </div>
+    <div class="ph-actions">
+        @if (can(Permissions.CustomersManage)) { <a class="btn btn-primary" href="/Customers/Create">@Ui.Icon("plus-circle")<span>@Labels.AddCustomer</span></a> }
+        <a class="btn btn-success" href="@Url.Action("Export", new { search })">@Ui.Icon("file-xls")<span>@L("Export Excel", "تصدير Excel")</span></a>
+        <a class="btn btn-pdf" href="@Url.Action("ExportPdf", new { search })" target="_blank">@Ui.Icon("file-pdf")<span>@L("Export PDF", "تصدير PDF")</span></a>
+    </div>
+</div>
+
+@using (Html.BeginForm("Index", "Customers", FormMethod.Get, new { @class = "filter-bar" }))
+{
+    <div class="input-icon search-box" style="flex:1;max-width:420px">
+        @Ui.Icon("magnifying-glass")
+        <label class="sr-only" for="search">@Labels.Search</label>
+        <input id="search" name="search" type="search" class="form-control" value="@search" placeholder="@Labels.Search..." />
+    </div>
+    <div class="fb-actions">
+        <button type="submit" class="btn btn-primary">@Ui.Icon("magnifying-glass")<span>@Labels.Search</span></button>
+        @if (!string.IsNullOrEmpty(search))
+        {
+            <a href="/Customers/Index" class="btn btn-light">@Ui.Icon("funnel-x")<span>@Labels.ClearFilter</span></a>
+        }
+    </div>
+}
+
+<section class="card table-card">
+    @if (!Model.Any())
+    {
+        if (string.IsNullOrEmpty(search))
+        {
+            @Html.Partial("_EmptyState", Labels.NoData)
+        }
+        else
+        {
+            <div class="empty">
+                @Ui.Illustration("no-results")
+                <h3>@L("No results for “" + search + "”", "لا توجد نتائج لـ «" + search + "»")</h3>
+                <p>@L("Try a different spelling, or clear the search to see everything.", "جرّب كتابة مختلفة، أو امسح البحث لعرض الكل.")</p>
+                <a href="/Customers/Index" class="btn btn-light">@Ui.Icon("funnel-x")<span>@Labels.ClearFilter</span></a>
+            </div>
+        }
+    }
+    else
+    {
+        <div class="table-wrap">
+            <table class="table table-hover">
+                <thead>
+                    <tr>
+                        <th class="col-idx">#</th>
+                        <th>@Labels.CustomerFullName</th>
+                        <th>@Labels.CustomerPhone</th>
+                        <th>@Labels.CustomerEmail</th>
+                        <th>@Labels.CustomerAddress</th>
+                        <th>@Labels.Invoices2</th>
+                        @if (can(Permissions.CustomersManage)) { <th class="col-actions">@Labels.Actions</th> }
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in Model)
+                    {
+                        <tr id="row-@item.Id">
+                            <td class="col-idx">@(idx++)</td>
+                            <td class="cell-strong">@item.FullName</td>
+                            <td class="num">@item.Phone</td>
+                            <td>@if (string.IsNullOrEmpty(item.Email)) { <span class="text-muted">—</span> } else { @item.Email }</td>
+                            <td class="text-muted">@item.Address</td>
+                            <td><span class="badge badge-count">@item.InvoiceCount</span></td>
+                            @if (can(Permissions.CustomersManage))
+                            {
+                                <td class="col-actions">
+                                    <a class="btn btn-ghost btn-icon btn-sm act" href="/Customers/Edit/@item.Id" title="@L("Edit", "تعديل")" aria-label="@L("Edit", "تعديل")">@Ui.Icon("pencil-simple-line")</a>
+                                    <button type="button" class="btn btn-ghost btn-icon btn-sm act-danger" title="@L("Delete", "حذف")" aria-label="@L("Delete", "حذف")"
+                                            data-id="@item.Id" data-name="@item.FullName" onclick="confirmDelete(this)">@Ui.Icon("trash")</button>
+                                </td>
+                            }
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+    @Html.Partial("_Pagination")
+</section>
+
+@Html.AntiForgeryToken()
+
+@section Scripts {
+    <script>
+        function confirmDelete(btn) {
+            var id = $(btn).data('id'), name = $(btn).data('name');
+            VtsDialog.confirm({
+                danger: true,
+                title: '@Labels.ConfirmDelete',
+                text: name,
+                confirmButtonText: '@L("Delete", "حذف")',
+                cancelButtonText: '@Labels.Cancel'
+            }).then(function (result) {
+                if (!result.isConfirmed) return;
+                $.post('/Customers/Delete/' + id, { __RequestVerificationToken: $('input[name="__RequestVerificationToken"]').val() }, function (response) {
+                    if (response.success) {
+                        $('#row-' + id).fadeOut(300, function () { $(this).remove(); });
+                        Swal.fire({ title: response.message, icon: 'success', timer: 1500, showConfirmButton: false });
+                    } else {
+                        VtsDialog.error(response.message);
+                    }
+                });
+            });
+        }
+    </script>
+}

@@ -1,0 +1,125 @@
+﻿@model Dukkan.Services.Models.InvoiceDetailsViewModel
+@using Dukkan.Services.Helpers
+@using Dukkan.Web.Helpers
+@{
+    Layout = null;
+    var isArabic = LanguageHelper.IsArabic();
+    Func<string, string, string> L = LanguageHelper.T;
+    bool cancelled = Model.Status == InvoiceStatus.Cancelled;
+    int n = 1;
+}
+<!DOCTYPE html>
+<html lang="@(isArabic ? "ar" : "en")" dir="@(isArabic ? "rtl" : "ltr")">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@Labels.InvoiceNumber @Model.InvoiceNumber</title>
+    @Html.Partial("_VtsHead", new ViewDataDictionary { { "LightOnly", true } })
+</head>
+<body>
+    <div class="print-page">
+        <div class="print-toolbar no-print">
+            <div class="seg" role="group" aria-label="@L("Paper size", "حجم الورق")">
+                <button type="button" class="btn active" data-paper="a4">A4</button>
+                <button type="button" class="btn" data-paper="thermal">@L("80 mm receipt", "إيصال 80 مم")</button>
+            </div>
+            <a class="btn btn-light" href="@Url.Action("Details", new { id = Model.Id })">@Ui.Icon("arrow-left", "flip-rtl")<span>@L("Back", "رجوع")</span></a>
+            <button type="button" class="btn btn-primary" onclick="window.print()">@Ui.Icon("printer")<span>@L("Print / Save as PDF", "طباعة / حفظ PDF")</span></button>
+        </div>
+
+        <article class="print-doc">
+            <header class="pd-head">
+                <div class="pd-shop">
+                    @Ui.Logo()
+                    <div><div class="pd-shop-name">@Labels.AppName</div></div>
+                </div>
+                <div class="pd-title">
+                    <h1>@L("Invoice", "فاتورة")</h1>
+                    <div class="inv-no">@Model.InvoiceNumber</div>
+                    @if (cancelled)
+                    {
+                        <span class="stamp stamp-danger mt-2">@Labels.StatusCancelled</span>
+                    }
+                </div>
+            </header>
+
+            <dl class="pd-meta m-0">
+                <div><dt>@Labels.InvoiceDate</dt><dd class="num">@Model.InvoiceDate.ToString("yyyy-MM-dd HH:mm")</dd></div>
+                <div><dt>@Labels.InvoiceStatus</dt><dd><span class="pstatus">@(cancelled ? Labels.StatusCancelled : Model.Status == InvoiceStatus.Confirmed ? Labels.StatusConfirmed : Labels.StatusDraft)</span></dd></div>
+                <div>
+                    <dt>@Labels.InvoiceCustomer</dt>
+                    <dd>
+                        @Model.CustomerName
+                        @if (!string.IsNullOrEmpty(Model.CustomerPhone)) { <small class="d-block num">@Model.CustomerPhone</small> }
+                        @if (!string.IsNullOrEmpty(Model.CustomerEmail)) { <small class="d-block">@Model.CustomerEmail</small> }
+                    </dd>
+                </div>
+                <div><dt>@L("Created by", "أنشأها")</dt><dd>@Model.CreatedBy</dd></div>
+            </dl>
+
+            <table>
+                <thead>
+                    <tr>
+                        <th class="col-idx">#</th>
+                        <th>@Labels.InvoiceProducts</th>
+                        <th class="num">@Labels.InvoiceQty</th>
+                        <th class="num">@Labels.InvoiceUnitPrice</th>
+                        <th class="num col-disc">@Labels.InvoiceDiscount</th>
+                        <th class="num">@Labels.InvoiceLineTotal</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in Model.Items)
+                    {
+                        <tr>
+                            <td class="col-idx">@(n++)</td>
+                            <td>@item.ProductName</td>
+                            <td class="num">@item.Quantity</td>
+                            <td class="num">@Ui.Amount(item.UnitPrice)</td>
+                            <td class="num col-disc"><span dir="ltr">@item.DiscountPct.ToString("0.##")%</span></td>
+                            <td class="num">@Ui.Amount(item.LineTotal)</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+
+            <div class="pd-bottom">
+                <div class="pd-notes">
+                    @if (!string.IsNullOrEmpty(Model.Notes))
+                    {
+                        <b>@Labels.InvoiceNotes</b>@Model.Notes
+                    }
+                </div>
+                <div class="pd-totals">
+                    <div class="rline"><span class="rl-label">@Labels.InvoiceSubTotal</span><span class="rl-dots"></span><span class="rl-value">@Ui.Amount(Model.SubTotal)</span></div>
+                    <div class="rline"><span class="rl-label">@Labels.InvoiceDiscountAmt <span dir="ltr">(@Model.InvoiceDiscountPct.ToString("0.##")%)</span></span><span class="rl-dots"></span><span class="rl-value">@(Model.InvoiceDiscountAmt > 0 ? "−" : "")@Ui.Amount(Model.InvoiceDiscountAmt)</span></div>
+                    <div class="rline rl-total"><span class="rl-label">@Labels.InvoiceTotal (@L("EGP", "ج.م"))</span><span class="rl-dots"></span><span class="rl-value">@Ui.Amount(Model.TotalAmount)</span></div>
+                    @if (Model.AmountPaid.HasValue)
+                    {
+                        <div class="rline"><span class="rl-label">@L("Paid", "المدفوع")</span><span class="rl-dots"></span><span class="rl-value">@Ui.Amount(Model.AmountPaid.Value)</span></div>
+                        <div class="rline"><span class="rl-label">@L("Change", "الباقي")</span><span class="rl-dots"></span><span class="rl-value">@Ui.Amount(Model.Change.Value)</span></div>
+                    }
+                </div>
+            </div>
+
+            <footer class="pd-foot"><span class="thanks">@L("Thank you for shopping with us!", "شكراً لتسوقكم معنا!")</span></footer>
+        </article>
+    </div>
+
+    <script>
+        // A4 or 80 mm receipt; the choice is remembered on this computer (also used when the POS prints)
+        (function () {
+            var doc = document.querySelector('.print-doc'), btns = document.querySelectorAll('[data-paper]');
+            function set(p) {
+                doc.classList.toggle('is-thermal', p === 'thermal');
+                btns.forEach(function (b) { b.classList.toggle('active', b.getAttribute('data-paper') === p); });
+                try { localStorage.setItem('vts.paper', p); } catch (e) { }
+            }
+            var saved = 'a4';
+            try { saved = localStorage.getItem('vts.paper') || 'a4'; } catch (e) { }
+            set(saved);
+            btns.forEach(function (b) { b.addEventListener('click', function () { set(b.getAttribute('data-paper')); }); });
+        })();
+    </script>
+</body>
+</html>

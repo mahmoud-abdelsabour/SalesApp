@@ -26,7 +26,20 @@ public sealed class PageTests(PagesSite site)
     public async Task Page_is_unchanged(string name, string language)
     {
         var admin = await site.As("admin", language);
-        Approved.Check("Pages", $"{name}.{language}", Readable.Of(await admin.Get(ShopPages.Fixed[name])));
+        var page = await admin.Get(ShopPages.Fixed[name]);
+        if (page.Location != null)
+            await admin.Get(page.Location);   // reads the message a refused page leaves, or the next test's page would show it
+        Approved.Check("Pages", $"{name}.{language}", Readable.Of(page));
+    }
+
+    [Theory]
+    [InlineData("en", "You can only reset your own password."), InlineData("ar", "يمكنك تغيير كلمة مرورك فقط.")]
+    public async Task Page_that_refuses_says_why_once(string language, string message)
+    {
+        var admin = await site.As("admin", language);
+        var refused = await admin.Get(ShopPages.Fixed["user-password-other"]);
+        Assert.Contains(message, Readable.Of(await admin.Get(refused.Location!)));
+        Assert.DoesNotContain(message, Readable.Of(await admin.Get(refused.Location!)));
     }
 
     [Theory, MemberData(nameof(RelativePages))]

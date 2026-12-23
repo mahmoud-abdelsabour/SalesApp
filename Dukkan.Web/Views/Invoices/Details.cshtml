@@ -1,0 +1,133 @@
+﻿@model Dukkan.Services.Models.InvoiceDetailsViewModel
+@using Dukkan.Data.Security
+@using Dukkan.Services.Helpers
+@using Dukkan.Services.Security
+@using Dukkan.Web.Helpers
+@{ Func<string, bool> can = UserAccess.Current.Has; }
+@{
+    ViewBag.Title = Labels.InvoiceNumber + " " + Model.InvoiceNumber;
+    Func<string, string, string> L = LanguageHelper.T;
+    bool cancelled = Model.Status == InvoiceStatus.Cancelled;
+    int i = 1;
+}
+
+<div class="page-head">
+    <div class="ph-title">
+        @if (can(Permissions.InvoicesView)) { <a class="crumb" href="/Invoices/Index">@Ui.Icon("arrow-left", "flip-rtl")@Labels.Invoices</a> }
+        <h1>@Ui.Icon("receipt")<span class="inv-head-no">@Model.InvoiceNumber</span>@Html.Partial("_StatusBadge", Model.Status)</h1>
+    </div>
+    <div class="ph-actions">
+        <a class="btn btn-light" href="@Url.Action("Print", new { id = Model.Id })" target="_blank">@Ui.Icon("printer")<span>@Labels.Print</span></a>
+        @if (can(Permissions.InvoicesView)) { <a class="btn btn-success" href="@Url.Action("ExportDetails", new { id = Model.Id })">@Ui.Icon("file-xls")<span>Excel</span></a> }
+        @if (can(Permissions.InvoicesCancel)) { <button type="button" class="btn btn-outline-danger" id="cancelInvoice" @(cancelled ? "disabled" : "")>@Ui.Icon("receipt-x")<span>@L("Cancel invoice", "إلغاء الفاتورة")</span></button> }
+        @if (can(Permissions.ActivityView)) { <a class="btn btn-light" href="/Activity/Record/@Model.Id?type=Invoice">@Ui.Icon("clock-counter-clockwise")<span>@L("History", "السجل")</span></a> }
+        @if (can(Permissions.InvoicesView)) { <a class="btn btn-ghost" href="/Invoices/Index">@Ui.Icon("arrow-left", "flip-rtl")<span>@L("Back", "رجوع")</span></a> }
+        @if (can(Permissions.InvoicesCreate)) { <a class="btn btn-primary" href="/Invoices/Create">@Ui.Icon("note-pencil")<span>@Labels.CreateInvoice</span></a> }
+    </div>
+</div>
+
+<section class="card mb-4">
+    <dl class="inv-meta m-0">
+        <div><dt>@Labels.InvoiceDate</dt><dd class="num">@Model.InvoiceDate.ToString("yyyy-MM-dd HH:mm")</dd></div>
+        <div>
+            <dt>@Labels.InvoiceCustomer</dt>
+            <dd>
+                @Model.CustomerName
+                @if (!string.IsNullOrEmpty(Model.CustomerPhone)) { <small class="d-block text-muted num" style="font-weight:400">@Model.CustomerPhone</small> }
+                @if (!string.IsNullOrEmpty(Model.CustomerEmail)) { <small class="d-block text-muted" style="font-weight:400">@Model.CustomerEmail</small> }
+            </dd>
+        </div>
+        <div><dt>@Labels.InvoiceStatus</dt><dd>@Html.Partial("_StatusBadge", Model.Status)</dd></div>
+        <div><dt>@L("Created by", "أنشأها")</dt><dd class="num">@Model.CreatedBy</dd></div>
+        @if (!string.IsNullOrEmpty(Model.Notes))
+        {
+            <div><dt>@Labels.InvoiceNotes</dt><dd style="font-weight:400">@Model.Notes</dd></div>
+        }
+    </dl>
+</section>
+
+<section class="card table-card mb-4">
+    <div class="card-header">
+        <h2 class="card-title">@Ui.Icon("list")@Labels.InvoiceProducts</h2>
+        <div class="card-tools"><span class="badge badge-count">@Model.Items.Count()</span></div>
+    </div>
+    <div class="table-wrap">
+        <table class="table">
+            <thead>
+                <tr>
+                    <th class="col-idx">#</th>
+                    <th>@Labels.InvoiceProducts</th>
+                    <th class="num">@Labels.InvoiceQty</th>
+                    <th class="num">@Labels.InvoiceUnitPrice</th>
+                    <th class="num">@Labels.InvoiceDiscount</th>
+                    <th class="num">@Labels.InvoiceLineTotal</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var item in Model.Items)
+                {
+                    <tr>
+                        <td class="col-idx">@(i++)</td>
+                        <td class="cell-strong">@item.ProductName</td>
+                        <td class="num">@item.Quantity</td>
+                        <td class="num">@Ui.Amount(item.UnitPrice)</td>
+                        <td class="num"><span dir="ltr">@item.DiscountPct.ToString("0.##")%</span></td>
+                        <td class="num cell-strong">@Ui.Amount(item.LineTotal)</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</section>
+
+<div class="receipt-shadow" style="max-width:380px;margin-inline-start:auto">
+    <div class="inv-summary receipt-edge" style="position:static">
+        <div class="rline"><span class="rl-label">@Labels.InvoiceSubTotal</span><span class="rl-dots"></span><span class="rl-value">@Ui.Amount(Model.SubTotal)</span></div>
+        <div class="rline"><span class="rl-label">@Labels.InvoiceDiscountAmt <span dir="ltr">(@Model.InvoiceDiscountPct.ToString("0.##")%)</span></span><span class="rl-dots"></span><span class="rl-value">@(Model.InvoiceDiscountAmt > 0 ? "−" : "")@Ui.Amount(Model.InvoiceDiscountAmt)</span></div>
+        <hr class="perf">
+        <div class="rline rl-total"><span class="rl-label">@Labels.InvoiceTotal</span><span class="rl-dots"></span><span class="rl-value">@Ui.Money(Model.TotalAmount)</span></div>
+        @if (Model.AmountPaid.HasValue)
+        {
+            <div class="rline"><span class="rl-label">@L("Paid", "المدفوع")</span><span class="rl-dots"></span><span class="rl-value">@Ui.Amount(Model.AmountPaid.Value)</span></div>
+            <div class="rline"><span class="rl-label">@L("Change", "الباقي")</span><span class="rl-dots"></span><span class="rl-value">@Ui.Amount(Model.Change.Value)</span></div>
+        }
+    </div>
+</div>
+
+@Html.AntiForgeryToken()
+
+@if (Request.QueryString["print"] == "True" || Request.QueryString["print"] == "true")
+{
+    <!-- Auto-print after creation: print the standalone invoice from a hidden frame -->
+    <iframe id="autoPrintFrame" src="@Url.Action("Print", new { id = Model.Id })"
+            style="position:absolute;width:0;height:0;border:0;visibility:hidden" tabindex="-1"></iframe>
+    <script>
+        document.getElementById('autoPrintFrame').addEventListener('load', function () {
+            this.contentWindow.focus();
+            this.contentWindow.print();
+        });
+    </script>
+}
+
+@section Scripts {
+    <script>
+        $('#cancelInvoice').on('click', function () {
+            VtsDialog.confirm({
+                danger: true,
+                title: '@L("Cancel invoice", "إلغاء الفاتورة") @Model.InvoiceNumber?',
+                text: '@L("The invoice will be marked as cancelled and its items returned to stock.", "سيتم إلغاء الفاتورة وإرجاع أصنافها إلى المخزون.")',
+                confirmButtonText: '@L("Cancel invoice", "إلغاء الفاتورة")',
+                cancelButtonText: '@L("Keep invoice", "الإبقاء على الفاتورة")'
+            }).then(function (result) {
+                if (!result.isConfirmed) return;
+                $.post('/Invoices/Cancel/@Model.Id', { __RequestVerificationToken: $('input[name="__RequestVerificationToken"]').val() }, function (response) {
+                    if (response.success) {
+                        Swal.fire({ title: response.message, icon: 'success', timer: 1500, showConfirmButton: false }).then(function () { location.reload(); });
+                    } else {
+                        VtsDialog.error(response.message);
+                    }
+                });
+            });
+        });
+    </script>
+}

@@ -1,0 +1,27 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- The shop's rules: sales, stock, reports, users and permissions, with the texts in both languages. -->
+  <PropertyGroup>
+    <TargetFramework>net48</TargetFramework>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Dukkan.Data\Dukkan.Data.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="EPPlus" Version="4.5.3.3" />
+    <PackageReference Include="Microsoft.AspNet.Mvc" Version="5.2.9" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Reference Include="System.ComponentModel.DataAnnotations" />
+    <Reference Include="System.Web" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Compile Update="Resources\Labels.Designer.cs" DesignTime="True" AutoGen="True" DependentUpon="Labels.resx" />
+    <EmbeddedResource Update="Resources\Labels.resx" Generator="PublicResXFileCodeGenerator" LastGenOutput="Labels.Designer.cs" />
+  </ItemGroup>
+
+</Project>

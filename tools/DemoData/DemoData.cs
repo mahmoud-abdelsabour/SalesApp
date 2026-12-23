@@ -4,9 +4,9 @@
 // Update-Database on an empty database; it refuses to run when invoices already exist.
 //
 // Build (from the repository root, after building the web project):
-//   WebApplication2\bin\roslyn\csc.exe -nologo -out:tools\DemoData\bin\DemoData.exe ^
-//     -r:WebApplication2\bin\WebApplication2.dll -r:WebApplication2\bin\Newtonsoft.Json.dll -r:System.Data.dll tools\DemoData\DemoData.cs
-//   copy WebApplication2\bin\WebApplication2.dll and Newtonsoft.Json.dll next to DemoData.exe
+//   Dukkan.Web\bin\roslyn\csc.exe -nologo -out:tools\DemoData\bin\DemoData.exe ^
+//     -r:Dukkan.Web\bin\Dukkan.Data.dll -r:Dukkan.Web\bin\Newtonsoft.Json.dll -r:System.Data.dll tools\DemoData\DemoData.cs
+//   copy Dukkan.Web\bin\Dukkan.Data.dll and Newtonsoft.Json.dll next to DemoData.exe
 // Run:
 //   DemoData.exe "Data Source=.;Initial Catalog=DukkanDB;Integrated Security=True" [--dry]
 //
@@ -19,7 +19,8 @@ using System.Data.SqlClient;
 using System.Globalization;
 using System.Linq;
 using Newtonsoft.Json;
-using WebApplication2.Helpers;
+using Dukkan.Data.Helpers;
+using Dukkan.Data.Security;
 
 namespace DemoData
 {

@@ -1,0 +1,147 @@
+﻿@model Dukkan.Services.Models.ActivityGroup
+@using Dukkan.Data.Auditing
+@using Dukkan.Services.Auditing
+@using Dukkan.Services.Helpers
+@using Dukkan.Web.Helpers
+@{
+    Func<string, string, string> L = LanguageHelper.T;
+    var m = Model.Main;
+    bool isEvent = m.EntityType == null;
+    bool showChanges = AuditText.ShowsChanges(m.Action);
+    var inline = showChanges ? m.Changes.Take(4).ToList() : new List<AuditChange>();
+    bool listValues = m.Action == AuditActions.Create && m.Changes.Any();
+    bool isSale = m.EntityType == "Invoice" && m.Action == AuditActions.Create;
+    // an export of one record already names it in the head line
+    var note = !isEvent && AuditText.NoteIsPath(m.Action) ? null : AuditText.Note(m.Action, m.Label, m.UserId.HasValue);
+    var counts = Model.Related
+        .GroupBy(r => r.EntityType == null ? AuditText.ActionName(r.Action) : AuditText.TypeName(r.EntityType))
+        .Select(g => g.Key + " ×" + g.Count())
+        .ToList();
+    Func<AuditChange, string> total = c => c == null ? null : AuditText.Value(c.Field, c.New);
+}
+<li class="act-item tone-@AuditText.Tone(m.Action)">
+    <time class="act-time num" datetime="@m.When.ToString("yyyy-MM-ddTHH:mm:ss")" title="@m.When.ToString("yyyy-MM-dd HH:mm:ss")">@m.When.ToString("HH:mm")</time>
+    <span class="act-ico" aria-hidden="true">@Ui.Icon(AuditText.ActionIcon(m.Action))</span>
+    <div class="act-body">
+        <div class="act-head">
+            @if (m.UserId.HasValue)
+            {
+                <a class="act-user" href="/Activity/ByUser/@m.UserId" title="@L("What this user did", "نشاط هذا المستخدم")"><span class="avatar">@AuditText.Initials(m.UserName)</span><span>@m.UserName</span></a>
+            }
+            else
+            {
+                <span class="act-user is-unknown"><span class="avatar">?</span><span>@m.UserName</span></span>
+            }
+            <span class="badge @AuditText.BadgeClass(m.Action)">@AuditText.ActionName(m.Action)</span>
+            @if (!isEvent)
+            {
+                <span class="act-type">@AuditText.TypeName(m.EntityType)</span>
+            }
+            @if (m.HistoryType != null)
+            {
+                <a class="act-rec" href="/Activity/Record/@m.HistoryId?type=@m.HistoryType" title="@L("History of this record", "سجل هذا العنصر")">@m.DisplayLabel</a>
+            }
+            else if (!isEvent && !string.IsNullOrEmpty(m.Label))
+            {
+                <span class="act-rec">@m.DisplayLabel</span>
+            }
+        </div>
+
+        @if (isSale)
+        {
+            var customer = m.Changes.FirstOrDefault(c => c.Field == "Customer");
+            int lines = Model.Related.Count(r => r.EntityType == "InvoiceItem");
+            <ul class="act-facts">
+                @if (customer != null) { <li><span class="ac-field">@AuditText.Field("Customer")</span><bdi>@customer.New</bdi></li> }
+                <li><span class="ac-field">@AuditText.Field("TotalAmount")</span><bdi class="num ac-new">@total(m.Changes.FirstOrDefault(c => c.Field == "TotalAmount"))</bdi></li>
+                <li>@L(lines + (lines == 1 ? " line" : " lines"), lines == 1 ? "صنف واحد" : lines + " أصناف")</li>
+            </ul>
+        }
+        else if (inline.Any())
+        {
+            <ul class="act-changes">
+                @foreach (var c in inline)
+                {
+                    <li><span class="ac-field">@AuditText.Field(c.Field)</span><bdi class="ac-old">@AuditText.Value(c.Field, c.Old)</bdi>@Ui.Icon("arrow-right", "flip-rtl ac-arrow")<bdi class="ac-new">@AuditText.Value(c.Field, c.New)</bdi></li>
+                }
+            </ul>
+        }
+
+        @if (note != null)
+        {
+            <p class="act-note">@if (AuditText.NoteIsPath(m.Action)) { <span class="act-path">@note</span> } else { @note }</p>
+        }
+        @if (Model.Context != null)
+        {
+            <p class="act-note">@Ui.Icon("link-simple")<span>@(Model.Context.Action == AuditActions.Cancel ? L("While cancelling", "أثناء إلغاء") : L("While selling", "أثناء بيع"))</span><a href="/Activity/Record/@Model.Context.EntityId?type=Invoice">@Model.Context.Label</a></p>
+        }
+
+        <details class="act-more">
+            <summary>@Ui.Icon("caret-down")<span>@L("Details", "التفاصيل")</span>@if (counts.Any()) { <span class="act-counts">· @string.Join(" · ", counts)</span> }</summary>
+            <div class="act-detail">
+                @if (listValues)
+                {
+                    <dl class="act-values">
+                        @foreach (var c in m.Changes)
+                        {
+                            <dt>@AuditText.Field(c.Field)</dt>
+                            <dd><bdi>@AuditText.Value(c.Field, c.New)</bdi></dd>
+                        }
+                    </dl>
+                }
+                else if (showChanges && m.Changes.Count > inline.Count)
+                {
+                    <ul class="act-changes">
+                        @foreach (var c in m.Changes.Skip(inline.Count))
+                        {
+                            <li><span class="ac-field">@AuditText.Field(c.Field)</span><bdi class="ac-old">@AuditText.Value(c.Field, c.Old)</bdi>@Ui.Icon("arrow-right", "flip-rtl ac-arrow")<bdi class="ac-new">@AuditText.Value(c.Field, c.New)</bdi></li>
+                        }
+                    </ul>
+                }
+
+                @if (Model.Related.Any())
+                {
+                    <ul class="act-related">
+                        @foreach (var r in Model.Related)
+                        {
+                            bool rChanges = AuditText.ShowsChanges(r.Action) || r.Action == AuditActions.Update;
+                            <li>
+                                <span class="badge @AuditText.BadgeClass(r.Action)">@AuditText.ActionName(r.Action)</span>
+                                @if (r.EntityType != null) { <span class="act-type">@AuditText.TypeName(r.EntityType)</span> }
+                                @if (r.EntityType == "Product" && r.EntityId.HasValue)
+                                {
+                                    <a href="/Activity/Record/@r.EntityId?type=Product">@r.DisplayLabel</a>
+                                }
+                                else
+                                {
+                                    <span>@r.DisplayLabel</span>
+                                }
+                                @if (rChanges)
+                                {
+                                    foreach (var c in r.Changes)
+                                    {
+                                        <span class="act-rel-change"><span class="ac-field">@AuditText.Field(c.Field)</span> <bdi class="ac-old">@AuditText.Value(c.Field, c.Old)</bdi>@Ui.Icon("arrow-right", "flip-rtl ac-arrow")<bdi class="ac-new">@AuditText.Value(c.Field, c.New)</bdi></span>
+                                    }
+                                }
+                                else if (r.EntityType == "InvoiceItem")
+                                {
+                                    var qty = r.Changes.FirstOrDefault(c => c.Field == "Quantity");
+                                    var lineTotal = r.Changes.FirstOrDefault(c => c.Field == "LineTotal");
+                                    <span class="act-rel-change num">@(qty == null ? "" : "×" + qty.New) @(lineTotal == null ? "" : "= " + lineTotal.New)</span>
+                                }
+                            </li>
+                        }
+                    </ul>
+                }
+
+                <dl class="act-meta">
+                    <dt>@L("Time", "الوقت")</dt>
+                    <dd class="num">@m.When.ToString("yyyy-MM-dd HH:mm:ss")</dd>
+                    @if (!string.IsNullOrEmpty(m.Ip)) { <dt>@L("IP address", "عنوان IP")</dt><dd class="num">@m.Ip</dd> }
+                    @if (!string.IsNullOrEmpty(m.Device)) { <dt>@L("Device", "الجهاز")</dt><dd>@m.Device</dd> }
+                    @if (!string.IsNullOrEmpty(m.Url)) { <dt>@L("Page", "الصفحة")</dt><dd class="act-path">@m.Url</dd> }
+                </dl>
+            </div>
+        </details>
+    </div>
+</li>

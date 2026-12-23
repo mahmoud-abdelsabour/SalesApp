@@ -5,8 +5,8 @@
       "name": "iis-express",
       "runtimeExecutable": "C:\\Program Files\\IIS Express\\iisexpress.exe",
       "runtimeArgs": [
-        "/config:D:\\Portfolio\\WebApplication2\\.vs\\WebApplication2\\config\\applicationhost.config",
-        "/site:WebApplication2"
+        "/config:D:\\Portfolio\\WebApplication2\\.vs\\Dukkan\\config\\applicationhost.config",
+        "/site:Dukkan.Web"
       ],
       "url": "https://localhost:44384",
       "port": 44384

@@ -1,0 +1,63 @@
+﻿@model Dukkan.Services.Models.UserViewModel
+@using Dukkan.Services.Helpers
+@using Dukkan.Web.Helpers
+@{
+    ViewBag.Title = Labels.EditUser;
+    Func<string, string, string> L = LanguageHelper.T;
+}
+
+<div class="page-head">
+    <div class="ph-title">
+        <a class="crumb" href="/Users/Index">@Ui.Icon("arrow-left", "flip-rtl")@Labels.Users</a>
+        <h1>@Ui.Icon("identification-badge")@Labels.EditUser</h1>
+    </div>
+    @if (Dukkan.Services.Security.UserAccess.Current.Has(Dukkan.Data.Security.Permissions.ActivityView))
+    {
+        <div class="ph-actions">
+            <a class="btn btn-light" href="/Activity/ByUser/@Model.Id" title="@L("What this user did", "نشاط هذا المستخدم")">@Ui.Icon("footprints")<span>@L("User's activity", "نشاط المستخدم")</span></a>
+            <a class="btn btn-light" href="/Activity/Record/@Model.Id?type=User" title="@L("Changes made to this account", "التغييرات على هذا الحساب")">@Ui.Icon("clock-counter-clockwise")<span>@L("Account history", "سجل الحساب")</span></a>
+        </div>
+    }
+</div>
+
+@using (Html.BeginForm("Edit", "Users", FormMethod.Post, new { @class = "card form-card" }))
+{
+    @Html.AntiForgeryToken()
+        @Html.HiddenFor(m => m.Id)
+    <div class="card-body">
+        @if (!ViewData.ModelState.IsValid && ViewData.ModelState[""] != null && ViewData.ModelState[""].Errors.Count > 0)
+        {
+            <div class="alert alert-danger mb-4" role="alert">@Ui.Icon("warning-circle")<div class="alert-body">@Html.ValidationSummary(true)</div></div>
+        }
+        <div class="form-grid">
+            <div class="form-group">
+                <label for="Username" class="req">@Labels.UserUsername</label>
+                @Html.TextBoxFor(m => m.Username, new { @class = "form-control", autocomplete = "off" })
+                @Html.ValidationMessageFor(m => m.Username)
+            </div>
+            <div class="form-group">
+                <label for="FullName" class="req">@Labels.UserFullName</label>
+                @Html.TextBoxFor(m => m.FullName, new { @class = "form-control" })
+                @Html.ValidationMessageFor(m => m.FullName)
+            </div>
+            <div class="form-group">
+                <label for="Email">@Labels.UserEmail</label>
+                @Html.TextBoxFor(m => m.Email, new { @class = "form-control", type = "email" })
+                @Html.ValidationMessageFor(m => m.Email)
+            </div>
+            <div class="form-group">
+                <label for="RoleId" class="req">@L("Role", "الدور")</label>
+                @Html.DropDownListFor(m => m.RoleId, Model.RoleOptions, L("Select a role", "اختر دوراً"), Model.IsSelf ? (object)new { @class = "custom-select", disabled = "disabled" } : new { @class = "custom-select" })
+                @Html.ValidationMessageFor(m => m.RoleId)
+                @if (Model.IsSelf)
+                {
+                    <small class="form-text">@L("You can't change your own role.", "لا يمكنك تغيير دورك.")</small>
+                }
+            </div>
+        </div>
+        <div class="form-actions">
+            <a class="btn btn-light" href="/Users/Index">@Ui.Icon("x")<span>@Labels.Cancel</span></a>
+            <button type="submit" class="btn btn-primary">@Ui.Icon("floppy-disk")<span>@Labels.Save</span></button>
+        </div>
+    </div>
+}

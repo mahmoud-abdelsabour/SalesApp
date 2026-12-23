@@ -1,0 +1,119 @@
+﻿@model Dukkan.Services.Models.ActivityPageViewModel
+@using Dukkan.Services.Auditing
+@using Dukkan.Services.Helpers
+@using Dukkan.Web.Helpers
+@{
+    Func<string, string, string> L = LanguageHelper.T;
+    var f = Model.Filter;
+    bool byUser = Model.Person != null;
+    string formAction = byUser ? Url.Action("ByUser", new { id = Model.Person.Id }) : Url.Action("Index");
+    var groups = new[]
+    {
+        new { Key = AuditText.AllChanges, Name = L("Changes", "التغييرات"), Actions = AuditText.ChangeActions },
+        new { Key = AuditText.AllSecurity, Name = L("Sign-in & security", "الدخول والأمان"), Actions = AuditText.SecurityActions },
+        new { Key = AuditText.AllOutput, Name = L("Exports & printing", "التصدير والطباعة"), Actions = AuditText.OutputActions }
+    };
+}
+<form method="get" action="@formAction" id="actForm" class="range act-filter" role="search" aria-label="@L("Filter the activity", "تصفية النشاط")">
+    <div class="range-row">
+        <div class="chips" role="group" aria-label="@L("Quick ranges", "فترات سريعة")">
+            <button type="button" class="chip quick-range" data-days="0">@L("Today", "اليوم")</button>
+            <button type="button" class="chip quick-range" data-days="6">@L("7 days", "٧ أيام")</button>
+            <button type="button" class="chip quick-range" data-days="29">@L("30 days", "٣٠ يوم")</button>
+            <button type="button" class="chip quick-range" data-month="1">@L("This month", "هذا الشهر")</button>
+            @if (Model.FirstDay.HasValue)
+            {
+                <button type="button" class="chip quick-range" data-from="@Model.FirstDay.Value.ToString("yyyy-MM-dd")">@L("All time", "كل الوقت")</button>
+            }
+        </div>
+        <div class="range-dates">
+            <div class="form-group">
+                <label for="actFrom">@L("From", "من")</label>
+                <input type="date" name="from" id="actFrom" value="@f.FromText" class="form-control" />
+            </div>
+            <div class="form-group">
+                <label for="actTo">@L("To", "إلى")</label>
+                <input type="date" name="to" id="actTo" value="@f.ToText" class="form-control" />
+            </div>
+        </div>
+    </div>
+    <div class="act-filter-row">
+        @if (!byUser)
+        {
+            <div class="form-group">
+                <label for="actUser">@L("User", "المستخدم")</label>
+                <select name="userId" id="actUser" class="custom-select">
+                    <option value="">@L("Everyone", "الجميع")</option>
+                    @foreach (var u in Model.Users)
+                    {
+                        <option value="@u.Value" selected="@(u.Selected ? "selected" : null)">@u.Text</option>
+                    }
+                </select>
+            </div>
+        }
+        <div class="form-group">
+            <label for="actKind">@L("Action", "الإجراء")</label>
+            <select name="kind" id="actKind" class="custom-select">
+                <option value="">@L("All actions", "كل الإجراءات")</option>
+                @foreach (var g in groups)
+                {
+                    <optgroup label="@g.Name">
+                        <option value="@g.Key" selected="@(f.Kind == g.Key ? "selected" : null)">@L("All: ", "الكل: ")@g.Name</option>
+                        @foreach (var a in g.Actions)
+                        {
+                            <option value="@a" selected="@(f.Kind == a ? "selected" : null)">@AuditText.ActionName(a)</option>
+                        }
+                    </optgroup>
+                }
+            </select>
+        </div>
+        <div class="form-group">
+            <label for="actType">@L("Record", "السجل")</label>
+            <select name="type" id="actType" class="custom-select">
+                <option value="">@L("All records", "كل السجلات")</option>
+                @foreach (var t in AuditText.RecordTypes)
+                {
+                    <option value="@t" selected="@(f.Type == t ? "selected" : null)">@AuditText.TypeName(t)</option>
+                }
+            </select>
+        </div>
+        <div class="form-group act-search">
+            <label for="actQ">@L("Search", "بحث")</label>
+            <input type="search" name="q" id="actQ" value="@f.Search" maxlength="100" class="form-control" placeholder="@L("Name, invoice number or username", "اسم أو رقم فاتورة أو اسم مستخدم")" />
+        </div>
+        <div class="fb-actions">
+            <button type="submit" class="btn btn-primary">@Ui.Icon("funnel")<span>@L("Apply", "تطبيق")</span></button>
+            <a class="btn btn-light" href="@formAction">@Ui.Icon("funnel-x")<span>@L("Clear", "مسح")</span></a>
+        </div>
+    </div>
+</form>
+
+<script>
+    // Quick ranges fill the dates and apply them (plain JS: jQuery loads at the end of the layout)
+    (function () {
+        function fmt(d) {
+            var m = ('0' + (d.getMonth() + 1)).slice(-2), day = ('0' + d.getDate()).slice(-2);
+            return d.getFullYear() + '-' + m + '-' + day;
+        }
+        function startOf(btn, today) {
+            if (btn.getAttribute('data-from')) return btn.getAttribute('data-from');
+            if (btn.getAttribute('data-month')) return fmt(new Date(today.getFullYear(), today.getMonth(), 1));
+            var start = new Date(today.getFullYear(), today.getMonth(), today.getDate());
+            start.setDate(today.getDate() - parseInt(btn.getAttribute('data-days'), 10));
+            return fmt(start);
+        }
+        var buttons = document.querySelectorAll('#actForm .quick-range'), today = new Date();
+        var from = document.getElementById('actFrom'), to = document.getElementById('actTo'), marked = false;
+        for (var i = 0; i < buttons.length; i++) {
+            var on = !marked && to.value === fmt(today) && from.value === startOf(buttons[i], today);
+            if (on) marked = true;
+            buttons[i].classList.toggle('active', on);
+            buttons[i].setAttribute('aria-pressed', on ? 'true' : 'false');
+            buttons[i].addEventListener('click', function () {
+                from.value = startOf(this, new Date());
+                to.value = fmt(new Date());
+                document.getElementById('actForm').submit();
+            });
+        }
+    })();
+</script>

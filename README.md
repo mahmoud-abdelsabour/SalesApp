@@ -112,7 +112,7 @@ Dukkan ("shop" in Arabic) covers the full sales cycle of a small retail business
 
 ## Roles & Permissions
 
-Permissions are defined in code (`Security/Permissions.cs`); roles are stored in the database as a chosen set of them. Each user has one role.
+Permissions are defined in code (`Dukkan.Data/Security/Permissions.cs`); roles are stored in the database as a chosen set of them. Each user has one role.
 
 ### Ready-made roles
 
@@ -150,7 +150,7 @@ Store Manager and Cashier can be edited, and new roles can be added.
 
 ## Database Schema
 
-Eleven tables managed by Entity Framework Code First migrations. Every key is a **GUID**, generated in time order (`Helpers/SequentialGuid.cs`) so indexes stay compact.
+Eleven tables managed by Entity Framework Code First migrations. Every key is a **GUID**, generated in time order (`Dukkan.Data/Helpers/SequentialGuid.cs`) so indexes stay compact.
 
 ### Base model
 
@@ -219,30 +219,39 @@ erDiagram
 
 **Controllers stay thin** (read the request, call a service, return a view / JSON / file) and **application logic lives in services**.
 
+Three projects, each using only the ones below it: **Web → Services → Data**.
+
 ```
-WebApplication2/
-├── Controllers/        AppController (base), Auth, Home, Pos, Invoices, Products,
-│                       Categories, Customers, Reports, Users, Roles, Settings,
-│                       Activity, RecycleBin
-├── Services/           Session, User, Role, Category, Customer, Product, Invoice,
-│   └── Common/         Dashboard, Report, Settings, Activity, RecycleBin; ServiceResult, PagedResult
-├── Auditing/           Audit trail: what is recorded, its texts and summaries
-├── Security/           Permissions (the list), UserAccess and CurrentUser, AccessDenied
-├── Filters/            CustomAuthorize (login + session), Permission (role rules)
-├── Models/
-│   ├── Common/         BaseModel (id, who / when stamps, soft delete)
-│   ├── Entities/       EF entity classes
-│   ├── ViewModels/     View data (incl. TableReport shared by reports, Excel and PDF)
-│   └── Data/           AppDbContext
-├── Helpers/            Sequential GUIDs, Egypt time, password hashing, auth cookie, Excel export, language, UI markup
-├── Views/              One folder per controller, plus shared layout and partials
-├── Content/vts/        Design tokens, stylesheets, illustrations
-├── Scripts/vts/        Shell behaviour and chart theme
-├── Resources/          Labels.resx, Labels.ar.resx
-└── Migrations/         EF Code First migrations
+Dukkan.Web/                 The website
+├── Controllers/            AppController (base), Auth, Home, Pos, Invoices, Products,
+│                           Categories, Customers, Reports, Users, Roles, Settings,
+│                           Activity, RecycleBin
+├── Filters/                CustomAuthorize (login + session), Permission (role rules)
+├── Helpers/, Security/     Auth cookie, UI markup, "access denied" replies
+├── Models/                 View data that only the pages use
+├── Views/                  One folder per controller, plus shared layout and partials
+├── Content/vts/            Design tokens, stylesheets, illustrations
+└── Scripts/vts/            Shell behaviour and chart theme
+
+Dukkan.Services/            The shop's rules
+├── (root)                  Session, User, Role, Category, Customer, Product, Invoice,
+│                           Dashboard, Report, Settings, Activity, RecycleBin
+├── Common/                 ServiceResult, PagedResult
+├── Models/                 What the services take and return (incl. TableReport, shared by reports, Excel and PDF)
+├── Auditing/, Security/    The activity log's texts and summaries; what a user may do
+├── Helpers/                Language, Excel export
+└── Resources/              Labels.resx, Labels.ar.resx
+
+Dukkan.Data/                The database
+├── AppDbContext, ModelStamper
+├── Entities/               Entity classes and BaseModel (id, who / when stamps, soft delete)
+├── Auditing/               Recording of every change, and deleting old activity
+├── Security/               Permissions (the list), CurrentUser, password hashing
+├── Helpers/                Sequential GUIDs, Egypt time
+└── Migrations/             EF Code First migrations and starting data
 
 tests/
-└── Dukkan.Tests/       Tests that use the app from the outside (xUnit, Playwright)
+└── Dukkan.Tests/           Tests that use the app from the outside (xUnit, Playwright)
 ```
 
 ---
@@ -333,7 +342,7 @@ Business records are never removed from the database: a deleted record is hidden
    git clone https://github.com/mahmoud-abdelsabour/SalesApp.git
    ```
 
-2. **Open the solution**: `WebApplication2.sln`
+2. **Open the solution**: `Dukkan.sln`
 
 3. **Check the connection string** in `Web.config`:
    ```xml
@@ -343,7 +352,7 @@ Business records are never removed from the database: a deleted record is hidden
    ```
    `.` is the default SQL Server instance on this machine; use `.\SQLEXPRESS` for Express or `(localdb)\MSSQLLocalDB` for LocalDB.
 
-4. **Create the database** from the Package Manager Console:
+4. **Create the database** from the Package Manager Console, with `Dukkan.Web` as the startup project and `Dukkan.Data` as the console's default project:
    ```
    Update-Database
    ```

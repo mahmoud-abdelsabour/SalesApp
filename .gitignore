@@ -3,10 +3,7 @@ packages/
 *.suo
 .vs/
 **/obj/
-**/bin/*.dll
-**/bin/*.pdb
-**/bin/*.xml
-**/bin/*.exe.config
+**/bin/
 # Design handoff files (local only)
 docs/
 

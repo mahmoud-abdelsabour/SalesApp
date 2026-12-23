@@ -1,0 +1,22 @@
+﻿@model Dukkan.Services.Models.ActivityPageViewModel
+@using Dukkan.Services.Helpers
+@using Dukkan.Web.Helpers
+@{
+    Func<string, string, string> L = LanguageHelper.T;
+    ViewBag.Title = L("Activity log", "سجل النشاط");
+    int actions = Model.Feed.TotalRecords;
+}
+
+<div class="page-head">
+    <div class="ph-title">
+        <h1>@Ui.Icon("footprints")@ViewBag.Title</h1>
+        <p class="ph-sub">@L("Who did what, and when", "من فعل ماذا، ومتى") · @L(actions + (actions == 1 ? " action" : " actions") + " in this period", actions + " إجراء في هذه الفترة")</p>
+    </div>
+    <div class="ph-actions">
+        <a class="btn btn-success" href="@Url.Action("Export", Model.Filter.RouteValues())">@Ui.Icon("file-xls")<span>@L("Export Excel", "تصدير Excel")</span></a>
+        <a class="btn btn-pdf" href="@Url.Action("ExportPdf", Model.Filter.RouteValues())" target="_blank">@Ui.Icon("file-pdf")<span>@L("Export PDF", "تصدير PDF")</span></a>
+    </div>
+</div>
+
+@Html.Partial("_Filter", Model)
+@Html.Partial("_Feed", Model.Feed)

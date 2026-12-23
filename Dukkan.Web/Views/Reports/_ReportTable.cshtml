@@ -1,0 +1,68 @@
+﻿@model Dukkan.Services.Models.TableReport
+@using Dukkan.Services.Helpers
+@using Dukkan.Web.Helpers
+@*
+    Report table (cards wrap it in a .table-card). Numbers right-align, the first column is bold,
+    signed columns (change / profit) are coloured and share % columns get a small bar.
+*@
+@if (Model.Rows.Count == 0)
+{
+    @Html.Partial("_EmptyState", LanguageHelper.T("No data in this period", "لا توجد بيانات في هذه الفترة"))
+}
+else
+{
+    var numeric = new bool[Model.Columns.Count];
+    for (int c = 0; c < Model.Columns.Count; c++)
+    {
+        var sample = Model.Rows.Select(r => r[c]).FirstOrDefault(v => v != null);
+        numeric[c] = sample is decimal || sample is int || sample is long || sample is double || sample is DateTime;
+    }
+    <div class="table-wrap">
+        <table class="table table-hover">
+            <thead>
+                <tr>
+                    @for (int c = 0; c < Model.Columns.Count; c++)
+                    {
+                        <th class="@(numeric[c] && !Model.Columns[c].Share ? "num" : "")">@Model.Columns[c].Header</th>
+                    }
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var row in Model.Rows)
+                {
+                    <tr>
+                        @for (int c = 0; c < Model.Columns.Count; c++)
+                        {
+                            var value = row[c];
+                            var col = Model.Columns[c];
+                            if (value is decimal && col.Share)
+                            {
+                                var d = (decimal)value;
+                                var width = Math.Max(0, Math.Min(100, d)).ToString("0.##", System.Globalization.CultureInfo.InvariantCulture);
+                                <td><div class="share-bar"><div class="sb-track"><div class="sb-fill" style="width:@(width)%"></div></div><span class="num">@d.ToString("0.0", System.Globalization.CultureInfo.InvariantCulture)%</span></div></td>
+                            }
+                            else if (value is decimal && col.Signed)
+                            {
+                                // change / growth: show + or - and colour it; keep the sign in front of the number in RTL
+                                var d = (decimal)value;
+                                <td class="num cell-strong @(d > 0 ? "pos-num" : (d < 0 ? "neg-num" : "text-muted"))"><span dir="ltr">@((d > 0 ? "+" : "") + Ui.Amount(d))</span></td>
+                            }
+                            else if (value is decimal)
+                            {
+                                <td class="num @(c == 0 ? "cell-strong" : "")">@Ui.Amount((decimal)value)</td>
+                            }
+                            else if (value is DateTime)
+                            {
+                                <td class="num @(c == 0 ? "cell-strong" : "")">@(((DateTime)value).ToString("yyyy-MM-dd"))</td>
+                            }
+                            else
+                            {
+                                <td class="@(numeric[c] ? "num" : "") @(c == 0 ? "cell-strong" : "")">@(value == null ? "" : value.ToString())</td>
+                            }
+                        }
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}

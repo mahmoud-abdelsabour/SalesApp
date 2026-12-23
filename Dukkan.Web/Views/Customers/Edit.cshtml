@@ -1,0 +1,58 @@
+﻿@model Dukkan.Services.Models.CustomerViewModel
+@using Dukkan.Services.Helpers
+@using Dukkan.Web.Helpers
+@{
+    ViewBag.Title = Labels.EditCustomer;
+    Func<string, string, string> L = LanguageHelper.T;
+}
+
+<div class="page-head">
+    <div class="ph-title">
+        <a class="crumb" href="/Customers/Index">@Ui.Icon("arrow-left", "flip-rtl")@Labels.Customers</a>
+        <h1>@Ui.Icon("users-three")@Labels.EditCustomer</h1>
+    </div>
+    @if (Dukkan.Services.Security.UserAccess.Current.Has(Dukkan.Data.Security.Permissions.ActivityView))
+    {
+        <div class="ph-actions">
+            <a class="btn btn-light" href="/Activity/Record/@Model.Id?type=Customer">@Ui.Icon("clock-counter-clockwise")<span>@L("History", "السجل")</span></a>
+        </div>
+    }
+</div>
+
+@using (Html.BeginForm("Edit", "Customers", FormMethod.Post, new { @class = "card form-card" }))
+{
+    @Html.AntiForgeryToken()
+        @Html.HiddenFor(m => m.Id)
+    <div class="card-body">
+        @if (!ViewData.ModelState.IsValid && ViewData.ModelState[""] != null && ViewData.ModelState[""].Errors.Count > 0)
+        {
+            <div class="alert alert-danger mb-4" role="alert">@Ui.Icon("warning-circle")<div class="alert-body">@Html.ValidationSummary(true)</div></div>
+        }
+        <div class="form-grid">
+            <div class="form-group">
+                <label for="FullName" class="req">@Labels.CustomerFullName</label>
+                @Html.TextBoxFor(m => m.FullName, new { @class = "form-control" })
+                @Html.ValidationMessageFor(m => m.FullName)
+            </div>
+            <div class="form-group">
+                <label for="Phone" class="req">@Labels.CustomerPhone</label>
+                @Html.TextBoxFor(m => m.Phone, new { @class = "form-control", type = "tel" })
+                @Html.ValidationMessageFor(m => m.Phone)
+            </div>
+            <div class="form-group">
+                <label for="Email">@Labels.CustomerEmail</label>
+                @Html.TextBoxFor(m => m.Email, new { @class = "form-control", type = "email" })
+                @Html.ValidationMessageFor(m => m.Email)
+            </div>
+            <div class="form-group span-2">
+                <label for="Address">@Labels.CustomerAddress</label>
+                @Html.TextAreaFor(m => m.Address, new { @class = "form-control", rows = "3" })
+                @Html.ValidationMessageFor(m => m.Address)
+            </div>
+        </div>
+        <div class="form-actions">
+            <a class="btn btn-light" href="/Customers/Index">@Ui.Icon("x")<span>@Labels.Cancel</span></a>
+            <button type="submit" class="btn btn-primary">@Ui.Icon("floppy-disk")<span>@Labels.Save</span></button>
+        </div>
+    </div>
+}

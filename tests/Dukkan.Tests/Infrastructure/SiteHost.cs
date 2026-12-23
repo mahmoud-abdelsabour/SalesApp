@@ -80,15 +80,19 @@ public sealed partial class SiteHost : IDisposable
     // The tests run what is in bin, so an old build would test old code
     private static void CheckBuildIsCurrent()
     {
-        var built = new FileInfo(Path.Combine(Paths.App, "bin", "WebApplication2.dll"));
-        if (!built.Exists)
-            throw new InvalidOperationException("Build the solution first: WebApplication2.dll isn't there.");
+        if (Paths.IsOtherBuild) return;   // its source isn't here to compare with
+        foreach (var project in new[] { "Dukkan.Data", "Dukkan.Services", "Dukkan.Web" })
+        {
+            var built = new FileInfo(Path.Combine(Paths.App, "bin", project + ".dll"));
+            if (!built.Exists)
+                throw new InvalidOperationException($"Build the solution first: {project}.dll isn't there.");
 
-        var newer = new DirectoryInfo(Paths.App).EnumerateFiles("*.*", SearchOption.AllDirectories)
-            .Where(f => f.Extension is ".cs" or ".resx" && !f.FullName.Contains(@"\obj\") && f.LastWriteTimeUtc > built.LastWriteTimeUtc)
-            .Select(f => f.Name).FirstOrDefault();
-        if (newer != null)
-            throw new InvalidOperationException($"Build the solution first: {newer} changed after the last build.");
+            var newer = new DirectoryInfo(Path.Combine(Paths.Solution, project)).EnumerateFiles("*.*", SearchOption.AllDirectories)
+                .Where(f => f.Extension is ".cs" or ".resx" && !f.FullName.Contains(@"\obj\") && f.LastWriteTimeUtc > built.LastWriteTimeUtc)
+                .Select(f => f.Name).FirstOrDefault();
+            if (newer != null)
+                throw new InvalidOperationException($"Build the solution first: {newer} changed after the last build.");
+        }
     }
 
     private void Copy(string connectionString)

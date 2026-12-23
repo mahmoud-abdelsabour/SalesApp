@@ -3,13 +3,6 @@ title: Activity log · Dukkan
 html: lang=en dir=ltr body=
 main class="content" id="main"
   div class="content-inner"
-    div class="flash-stack"
-      div class="alert alert-danger alert-dismissible" role="alert"
-        i aria-hidden="true" class="ph-duotone ph-warning-circle"
-        div class="alert-body"
-          | You can only reset your own password.
-        button aria-label="Close" class="close" data-dismiss="alert" type="button"
-          i aria-hidden="true" class="ph-duotone ph-x"
     div class="page-head"
       div class="ph-title"
         h1

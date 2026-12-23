@@ -1,0 +1,277 @@
+﻿@model Dukkan.Services.Models.InvoiceCreateViewModel
+@using Dukkan.Data.Security
+@using Dukkan.Services.Helpers
+@using Dukkan.Services.Security
+@using Dukkan.Web.Helpers
+@{ Func<string, bool> can = UserAccess.Current.Has; }
+@{
+    ViewBag.Title = Labels.CreateInvoice;
+    Func<string, string, string> L = LanguageHelper.T;
+    bool ar = LanguageHelper.IsArabic();
+}
+
+<div class="page-head">
+    <div class="ph-title">
+        @if (can(Permissions.InvoicesView)) { <a class="crumb" href="/Invoices/Index">@Ui.Icon("arrow-left", "flip-rtl")@Labels.Invoices</a> }
+        <h1>@Ui.Icon("note-pencil")@Labels.CreateInvoice</h1>
+    </div>
+</div>
+
+@if (!ViewData.ModelState.IsValid)
+{
+    <div class="flash-stack">
+        <div class="alert alert-danger" role="alert">@Ui.Icon("x-circle")<div class="alert-body"><span class="alert-title">@L("Please fix the following", "يرجى تصحيح ما يلي")</span>@Html.ValidationSummary(false)</div></div>
+    </div>
+}
+
+@using (Html.BeginForm("Create", "Invoices", FormMethod.Post, new { id = "invoiceForm", @class = "inv-layout" }))
+{
+    @Html.AntiForgeryToken()
+
+    <div class="d-grid" style="display:grid;gap:24px;min-width:0">
+        <section class="card">
+            <div class="card-header"><h2 class="card-title">@Ui.Icon("user-circle")@Labels.InvoiceCustomer</h2></div>
+            <div class="card-body">
+                <div class="form-grid">
+                    <div class="form-group mb-0">
+                        <label for="customerSelect" class="req">@Labels.InvoiceCustomer</label>
+                        <select id="customerSelect" name="CustomerId" class="custom-select"></select>
+                        <small class="form-text">@L("Type to search by name or phone.", "اكتب للبحث بالاسم أو رقم الهاتف.")</small>
+                    </div>
+                    <div class="form-group mb-0">
+                        <label for="categoryFilter">@Labels.FilterByCategory</label>
+                        <select id="categoryFilter" class="custom-select select2-category">
+                            <option value="">@L("All Categories", "كل الفئات")</option>
+                            @foreach (var cat in (IEnumerable<Dukkan.Data.Entities.Category>)ViewBag.Categories)
+                            {
+                                <option value="@cat.Id">@(ar ? cat.NameAr : cat.NameEn)</option>
+                            }
+                        </select>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="card inv-lines">
+            <div class="card-header">
+                <h2 class="card-title">@Ui.Icon("list")@Labels.InvoiceProducts</h2>
+                <div class="card-tools"><span class="badge badge-count" id="lineCount">0</span></div>
+            </div>
+            <div class="table-wrap">
+                <table class="table" id="itemsTable">
+                    <thead>
+                        <tr>
+                            <th class="col-idx">#</th>
+                            <th>@Labels.InvoiceProducts</th>
+                            <th>@Labels.InvoiceQty</th>
+                            <th>@Labels.InvoiceUnitPrice</th>
+                            <th>@Labels.InvoiceDiscount</th>
+                            <th class="num">@Labels.InvoiceLineTotal</th>
+                            <th class="col-actions"><span class="sr-only">@Labels.Actions</span></th>
+                        </tr>
+                    </thead>
+                    <tbody id="itemsBody"></tbody>
+                </table>
+            </div>
+            <div class="card-footer">
+                <button type="button" class="btn btn-light" onclick="addLine()">@Ui.Icon("plus-circle")<span>@Labels.AddLine</span></button>
+            </div>
+        </section>
+
+        <section class="card">
+            <div class="card-body">
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label for="invoiceDiscountPct">@Labels.InvoiceDiscountAmt (%)</label>
+                        <div class="input-group">
+                            <input type="number" id="invoiceDiscountPct" name="InvoiceDiscountPct" class="form-control num" value="0" min="0" max="100" step="0.01" />
+                            <div class="input-group-append"><span class="input-group-text">%</span></div>
+                        </div>
+                    </div>
+                    <div class="form-group span-2 mb-0">
+                        <label for="Notes">@Labels.InvoiceNotes</label>
+                        <textarea id="Notes" name="Notes" class="form-control" rows="3"></textarea>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <aside class="receipt-shadow">
+        <div class="inv-summary receipt-edge">
+            <h2>@Ui.Icon("receipt")@L("Summary", "الملخص")</h2>
+            <hr class="perf">
+            <div class="rline"><span class="rl-label">@Labels.InvoiceSubTotal</span><span class="rl-dots"></span><span class="rl-value" id="subTotalDisplay">0.00</span></div>
+            <div class="rline"><span class="rl-label">@Labels.InvoiceDiscountAmt</span><span class="rl-dots"></span><span class="rl-value" id="invoiceDiscountDisplay">0.00</span></div>
+            <hr class="perf">
+            <div class="rline rl-total"><span class="rl-label">@Labels.InvoiceTotal</span><span class="rl-dots"></span><span class="rl-value" id="totalDisplay">@Ui.Money(0)</span></div>
+            <div class="mt-3">
+                <button type="submit" class="btn btn-primary btn-block btn-lg">@Ui.Icon("floppy-disk")<span>@Labels.Save</span></button>
+                <a class="btn btn-light btn-block" href="@(can(Permissions.InvoicesView) ? "/Invoices/Index" : "/")">@Ui.Icon("x")<span>@Labels.Cancel</span></a>
+            </div>
+        </div>
+    </aside>
+}
+
+@section Scripts {
+    <script>
+        var rowIndex = 0;
+        var allProducts = [];
+        var T = {
+            selectProduct: '@Labels.SelectProduct',
+            exceeds: '@Labels.InvoiceExceedsStock',
+            inStock: '@L("in stock", "في المخزون")',
+            removeLine: '@L("Remove line", "حذف السطر")',
+            currency: '@L("EGP", "ج.م")'
+        };
+        var isRtl = $('html').attr('dir') === 'rtl';
+
+        function fmt(n) { return n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
+        function money(n) {
+            var amt = '<span class="amt">' + fmt(n) + '</span>', cur = '<span class="cur">' + T.currency + '</span>';
+            return '<span class="money">' + (isRtl ? amt + cur : cur + amt) + '</span>';
+        }
+
+        // Load all products on page load
+        $.get('/Invoices/GetProducts', function (data) {
+            allProducts = data;
+            addLine(); // first empty line
+        });
+
+        // Category filter: reload the product lists of lines that have no product yet
+        $('#categoryFilter').change(function () {
+            var categoryId = $(this).val();
+            $.get('/Invoices/GetProducts' + (categoryId ? '?categoryId=' + categoryId : ''), function (data) {
+                allProducts = data;
+                updateAllProductDropdowns();
+            });
+        });
+
+        function productOptions() {
+            var options = '<option value="">' + T.selectProduct + '</option>';
+            $.each(allProducts, function (i, p) {
+                options += '<option value="' + p.id + '" data-price="' + p.price + '" data-stock="' + p.stock + '">' + $('<div>').text(p.text).html() + '</option>';
+            });
+            return options;
+        }
+
+        function updateAllProductDropdowns() {
+            $('#itemsBody tr').each(function () {
+                var select = $(this).find('.product-select');
+                if (select.val()) return;
+                select.empty().append(productOptions()).trigger('change.select2');
+            });
+        }
+
+        function renumber() {
+            $('#itemsBody tr').each(function (i) { $(this).find('.col-idx').text(i + 1); });
+            $('#lineCount').text($('#itemsBody tr').length);
+        }
+
+        function addLine() {
+            var row = '<tr id="line-' + rowIndex + '">' +
+                '<td class="col-idx"></td>' +
+                '<td class="col-product">' +
+                    '<select name="Items[' + rowIndex + '].ProductId" class="custom-select product-select" aria-label="' + T.selectProduct + '">' + productOptions() + '</select>' +
+                    '<input type="hidden" name="Items[' + rowIndex + '].UnitPrice" class="unit-price-input" value="0" />' +
+                    '<small class="form-text stock-display"></small>' +
+                '</td>' +
+                '<td class="col-qty">' +
+                    '<input type="number" name="Items[' + rowIndex + '].Quantity" class="form-control qty-input" value="1" min="1" />' +
+                    '<div class="invalid-feedback"><i class="ph-duotone ph-warning" aria-hidden="true"></i>' + T.exceeds + '</div>' +
+                '</td>' +
+                '<td class="col-price"><input type="text" class="form-control num unit-price-display" readonly value="0.00" tabindex="-1" /></td>' +
+                '<td class="col-disc"><input type="number" name="Items[' + rowIndex + '].DiscountPct" class="form-control discount-input" value="0" min="0" max="100" step="0.01" /></td>' +
+                '<td class="col-total num line-total" style="text-align:end;font-weight:600" data-value="0">0.00</td>' +
+                '<td class="col-actions"><button type="button" class="btn btn-ghost btn-icon btn-sm act-danger" title="' + T.removeLine + '" aria-label="' + T.removeLine + '" onclick="removeLine(' + rowIndex + ')"><i class="ph-duotone ph-trash" aria-hidden="true"></i></button></td>' +
+            '</tr>';
+
+            $('#itemsBody').append(row);
+            var $row = $('#line-' + rowIndex);
+
+            $row.find('.product-select').select2({ placeholder: T.selectProduct, dir: isRtl ? 'rtl' : 'ltr' }).on('change', function () {
+                var selected = $(this).find(':selected');
+                var price = parseFloat(selected.data('price')) || 0;
+                var stock = selected.data('stock');
+                var r = $(this).closest('tr');
+                r.find('.unit-price-input').val(price);
+                r.find('.unit-price-display').val(fmt(price));
+                if (stock !== undefined && stock !== null && stock !== '') {
+                    r.data('stock', stock);
+                    r.find('.stock-display').text(stock + ' ' + T.inStock).toggleClass('text-danger font-weight-bold', stock === 0);
+                } else {
+                    r.removeData('stock');
+                    r.find('.stock-display').text('');
+                }
+                checkStock(r);
+                calculateRow(r);
+            });
+
+            $row.find('.qty-input').on('input', function () {
+                var r = $(this).closest('tr');
+                checkStock(r);
+                calculateRow(r);
+            });
+            $row.find('.discount-input').on('input', function () { calculateRow($(this).closest('tr')); });
+
+            rowIndex++;
+            renumber();
+        }
+
+        // Warn when the quantity is more than the stock
+        function checkStock(r) {
+            var stock = r.data('stock'), qty = parseInt(r.find('.qty-input').val()) || 0;
+            r.find('.qty-input').toggleClass('is-invalid', stock !== undefined && qty > stock);
+        }
+
+        function removeLine(index) {
+            if ($('#itemsBody tr').length === 1) {
+                Swal.fire({ title: '@Labels.InvoiceNoItems', icon: 'warning' });
+                return;
+            }
+            $('#line-' + index).remove();
+            renumber();
+            calculateTotals();
+        }
+
+        // rounded like the server; the tiny extra makes exact halves round up despite floating point
+        function round2(n) { return Math.round(n * 100 + 1e-6) / 100; }
+
+        function calculateRow(row) {
+            var price = parseFloat(row.find('.unit-price-input').val()) || 0;
+            var qty = parseInt(row.find('.qty-input').val()) || 0;
+            var discount = parseFloat(row.find('.discount-input').val()) || 0;
+            var lineTotal = round2(price * qty - round2(price * qty * discount / 100));
+            row.find('.line-total').data('value', lineTotal).text(fmt(lineTotal));
+            calculateTotals();
+        }
+
+        function calculateTotals() {
+            var subTotal = 0;
+            $('#itemsBody .line-total').each(function () { subTotal += parseFloat($(this).data('value')) || 0; });
+            var invoiceDiscount = parseFloat($('#invoiceDiscountPct').val()) || 0;
+            var invoiceDiscountAmt = round2(subTotal * invoiceDiscount / 100);
+            $('#subTotalDisplay').text(fmt(subTotal));
+            $('#invoiceDiscountDisplay').text((invoiceDiscountAmt > 0 ? '−' : '') + fmt(invoiceDiscountAmt));
+            $('#totalDisplay').html(money(subTotal - invoiceDiscountAmt));
+        }
+
+        $('#invoiceDiscountPct').on('input', calculateTotals);
+
+        // Customer search
+        $('#customerSelect').select2({
+            placeholder: '@Labels.SelectCustomer',
+            minimumInputLength: 1,
+            dir: isRtl ? 'rtl' : 'ltr',
+            ajax: {
+                url: '/Customers/Search',
+                dataType: 'json',
+                delay: 250,
+                data: function (params) { return { term: params.term }; },
+                processResults: function (data) { return { results: data }; }
+            }
+        });
+
+        $('.select2-category').select2({ placeholder: '@L("All Categories", "كل الفئات")', allowClear: true, dir: isRtl ? 'rtl' : 'ltr' });
+    </script>
+}

@@ -1,0 +1,102 @@
+﻿@model Dukkan.Web.Models.LoginViewModel
+@using Dukkan.Services.Helpers
+@using Dukkan.Web.Helpers
+@{
+    Layout = null;
+    var isArabic = LanguageHelper.IsArabic();
+    Func<string, string, string> L = LanguageHelper.T;
+    bool conflict = ViewBag.SessionConflict == true;
+}
+<!DOCTYPE html>
+<html lang="@(isArabic ? "ar" : "en")" dir="@(isArabic ? "rtl" : "ltr")">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@Labels.Login · @Labels.AppName</title>
+    @Html.Partial("_VtsHead")
+</head>
+<body>
+    <div class="login-page">
+        <aside class="login-art">
+            <div><span class="brand">@Ui.Logo()@Ui.BrandName()</span></div>
+            <div class="la-figure">@Ui.Illustration("login")</div>
+            <p class="la-quote">@Html.Raw(L("Every sale, <b>stamped</b> and counted — from the counter to the books.", "كل عملية بيع <b>مختومة</b> ومحسوبة — من الكاونتر إلى الدفاتر."))</p>
+            <div class="sign-stripe"></div>
+        </aside>
+
+        <section class="login-form-side">
+            <div class="lf-top">
+                @Html.Partial("_ThemeToggle")
+                <div class="lang-switch" role="group" aria-label="Language">
+                    <a href="/Auth/SetLanguage?lang=en" lang="en" class="@(isArabic ? "" : "active")">English</a>
+                    <a href="/Auth/SetLanguage?lang=ar" lang="ar" class="@(isArabic ? "active" : "")">العربية</a>
+                </div>
+            </div>
+
+            @using (Html.BeginForm("Login", "Auth", FormMethod.Post, new { @class = "login-card" }))
+            {
+                @Html.AntiForgeryToken()
+
+                <span class="brand d-lg-none">@Ui.Logo()@Ui.BrandName()</span>
+                <span class="eyebrow">@Labels.AppName</span>
+                <h1>@Labels.Login</h1>
+                <p class="lc-sub">@L("Sign in to open the till.", "سجّل الدخول لفتح الخزينة.")</p>
+
+                if (conflict)
+                {
+                    <div class="alert alert-warning" role="alert">
+                        @Ui.Icon("warning")
+                        <div class="alert-body">
+                            <span class="alert-title">@L("Already signed in", "مسجّل الدخول بالفعل")</span>
+                            @Html.ValidationSummary(true, "", new { @class = "mb-0" })
+                            @L("Re-enter your password to continue.", "أعد إدخال كلمة المرور للمتابعة.")
+                        </div>
+                    </div>
+                }
+                else if (!ViewData.ModelState.IsValid)
+                {
+                    <div class="alert alert-danger" role="alert">
+                        @Ui.Icon("warning-circle")
+                        <div class="alert-body">@Html.ValidationSummary(true, "", new { @class = "mb-0" })</div>
+                    </div>
+                }
+
+                <div class="form-group mt-4">
+                    <label for="Username">@Labels.Username</label>
+                    <div class="input-icon">
+                        @Ui.Icon("user")
+                        @Html.TextBoxFor(m => m.Username, new { @class = "form-control", placeholder = Labels.Username, autocomplete = "username" })
+                    </div>
+                    @Html.ValidationMessageFor(m => m.Username)
+                </div>
+
+                <div class="form-group">
+                    <label for="Password">@Labels.Password</label>
+                    <div class="input-icon">
+                        @Ui.Icon("lock-key")
+                        @Html.PasswordFor(m => m.Password, new { @class = "form-control", placeholder = Labels.Password, autocomplete = "current-password" })
+                    </div>
+                    @Html.ValidationMessageFor(m => m.Password)
+                </div>
+
+                if (conflict)
+                {
+                    var confirmMsg = L("This will sign out your other session. Continue?", "سيتم تسجيل خروج الجلسة الأخرى. هل تريد المتابعة؟");
+                    <input type="hidden" name="TakeOver" value="true" />
+                    <button type="submit" class="btn btn-primary btn-block btn-lg" onclick="return confirm('@Html.Raw(HttpUtility.JavaScriptStringEncode(confirmMsg))');">
+                        @Ui.Icon("arrows-clockwise")<span>@L("Take over session", "الاستيلاء على الجلسة")</span>
+                    </button>
+                }
+                else
+                {
+                    <button type="submit" class="btn btn-primary btn-block btn-lg">@Ui.Icon("sign-in")<span>@Labels.Login</span></button>
+                }
+            }
+        </section>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/jquery@3.7.1/dist/jquery.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/jquery-validation@1.19.5/dist/jquery.validate.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/jquery-validation-unobtrusive@3.2.12/dist/jquery.validate.unobtrusive.min.js"></script>
+</body>
+</html>

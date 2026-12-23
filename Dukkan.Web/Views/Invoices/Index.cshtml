@@ -1,0 +1,158 @@
+﻿@model IEnumerable<Dukkan.Services.Models.InvoiceListViewModel>
+@using Dukkan.Data.Security
+@using Dukkan.Services.Helpers
+@using Dukkan.Services.Security
+@using Dukkan.Web.Helpers
+@{ Func<string, bool> can = UserAccess.Current.Has; }
+@{
+    ViewBag.Title = Labels.Invoices;
+    Func<string, string, string> L = LanguageHelper.T;
+    int idx = ((int)ViewBag.CurrentPage - 1) * ((int?)ViewBag.PageSize ?? 10) + 1;
+    var filter = new { dateFrom = (string)ViewBag.DateFrom, dateTo = (string)ViewBag.DateTo, customerId = (Guid?)ViewBag.CustomerId, status = (string)ViewBag.Status };
+    bool filtered = !string.IsNullOrEmpty(filter.dateFrom) || !string.IsNullOrEmpty(filter.dateTo) || filter.customerId.HasValue || !string.IsNullOrEmpty(filter.status);
+}
+
+<div class="page-head">
+    <div class="ph-title">
+        <h1>@Ui.Icon("receipt")@Labels.Invoices</h1>
+        <p class="ph-sub">@L(ViewBag.TotalRecords + " invoices", ViewBag.TotalRecords + " فاتورة")</p>
+    </div>
+    <div class="ph-actions">
+        @if (can(Permissions.InvoicesCreate)) { <a class="btn btn-primary" href="/Invoices/Create">@Ui.Icon("note-pencil")<span>@Labels.CreateInvoice</span></a> }
+        <a class="btn btn-success" href="@Url.Action("Export", filter)">@Ui.Icon("file-xls")<span>@L("Export Excel", "تصدير Excel")</span></a>
+        <a class="btn btn-pdf" href="@Url.Action("ExportPdf", filter)" target="_blank">@Ui.Icon("file-pdf")<span>@L("Export PDF", "تصدير PDF")</span></a>
+    </div>
+</div>
+
+@using (Html.BeginForm("Index", "Invoices", FormMethod.Get, new { @class = "filter-bar", role = "search" }))
+{
+    <div class="form-group">
+        <label for="customerFilter">@Labels.InvoiceCustomer</label>
+        <select name="customerId" id="customerFilter" class="custom-select">
+            <option value="">@Labels.FilterAll</option>
+        </select>
+    </div>
+    <div class="form-group">
+        <label for="statusFilter">@Labels.FilterStatus</label>
+        <select name="status" id="statusFilter" class="custom-select">
+            <option value="">@Labels.FilterAll</option>
+            <option value="@InvoiceStatus.Confirmed" @(ViewBag.Status == InvoiceStatus.Confirmed ? "selected" : "")>@Labels.FilterConfirmed</option>
+            <option value="@InvoiceStatus.Cancelled" @(ViewBag.Status == InvoiceStatus.Cancelled ? "selected" : "")>@Labels.FilterCancelled</option>
+        </select>
+    </div>
+    <div class="form-group">
+        <label for="dateFrom">@Labels.FilterDateFrom</label>
+        <input type="date" id="dateFrom" name="dateFrom" value="@ViewBag.DateFrom" class="form-control" />
+    </div>
+    <div class="form-group">
+        <label for="dateTo">@Labels.FilterDateTo</label>
+        <input type="date" id="dateTo" name="dateTo" value="@ViewBag.DateTo" class="form-control" />
+    </div>
+    <div class="fb-actions">
+        <button type="submit" class="btn btn-primary">@Ui.Icon("funnel")<span>@Labels.Filter</span></button>
+        <a href="/Invoices/Index" class="btn btn-light">@Ui.Icon("funnel-x")<span>@Labels.ClearFilter</span></a>
+    </div>
+}
+
+<section class="card table-card">
+    @if (!Model.Any())
+    {
+        ViewData["Illo"] = filtered ? "no-results" : "empty-table";
+        @Html.Partial("_EmptyState", Labels.NoData, ViewData)
+    }
+    else
+    {
+        <div class="table-wrap">
+            <table class="table table-hover">
+                <thead>
+                    <tr>
+                        <th class="col-idx">#</th>
+                        <th>@Labels.InvoiceNumber</th>
+                        <th>@Labels.InvoiceCustomer</th>
+                        <th class="num">@Labels.InvoiceDate</th>
+                        <th class="num">@Labels.InvoiceTotal</th>
+                        <th>@Labels.InvoiceStatus</th>
+                        <th class="col-actions">@Labels.Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in Model)
+                    {
+                        bool cancelled = item.Status == InvoiceStatus.Cancelled;
+                        <tr id="row-@item.Id" class="@(cancelled ? "row-dim" : "")">
+                            <td class="col-idx">@(idx++)</td>
+                            <td><a class="inv-no cell-strong" href="/Invoices/Details/@item.Id">@item.InvoiceNumber</a></td>
+                            <td>@item.CustomerName</td>
+                            <td class="num">@item.InvoiceDate.ToString("yyyy-MM-dd HH:mm")</td>
+                            <td class="num cell-strong">@Ui.Amount(item.TotalAmount)</td>
+                            <td>@Html.Partial("_StatusBadge", item.Status)</td>
+                            <td class="col-actions">
+                                <a class="btn btn-ghost btn-icon btn-sm act" href="/Invoices/Details/@item.Id" title="@L("View", "عرض")" aria-label="@L("View", "عرض")">@Ui.Icon("eye")</a>
+                                <a class="btn btn-ghost btn-icon btn-sm act" href="/Invoices/Print/@item.Id" target="_blank" title="@Labels.Print" aria-label="@Labels.Print">@Ui.Icon("printer")</a>
+                                @if (can(Permissions.InvoicesCancel))
+                                {
+                                    <button type="button" class="btn btn-ghost btn-icon btn-sm act-danger" title="@L("Cancel invoice", "إلغاء الفاتورة")" aria-label="@L("Cancel invoice", "إلغاء الفاتورة")"
+                                            data-id="@item.Id" data-number="@item.InvoiceNumber" onclick="confirmCancel(this)" @(cancelled ? "disabled" : "")>@Ui.Icon("receipt-x")</button>
+                                }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+    @Html.Partial("_Pagination")
+</section>
+
+@Html.AntiForgeryToken()
+
+@section Scripts {
+    <script>
+        $(function () {
+            $('#customerFilter').select2({
+                placeholder: '@Labels.FilterAll',
+                allowClear: true,
+                dir: $('html').attr('dir'),
+                ajax: {
+                    url: '/Customers/Search',
+                    dataType: 'json',
+                    delay: 250,
+                    data: function (params) { return { term: params.term || '' }; },
+                    processResults: function (data) { return { results: data }; }
+                }
+            });
+
+            // Show the selected customer when the filter is active
+            var selectedCustomerId = '@ViewBag.CustomerId';
+            if (selectedCustomerId) {
+                $.get('/Customers/Search?term=', function (data) {
+                    $.each(data, function (i, customer) {
+                        if (customer.id == selectedCustomerId) {
+                            $('#customerFilter').append(new Option(customer.text, customer.id, true, true)).trigger('change');
+                        }
+                    });
+                });
+            }
+        });
+
+        function confirmCancel(btn) {
+            var id = $(btn).data('id'), number = $(btn).data('number');
+            VtsDialog.confirm({
+                danger: true,
+                title: '@L("Cancel invoice", "إلغاء الفاتورة") ' + number + '?',
+                text: '@L("The invoice will be marked as cancelled and its items returned to stock.", "سيتم إلغاء الفاتورة وإرجاع أصنافها إلى المخزون.")',
+                confirmButtonText: '@L("Cancel invoice", "إلغاء الفاتورة")',
+                cancelButtonText: '@L("Keep invoice", "الإبقاء على الفاتورة")'
+            }).then(function (result) {
+                if (!result.isConfirmed) return;
+                $.post('/Invoices/Cancel/' + id, { __RequestVerificationToken: $('input[name="__RequestVerificationToken"]').val() }, function (response) {
+                    if (response.success) {
+                        Swal.fire({ title: response.message, icon: 'success', timer: 1500, showConfirmButton: false }).then(function () { location.reload(); });
+                    } else {
+                        VtsDialog.error(response.message);
+                    }
+                });
+            });
+        }
+    </script>
+}

@@ -16,7 +16,7 @@ They never touch the real database. Each group of tests starts its own copy of t
 
 Needed: SQL Server on this computer (`.`), IIS Express, Microsoft Edge, the .NET 10 SDK, an internet connection (the app loads its libraries from a CDN) and about 1 GB free on this drive.
 
-1. Build `WebApplication2.sln` in Visual Studio. The tests run what is in `bin`, and stop if the code is newer than the build.
+1. Build `Dukkan.sln` in Visual Studio. The tests run what is in `bin`, and stop if the code is newer than the build.
 2. From this folder:
 
    ```
