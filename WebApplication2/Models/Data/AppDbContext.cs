@@ -190,6 +190,10 @@ namespace WebApplication2.Models.Data
                 .Property(i => i.TotalAmount)
                 .HasPrecision(18, 2);
 
+            modelBuilder.Entity<Invoice>()
+                .Property(i => i.AmountPaid)
+                .HasPrecision(18, 2);
+
             modelBuilder.Entity<InvoiceItem>()
                 .Property(i => i.UnitPrice)
                 .HasPrecision(18, 2);

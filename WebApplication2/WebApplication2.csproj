@@ -162,6 +162,10 @@
     <Compile Include="Auditing\AuditText.cs" />
     <Compile Include="Auditing\ActivitySummary.cs" />
     <Compile Include="Controllers\ActivityController.cs" />
+    <Compile Include="Migrations\202612231701355_AddInvoiceAmountPaid.cs" />
+    <Compile Include="Migrations\202612231701355_AddInvoiceAmountPaid.Designer.cs">
+      <DependentUpon>202612231701355_AddInvoiceAmountPaid.cs</DependentUpon>
+    </Compile>
     <Compile Include="Models\ViewModels\ActivityViewModels.cs" />
     <Compile Include="Services\ActivityService.cs" />
     <Compile Include="Services\RecycleBinService.cs" />
@@ -377,6 +381,9 @@
     </EmbeddedResource>
     <EmbeddedResource Include="Migrations\202612041846510_AddAuditLog.resx">
       <DependentUpon>202612041846510_AddAuditLog.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Migrations\202612231701355_AddInvoiceAmountPaid.resx">
+      <DependentUpon>202612231701355_AddInvoiceAmountPaid.cs</DependentUpon>
     </EmbeddedResource>
     <EmbeddedResource Include="Resources\Labels.ar.resx" />
     <EmbeddedResource Include="Resources\Labels.resx">

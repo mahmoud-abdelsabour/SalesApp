@@ -232,6 +232,7 @@ namespace WebApplication2.Auditing
             { "InvoiceDiscountPct", new[] { "Invoice discount %", "خصم الفاتورة %" } },
             { "InvoiceDiscountAmt", new[] { "Invoice discount", "خصم الفاتورة" } },
             { "TotalAmount", new[] { "Total", "الإجمالي" } },
+            { "AmountPaid", new[] { "Paid", "المدفوع" } },
             { "Notes", new[] { "Notes", "ملاحظات" } },
             { "Status", new[] { "Status", "الحالة" } },
             { "ProductName", new[] { "Product", "المنتج" } },

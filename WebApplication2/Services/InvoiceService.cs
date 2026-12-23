@@ -14,6 +14,7 @@ namespace WebApplication2.Services
     public class InvoiceService
     {
         private const int PageSize = 20;
+        private const decimal MaxAmountPaid = 9999999;   // more than this is a slip (or a scanned barcode)
         private const string SystemName = "System";
 
         private readonly AppDbContext db;
@@ -115,6 +116,7 @@ namespace WebApplication2.Services
                         InvoiceDiscountPct = i.InvoiceDiscountPct,
                         InvoiceDiscountAmt = i.InvoiceDiscountAmt,
                         TotalAmount = i.TotalAmount,
+                        AmountPaid = i.AmountPaid,
                         Notes = i.Notes,
                         Status = i.Status,
                         CreatedBy = db.Users.Where(u => u.Id == i.CreatedBy).Select(u => u.FullName).FirstOrDefault(),
@@ -160,6 +162,9 @@ namespace WebApplication2.Services
 
             if (model.InvoiceDiscountPct < 0 || model.InvoiceDiscountPct > 100)
                 return ServiceResult.Fail(Resources.Labels.InvoiceInvalidDiscount);
+
+            if (model.AmountPaid < 0 || model.AmountPaid > MaxAmountPaid)
+                return ServiceResult.Fail(LanguageHelper.T("The amount paid is not valid.", "المبلغ المدفوع غير صحيح."));
 
             return ServiceResult.Ok();
         }
@@ -233,6 +238,16 @@ namespace WebApplication2.Services
                     invoice.SubTotal = subTotal;
                     invoice.InvoiceDiscountAmt = invoiceDiscountAmt;
                     invoice.TotalAmount = subTotal - invoiceDiscountAmt;
+
+                    if (model.PaidExact)
+                        invoice.AmountPaid = invoice.TotalAmount;
+                    else if (model.AmountPaid.HasValue)
+                        invoice.AmountPaid = Money(model.AmountPaid.Value);
+
+                    // the total is given because a price may have changed since the cashier's screen loaded
+                    if (invoice.AmountPaid < invoice.TotalAmount)
+                        return ServiceResult<Guid>.Fail(LanguageHelper.T("The amount paid is less than the total: ", "المبلغ المدفوع أقل من الإجمالي: ") +
+                            invoice.TotalAmount.ToString("N2", System.Globalization.CultureInfo.InvariantCulture));
 
                     db.Invoices.Add(invoice);
                     SaveWithNumberRetry(invoice);

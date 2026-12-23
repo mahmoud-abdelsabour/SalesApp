@@ -93,6 +93,11 @@
                     <div class="rline"><span class="rl-label">@WebApplication2.Resources.Labels.InvoiceSubTotal</span><span class="rl-dots"></span><span class="rl-value">@Ui.Amount(Model.SubTotal)</span></div>
                     <div class="rline"><span class="rl-label">@WebApplication2.Resources.Labels.InvoiceDiscountAmt <span dir="ltr">(@Model.InvoiceDiscountPct.ToString("0.##")%)</span></span><span class="rl-dots"></span><span class="rl-value">@(Model.InvoiceDiscountAmt > 0 ? "−" : "")@Ui.Amount(Model.InvoiceDiscountAmt)</span></div>
                     <div class="rline rl-total"><span class="rl-label">@WebApplication2.Resources.Labels.InvoiceTotal (@L("EGP", "ج.م"))</span><span class="rl-dots"></span><span class="rl-value">@Ui.Amount(Model.TotalAmount)</span></div>
+                    @if (Model.AmountPaid.HasValue)
+                    {
+                        <div class="rline"><span class="rl-label">@L("Paid", "المدفوع")</span><span class="rl-dots"></span><span class="rl-value">@Ui.Amount(Model.AmountPaid.Value)</span></div>
+                        <div class="rline"><span class="rl-label">@L("Change", "الباقي")</span><span class="rl-dots"></span><span class="rl-value">@Ui.Amount(Model.Change.Value)</span></div>
+                    }
                 </div>
             </div>
 

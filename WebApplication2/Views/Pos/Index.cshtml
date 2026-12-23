@@ -23,6 +23,12 @@
         { "clearCustomer", L("Clear to walk-in customer", "الرجوع إلى العميل النقدي") },
         { "saved", L("Sale completed", "تمت عملية البيع") },
         { "total", L("Total", "الإجمالي") },
+        { "paid", L("Paid", "المدفوع") },
+        { "change", L("Change", "الباقي") },
+        { "short", L("Still owed", "ناقص") },
+        { "exact", L("Exact", "بالضبط") },
+        { "badPaid", L("Enter the amount paid as a number.", "أدخل المبلغ المدفوع كرقم.") },
+        { "shortPaid", L("The amount paid is less than the amount due.", "المبلغ المدفوع أقل من المطلوب.") },
         { "print", L("Print again", "طباعة مرة أخرى") },
         { "view", L("View", "عرض") },
         { "close", L("Close", "إغلاق") },
@@ -96,14 +102,25 @@
 
             <div class="order-foot">
                 <div class="disc-row">
-                    <span class="dr-label">@L("Invoice discount", "خصم الفاتورة")</span>
+                    <span class="dr-label">@L("Discount", "الخصم")</span>
                     <div id="posDisc" class="chips"></div>
                 </div>
                 <div class="order-totals">
-                    <div class="rline"><span class="rl-label">@L("Subtotal", "المجموع الفرعي")</span><span class="rl-dots"></span><span class="rl-value" id="posSub">0.00</span></div>
-                    <div class="rline"><span class="rl-label">@L("Discount", "الخصم")</span><span class="rl-dots"></span><span class="rl-value" id="posDsc">0.00</span></div>
+                    <div class="pos-has-disc">
+                        <div class="rline"><span class="rl-label">@L("Subtotal", "المجموع الفرعي")</span><span class="rl-dots"></span><span class="rl-value" id="posSub">0.00</span></div>
+                        <div class="rline"><span class="rl-label">@L("Discount", "الخصم")</span><span class="rl-dots"></span><span class="rl-value" id="posDsc">0.00</span></div>
+                    </div>
                     <hr class="perf my-1">
-                    <div class="rline rl-total"><span class="rl-label">@L("Total", "الإجمالي")</span><span class="rl-dots"></span><span class="rl-value" id="posTot"></span></div>
+                    <div class="rline rl-total"><span class="rl-label">@L("Due", "المطلوب")</span><span class="rl-dots"></span><span class="rl-value" id="posTot"></span></div>
+                </div>
+                <div class="pos-cash">
+                    <div class="pc-row">
+                        <label for="posPaid">@T["paid"] <kbd class="kbd">F4</kbd></label>
+                        <input id="posPaid" type="text" inputmode="decimal" dir="ltr" autocomplete="off" class="form-control" />
+                        <span class="pc-label" id="posChangeLabel">@T["change"]</span>
+                        <span class="pc-change" id="posChange" aria-live="polite">0.00</span>
+                    </div>
+                    <div id="posNotes" class="chips"></div>
                 </div>
                 <div id="posError" class="inline-error pb-2" style="display:none">@Ui.Icon("warning")<span></span></div>
             </div>
@@ -136,6 +153,39 @@
     .pos-fs-only { display: none; }
     .pos-fullscreen .pos-fs-only { display: inline-flex; }
     .pos-page .toast-stack:empty { display: none; }
+    /* the order lines need the height, so everything under them stays compact */
+    .pos-order .disc-row { flex-wrap: nowrap; padding: 0 0 8px; border-top: 0; }
+    .pos-order .disc-row .dr-label { width: auto; white-space: nowrap; }
+    .pos-order .disc-row .chips { flex: 1; flex-wrap: nowrap; gap: 4px; justify-content: flex-end; }
+    .pos-order .disc-row .chip { padding: 6px 9px; }
+    .pos-has-disc { display: flex; gap: 16px; }
+    .pos-has-disc .rline { flex: 1 1 0; min-width: 0; }
+    .pos-has-disc .rl-dots { min-width: 4px; }
+    .pos-order .order-totals .rl-total { padding: 2px 0; }
+    .pos-order .order-totals .rl-total .rl-value { font-size: 1.6rem; }
+    .pos-cash { border-top: 1px dashed var(--color-rule); padding: 8px 0; }
+    .pos-cash .pc-row { display: flex; align-items: center; gap: 8px; }
+    .pos-cash label { margin: 0; white-space: nowrap; font-weight: 600; font-size: var(--fs-sm); }
+    .pos-cash .form-control { flex: 1 1 0; min-width: 72px; height: 44px; font-family: var(--font-mono); font-weight: 700; text-align: center; }
+    .pos-cash .pc-label { font-weight: 600; font-size: var(--fs-sm); white-space: nowrap; }
+    .pos-cash .pc-change { font-family: var(--font-mono); font-weight: 700; font-size: var(--fs-lg); direction: ltr; unicode-bidi: isolate; }
+    .pos-cash .is-short { color: var(--color-danger-text); }
+    .pos-cash .chips { flex-wrap: nowrap; gap: 6px; margin-top: 8px; }
+    .pos-cash .chips:empty { display: none; }
+    .pos-cash .chip { flex: 1 1 0; min-height: 40px; padding: 6px 4px; justify-content: center; }
+    @@media (min-width: 1024px) and (max-height: 820px) {
+        .pos-order .order-head { padding-block: 10px; }
+        .pos-order .order-head .oh-title { margin-bottom: 6px; }
+        .pos-order .order-foot { padding-top: 8px; }
+        .pos-order .order-actions { padding-top: 8px; padding-bottom: calc(var(--zigzag-size) + 8px); }
+        .pos-order .order-actions .btn { min-height: 52px; }
+        .pos-order .disc-row .chip, .pos-cash .chip { min-height: 36px; padding-block: 4px; }
+        .pos-cash { padding: 6px 0; }
+        .pos-cash .chips { margin-top: 6px; }
+        .pos-cash .form-control { height: 40px; min-height: 40px; }
+        .pos-order .btn-charge { font-size: var(--fs-md); flex-wrap: nowrap; }
+    }
+    .toast-receipt .tr-change { font-size: var(--fs-lg); }
 </style>
 
 @section Scripts {
@@ -267,10 +317,59 @@
             var n = Object.keys(cart).reduce(function (s, k) { return s + cart[k]; }, 0);
             $('#posCount').text(T.items.replace('{0}', n));
 
+            $('.pos-has-disc').toggle(t.d > 0);
+            drawCash();
+
             var bad = hasBadDiscount();
-            $('#posCharge').prop('disabled', bad || busy);
+            $('#posCharge').prop('disabled', busy || !!blockedBy());
             if (bad) showError(T.badDisc);
-            else if (errorText() === T.badDisc) showError(null);
+            else if ([T.badDisc, T.badPaid, T.shortPaid].indexOf(errorText()) >= 0) showError(null);
+        }
+
+        // ---------- cash: due, paid, change ----------
+        function due() { return round2(totals().total); }
+
+        // An empty box means the exact amount was paid; anything that isn't an amount is invalid (null).
+        // The upper limit also refuses a barcode scanned into this box by mistake.
+        function parsePaid() {
+            var s = $.trim(paidRaw).replace(/[٠-٩]/g, function (c) { return c.charCodeAt(0) - 0x660; }).replace('٫', '.');
+            if (s === '') return due();
+            return /^(\d+\.?\d{0,2}|\.\d{1,2})$/.test(s) && +s <= 9999999 ? +s : null;
+        }
+
+        // Why the sale can't be charged yet, or null
+        function blockedBy() {
+            if (hasBadDiscount()) return T.badDisc;
+            var paid = parsePaid();
+            return paid === null ? T.badPaid : paid < due() ? T.shortPaid : null;
+        }
+
+        // The round amounts a customer is likely to hand over (Egyptian notes; small ones only for small totals)
+        function likelyCash(total) {
+            var list = [];
+            [5, 10, 20, 50, 100, 200].forEach(function (note) {
+                var v = Math.ceil(total / note) * note;
+                if (note >= total / 60 && v > total && list.indexOf(v) < 0) list.push(v);
+            });
+            return list.sort(function (a, b) { return a - b; }).slice(0, 3);
+        }
+
+        function drawCash() {
+            var empty = !Object.keys(cart).length;
+            if (empty) paidRaw = '';
+            var total = due(), paid = parsePaid(), change = paid === null ? 0 : round2(paid - total), isShort = change < 0;
+
+            var box = $('#posPaid').prop('disabled', empty).attr('placeholder', fmt(total)).toggleClass('is-invalid', paid === null || isShort);
+            if (box.val() !== paidRaw) box.val(paidRaw);
+            $('#posChangeLabel').text(isShort ? T.short : T.change).toggleClass('is-short', isShort);
+            $('#posChange').text(paid === null ? '—' : fmt(Math.abs(change))).toggleClass('is-short', isShort);
+
+            var h = '';
+            if (!empty && total > 0) [''].concat(likelyCash(total)).forEach(function (v) {
+                var on = v === '' ? $.trim(paidRaw) === '' : $.trim(paidRaw) !== '' && paid === v;
+                h += '<button type="button" class="chip' + (on ? ' active' : '') + '" aria-pressed="' + on + '" data-v="' + v + '">' + (v === '' ? esc(T.exact) : v) + '</button>';
+            });
+            $('#posNotes').html(h);
         }
 
         function resetDiscounts() { discount = 0; customDisc = false; customRaw = ''; itemDisc = {}; }
@@ -303,7 +402,7 @@
             refreshAmounts();
             drawGrid();
         }
-        var customDisc = false, customRaw = '', itemDisc = {};
+        var customDisc = false, customRaw = '', itemDisc = {}, paidRaw = '';
 
         // ---------- customer ----------
         function drawCustomer() {
@@ -333,14 +432,17 @@
         function charge() {
             if (busy) return;
             if (!Object.keys(cart).length) { showError(T.empty); return; }
-            if (hasBadDiscount()) { showError(T.badDisc); return; }
+            var problem = blockedBy();
+            if (problem) { showError(problem); return; }
             showError(null);
+            var cash = $.trim(paidRaw) === '' ? null : parsePaid();
             busy = true; $('#posCharge').prop('disabled', true).addClass('is-loading');
 
             var data = {
                 __RequestVerificationToken: $('input[name=__RequestVerificationToken]').first().val(),
                 CustomerId: customer.id,
-                InvoiceDiscountPct: discount
+                InvoiceDiscountPct: discount,
+                AmountPaid: cash === null ? '' : cash   // empty: the exact total
             };
             Object.keys(cart).forEach(function (k, i) {
                 data['Items[' + i + '].ProductId'] = k;
@@ -352,11 +454,11 @@
                 if (!r.success) { showError(r.message || T.failed); return; }
                 cart = {}; resetDiscounts(); customer = { id: '', name: T.walkIn };
                 drawCustomer();
-                toast(r);
+                toast(r, cash);
                 if ($('#posAutoPrint').is(':checked')) printInvoice(r.id);
                 loadCatalog();
             }).fail(function () { showError(T.failed); })
-              .always(function () { busy = false; $('#posCharge').removeClass('is-loading').prop('disabled', hasBadDiscount()); $('#posSearch').focus(); });
+              .always(function () { busy = false; $('#posCharge').removeClass('is-loading').prop('disabled', !!blockedBy()); $('#posSearch').focus(); });
         }
 
         function printInvoice(id) {
@@ -375,16 +477,22 @@
 
         var printing = false, printTimer, restoreFs = false;
         var toastTimer;
-        function toast(r) {
+        function toast(r, cash) {
+            function row(label, amount, css) {
+                return '<div class="rline' + (css || '') + '"><span class="rl-label">' + esc(label) + '</span><span class="rl-dots"></span><span class="rl-value">' + moneyHtml(amount) + '</span></div>';
+            }
+            // the saved amounts, in case a price changed while this screen was open
+            var change = r.change || 0;
             $('#posToast').html(
                 '<div class="toast-receipt receipt-edge receipt-shadow">' +
                     '<div class="tr-head">' + $('#posToastIllo').html() + '<div><div class="tr-title">' + esc(T.saved) + '</div><div class="num">' + esc(r.number) + '</div></div>' +
                     '<button type="button" class="btn btn-ghost btn-icon btn-sm tr-close" aria-label="' + esc(T.close) + '">' + icon('x') + '</button></div>' +
-                    '<hr class="perf my-2"><div class="rline"><span class="rl-label">' + esc(T.total) + '</span><span class="rl-dots"></span><span class="rl-value">' + moneyHtml(r.total) + '</span></div>' +
+                    '<hr class="perf my-2">' + row(T.total, r.total) +
+                    (cash === null ? '' : row(T.paid, r.paid) + row(T.change, change, ' tr-change')) +
                     '<div class="tr-actions"><button type="button" class="btn btn-primary btn-sm" data-print="' + r.id + '">' + icon('printer') + '<span>' + esc(T.print) + '</span></button>' +
                     '<a class="btn btn-light btn-sm" href="/Invoices/Details/' + r.id + '" target="_blank">' + icon('eye') + '<span>' + esc(T.view) + '</span></a></div>' +
                 '</div>');
-            clearTimeout(toastTimer); toastTimer = setTimeout(function () { $('#posToast').empty(); }, 9000);
+            clearTimeout(toastTimer); toastTimer = setTimeout(function () { $('#posToast').empty(); }, change ? 30000 : 9000);   // time to count the change
         }
 
         // ---------- events ----------
@@ -414,6 +522,9 @@
             customRaw = $(this).val(); discount = pct(customRaw) || 0;
             refreshAmounts();
         });
+        $('#posPaid').on('input', function () { paidRaw = $(this).val(); refreshAmounts(); })
+                     .on('keydown', function (e) { if (e.which === 13) { e.preventDefault(); charge(); } });
+        $('#posNotes').on('click', '.chip', function () { paidRaw = String($(this).attr('data-v')); refreshAmounts(); });
         $('#posCharge').on('click', charge);
         $('#posToast').on('click', '[data-print]', function () { printInvoice($(this).data('print')); })
                       .on('click', '.tr-close', function () { $('#posToast').empty(); });
@@ -429,6 +540,7 @@
 
         $(document).on('keydown', function (e) {
             if (e.which === 113) { e.preventDefault(); $('#posSearch').focus().select(); }          // F2
+            if (e.which === 115 && !e.altKey) { e.preventDefault(); $('#posPaid').focus().select(); }                 // F4 (Alt+F4 still closes the window)
             if (e.which === 120) { e.preventDefault(); charge(); }                                  // F9
         });
 

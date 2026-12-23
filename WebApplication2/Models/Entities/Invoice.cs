@@ -32,6 +32,10 @@ namespace WebApplication2.Models.Entities
         [Column(TypeName = "decimal")]
         public decimal TotalAmount { get; set; }
 
+        /// <summary>What the customer handed over at the cashier; empty when it wasn't recorded. The change is this minus the total.</summary>
+        [Column(TypeName = "decimal")]
+        public decimal? AmountPaid { get; set; }
+
         [MaxLength(1000)]
         public string Notes { get; set; }
 

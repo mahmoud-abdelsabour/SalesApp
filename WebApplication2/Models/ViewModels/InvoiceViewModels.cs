@@ -18,6 +18,12 @@ namespace WebApplication2.Models.ViewModels
         [MaxLength(1000)]
         public string Notes { get; set; }
 
+        /// <summary>What the customer handed over; empty when it isn't recorded.</summary>
+        public decimal? AmountPaid { get; set; }
+
+        /// <summary>The customer paid the exact total, whatever it comes to (then AmountPaid isn't needed).</summary>
+        public bool PaidExact { get; set; }
+
         public List<InvoiceItemViewModel> Items { get; set; } = new List<InvoiceItemViewModel>();
     }
 
@@ -64,6 +70,8 @@ namespace WebApplication2.Models.ViewModels
         public decimal InvoiceDiscountPct { get; set; }
         public decimal InvoiceDiscountAmt { get; set; }
         public decimal TotalAmount { get; set; }
+        public decimal? AmountPaid { get; set; }
+        public decimal? Change { get { return AmountPaid - TotalAmount; } }
         public string Notes { get; set; }
         public string Status { get; set; }
         public string CreatedBy { get; set; }

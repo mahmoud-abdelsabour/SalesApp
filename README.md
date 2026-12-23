@@ -75,8 +75,8 @@ Dukkan ("shop" in Arabic) covers the full sales cycle of a small retail business
 ## Features
 
 ### Sales
-- **Cashier (POS)**: product search and category filters, stock-aware product tiles, customer search with a walk-in default, per-item and invoice discounts, automatic printing
-  - Shortcuts: `F2` search, `Enter` add the only match, `F9` charge, `F8` full screen
+- **Cashier (POS)**: product search and category filters, stock-aware product tiles, customer search with a walk-in default, per-item and invoice discounts, amount paid with the change to give back (saved and printed on the receipt), automatic printing
+  - Shortcuts: `F2` search, `Enter` add the only match, `F4` amount paid, `F9` charge, `F8` full screen
 - **Create Invoice**: multi-line back-office invoice with per-line and invoice-level discounts and stock warnings
 - **Invoices**: search and filter by date range, customer and status; details; cancel (returns the stock)
 - **Printing**: A4 invoice or 80 mm thermal receipt layout; the choice is remembered on that computer
@@ -174,7 +174,7 @@ The columns are filled automatically when changes are saved. Times are stored in
 | **Categories** | NameEn, NameAr, Description |
 | **Products** | NameEn, NameAr, CategoryId, Price, CostPrice, StockQuantity, Description, RowVersion |
 | **Customers** | FullName, Phone, Email, Address |
-| **Invoices** | InvoiceNumber (unique), CustomerId, InvoiceDate, SubTotal, InvoiceDiscountPct, InvoiceDiscountAmt, TotalAmount, Notes, Status |
+| **Invoices** | InvoiceNumber (unique), CustomerId, InvoiceDate, SubTotal, InvoiceDiscountPct, InvoiceDiscountAmt, TotalAmount, AmountPaid (cashier sales; empty when not recorded), Notes, Status |
 | **InvoiceItems** | InvoiceId, ProductId, ProductName, UnitPrice, UnitCost, Quantity, DiscountPct, DiscountAmt, LineTotal |
 | **AppSettings** | Key, Value |
 
@@ -290,6 +290,7 @@ LineTotal          = (UnitPrice × Quantity) × (1 − LineDiscountPct / 100)
 SubTotal           = Σ LineTotal
 InvoiceDiscountAmt = SubTotal × InvoiceDiscountPct / 100
 TotalAmount        = SubTotal − InvoiceDiscountAmt
+Change             = AmountPaid − TotalAmount   (calculated, not stored)
 ```
 Each discount is rounded to two decimals, so the printed amounts always add up to the total. Totals are previewed in the browser and calculated again on the server when saving.
 

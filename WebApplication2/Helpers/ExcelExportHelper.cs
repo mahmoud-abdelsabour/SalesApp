@@ -163,6 +163,11 @@ namespace WebApplication2.Helpers
                 total(Resources.Labels.InvoiceSubTotal, inv.SubTotal, false);
                 total(Resources.Labels.InvoiceDiscountAmt + " (" + inv.InvoiceDiscountPct.ToString("N2") + "%)", inv.InvoiceDiscountAmt, false);
                 total(Resources.Labels.InvoiceTotal, inv.TotalAmount, true);
+                if (inv.AmountPaid.HasValue)
+                {
+                    total(LanguageHelper.T("Paid", "المدفوع"), inv.AmountPaid.Value, false);
+                    total(LanguageHelper.T("Change", "الباقي"), inv.Change.Value, false);
+                }
 
                 if (!string.IsNullOrEmpty(inv.Notes))
                 {

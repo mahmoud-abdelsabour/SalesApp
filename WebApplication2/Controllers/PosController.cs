@@ -48,7 +48,7 @@ namespace WebApplication2.Controllers
             }, JsonRequestBehavior.AllowGet);
         }
 
-        // POST: Pos/Checkout  (no CustomerId = walk-in customer)
+        // POST: Pos/Checkout  (no CustomerId = walk-in customer, no AmountPaid = paid the exact total)
         [HttpPost]
         [ValidateAntiForgeryToken]
         public JsonResult Checkout(InvoiceCreateViewModel model)
@@ -62,6 +62,12 @@ namespace WebApplication2.Controllers
             if (!model.CustomerId.HasValue)
                 model.CustomerId = customers.GetOrCreateWalkInId();
 
+            // text that isn't a number arrives as "empty", which would mean "paid exactly"
+            if (!ModelState.IsValidField("AmountPaid"))
+                return Json(new { success = false, message = LanguageHelper.T("The amount paid is not valid.", "المبلغ المدفوع غير صحيح.") });
+
+            model.PaidExact = !model.AmountPaid.HasValue;
+
             var validation = invoices.Validate(model);
             if (!validation.Success)
                 return Json(new { success = false, message = validation.Error });
@@ -71,7 +77,7 @@ namespace WebApplication2.Controllers
                 return Json(new { success = false, message = result.Error });
 
             var invoice = invoices.GetDetails(result.Value);
-            return Json(new { success = true, id = result.Value, number = invoice.InvoiceNumber, total = invoice.TotalAmount });
+            return Json(new { success = true, id = result.Value, number = invoice.InvoiceNumber, total = invoice.TotalAmount, paid = invoice.AmountPaid, change = invoice.Change });
         }
     }
 }

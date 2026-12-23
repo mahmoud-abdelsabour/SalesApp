@@ -87,6 +87,10 @@ namespace WebApplication2.Controllers
             // Needed whenever the form is shown again
             ViewBag.Categories = categories.GetActive();
 
+            // this form has no payment fields, so nothing is recorded about the payment
+            model.AmountPaid = null;
+            model.PaidExact = false;
+
             var validation = invoices.Validate(model);
             if (!validation.Success)
             {
