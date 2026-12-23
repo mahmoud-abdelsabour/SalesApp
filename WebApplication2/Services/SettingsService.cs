@@ -17,6 +17,9 @@ namespace WebApplication2.Services
         public const string ShowLowStockKey = "ShowLowStockAlerts";
         public const string OpensAtKey = "ShopOpensAt";
         public const string ClosesAtKey = "ShopClosesAt";
+        public const string ActivityMonthsKey = "ActivityMonths";
+        public const int MinActivityMonths = 3;
+        public const int MaxActivityMonths = 120;
         public const int DefaultOpeningHour = 8;
         public const int DefaultClosingHour = 0;   // midnight
         public const int DefaultLowStockThreshold = 10;
@@ -90,6 +93,43 @@ namespace WebApplication2.Services
             return text != null && int.TryParse(text.Split(':')[0], NumberStyles.None, CultureInfo.InvariantCulture, out value) && value <= 23 ? value : fallback;
         }
 
+        /// <summary>How many months of activity are kept, or null for all of it.</summary>
+        public int? GetActivityMonths()
+        {
+            return Months(ActivityRow());
+        }
+
+        /// <summary>
+        /// Activity before this moment (UTC) may be deleted; null when nothing may. A new limit counts
+        /// from the next day, so a mistyped one can still be corrected.
+        /// </summary>
+        public DateTime? GetActivityCutoff()
+        {
+            var row = ActivityRow();
+            int? months = Months(row);
+            if (!months.HasValue || AppTime.ToLocal(row.ModifiedOn ?? row.CreatedOn).Date >= AppTime.Now.Date)
+                return null;
+
+            return AppTime.ToUtc(AppTime.Now.Date.AddMonths(-months.Value));
+        }
+
+        private AppSetting ActivityRow()
+        {
+            return db.AppSettings.AsNoTracking().FirstOrDefault(s => s.Key == ActivityMonthsKey && !s.IsDeleted);
+        }
+
+        // anything out of range counts as "keep everything": never delete on a damaged value
+        private static int? Months(AppSetting row)
+        {
+            int value;
+            return row != null && int.TryParse(row.Value, NumberStyles.None, CultureInfo.InvariantCulture, out value) && IsMonths(value) ? value : (int?)null;
+        }
+
+        private static bool IsMonths(int value)
+        {
+            return value >= MinActivityMonths && value <= MaxActivityMonths;
+        }
+
         /// <summary>Current value of every option, for the Settings page.</summary>
         public SettingsViewModel GetAll()
         {
@@ -98,7 +138,8 @@ namespace WebApplication2.Services
                 LowStockThreshold = GetLowStockThreshold(),
                 ShowLowStockAlerts = GetShowLowStockAlerts(),
                 OpensAt = GetOpeningHour(),
-                ClosesAt = GetClosingHour()
+                ClosesAt = GetClosingHour(),
+                ActivityMonths = GetActivityMonths()
             };
         }
 
@@ -110,6 +151,11 @@ namespace WebApplication2.Services
             if (!IsHour(model.ClosesAt))
                 return ServiceResult.Fail(LanguageHelper.T("Choose the closing hour.", "اختر ساعة الإغلاق."), "ClosesAt");
 
+            if (model.ActivityMonths.HasValue && !IsMonths(model.ActivityMonths.Value))
+                return ServiceResult.Fail(LanguageHelper.T(
+                    "Enter " + MinActivityMonths + " to " + MaxActivityMonths + " months, or leave it empty.",
+                    "أدخل من " + MinActivityMonths + " إلى " + MaxActivityMonths + " شهراً، أو اتركه فارغاً."), "ActivityMonths");
+
             var result = SetLowStockThreshold(model.LowStockThreshold);
             if (!result.Success)
                 return result;
@@ -117,6 +163,8 @@ namespace WebApplication2.Services
             SetValue(ShowLowStockKey, model.ShowLowStockAlerts.ToString());
             SetValue(OpensAtKey, HourText(model.OpensAt.Value));
             SetValue(ClosesAtKey, HourText(model.ClosesAt.Value));
+            if (model.ActivityMonths != GetActivityMonths())
+                SetValue(ActivityMonthsKey, (model.ActivityMonths ?? 0).ToString(CultureInfo.InvariantCulture));   // 0: keep everything
             hours.Clear();
 
             return ServiceResult.Ok(LanguageHelper.T("Settings saved.", "تم حفظ الإعدادات."));

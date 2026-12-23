@@ -15,5 +15,8 @@
         /// <summary>The shop's working hours (0 to 23; a closing hour of 0 is midnight). Activity outside them is flagged.</summary>
         public int? OpensAt { get; set; }
         public int? ClosesAt { get; set; }
+
+        /// <summary>Activity older than this many months is deleted; empty keeps everything.</summary>
+        public int? ActivityMonths { get; set; }
     }
 }

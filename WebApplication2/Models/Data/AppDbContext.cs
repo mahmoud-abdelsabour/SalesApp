@@ -90,6 +90,7 @@ namespace WebApplication2.Models.Data
                 if (own != null)
                     own.Commit();
 
+                AuditRetention.Check();
                 return saved;
             }
         }
@@ -104,9 +105,10 @@ namespace WebApplication2.Models.Data
         {
             AuditLogs.Add(entry);
             base.SaveChanges();
+            AuditRetention.Check();
         }
 
-        // The log is only ever added to. Rows left over from a failed save are dropped and rebuilt,
+        // The log is only ever added to (old rows leave it through AuditRetention). Rows left over from a failed save are dropped and rebuilt,
         // so a retried save isn't logged twice.
         private void DiscardUnsavedAudit()
         {

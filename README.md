@@ -95,7 +95,7 @@ Dukkan ("shop" in Arabic) covers the full sales cycle of a small retail business
 ### Administration
 - **Users**: create, edit, assign a role, activate / deactivate; everyone can change their own password
 - **Roles**: create custom roles and choose exactly which pages and actions they allow
-- **Settings**: shop-wide options in tabs (low-stock alerts, shop opening hours)
+- **Settings**: shop-wide options in tabs (low-stock alerts, shop opening hours, how long activity is kept)
 - **Activity log**: search and filter by user, date, action or record; see the old and new value of every changed field; history page per record and per user; Excel and PDF export
 - **Activity reports**: actions per user, busy hours, cancellations, failed sign-ins, refused pages and activity outside opening hours
 - **Recycle bin**: see deleted products, categories, customers and roles, and restore them
@@ -262,7 +262,8 @@ Role permissions are loaded on each request and checked on the server. See [Role
 ### Audit trail
 - Records every create, edit, delete and restore (with old → new values), sales and cancellations, setting changes, sign-ins and failed sign-ins, refused pages, exports and printing
 - Each entry keeps the user, time, IP address and browser; opening pages is not recorded
-- The application only ever adds entries, and password hashes are never written to the log
+- Entries are never edited, and password hashes are never written to the log
+- An optional limit in Settings deletes activity older than 3 to 120 months (off by default). The first action recorded each day starts the clean-up in the background, small batches at a time, and the clean-up itself is recorded
 
 ### Anti-CSRF
 Forms and data-changing requests validate an anti-forgery token (the idle keep-alive ping is the exception).
@@ -300,7 +301,7 @@ Saving an invoice validates every line against available stock and deducts it in
 
 ### Deleting and restoring records
 
-Nothing is removed from the database: a deleted record is hidden everywhere except in old invoices, reports and the recycle bin.
+Business records are never removed from the database: a deleted record is hidden everywhere except in old invoices, reports and the recycle bin.
 
 | Record | Deleting | Restoring is refused when |
 |--------|------|------|

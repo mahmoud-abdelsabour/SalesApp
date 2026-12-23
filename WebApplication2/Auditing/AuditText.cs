@@ -40,7 +40,7 @@ namespace WebApplication2.Auditing
         public static readonly string[] SecurityActions =
         {
             AuditActions.Login, AuditActions.Logout, AuditActions.LoginFailed, AuditActions.LoginBlocked,
-            AuditActions.SessionTakeOver, AuditActions.AccessDenied
+            AuditActions.SessionTakeOver, AuditActions.AccessDenied, AuditActions.Cleanup
         };
 
         public static readonly string[] OutputActions = { AuditActions.ExportExcel, AuditActions.ExportPdf, AuditActions.Print };
@@ -95,7 +95,8 @@ namespace WebApplication2.Auditing
             { AuditActions.AccessDenied, new[] { "Access denied", "رفض الوصول", "lock-key", "bad" } },
             { AuditActions.ExportExcel, new[] { "Exported Excel", "تصدير Excel", "file-xls", "sign" } },
             { AuditActions.ExportPdf, new[] { "Exported PDF", "تصدير PDF", "file-pdf", "sign" } },
-            { AuditActions.Print, new[] { "Printed", "طباعة", "printer", "sign" } }
+            { AuditActions.Print, new[] { "Printed", "طباعة", "printer", "sign" } },
+            { AuditActions.Cleanup, new[] { "Deleted old activity", "حذف النشاط القديم", "broom", "warn" } }
         };
 
         public static string ActionName(string action)
@@ -190,6 +191,7 @@ namespace WebApplication2.Auditing
             {
                 case "LowStockThreshold": return T("Low-stock level", "حد المخزون المنخفض");
                 case "ShopOpensAt": return T("Shop opens at", "ساعة الفتح");
+                case "ActivityMonths": return T("Delete activity older than (months, 0 = never)", "حذف النشاط الأقدم من (بالأشهر، 0 = أبداً)");
                 case "ShopClosesAt": return T("Shop closes at", "ساعة الإغلاق");
                 case "ShowLowStockAlerts": return T("Low-stock alerts on the dashboard", "تنبيهات المخزون المنخفض في الرئيسية");
                 default: return key;
@@ -313,6 +315,11 @@ namespace WebApplication2.Auditing
                     return T("Already signed in on another device", "مسجّل الدخول على جهاز آخر");
                 case AuditActions.SessionTakeOver:
                     return T("Ended the session on the other device", "أنهى الجلسة على الجهاز الآخر");
+                case AuditActions.Cleanup:   // "count|first day kept"
+                    var parts = (label ?? "").Split('|');
+                    return parts.Length == 2
+                        ? T(parts[0] + " log entries from before " + parts[1], parts[0] + " سجل نشاط قبل " + parts[1])
+                        : label;
                 case AuditActions.AccessDenied:
                 case AuditActions.ExportExcel:
                 case AuditActions.ExportPdf:

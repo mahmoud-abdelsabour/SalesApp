@@ -157,6 +157,7 @@
     <Compile Include="Helpers\AppTime.cs" />
     <Compile Include="Auditing\Audit.cs" />
     <Compile Include="Auditing\AuditActions.cs" />
+    <Compile Include="Auditing\AuditRetention.cs" />
     <Compile Include="Auditing\AuditTrail.cs" />
     <Compile Include="Auditing\AuditText.cs" />
     <Compile Include="Auditing\ActivitySummary.cs" />

@@ -28,6 +28,10 @@ namespace WebApplication2.Controllers
         [ValidateAntiForgeryToken]
         public ActionResult Index(SettingsViewModel model)
         {
+            // text that isn't a number arrives as "empty", which would mean "keep everything"
+            if (!ModelState.IsValid)
+                return View(model);
+
             var result = settings.Save(model);
             if (!result.Success)
             {

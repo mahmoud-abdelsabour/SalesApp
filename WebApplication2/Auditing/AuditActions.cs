@@ -22,5 +22,6 @@
         public const string ExportExcel = "ExportExcel";
         public const string ExportPdf = "ExportPdf";
         public const string Print = "Print";
+        public const string Cleanup = "Cleanup";   // old activity deleted (see AuditRetention)
     }
 }
