@@ -9,16 +9,16 @@ namespace WebApplication2.Models.ViewModels
     {
         public Guid Id { get; set; }
 
-        [Required(ErrorMessage = "Username is required")]
+        [Required(ErrorMessageResourceType = typeof(Resources.Labels), ErrorMessageResourceName = "RequiredUsername")]
         [MaxLength(100)]
         public string Username { get; set; }
 
-        [Required(ErrorMessage = "Full name is required")]
+        [Required(ErrorMessageResourceType = typeof(Resources.Labels), ErrorMessageResourceName = "RequiredFullName")]
         [MaxLength(200)]
         public string FullName { get; set; }
 
         [MaxLength(200)]
-        [EmailAddress(ErrorMessage = "Invalid email address")]
+        [EmailAddress(ErrorMessageResourceType = typeof(Resources.Labels), ErrorMessageResourceName = "InvalidEmail")]
         public string Email { get; set; }
 
         public string Password { get; set; }
@@ -42,9 +42,9 @@ namespace WebApplication2.Models.ViewModels
 
         public string Username { get; set; }
 
-        [Required(ErrorMessage = "New password is required")]
+        [Required(ErrorMessageResourceType = typeof(Resources.Labels), ErrorMessageResourceName = "RequiredNewPassword")]
         [MaxLength(200)]
-        [MinLength(6, ErrorMessage = "Password must be at least 6 characters")]
+        [MinLength(6, ErrorMessageResourceType = typeof(Resources.Labels), ErrorMessageResourceName = "InvalidPasswordLength")]
         public string NewPassword { get; set; }
     }
 }

@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Data.Entity.Infrastructure;
 using System.Data.SqlClient;
@@ -144,7 +144,7 @@ namespace WebApplication2.Services
         public ServiceResult Validate(InvoiceCreateViewModel model)
         {
             if (!model.CustomerId.HasValue)
-                return ServiceResult.Fail("Please select a customer.");
+                return ServiceResult.Fail(LanguageHelper.T("Please select a customer.", "اختر عميلاً."));
 
             if (model.Items.Count == 0)
                 return ServiceResult.Fail(Resources.Labels.InvoiceNoItems);
@@ -172,7 +172,7 @@ namespace WebApplication2.Services
         {
             var customerId = model.CustomerId.GetValueOrDefault();
             if (!db.Customers.Any(c => c.Id == customerId))
-                return ServiceResult<Guid>.Fail("Customer not found.");
+                return ServiceResult<Guid>.Fail(LanguageHelper.T("Customer not found.", "العميل غير موجود."));
 
             using (var transaction = db.Database.BeginTransaction())
             {
@@ -200,16 +200,16 @@ namespace WebApplication2.Services
                     {
                         var product = db.Products.FirstOrDefault(p => p.Id == item.ProductId);
                         if (product == null)
-                            return ServiceResult<Guid>.Fail("Product not found.");
+                            return ServiceResult<Guid>.Fail(LanguageHelper.T("Product not found.", "المنتج غير موجود."));
 
                         if (item.Quantity <= 0)
                             return ServiceResult<Guid>.Fail(Resources.Labels.InvoiceInvalidQty);
 
                         if (requestedByProduct[item.ProductId] > product.StockQuantity)
-                            return ServiceResult<Guid>.Fail(product.NameEn + ": " + Resources.Labels.InvoiceExceedsStock +
-                                " (Available: " + product.StockQuantity + ")");
+                            return ServiceResult<Guid>.Fail(LanguageHelper.T(product.NameEn, product.NameAr) + ": " + Resources.Labels.InvoiceExceedsStock +
+                                LanguageHelper.T(" (Available: ", " (المتاح: ") + product.StockQuantity + ")");
 
-                        decimal discountAmt = product.Price * item.Quantity * item.DiscountPct / 100;
+                        decimal discountAmt = Money(product.Price * item.Quantity * item.DiscountPct / 100);
                         decimal lineTotal = (product.Price * item.Quantity) - discountAmt;
 
                         invoiceItems.Add(new InvoiceItem
@@ -228,7 +228,7 @@ namespace WebApplication2.Services
                     }
 
                     // Invoice level discount
-                    decimal invoiceDiscountAmt = subTotal * model.InvoiceDiscountPct / 100;
+                    decimal invoiceDiscountAmt = Money(subTotal * model.InvoiceDiscountPct / 100);
 
                     invoice.SubTotal = subTotal;
                     invoice.InvoiceDiscountAmt = invoiceDiscountAmt;
@@ -262,12 +262,12 @@ namespace WebApplication2.Services
                 {
                     // Another invoice changed the same product's stock at the same time
                     transaction.Rollback();
-                    return ServiceResult<Guid>.Fail("Stock was changed by another transaction. Please review quantities and try again.");
+                    return ServiceResult<Guid>.Fail(LanguageHelper.T("Stock was changed by another transaction. Please review quantities and try again.", "تغيّر المخزون بعملية أخرى. راجع الكميات وحاول مرة أخرى."));
                 }
                 catch (Exception ex)
                 {
                     transaction.Rollback();
-                    return ServiceResult<Guid>.Fail("Error saving invoice: " + ex.Message);
+                    return ServiceResult<Guid>.Fail(LanguageHelper.T("Error saving invoice: ", "تعذّر حفظ الفاتورة: ") + ex.Message);
                 }
             }
         }
@@ -279,10 +279,10 @@ namespace WebApplication2.Services
         {
             var invoice = db.Invoices.FirstOrDefault(i => i.Id == id);
             if (invoice == null)
-                return ServiceResult.Fail("Invoice not found.");
+                return ServiceResult.Fail(LanguageHelper.T("Invoice not found.", "الفاتورة غير موجودة."));
 
             if (invoice.Status == InvoiceStatus.Cancelled)
-                return ServiceResult.Fail("Invoice is already cancelled.");
+                return ServiceResult.Fail(LanguageHelper.T("Invoice is already cancelled.", "الفاتورة ملغاة بالفعل."));
 
             using (var transaction = db.Database.BeginTransaction())
             {
@@ -304,22 +304,29 @@ namespace WebApplication2.Services
                     db.SaveChanges();
                     transaction.Commit();
 
-                    return ServiceResult.Ok("Invoice cancelled successfully.");
+                    return ServiceResult.Ok(LanguageHelper.T("Invoice cancelled successfully.", "تم إلغاء الفاتورة."));
                 }
                 catch (DbUpdateConcurrencyException)
                 {
                     transaction.Rollback();
-                    return ServiceResult.Fail("Stock was changed by another transaction. Please try again.");
+                    return ServiceResult.Fail(LanguageHelper.T("Stock was changed by another transaction. Please try again.", "تغيّر المخزون بعملية أخرى. حاول مرة أخرى."));
                 }
                 catch (Exception)
                 {
                     transaction.Rollback();
-                    return ServiceResult.Fail("Error cancelling invoice.");
+                    return ServiceResult.Fail(LanguageHelper.T("Error cancelling invoice.", "تعذّر إلغاء الفاتورة."));
                 }
             }
         }
 
         // ---------- helpers ----------
+
+        // Each discount is rounded to 2 decimals on its own, so the printed amounts always add up to the
+        // total (left alone, the database cuts the extra decimals off instead of rounding them)
+        private static decimal Money(decimal amount)
+        {
+            return Math.Round(amount, 2, MidpointRounding.AwayFromZero);
+        }
 
         // Date / customer / status filters, shared by the list and the exports
         private IQueryable<Invoice> Filter(string dateFrom, string dateTo, Guid? customerId, string status)

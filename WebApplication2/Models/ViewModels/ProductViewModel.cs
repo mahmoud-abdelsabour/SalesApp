@@ -9,27 +9,27 @@ namespace WebApplication2.Models.ViewModels
     {
         public Guid Id { get; set; }
 
-        [Required(ErrorMessage = "English name is required")]
+        [Required(ErrorMessageResourceType = typeof(Resources.Labels), ErrorMessageResourceName = "RequiredNameEn")]
         [MaxLength(200)]
         public string NameEn { get; set; }
 
-        [Required(ErrorMessage = "Arabic name is required")]
+        [Required(ErrorMessageResourceType = typeof(Resources.Labels), ErrorMessageResourceName = "RequiredNameAr")]
         [MaxLength(200)]
         public string NameAr { get; set; }
 
-        [Required(ErrorMessage = "Category is required")]
+        [Required(ErrorMessageResourceType = typeof(Resources.Labels), ErrorMessageResourceName = "RequiredCategory")]
         public Guid? CategoryId { get; set; }
 
         public string CategoryName { get; set; }
 
-        [Required(ErrorMessage = "Price is required")]
-        [Range(0.01, 9999999, ErrorMessage = "Price must be greater than 0")]
+        [Required(ErrorMessageResourceType = typeof(Resources.Labels), ErrorMessageResourceName = "RequiredPrice")]
+        [Range(0.01, 9999999, ErrorMessageResourceType = typeof(Resources.Labels), ErrorMessageResourceName = "InvalidPrice")]
         public decimal Price { get; set; }
 
-        [Range(0, 9999999, ErrorMessage = "Cost price must be 0 or more")]
+        [Range(0, 9999999, ErrorMessageResourceType = typeof(Resources.Labels), ErrorMessageResourceName = "InvalidCostPrice")]
         public decimal CostPrice { get; set; }
 
-        [Range(0, 999999, ErrorMessage = "Stock quantity must be 0 or more")]
+        [Range(0, 999999, ErrorMessageResourceType = typeof(Resources.Labels), ErrorMessageResourceName = "InvalidStock")]
         public int StockQuantity { get; set; }
 
         [MaxLength(500)]

@@ -1,6 +1,7 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Linq;
+using WebApplication2.Helpers;
 using System.Web.Mvc;
 using WebApplication2.Models.Data;
 using WebApplication2.Models.Entities;
@@ -55,7 +56,7 @@ namespace WebApplication2.Services
         public ServiceResult Create(CategoryViewModel model)
         {
             if (NameExists(model.NameEn, null))
-                return ServiceResult.Fail("A category with this English name already exists.", "NameEn");
+                return ServiceResult.Fail(LanguageHelper.T("A category with this English name already exists.", "توجد فئة بهذا الاسم الإنجليزي بالفعل."), "NameEn");
 
             db.Categories.Add(new Category
             {
@@ -71,7 +72,7 @@ namespace WebApplication2.Services
         public ServiceResult Update(Guid id, CategoryViewModel model)
         {
             if (NameExists(model.NameEn, id))
-                return ServiceResult.Fail("A category with this English name already exists.", "NameEn");
+                return ServiceResult.Fail(LanguageHelper.T("A category with this English name already exists.", "توجد فئة بهذا الاسم الإنجليزي بالفعل."), "NameEn");
 
             var category = db.Categories.FirstOrDefault(c => c.Id == id);
             if (category == null)
@@ -90,11 +91,11 @@ namespace WebApplication2.Services
         {
             var category = db.Categories.FirstOrDefault(c => c.Id == id);
             if (category == null)
-                return ServiceResult.Fail("Category not found.");
+                return ServiceResult.Fail(LanguageHelper.T("Category not found.", "الفئة غير موجودة."));
 
             bool hasProducts = db.Products.Any(p => p.CategoryId == id);
             if (hasProducts)
-                return ServiceResult.Fail("Cannot delete a category that has active products.");
+                return ServiceResult.Fail(LanguageHelper.T("Cannot delete a category that has active products.", "لا يمكن حذف فئة بها منتجات."));
 
             category.IsDeleted = true;
             db.SaveChanges();

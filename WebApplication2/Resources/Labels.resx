@@ -459,4 +459,55 @@
   <data name="Yes" xml:space="preserve">
     <value>Yes</value>
   </data>
+  <data name="RequiredNameEn" xml:space="preserve">
+    <value>English name is required</value>
+  </data>
+  <data name="RequiredNameAr" xml:space="preserve">
+    <value>Arabic name is required</value>
+  </data>
+  <data name="RequiredFullName" xml:space="preserve">
+    <value>Full name is required</value>
+  </data>
+  <data name="RequiredPhone" xml:space="preserve">
+    <value>Phone is required</value>
+  </data>
+  <data name="InvalidPhone" xml:space="preserve">
+    <value>Phone number must contain digits only</value>
+  </data>
+  <data name="InvalidEmail" xml:space="preserve">
+    <value>Invalid email address</value>
+  </data>
+  <data name="InvalidDiscountRange" xml:space="preserve">
+    <value>Discount must be between 0 and 100</value>
+  </data>
+  <data name="InvalidQuantityRange" xml:space="preserve">
+    <value>Quantity must be between 1 and 9999</value>
+  </data>
+  <data name="RequiredUsername" xml:space="preserve">
+    <value>Username is required</value>
+  </data>
+  <data name="RequiredPassword" xml:space="preserve">
+    <value>Password is required</value>
+  </data>
+  <data name="RequiredCategory" xml:space="preserve">
+    <value>Category is required</value>
+  </data>
+  <data name="RequiredPrice" xml:space="preserve">
+    <value>Price is required</value>
+  </data>
+  <data name="InvalidPrice" xml:space="preserve">
+    <value>Price must be greater than 0</value>
+  </data>
+  <data name="InvalidCostPrice" xml:space="preserve">
+    <value>Cost price must be 0 or more</value>
+  </data>
+  <data name="InvalidStock" xml:space="preserve">
+    <value>Stock quantity must be 0 or more</value>
+  </data>
+  <data name="RequiredNewPassword" xml:space="preserve">
+    <value>New password is required</value>
+  </data>
+  <data name="InvalidPasswordLength" xml:space="preserve">
+    <value>Password must be at least 6 characters</value>
+  </data>
 </root>

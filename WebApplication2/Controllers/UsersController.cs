@@ -38,7 +38,7 @@ namespace WebApplication2.Controllers
         public ActionResult Create(UserViewModel model)
         {
             if (string.IsNullOrEmpty(model.Password))
-                ModelState.AddModelError("Password", "Password is required");
+                ModelState.AddModelError("Password", Resources.Labels.RequiredPassword);
 
             if (!ModelState.IsValid)
                 return UserForm(model);

@@ -232,11 +232,14 @@
             calculateTotals();
         }
 
+        // rounded like the server; the tiny extra makes exact halves round up despite floating point
+        function round2(n) { return Math.round(n * 100 + 1e-6) / 100; }
+
         function calculateRow(row) {
             var price = parseFloat(row.find('.unit-price-input').val()) || 0;
             var qty = parseInt(row.find('.qty-input').val()) || 0;
             var discount = parseFloat(row.find('.discount-input').val()) || 0;
-            var lineTotal = (price * qty) - (price * qty * discount / 100);
+            var lineTotal = round2(price * qty - round2(price * qty * discount / 100));
             row.find('.line-total').data('value', lineTotal).text(fmt(lineTotal));
             calculateTotals();
         }
@@ -245,7 +248,7 @@
             var subTotal = 0;
             $('#itemsBody .line-total').each(function () { subTotal += parseFloat($(this).data('value')) || 0; });
             var invoiceDiscount = parseFloat($('#invoiceDiscountPct').val()) || 0;
-            var invoiceDiscountAmt = subTotal * invoiceDiscount / 100;
+            var invoiceDiscountAmt = round2(subTotal * invoiceDiscount / 100);
             $('#subTotalDisplay').text(fmt(subTotal));
             $('#invoiceDiscountDisplay').text((invoiceDiscountAmt > 0 ? '−' : '') + fmt(invoiceDiscountAmt));
             $('#totalDisplay').html(money(subTotal - invoiceDiscountAmt));

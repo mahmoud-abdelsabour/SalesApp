@@ -7,11 +7,11 @@ namespace WebApplication2.Models.ViewModels
     {
         public Guid Id { get; set; }
 
-        [Required(ErrorMessage = "English name is required")]
+        [Required(ErrorMessageResourceType = typeof(Resources.Labels), ErrorMessageResourceName = "RequiredNameEn")]
         [MaxLength(200)]
         public string NameEn { get; set; }
 
-        [Required(ErrorMessage = "Arabic name is required")]
+        [Required(ErrorMessageResourceType = typeof(Resources.Labels), ErrorMessageResourceName = "RequiredNameAr")]
         [MaxLength(200)]
         public string NameAr { get; set; }
 

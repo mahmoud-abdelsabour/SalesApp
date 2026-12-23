@@ -42,6 +42,8 @@ Dukkan ("shop" in Arabic) covers the full sales cycle of a small retail business
 
 - **Cashier (POS) screen** with keyboard shortcuts, item and invoice discounts, automatic receipt printing and a full-screen mode
 - **Roles and permissions**: ready-made and custom roles, enforced on the server and reflected in the interface
+- **Audit trail**: every change, sale, sign-in, export and refusal is recorded with who, when and old → new values, with its own reports
+- **Nothing is lost**: deleted records go to a recycle bin and can be restored, with conflict checks
 - **Eight reports** with charts, server-side paging and Excel / PDF export, including profit & margin
 - **Custom visual identity** with its own logo, light and dark themes and full RTL support
 - **Layered architecture**: thin controllers, services holding the application logic
@@ -54,7 +56,7 @@ Dukkan ("shop" in Arabic) covers the full sales cycle of a small retail business
 |-------|-----------|
 | Framework | ASP.NET MVC 5 (.NET Framework 4.8.1) |
 | Language | C# |
-| ORM | Entity Framework 6.5 (Code First) |
+| ORM | Entity Framework 6.5 (Code First), EntityFramework.DynamicFilters (soft-delete filter) |
 | Database | SQL Server / LocalDB |
 | Frontend | Bootstrap 4.6, jQuery, Razor, custom CSS design tokens |
 | UI Libraries | Select2 (searchable drop-downs), SweetAlert2 11 (dialogs) |
@@ -82,7 +84,7 @@ Dukkan ("shop" in Arabic) covers the full sales cycle of a small retail business
 ### Catalog
 - **Products, Categories, Customers**: add, edit and delete, with bilingual names where relevant
 - **Cost price** per product, used for profit reporting
-- **Unique customer phone numbers**; a category can't be deleted while it has active products
+- **Unique customer phone numbers**; a category can't be deleted while it has products
 
 ### Dashboard & Reports
 - **Dashboard**: quick access tiles, total confirmed revenue, record counts, sales over 30 days, revenue by category, top 5 products
@@ -93,7 +95,10 @@ Dukkan ("shop" in Arabic) covers the full sales cycle of a small retail business
 ### Administration
 - **Users**: create, edit, assign a role, activate / deactivate; everyone can change their own password
 - **Roles**: create custom roles and choose exactly which pages and actions they allow
-- **Settings**: one place for shop-wide options
+- **Settings**: shop-wide options in tabs (low-stock alerts, shop opening hours)
+- **Activity log**: search and filter by user, date, action or record; see the old and new value of every changed field; history page per record and per user; Excel and PDF export
+- **Activity reports**: actions per user, busy hours, cancellations, failed sign-ins, refused pages and activity outside opening hours
+- **Recycle bin**: see deleted products, categories, customers and roles, and restore them
 
 ### Experience
 - **Quick page search** in the top bar (`Ctrl+K`), matching English or Arabic page names
@@ -113,7 +118,7 @@ Permissions are defined in code (`Security/Permissions.cs`); roles are stored in
 | Role | Access |
 |------|--------|
 | **Administrator** | Everything. Built in: it can't be edited or deleted |
-| **Store Manager** | Sales, catalog and all reports. No users, roles or settings |
+| **Store Manager** | Sales, catalog and all reports. None of the administration pages |
 | **Cashier** | POS, create invoices, view and print invoices |
 
 Store Manager and Cashier can be edited, and new roles can be added.
@@ -125,7 +130,7 @@ Store Manager and Cashier can be edited, and new roles can be added.
 | Sales | Dashboard, Cashier (POS), create invoices, view / print / export invoices, cancel invoices |
 | Catalog | Customers, Products and Categories, each split into *view* and *add / edit / delete* |
 | Reports | Overview and each of the seven reports separately |
-| Administration | Manage users, manage roles, settings |
+| Administration | Manage users, manage roles, settings, activity log, recycle bin |
 
 ### How it is enforced
 - Every controller action declares the permission it needs (`[Permission(...)]`), so typing a URL doesn't bypass anything
@@ -138,32 +143,74 @@ Store Manager and Cashier can be edited, and new roles can be added.
 - Users can't change their own role
 - At least one active administrator must always remain
 - A role that is assigned to users can't be deleted
-- Non-administrators can only manage users, roles and permissions within their own permissions
+- Non-administrators can only manage users, roles and permissions within their own permissions, and can only restore a deleted role within them
 
 ---
 
 ## Database Schema
 
-Ten tables managed by Entity Framework Code First migrations.
+Eleven tables managed by Entity Framework Code First migrations. Every key is a **GUID**, generated in time order (`Helpers/SequentialGuid.cs`) so indexes stay compact.
+
+### Base model
+
+Every business table inherits `BaseModel`:
+
+| Column | Meaning |
+|--------|---------|
+| Id | GUID primary key |
+| CreatedOn, CreatedBy | When and by whom it was added |
+| ModifiedOn, ModifiedBy | Last change (empty if never changed) |
+| DeletedOn, DeletedBy, IsDeleted | Soft delete |
+
+The columns are filled automatically when changes are saved. Times are stored in UTC and shown in Egypt time (`InvoiceDate` is stored as Egypt time). The `...By` columns hold a user id without a foreign key.
+
+### Tables
+
+| Table | Own columns (besides the base model) |
+|-------|---------|
+| **Users** | Username, PasswordEncrypted (holds a PBKDF2 hash), FullName, Email, IsActive, RoleId |
+| **Roles** | NameEn, NameAr, Description, IsSystem |
+| **RolePermissions** | RoleId, Permission |
+| **Categories** | NameEn, NameAr, Description |
+| **Products** | NameEn, NameAr, CategoryId, Price, CostPrice, StockQuantity, Description, RowVersion |
+| **Customers** | FullName, Phone, Email, Address |
+| **Invoices** | InvoiceNumber (unique), CustomerId, InvoiceDate, SubTotal, InvoiceDiscountPct, InvoiceDiscountAmt, TotalAmount, Notes, Status |
+| **InvoiceItems** | InvoiceId, ProductId, ProductName, UnitPrice, UnitCost, Quantity, DiscountPct, DiscountAmt, LineTotal |
+| **AppSettings** | Key, Value |
+
+Two tables don't use the base model:
 
 | Table | Columns |
 |-------|---------|
-| **Users** | Id, Username, PasswordEncrypted (holds a PBKDF2 hash), FullName, Email, IsActive, RoleId → Roles, CreatedAt |
-| **Roles** | Id, NameEn, NameAr, Description, IsSystem, CreatedAt |
-| **RolePermissions** | RoleId → Roles, Permission |
-| **ConcurrentSessions** | Id, UserId → Users, SessionToken, LoginTime, LastActivity, DeviceInfo |
-| **Categories** | Id, NameEn, NameAr, Description, IsActive, CreatedAt |
-| **Products** | Id, NameEn, NameAr, CategoryId → Categories, Price, CostPrice, StockQuantity, Description, IsActive, RowVersion, CreatedAt |
-| **Customers** | Id, FullName, Phone, Email, Address, IsActive, CreatedAt |
-| **Invoices** | Id, InvoiceNumber (unique), CustomerId → Customers, InvoiceDate, SubTotal, InvoiceDiscountPct, InvoiceDiscountAmt, TotalAmount, Notes, CreatedBy → Users, CreatedAt, Status |
-| **InvoiceItems** | Id, InvoiceId → Invoices, ProductId → Products, ProductName, UnitPrice, UnitCost, Quantity, DiscountPct, DiscountAmt, LineTotal |
-| **AppSettings** | Key, Value |
+| **ConcurrentSessions** | Id, UserId, SessionToken, LoginTime, LastActivity, DeviceInfo |
+| **AuditLogs** | Id, OccurredOn, RequestId, UserId, UserName, Action, EntityType, EntityId, ParentType, ParentId, Label, Changes, IpAddress, Browser, Url |
 
-### Key relationships
-- `Invoices → InvoiceItems`: cascade delete
-- `Products → InvoiceItems`, `Customers → Invoices`, `Users → Invoices`: no cascade, so history is preserved
-- `Roles → RolePermissions`: cascade delete
-- `Roles → Users`: no cascade; a role in use can't be removed
+### Relationships
+
+```mermaid
+erDiagram
+    Roles ||--o{ Users : "has"
+    Roles ||--o{ RolePermissions : "allows"
+    Users ||--o{ ConcurrentSessions : "signs in"
+    Categories ||--o{ Products : "groups"
+    Customers ||--o{ Invoices : "buys"
+    Invoices ||--|{ InvoiceItems : "contains"
+    Products ||--o{ InvoiceItems : "sold as"
+    AppSettings {
+        string Key
+        string Value
+    }
+    AuditLogs {
+        guid UserId
+        string Action
+        string EntityType
+        guid EntityId
+        string Changes
+    }
+```
+
+- No business relationship cascades, because those rows are never removed; only sign-in sessions are deleted
+- Unique values (username, customer phone, category and role names, setting keys) are checked among records that aren't deleted, so a deleted customer's phone number can be used again
 
 ---
 
@@ -174,16 +221,19 @@ Ten tables managed by Entity Framework Code First migrations.
 ```
 WebApplication2/
 ├── Controllers/        AppController (base), Auth, Home, Pos, Invoices, Products,
-│                       Categories, Customers, Reports, Users, Roles, Settings
+│                       Categories, Customers, Reports, Users, Roles, Settings,
+│                       Activity, RecycleBin
 ├── Services/           Session, User, Role, Category, Customer, Product, Invoice,
-│   └── Common/         Dashboard, Report, Settings, SalesQueries; ServiceResult, PagedResult
-├── Security/           Permissions (the list), UserAccess (current user's rights), AccessDenied
+│   └── Common/         Dashboard, Report, Settings, Activity, RecycleBin; ServiceResult, PagedResult
+├── Auditing/           Audit trail: what is recorded, its texts and summaries
+├── Security/           Permissions (the list), UserAccess and CurrentUser, AccessDenied
 ├── Filters/            CustomAuthorize (login + session), Permission (role rules)
 ├── Models/
+│   ├── Common/         BaseModel (id, who / when stamps, soft delete)
 │   ├── Entities/       EF entity classes
 │   ├── ViewModels/     View data (incl. TableReport shared by reports, Excel and PDF)
 │   └── Data/           AppDbContext
-├── Helpers/            Password hashing, auth cookie, Excel export, language, UI markup
+├── Helpers/            Sequential GUIDs, Egypt time, password hashing, auth cookie, Excel export, language, UI markup
 ├── Views/              One folder per controller, plus shared layout and partials
 ├── Content/vts/        Design tokens, stylesheets, illustrations
 ├── Scripts/vts/        Shell behaviour and chart theme
@@ -209,11 +259,16 @@ Accounts created before this change hold an older reversible value. They keep wo
 ### Authorization
 Role permissions are loaded on each request and checked on the server. See [Roles & Permissions](#roles--permissions).
 
+### Audit trail
+- Records every create, edit, delete and restore (with old → new values), sales and cancellations, setting changes, sign-ins and failed sign-ins, refused pages, exports and printing
+- Each entry keeps the user, time, IP address and browser; opening pages is not recorded
+- The application only ever adds entries, and password hashes are never written to the log
+
 ### Anti-CSRF
 Forms and data-changing requests validate an anti-forgery token (the idle keep-alive ping is the exception).
 
 ### Data integrity
-A row version on products prevents two sales from overselling the same stock, invoice numbers are unique with automatic retry, and stock is deducted and restored inside database transactions.
+The audit entry is saved in the same transaction as the change it describes, so neither exists without the other. A row version on products prevents two sales from overselling the same stock, invoice numbers are unique with automatic retry, and stock is deducted and restored inside database transactions.
 
 ---
 
@@ -235,7 +290,7 @@ SubTotal           = Σ LineTotal
 InvoiceDiscountAmt = SubTotal × InvoiceDiscountPct / 100
 TotalAmount        = SubTotal − InvoiceDiscountAmt
 ```
-Totals are previewed in the browser and calculated again on the server when saving.
+Each discount is rounded to two decimals, so the printed amounts always add up to the total. Totals are previewed in the browser and calculated again on the server when saving.
 
 ### Snapshots
 Product name, unit price and unit cost are copied into each invoice line, so history and profit reports don't change when a product is edited later.
@@ -243,16 +298,18 @@ Product name, unit price and unit cost are copied into each invoice line, so his
 ### Stock
 Saving an invoice validates every line against available stock and deducts it in one transaction. Cancelling an invoice returns the stock. Only confirmed invoices count as sales in reports.
 
-### Deleting records
+### Deleting and restoring records
 
-| Record | Rule |
-|--------|------|
-| Category | Blocked while it has active products; otherwise hidden (soft delete) |
-| Product | Soft delete if it appears on an invoice, otherwise removed |
-| Customer | Soft delete if they have invoices, otherwise removed |
-| Invoice | Never deleted, only cancelled |
-| User | Deactivated, never deleted |
-| Role | Blocked while assigned to users |
+Nothing is removed from the database: a deleted record is hidden everywhere except in old invoices, reports and the recycle bin.
+
+| Record | Deleting | Restoring is refused when |
+|--------|------|------|
+| Category | Blocked while it has products | another category has the same English name |
+| Product | Always allowed | its category is deleted, or already has a product with the same English name |
+| Customer | Always allowed | another customer uses the same phone number |
+| Role | Blocked while assigned to users | another role has the same name, or it holds permissions you don't have |
+| Invoice | Never deleted, only cancelled | |
+| User | Never deleted, only deactivated | |
 
 ---
 
@@ -302,22 +359,67 @@ Hosted on **SmarterASP.NET** (.NET Framework 4.8.1).
 
 ---
 
-## Database ERD
-
-![ERD](screenshots/00-erd.png)
-
 ## Screenshots
 
-<!-- These images were taken before the Dukkan redesign: replace them with current ones. -->
+**Login**
 
-![Login page](screenshots/01-login.png)
+![Login](screenshots/01-login.png)
+
+**Dashboard**
+
 ![Dashboard](screenshots/02-dashboard.png)
-![Dashboard Arabic RTL](screenshots/03-dashboard-arabic.png)
-![Create Invoice](screenshots/04-create-invoice.png)
-![Invoice Details](screenshots/05-invoice-details.png)
-![Products list](screenshots/06-products.png)
-![Mobile view](screenshots/07-mobile.png)
-![Idle timeout warning](screenshots/08-idle-warning.png)
+
+**Dashboard, dark theme**
+
+![Dashboard, dark theme](screenshots/14-dashboard-dark.png)
+
+**Dashboard in Arabic (right-to-left)**
+
+![Dashboard in Arabic (right-to-left)](screenshots/03-dashboard-arabic.png)
+
+**Cashier (POS)**
+
+![Cashier (POS)](screenshots/15-pos.png)
+
+**Create invoice**
+
+![Create invoice](screenshots/04-create-invoice.png)
+
+**Invoice details**
+
+![Invoice details](screenshots/05-invoice-details.png)
+
+**Products**
+
+![Products](screenshots/06-products.png)
+
+**Reports overview**
+
+![Reports overview](screenshots/09-reports.png)
+
+**Activity log**
+
+![Activity log](screenshots/10-activity-log.png)
+
+**Activity reports**
+
+![Activity reports](screenshots/11-activity-reports.png)
+
+**Recycle bin**
+
+![Recycle bin](screenshots/12-recycle-bin.png)
+
+**Role permissions**
+
+![Role permissions](screenshots/13-role-permissions.png)
+
+**Idle warning**
+
+![Idle warning](screenshots/08-idle-warning.png)
+
+**Mobile view (Arabic)**
+
+![Mobile view (Arabic)](screenshots/07-mobile.png)
 
 ---
 

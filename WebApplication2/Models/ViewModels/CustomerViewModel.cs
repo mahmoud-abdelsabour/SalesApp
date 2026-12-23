@@ -7,17 +7,17 @@ namespace WebApplication2.Models.ViewModels
     {
         public Guid Id { get; set; }
 
-        [Required(ErrorMessage = "Full name is required")]
+        [Required(ErrorMessageResourceType = typeof(Resources.Labels), ErrorMessageResourceName = "RequiredFullName")]
         [MaxLength(200)]
         public string FullName { get; set; }
 
-        [Required(ErrorMessage = "Phone is required")]
+        [Required(ErrorMessageResourceType = typeof(Resources.Labels), ErrorMessageResourceName = "RequiredPhone")]
         [MaxLength(50)]
-        [RegularExpression(@"^[0-9]+$", ErrorMessage = "Phone number must contain digits only")]
+        [RegularExpression(@"^[0-9]+$", ErrorMessageResourceType = typeof(Resources.Labels), ErrorMessageResourceName = "InvalidPhone")]
         public string Phone { get; set; }
 
         [MaxLength(200)]
-        [EmailAddress(ErrorMessage = "Invalid email address")]
+        [EmailAddress(ErrorMessageResourceType = typeof(Resources.Labels), ErrorMessageResourceName = "InvalidEmail")]
         public string Email { get; set; }
 
         [MaxLength(500)]

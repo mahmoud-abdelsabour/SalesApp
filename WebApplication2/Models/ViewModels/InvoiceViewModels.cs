@@ -12,7 +12,7 @@ namespace WebApplication2.Models.ViewModels
 
         public string CustomerName { get; set; }
 
-        [Range(0, 100, ErrorMessage = "Discount must be between 0 and 100")]
+        [Range(0, 100, ErrorMessageResourceType = typeof(Resources.Labels), ErrorMessageResourceName = "InvalidDiscountRange")]
         public decimal InvoiceDiscountPct { get; set; } = 0;
 
         [MaxLength(1000)]
@@ -31,10 +31,10 @@ namespace WebApplication2.Models.ViewModels
         public decimal UnitPrice { get; set; }
 
         [Required]
-        [Range(1, 9999, ErrorMessage = "Quantity must be between 1 and 9999")]
+        [Range(1, 9999, ErrorMessageResourceType = typeof(Resources.Labels), ErrorMessageResourceName = "InvalidQuantityRange")]
         public int Quantity { get; set; } = 1;
 
-        [Range(0, 100, ErrorMessage = "Discount must be between 0 and 100")]
+        [Range(0, 100, ErrorMessageResourceType = typeof(Resources.Labels), ErrorMessageResourceName = "InvalidDiscountRange")]
         public decimal DiscountPct { get; set; } = 0;
 
         public decimal DiscountAmt { get; set; }

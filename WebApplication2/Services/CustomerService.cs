@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Linq;
 using WebApplication2.Helpers;
@@ -101,7 +101,7 @@ namespace WebApplication2.Services
         {
             var customer = db.Customers.FirstOrDefault(c => c.Id == id);
             if (customer == null)
-                return ServiceResult.Fail("Customer not found.");
+                return ServiceResult.Fail(LanguageHelper.T("Customer not found.", "العميل غير موجود."));
 
             customer.IsDeleted = true;
             db.SaveChanges();

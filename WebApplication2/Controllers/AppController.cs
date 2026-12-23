@@ -1,4 +1,5 @@
-﻿using System.Web.Mvc;
+﻿using System;
+using System.Web.Mvc;
 using WebApplication2.Auditing;
 using WebApplication2.Filters;
 using WebApplication2.Helpers;
@@ -71,6 +72,18 @@ namespace WebApplication2.Controllers
         private string ExportName()
         {
             return Request.Url.PathAndQuery.TrimStart('/');
+        }
+
+        /// <summary>A link with a missing or malformed id is "not found", not a server error.</summary>
+        protected override void OnException(ExceptionContext filterContext)
+        {
+            var badArgument = filterContext.Exception as ArgumentException;
+            if (!filterContext.ExceptionHandled && badArgument != null && badArgument.ParamName == "parameters")
+            {
+                filterContext.ExceptionHandled = true;
+                filterContext.Result = HttpNotFound();
+            }
+            base.OnException(filterContext);
         }
 
         protected override void Dispose(bool disposing)

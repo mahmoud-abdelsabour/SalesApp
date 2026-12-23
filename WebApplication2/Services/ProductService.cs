@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Web.Mvc;
@@ -32,7 +32,10 @@ namespace WebApplication2.Services
     public class ProductService
     {
         private const int PageSize = 15;
-        private const string DuplicateNameError = "A product with this name already exists in this category.";
+        private static string DuplicateNameError
+        {
+            get { return LanguageHelper.T("A product with this name already exists in this category.", "يوجد منتج بهذا الاسم في هذه الفئة بالفعل."); }
+        }
 
         private readonly AppDbContext db;
         private readonly CategoryService categories;
@@ -189,7 +192,7 @@ namespace WebApplication2.Services
         {
             var product = db.Products.FirstOrDefault(p => p.Id == id);
             if (product == null)
-                return ServiceResult.Fail("Product not found.");
+                return ServiceResult.Fail(LanguageHelper.T("Product not found.", "المنتج غير موجود."));
 
             product.IsDeleted = true;
             db.SaveChanges();

@@ -238,13 +238,15 @@
         }
 
         function grossTotal(k) { return byId(k).Price * cart[k]; }
-        function lineTotal(k) { return grossTotal(k) * (1 - (pct(itemDisc[k]) || 0) / 100); }
+        // rounded like the server; the tiny extra makes exact halves round up despite floating point
+        function round2(n) { return Math.round(n * 100 + 1e-6) / 100; }
+        function lineTotal(k) { var g = grossTotal(k); return round2(g - round2(g * (pct(itemDisc[k]) || 0) / 100)); }
 
         // Same order as the server: item discounts first, then the invoice discount on the subtotal
         function totals() {
             var sub = 0;
             Object.keys(cart).forEach(function (k) { sub += lineTotal(k); });
-            var d = Math.round(sub * discount) / 100;
+            var d = round2(sub * discount / 100);
             return { sub: sub, d: d, total: sub - d };
         }
 
@@ -363,6 +365,8 @@
                 // browsers leave full screen to show the print dialog; remember that it was not the cashier's choice
                 printing = true; clearTimeout(printTimer);
                 try { f.contentWindow.focus(); f.contentWindow.print(); } catch (e) { }
+                // the print frame keeps the keyboard: take it back, or F2 / F8 / F9 do nothing for the next sale
+                window.focus(); $('#posSearch').focus();
                 printTimer = setTimeout(function () { printing = false; }, 1500);
                 f.onload = null;
             };

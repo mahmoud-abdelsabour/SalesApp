@@ -1085,5 +1085,158 @@ namespace WebApplication2.Resources {
                 return ResourceManager.GetString("Yes", resourceCulture);
             }
         }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to English name is required.
+        /// </summary>
+        public static string RequiredNameEn {
+            get {
+                return ResourceManager.GetString("RequiredNameEn", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Arabic name is required.
+        /// </summary>
+        public static string RequiredNameAr {
+            get {
+                return ResourceManager.GetString("RequiredNameAr", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Full name is required.
+        /// </summary>
+        public static string RequiredFullName {
+            get {
+                return ResourceManager.GetString("RequiredFullName", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Phone is required.
+        /// </summary>
+        public static string RequiredPhone {
+            get {
+                return ResourceManager.GetString("RequiredPhone", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Phone number must contain digits only.
+        /// </summary>
+        public static string InvalidPhone {
+            get {
+                return ResourceManager.GetString("InvalidPhone", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Invalid email address.
+        /// </summary>
+        public static string InvalidEmail {
+            get {
+                return ResourceManager.GetString("InvalidEmail", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Discount must be between 0 and 100.
+        /// </summary>
+        public static string InvalidDiscountRange {
+            get {
+                return ResourceManager.GetString("InvalidDiscountRange", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Quantity must be between 1 and 9999.
+        /// </summary>
+        public static string InvalidQuantityRange {
+            get {
+                return ResourceManager.GetString("InvalidQuantityRange", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Username is required.
+        /// </summary>
+        public static string RequiredUsername {
+            get {
+                return ResourceManager.GetString("RequiredUsername", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Password is required.
+        /// </summary>
+        public static string RequiredPassword {
+            get {
+                return ResourceManager.GetString("RequiredPassword", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Category is required.
+        /// </summary>
+        public static string RequiredCategory {
+            get {
+                return ResourceManager.GetString("RequiredCategory", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Price is required.
+        /// </summary>
+        public static string RequiredPrice {
+            get {
+                return ResourceManager.GetString("RequiredPrice", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Price must be greater than 0.
+        /// </summary>
+        public static string InvalidPrice {
+            get {
+                return ResourceManager.GetString("InvalidPrice", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Cost price must be 0 or more.
+        /// </summary>
+        public static string InvalidCostPrice {
+            get {
+                return ResourceManager.GetString("InvalidCostPrice", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Stock quantity must be 0 or more.
+        /// </summary>
+        public static string InvalidStock {
+            get {
+                return ResourceManager.GetString("InvalidStock", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to New password is required.
+        /// </summary>
+        public static string RequiredNewPassword {
+            get {
+                return ResourceManager.GetString("RequiredNewPassword", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Password must be at least 6 characters.
+        /// </summary>
+        public static string InvalidPasswordLength {
+            get {
+                return ResourceManager.GetString("InvalidPasswordLength", resourceCulture);
+            }
+        }
     }
 }

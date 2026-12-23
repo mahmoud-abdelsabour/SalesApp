@@ -459,4 +459,55 @@
   <data name="Yes" xml:space="preserve">
     <value>نعم</value>
   </data>
+  <data name="RequiredNameEn" xml:space="preserve">
+    <value>الاسم بالإنجليزية مطلوب</value>
+  </data>
+  <data name="RequiredNameAr" xml:space="preserve">
+    <value>الاسم بالعربية مطلوب</value>
+  </data>
+  <data name="RequiredFullName" xml:space="preserve">
+    <value>الاسم الكامل مطلوب</value>
+  </data>
+  <data name="RequiredPhone" xml:space="preserve">
+    <value>رقم الهاتف مطلوب</value>
+  </data>
+  <data name="InvalidPhone" xml:space="preserve">
+    <value>رقم الهاتف يجب أن يحتوي على أرقام فقط</value>
+  </data>
+  <data name="InvalidEmail" xml:space="preserve">
+    <value>بريد إلكتروني غير صحيح</value>
+  </data>
+  <data name="InvalidDiscountRange" xml:space="preserve">
+    <value>الخصم يجب أن يكون بين 0 و100</value>
+  </data>
+  <data name="InvalidQuantityRange" xml:space="preserve">
+    <value>الكمية يجب أن تكون بين 1 و9999</value>
+  </data>
+  <data name="RequiredUsername" xml:space="preserve">
+    <value>اسم المستخدم مطلوب</value>
+  </data>
+  <data name="RequiredPassword" xml:space="preserve">
+    <value>كلمة المرور مطلوبة</value>
+  </data>
+  <data name="RequiredCategory" xml:space="preserve">
+    <value>الفئة مطلوبة</value>
+  </data>
+  <data name="RequiredPrice" xml:space="preserve">
+    <value>السعر مطلوب</value>
+  </data>
+  <data name="InvalidPrice" xml:space="preserve">
+    <value>السعر يجب أن يكون أكبر من 0</value>
+  </data>
+  <data name="InvalidCostPrice" xml:space="preserve">
+    <value>سعر التكلفة يجب أن يكون 0 أو أكثر</value>
+  </data>
+  <data name="InvalidStock" xml:space="preserve">
+    <value>كمية المخزون يجب أن تكون 0 أو أكثر</value>
+  </data>
+  <data name="RequiredNewPassword" xml:space="preserve">
+    <value>كلمة المرور الجديدة مطلوبة</value>
+  </data>
+  <data name="InvalidPasswordLength" xml:space="preserve">
+    <value>كلمة المرور يجب ألا تقل عن 6 أحرف</value>
+  </data>
 </root>

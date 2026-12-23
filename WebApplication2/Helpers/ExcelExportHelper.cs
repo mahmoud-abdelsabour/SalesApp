@@ -35,6 +35,8 @@ namespace WebApplication2.Helpers
         public const string DateTimeFormat = "yyyy-mm-dd hh:mm";
         public const string DateFormat = "yyyy-mm-dd";
 
+        private const int FitRows = 200;
+
         public static byte[] Build(string sheetName, IList<ExcelColumn> columns, IEnumerable<object[]> rows)
         {
             using (var package = new ExcelPackage())
@@ -71,7 +73,8 @@ namespace WebApplication2.Helpers
                 if (data.Count > 0)
                     ws.Cells[1, 1, data.Count + 1, columns.Count].AutoFilter = true;
 
-                ws.Cells[ws.Dimension.Address].AutoFitColumns(10, 60);
+                // measuring text is slow and runs one export at a time, so the widths come from the first rows only
+                ws.Cells[1, 1, Math.Min(data.Count + 1, FitRows), columns.Count].AutoFitColumns(10, 60);
 
                 return package.GetAsByteArray();
             }

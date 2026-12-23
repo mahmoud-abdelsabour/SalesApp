@@ -27,8 +27,6 @@ namespace WebApplication2.Services
     /// </summary>
     public class UserService
     {
-        private const string OwnPasswordOnlyError = "You can only reset your own password.";
-
         private readonly AppDbContext db;
         private readonly SessionService sessions;
 
@@ -195,7 +193,7 @@ namespace WebApplication2.Services
         {
             var user = Load(id);
             if (user == null)
-                return ServiceResult<ToggleActiveOutcome>.Fail("User not found.");
+                return ServiceResult<ToggleActiveOutcome>.Fail(LanguageHelper.T("User not found.", "المستخدم غير موجود."));
 
             if (user.Username != currentUsername && !CanAssign(user.Role))
                 return ServiceResult<ToggleActiveOutcome>.Fail(UserBeyondYoursError);
@@ -264,6 +262,11 @@ namespace WebApplication2.Services
                 IsSelf = self,
                 CanManage = self || CanAssign(user.Role)
             };
+        }
+
+        private static string OwnPasswordOnlyError
+        {
+            get { return LanguageHelper.T("You can only reset your own password.", "يمكنك تغيير كلمة مرورك فقط."); }
         }
 
         private static string ChooseRoleError
