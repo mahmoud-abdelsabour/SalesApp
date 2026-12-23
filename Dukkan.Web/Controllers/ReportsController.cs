@@ -1,10 +1,10 @@
 ﻿using System;
-using System.Web.Mvc;
 using Dukkan.Data.Security;
 using Dukkan.Services;
 using Dukkan.Services.Security;
 using Dukkan.Web.Filters;
 using Dukkan.Web.Security;
+using Microsoft.AspNetCore.Mvc;
 
 namespace Dukkan.Web.Controllers
 {

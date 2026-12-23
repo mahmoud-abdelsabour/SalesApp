@@ -15,7 +15,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>@Model.Title · @Labels.AppName</title>
-    @Html.Partial("_VtsHead", new ViewDataDictionary { { "LightOnly", true } })
+    @await Html.PartialAsync("_VtsHead", new ViewDataDictionary(ViewData) { { "LightOnly", true } })
     @if (wide)
     {
         <style>@@media print { @@page { size: A4 landscape; margin: 10mm; } }</style>

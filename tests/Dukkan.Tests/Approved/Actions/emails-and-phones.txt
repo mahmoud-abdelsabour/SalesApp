@@ -1,0 +1,23 @@
+email 'a@b.com': saved as 'a@b.com'
+email 'a@b': saved as 'a@b'
+email 'a b@c.com': saved as 'a b@c.com'
+email 'a@@b.com': Invalid email address
+email '@b.com': Invalid email address
+email 'a@b.com.': saved as 'a@b.com.'
+email 'a.@b.com': saved as 'a.@b.com'
+email 'a@b..com': saved as 'a@b..com'
+email 'ahmed@متجر.com': saved as 'ahmed@متجر.com'
+email 'a@b.com ': saved as 'a@b.com '
+email 'a+b@c-d.co.uk': saved as 'a+b@c-d.co.uk'
+email 'a@1.2.3.4': saved as 'a@1.2.3.4'
+email 'a@[1.2.3.4]': saved as 'a@[1.2.3.4]'
+email '"a"@b.com': saved as '"a"@b.com'
+email 'a@b_c.com': saved as 'a@b_c.com'
+email '': saved as 'null'
+phone '٠١٢٣': Phone number must contain digits only
+phone '0777 1': Phone number must contain digits only
+phone '0777-1': Phone number must contain digits only
+phone '+20777': Phone number must contain digits only
+phone ' 077799 ': Phone number must contain digits only
+phone '077798\n': Phone number must contain digits only
+phone '777777777777777777777777777777777777777777777777777': The field Phone must be a string or array type with a maximum length of '50'.

@@ -1,5 +1,4 @@
 ﻿using System;
-using System.Web;
 
 namespace Dukkan.Data.Security
 {
@@ -18,8 +17,8 @@ namespace Dukkan.Data.Security
         {
             get
             {
-                var context = HttpContext.Current;
-                return context != null && context.Items[ItemKey] is Guid ? (Guid)context.Items[ItemKey] : SystemId;
+                var request = AppHost.Request;
+                return request != null && request[ItemKey] is Guid ? (Guid)request[ItemKey] : SystemId;
             }
         }
 
@@ -28,18 +27,19 @@ namespace Dukkan.Data.Security
         {
             get
             {
-                var context = HttpContext.Current;
-                return (context == null ? null : context.Items[NameKey] as string) ?? SystemName;
+                var request = AppHost.Request;
+                return (request == null ? null : request[NameKey] as string) ?? SystemName;
             }
         }
 
         /// <summary>Remembers the signed-in user for the rest of this request.</summary>
         public static void Set(Guid userId, string userName)
         {
-            if (HttpContext.Current != null)
+            var request = AppHost.Request;
+            if (request != null)
             {
-                HttpContext.Current.Items[ItemKey] = userId;
-                HttpContext.Current.Items[NameKey] = userName;
+                request[ItemKey] = userId;
+                request[NameKey] = userName;
             }
         }
     }

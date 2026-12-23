@@ -2,7 +2,6 @@
 using System.Collections.Generic;
 using System.Data.Entity;
 using System.Linq;
-using System.Web.Mvc;
 using Dukkan.Data;
 using Dukkan.Data.Entities;
 using Dukkan.Data.Security;
@@ -77,7 +76,7 @@ namespace Dukkan.Services
                 .OrderByDescending(r => r.IsSystem).ThenBy(r => r.CreatedOn).ThenBy(r => r.Id)
                 .ToList()
                 .Where(r => CanAssign(r) || r.Id == current)
-                .Select(r => new SelectListItem { Value = r.Id.ToString(), Text = ar ? r.NameAr : r.NameEn })
+                .Select(r => new Option { Value = r.Id.ToString(), Text = ar ? r.NameAr : r.NameEn })
                 .ToList();
 
             // a disabled drop-down isn't posted back: keep showing the stored role

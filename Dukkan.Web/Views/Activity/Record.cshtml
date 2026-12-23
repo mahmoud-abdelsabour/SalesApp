@@ -35,7 +35,7 @@
         <a class="crumb" href="/Activity">@Ui.Icon("arrow-left", "flip-rtl")@L("Activity log", "سجل النشاط")</a>
         <h1>@Ui.Icon(AuditText.TypeIcon(r.Type))<span class="act-title">@r.Name</span>
             @if (r.IsDeleted) { <span class="badge badge-danger">@L("Deleted", "محذوف")</span> }
-            else if (r.Type == "Invoice" && r.Status != null) { @Html.Partial("_StatusBadge", r.Status) }
+            else if (r.Type == "Invoice" && r.Status != null) { @await Html.PartialAsync("_StatusBadge", r.Status) }
             else if (r.IsInactive) { <span class="badge badge-inactive"><span class="dot"></span>@Labels.Inactive</span> }
             else if (r.IsSystem) { <span class="badge badge-confirmed">@L("System role", "دور النظام")</span> }
         </h1>
@@ -70,4 +70,4 @@
 </dl>
 
 @{ ViewData["EmptyText"] = L("Nothing has been recorded for this yet.", "لم يُسجل شيء لهذا العنصر بعد."); }
-@Html.Partial("_Feed", Model.Feed, ViewData)
+@await Html.PartialAsync("_Feed", Model.Feed, ViewData)

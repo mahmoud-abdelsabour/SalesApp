@@ -2,7 +2,6 @@
 using System.Collections.Generic;
 using System.Data.Entity;
 using System.Linq;
-using System.Web.Mvc;
 using Dukkan.Data;
 using Dukkan.Data.Auditing;
 using Dukkan.Data.Entities;
@@ -209,13 +208,13 @@ namespace Dukkan.Services
         // ---------- choices for the filter ----------
 
         /// <summary>Everyone who can appear in the log, plus "System" for changes nobody signed in made.</summary>
-        public List<SelectListItem> GetUserOptions(Guid? selected)
+        public List<Option> GetUserOptions(Guid? selected)
         {
             var items = db.Users.AsNoTracking()
                 .OrderBy(u => u.Username)
                 .Select(u => new { u.Id, u.Username, u.FullName })
                 .ToList()
-                .Select(u => new SelectListItem
+                .Select(u => new Option
                 {
                     Value = u.Id.ToString(),
                     Text = u.FullName + " (" + u.Username + ")",
@@ -223,7 +222,7 @@ namespace Dukkan.Services
                 })
                 .ToList();
 
-            items.Add(new SelectListItem
+            items.Add(new Option
             {
                 Value = CurrentUser.SystemId.ToString(),
                 Text = LanguageHelper.T("System (automatic)", "النظام (تلقائي)"),

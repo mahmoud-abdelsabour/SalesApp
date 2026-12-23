@@ -47,7 +47,7 @@
     @if (!Model.Any())
     {
         ViewData["Illo"] = filtered ? "no-results" : "empty-table";
-        @Html.Partial("_EmptyState", filtered ? L("No deleted record matches.", "لا يوجد سجل محذوف مطابق.") : L("The recycle bin is empty.", "سلة المحذوفات فارغة."), ViewData)
+        @await Html.PartialAsync("_EmptyState", filtered ? L("No deleted record matches.", "لا يوجد سجل محذوف مطابق.") : L("The recycle bin is empty.", "سلة المحذوفات فارغة."), ViewData)
     }
     else
     {
@@ -83,7 +83,7 @@
             </table>
         </div>
     }
-    @Html.Partial("_Pagination")
+    @await Html.PartialAsync("_Pagination")
 </section>
 
 @Html.AntiForgeryToken()

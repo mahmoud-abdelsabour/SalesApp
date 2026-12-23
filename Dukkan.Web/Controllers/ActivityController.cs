@@ -1,9 +1,9 @@
 ﻿using System;
-using System.Web.Mvc;
 using Dukkan.Data.Security;
 using Dukkan.Services;
 using Dukkan.Services.Models;
 using Dukkan.Web.Filters;
+using Microsoft.AspNetCore.Mvc;
 
 namespace Dukkan.Web.Controllers
 {
@@ -46,7 +46,7 @@ namespace Dukkan.Web.Controllers
             var filter = ActivityFilter.FromQuery(from, to, id, kind, type, q);
             var person = activity.GetUser(id, filter);
             if (person == null)
-                return HttpNotFound();
+                return NotFound();
 
             var model = new ActivityPageViewModel
             {
@@ -65,7 +65,7 @@ namespace Dukkan.Web.Controllers
         {
             var record = activity.GetRecord(type, id);
             if (record == null)
-                return HttpNotFound();
+                return NotFound();
 
             var filter = new ActivityFilter { RecordType = record.Type, RecordId = id, HideSales = hideSales && record.Type == "Product" };
             var model = new RecordHistoryViewModel

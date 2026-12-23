@@ -1,7 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Linq;
-using System.Web.Mvc;
 using Dukkan.Data;
 using Dukkan.Data.Entities;
 using Dukkan.Services.Common;
@@ -110,12 +109,12 @@ namespace Dukkan.Services
         }
 
         /// <summary>Active categories for drop-downs, with one optionally pre-selected.</summary>
-        public IEnumerable<SelectListItem> GetSelectList(Guid? selectedId = null)
+        public IEnumerable<Option> GetSelectList(Guid? selectedId = null)
         {
             return db.Categories
                 .OrderBy(c => c.NameEn)
                 .ToList()
-                .Select(c => new SelectListItem
+                .Select(c => new Option
                 {
                     Value = c.Id.ToString(),
                     Text = c.NameEn,

@@ -1,7 +1,7 @@
 ﻿using System;
 using System.Globalization;
 using System.Threading;
-using System.Web;
+using Dukkan.Data;
 
 namespace Dukkan.Services.Helpers
 {
@@ -11,17 +11,12 @@ namespace Dukkan.Services.Helpers
 
         public static void SetLanguage(string lang)
         {
-            var cookie = new HttpCookie(CookieName, lang)
-            {
-                Expires = DateTime.Now.AddYears(1)
-            };
-            HttpContext.Current.Response.Cookies.Add(cookie);
+            AppHost.Request.SetCookie(CookieName, lang, DateTime.Now.AddYears(1));
         }
 
         public static string GetLanguage()
         {
-            var cookie = HttpContext.Current.Request.Cookies[CookieName];
-            return cookie?.Value ?? "en";
+            return AppHost.Request?.GetCookie(CookieName) ?? "en";
         }
 
         public static bool IsArabic()

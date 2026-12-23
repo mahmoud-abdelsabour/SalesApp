@@ -13,7 +13,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>@Labels.Login · @Labels.AppName</title>
-    @Html.Partial("_VtsHead")
+    @await Html.PartialAsync("_VtsHead")
 </head>
 <body>
     <div class="login-page">
@@ -26,7 +26,7 @@
 
         <section class="login-form-side">
             <div class="lf-top">
-                @Html.Partial("_ThemeToggle")
+                @await Html.PartialAsync("_ThemeToggle")
                 <div class="lang-switch" role="group" aria-label="Language">
                     <a href="/Auth/SetLanguage?lang=en" lang="en" class="@(isArabic ? "" : "active")">English</a>
                     <a href="/Auth/SetLanguage?lang=ar" lang="ar" class="@(isArabic ? "active" : "")">العربية</a>
@@ -83,7 +83,7 @@
                 {
                     var confirmMsg = L("This will sign out your other session. Continue?", "سيتم تسجيل خروج الجلسة الأخرى. هل تريد المتابعة؟");
                     <input type="hidden" name="TakeOver" value="true" />
-                    <button type="submit" class="btn btn-primary btn-block btn-lg" onclick="return confirm('@Html.Raw(HttpUtility.JavaScriptStringEncode(confirmMsg))');">
+                    <button type="submit" class="btn btn-primary btn-block btn-lg" onclick="return confirm('@Html.Raw(System.Web.HttpUtility.JavaScriptStringEncode(confirmMsg))');">
                         @Ui.Icon("arrows-clockwise")<span>@L("Take over session", "الاستيلاء على الجلسة")</span>
                     </button>
                 }

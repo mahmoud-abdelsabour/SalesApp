@@ -8,7 +8,7 @@
     int first = totalRecords == 0 ? 0 : (currentPage - 1) * pageSize + 1;
     int last = Math.Min(currentPage * pageSize, totalRecords);
     string action = ViewContext.RouteData.Values["action"].ToString();
-    Func<int, string> link = p => Url.Action(action, new System.Web.Routing.RouteValueDictionary(ViewBag.RouteValues) { ["page"] = p });
+    Func<int, string> link = p => Url.Action(action, new RouteValueDictionary((object)ViewBag.RouteValues) { ["page"] = p });
 }
 @if (totalRecords > 0)
 {

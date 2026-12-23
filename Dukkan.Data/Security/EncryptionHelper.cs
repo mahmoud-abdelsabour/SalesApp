@@ -1,5 +1,4 @@
 ﻿using System;
-using System.Configuration;
 using System.Security.Cryptography;
 using System.Text;
 
@@ -16,9 +15,9 @@ namespace Dukkan.Data.Security
 
         private static string LoadKey()
         {
-            var key = ConfigurationManager.AppSettings["EncryptionKey"];
+            var key = AppHost.EncryptionKey;
             if (string.IsNullOrWhiteSpace(key))
-                throw new ConfigurationErrorsException("Missing 'EncryptionKey' in Web.config <appSettings>.");
+                throw new InvalidOperationException("The 'EncryptionKey' setting is missing.");
             return key;
         }
 
@@ -26,7 +25,7 @@ namespace Dukkan.Data.Security
         {
             if (string.IsNullOrEmpty(plainText)) return plainText;
 
-            using (var des = new TripleDESCryptoServiceProvider())
+            using (var des = TripleDES.Create())
             {
                 des.Key = Encoding.UTF8.GetBytes(_key.PadRight(24).Substring(0, 24));
                 des.IV = Encoding.UTF8.GetBytes(_key.Substring(0, 8));

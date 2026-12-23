@@ -57,7 +57,7 @@
         <h1>@Ui.Icon("cash-register")@L("Cashier", "الكاشير")</h1>
         <span class="cashier"><span class="avatar">@initials</span>@L("Cashier", "الكاشير"): @cashier</span>
         <div class="pos-bar-end">
-            <span class="pos-fs-only">@Html.Partial("_ThemeToggle")</span>
+            <span class="pos-fs-only">@await Html.PartialAsync("_ThemeToggle")</span>
             <a class="btn btn-ghost btn-sm pos-fs-only" href="/Auth/Logout">@Ui.Icon("sign-out")<span>@Labels.Logout</span></a>
             <button type="button" class="btn btn-light" id="posFs" aria-pressed="false" title="@L("Full screen (F8)", "ملء الشاشة (F8)")">@Ui.Icon("corners-out")<span id="posFsText">@T["fsOn"]</span><kbd class="kbd">F8</kbd></button>
         </div>
@@ -192,7 +192,7 @@
 @section Scripts {
     <script>
     (function () {
-        var T = @Html.Raw(Json.Encode(T));
+        var T = @Json.Serialize(T);
         var catalog = { categories: [], products: [], lowStock: 10 };
         // ids are GUID strings; an empty one means "all categories" / "walk-in customer"
         var cat = '', cart = {}, discount = 0, customer = { id: '', name: T.walkIn }, busy = false;

@@ -29,7 +29,7 @@
     </div>
 </div>
 
-@Html.Partial("_RangeFilter", new Dukkan.Web.Models.ReportRangeModel { Action = Model.Action, From = Model.From, To = Model.To })
+@await Html.PartialAsync("_RangeFilter", new Dukkan.Web.Models.ReportRangeModel { Action = Model.Action, From = Model.From, To = Model.To })
 
 <section class="card chart-card mb-4">
     <div class="card-header"><h2 class="card-title">@Ui.Icon(Model.ChartKind == "line" ? "chart-line-up" : "chart-bar")@Model.Table.Title</h2></div>
@@ -37,16 +37,16 @@
 </section>
 
 <section class="card table-card">
-    @Html.Partial("_ReportTable", Model.Table)
-    @Html.Partial("_ReportPager", new Dukkan.Web.Models.ReportPagerModel { Action = Model.Action, From = Model.From, To = Model.To, Table = Model.Table })
+    @await Html.PartialAsync("_ReportTable", Model.Table)
+    @await Html.PartialAsync("_ReportPager", new Dukkan.Web.Models.ReportPagerModel { Action = Model.Action, From = Model.From, To = Model.To, Table = Model.Table })
 </section>
 
 @section Scripts {
     <script src="https://cdn.jsdelivr.net/npm/chart.js@3.9.1/dist/chart.min.js"></script>
     <script src="~/Scripts/vts/vts-charts.js"></script>
     <script>
-        var labels = @Html.Raw(Json.Encode(labels));
-        var values = @Html.Raw(Json.Encode(values));
+        var labels = @Json.Serialize(labels);
+        var values = @Json.Serialize(values);
         var salesLabel = '@L("Sales", "المبيعات")';
         var el = document.getElementById('reportChart');
 

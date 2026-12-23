@@ -1,10 +1,10 @@
 ﻿using System;
 using System.Linq;
-using System.Web.Mvc;
 using Dukkan.Data.Security;
 using Dukkan.Services;
 using Dukkan.Services.Models;
 using Dukkan.Web.Filters;
+using Microsoft.AspNetCore.Mvc;
 
 namespace Dukkan.Web.Controllers
 {
@@ -71,7 +71,7 @@ namespace Dukkan.Web.Controllers
         {
             var model = customers.Get(id);
             if (model == null)
-                return HttpNotFound();
+                return NotFound();
 
             return View(model);
         }
@@ -87,7 +87,7 @@ namespace Dukkan.Web.Controllers
 
             var result = customers.Update(id, model);
             if (result.IsNotFound)
-                return HttpNotFound();
+                return NotFound();
             if (!result.Success)
             {
                 AddModelError(result);
@@ -111,7 +111,7 @@ namespace Dukkan.Web.Controllers
         public JsonResult Search(string term)
         {
             var items = customers.Search(term).Select(c => new { id = c.Id, text = c.Text });
-            return Json(items, JsonRequestBehavior.AllowGet);
+            return Json(items);
         }
     }
 }

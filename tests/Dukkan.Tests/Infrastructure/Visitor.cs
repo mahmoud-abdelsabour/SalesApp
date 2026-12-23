@@ -49,6 +49,9 @@ public sealed class Visitor : IDisposable
 
     public IEnumerable<Cookie> Cookies => cookies.GetCookies(address);
 
+    /// <summary>For tests that look at headers.</summary>
+    public HttpClient Http => http;
+
     /// <summary>Signs in; ends the user's other session unless told not to.</summary>
     public async Task<Reply> SignIn(string username, string password = TestData.Password, bool takeOver = true)
     {

@@ -1,7 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
-using System.Web.Mvc;
 
 namespace Dukkan.Services.Models
 {
@@ -35,6 +34,6 @@ namespace Dukkan.Services.Models
         [MaxLength(500)]
         public string Description { get; set; }
 
-        public IEnumerable<SelectListItem> Categories { get; set; }
+        public IEnumerable<Option> Categories { get; set; }
     }
 }

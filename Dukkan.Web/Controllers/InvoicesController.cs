@@ -1,7 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Linq;
-using System.Web.Mvc;
 using Dukkan.Data.Auditing;
 using Dukkan.Data.Security;
 using Dukkan.Services;
@@ -9,6 +8,7 @@ using Dukkan.Services.Helpers;
 using Dukkan.Services.Models;
 using Dukkan.Services.Resources;
 using Dukkan.Web.Filters;
+using Microsoft.AspNetCore.Mvc;
 
 namespace Dukkan.Web.Controllers
 {
@@ -58,7 +58,7 @@ namespace Dukkan.Web.Controllers
         {
             var invoice = invoices.GetDetails(id);
             if (invoice == null)
-                return HttpNotFound();
+                return NotFound();
 
             var bytes = ExcelExportHelper.BuildInvoice(invoice);
             Audit.Log(AuditActions.ExportExcel, invoice.InvoiceNumber, "Invoice", invoice.Id);
@@ -120,7 +120,7 @@ namespace Dukkan.Web.Controllers
         {
             var invoice = invoices.GetDetails(id);
             if (invoice == null)
-                return HttpNotFound();
+                return NotFound();
 
             return View(invoice);
         }
@@ -131,7 +131,7 @@ namespace Dukkan.Web.Controllers
         {
             var invoice = invoices.GetDetails(id);
             if (invoice == null)
-                return HttpNotFound();
+                return NotFound();
 
             Audit.Log(AuditActions.Print, invoice.InvoiceNumber, "Invoice", invoice.Id);
 
@@ -145,7 +145,7 @@ namespace Dukkan.Web.Controllers
             var items = products.GetActiveOptions(categoryId)
                 .Select(p => new { id = p.Id, text = p.Text, price = p.Price, stock = p.Stock });
 
-            return Json(items, JsonRequestBehavior.AllowGet);
+            return Json(items);
         }
 
         // POST: Invoices/Cancel/5

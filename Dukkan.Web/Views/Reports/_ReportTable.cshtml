@@ -7,7 +7,7 @@
 *@
 @if (Model.Rows.Count == 0)
 {
-    @Html.Partial("_EmptyState", LanguageHelper.T("No data in this period", "لا توجد بيانات في هذه الفترة"))
+    @await Html.PartialAsync("_EmptyState", LanguageHelper.T("No data in this period", "لا توجد بيانات في هذه الفترة"))
 }
 else
 {

@@ -1,5 +1,4 @@
-﻿using System.Web.Mvc;
-using System.Web.Security;
+﻿using System.Threading.Tasks;
 using Dukkan.Data;
 using Dukkan.Services;
 using Dukkan.Services.Helpers;
@@ -7,6 +6,7 @@ using Dukkan.Services.Resources;
 using Dukkan.Services.Security;
 using Dukkan.Web.Helpers;
 using Dukkan.Web.Models;
+using Microsoft.AspNetCore.Mvc;
 
 namespace Dukkan.Web.Controllers
 {
@@ -20,7 +20,6 @@ namespace Dukkan.Web.Controllers
             sessions = new SessionService(db);
         }
 
-        [AllowAnonymous]
         public ActionResult Login()
         {
             if (User.Identity.IsAuthenticated)
@@ -30,14 +29,13 @@ namespace Dukkan.Web.Controllers
         }
 
         [HttpPost]
-        [AllowAnonymous]
         [ValidateAntiForgeryToken]
-        public ActionResult Login(LoginViewModel model)
+        public async Task<ActionResult> Login(LoginViewModel model)
         {
             if (!ModelState.IsValid)
                 return View(model);
 
-            var result = sessions.Login(model.Username, model.Password, model.TakeOver, Request.UserAgent);
+            var result = sessions.Login(model.Username, model.Password, model.TakeOver, Request.Headers.UserAgent);
 
             switch (result.Status)
             {
@@ -53,32 +51,31 @@ namespace Dukkan.Web.Controllers
                     return View(model);
             }
 
-            Response.Cookies.Add(AuthCookieHelper.CreateLoginCookie(result.Username, result.SessionToken));
+            await AuthCookieHelper.SignIn(HttpContext, result.Username, result.SessionToken);
             return Redirect(UserAccess.ForUser(db, result.Username).LandingUrl ?? "~/Home/Index");
         }
 
-        public ActionResult Logout()
+        public async Task<ActionResult> Logout()
         {
-            sessions.Logout(AuthCookieHelper.GetSessionToken(Request));
-            FormsAuthentication.SignOut();
+            sessions.Logout(AuthCookieHelper.GetSessionToken(User));
+            await AuthCookieHelper.SignOut(HttpContext);
             return RedirectToAction("Login");
         }
 
         [HttpPost]
         public JsonResult KeepAlive()
         {
-            sessions.ValidateAndTouch(AuthCookieHelper.GetSessionToken(Request));
+            sessions.ValidateAndTouch(AuthCookieHelper.GetSessionToken(User));
             return Json(new { success = true });
         }
 
-        [AllowAnonymous]
         public ActionResult SetLanguage(string lang)
         {
             if (lang == "ar" || lang == "en")
                 LanguageHelper.SetLanguage(lang);
 
-            var returnUrl = Request.UrlReferrer?.ToString() ?? Url.Action("Index", "Home");
-            return Redirect(returnUrl);
+            string returnUrl = Request.Headers.Referer;
+            return Redirect(string.IsNullOrEmpty(returnUrl) ? Url.Action("Index", "Home") : returnUrl);
         }
 
         protected override void Dispose(bool disposing)

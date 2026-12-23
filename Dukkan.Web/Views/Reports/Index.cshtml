@@ -23,7 +23,7 @@
     </div>
 </div>
 
-@Html.Partial("_RangeFilter", new Dukkan.Web.Models.ReportRangeModel { Action = "Index", From = Model.From, To = Model.To })
+@await Html.PartialAsync("_RangeFilter", new Dukkan.Web.Models.ReportRangeModel { Action = "Index", From = Model.From, To = Model.To })
 
 <div class="kpis kpis-3">
     <div class="kpi is-hero">
@@ -102,8 +102,8 @@
     <script src="https://cdn.jsdelivr.net/npm/chart.js@3.9.1/dist/chart.min.js"></script>
     <script src="~/Scripts/vts/vts-charts.js"></script>
     <script>
-        var labels = @Html.Raw(Json.Encode(labels));
-        var values = @Html.Raw(Json.Encode(values));
+        var labels = @Json.Serialize(labels);
+        var values = @Json.Serialize(values);
         var el = document.getElementById('trendChart');
         if (!labels.length) {
             $(el).closest('.chart-box').replaceWith('<p class="text-center text-muted my-4">@L("No sales in this period", "لا توجد مبيعات في هذه الفترة")</p>');

@@ -1,6 +1,5 @@
 ﻿using System;
 using System.Collections.Generic;
-using System.Web.Mvc;
 
 namespace Dukkan.Services.Models
 {
@@ -109,7 +108,7 @@ namespace Dukkan.Services.Models
         public int Threshold { get; set; }
         public Guid? CategoryId { get; set; }
         public bool LowOnly { get; set; }
-        public IEnumerable<SelectListItem> Categories { get; set; }
+        public IEnumerable<Option> Categories { get; set; }
 
         // Summary cards (all active products in the chosen category)
         public int TotalProducts { get; set; }

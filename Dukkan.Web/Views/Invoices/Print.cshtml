@@ -14,7 +14,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>@Labels.InvoiceNumber @Model.InvoiceNumber</title>
-    @Html.Partial("_VtsHead", new ViewDataDictionary { { "LightOnly", true } })
+    @await Html.PartialAsync("_VtsHead", new ViewDataDictionary(ViewData) { { "LightOnly", true } })
 </head>
 <body>
     <div class="print-page">

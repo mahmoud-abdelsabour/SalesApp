@@ -44,7 +44,7 @@
     {
         if (string.IsNullOrEmpty(search))
         {
-            @Html.Partial("_EmptyState", Labels.NoData)
+            @await Html.PartialAsync("_EmptyState", Labels.NoData)
         }
         else
         {
@@ -95,7 +95,7 @@
             </table>
         </div>
     }
-    @Html.Partial("_Pagination")
+    @await Html.PartialAsync("_Pagination")
 </section>
 
 @Html.AntiForgeryToken()

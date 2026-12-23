@@ -1,6 +1,6 @@
 ﻿using System;
 using System.Linq;
-using System.Web.Mvc;
+using System.Threading.Tasks;
 using Dukkan.Data.Security;
 using Dukkan.Services;
 using Dukkan.Services.Models;
@@ -9,6 +9,7 @@ using Dukkan.Services.Security;
 using Dukkan.Web.Filters;
 using Dukkan.Web.Helpers;
 using Dukkan.Web.Security;
+using Microsoft.AspNetCore.Mvc;
 
 namespace Dukkan.Web.Controllers
 {
@@ -61,7 +62,7 @@ namespace Dukkan.Web.Controllers
         {
             var model = users.Get(id, User.Identity.Name);
             if (model == null)
-                return HttpNotFound();
+                return NotFound();
             if (!model.CanManage)
                 return AccessDenied.Result(HttpContext);
 
@@ -71,7 +72,7 @@ namespace Dukkan.Web.Controllers
         // POST: Users/Edit/5
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public ActionResult Edit(Guid id, UserViewModel model)
+        public async Task<ActionResult> Edit(Guid id, UserViewModel model)
         {
             // The password isn't edited here
             ModelState.Remove("Password");
@@ -85,7 +86,7 @@ namespace Dukkan.Web.Controllers
 
             var result = users.Update(id, model, User.Identity.Name);
             if (result.IsNotFound)
-                return HttpNotFound();
+                return NotFound();
             if (!result.Success)
             {
                 AddModelError(result);
@@ -94,11 +95,7 @@ namespace Dukkan.Web.Controllers
 
             // The login cookie stores the username: reissue it so the current session keeps working
             if (result.Value)
-            {
-                var cookie = AuthCookieHelper.CreateRenamedCookie(Request, model.Username);
-                if (cookie != null)
-                    Response.Cookies.Add(cookie);
-            }
+                await AuthCookieHelper.Rename(HttpContext, model.Username);
 
             return RedirectWithSuccess();
         }
@@ -124,7 +121,7 @@ namespace Dukkan.Web.Controllers
         {
             var form = users.GetResetPasswordForm(id, User.Identity.Name);
             if (form.IsNotFound)
-                return HttpNotFound();
+                return NotFound();
             if (!form.Success)
             {
                 TempData["Error"] = form.Error;
@@ -145,7 +142,7 @@ namespace Dukkan.Web.Controllers
 
             var result = users.ResetPassword(id, model, User.Identity.Name);
             if (result.IsNotFound)
-                return HttpNotFound();
+                return NotFound();
             if (!result.Success)
             {
                 TempData["Error"] = result.Error;
@@ -170,7 +167,7 @@ namespace Dukkan.Web.Controllers
         [ValidateAntiForgeryToken]
         public JsonResult ToggleActive(Guid id)
         {
-            var result = users.ToggleActive(id, User.Identity.Name, AuthCookieHelper.GetSessionToken(Request));
+            var result = users.ToggleActive(id, User.Identity.Name, AuthCookieHelper.GetSessionToken(User));
             if (!result.Success)
                 return Json(new { success = false, message = result.Error });
 

@@ -14,7 +14,7 @@
 <div class="page-head">
     <div class="ph-title">
         @if (can(Permissions.InvoicesView)) { <a class="crumb" href="/Invoices/Index">@Ui.Icon("arrow-left", "flip-rtl")@Labels.Invoices</a> }
-        <h1>@Ui.Icon("receipt")<span class="inv-head-no">@Model.InvoiceNumber</span>@Html.Partial("_StatusBadge", Model.Status)</h1>
+        <h1>@Ui.Icon("receipt")<span class="inv-head-no">@Model.InvoiceNumber</span>@await Html.PartialAsync("_StatusBadge", Model.Status)</h1>
     </div>
     <div class="ph-actions">
         <a class="btn btn-light" href="@Url.Action("Print", new { id = Model.Id })" target="_blank">@Ui.Icon("printer")<span>@Labels.Print</span></a>
@@ -37,7 +37,7 @@
                 @if (!string.IsNullOrEmpty(Model.CustomerEmail)) { <small class="d-block text-muted" style="font-weight:400">@Model.CustomerEmail</small> }
             </dd>
         </div>
-        <div><dt>@Labels.InvoiceStatus</dt><dd>@Html.Partial("_StatusBadge", Model.Status)</dd></div>
+        <div><dt>@Labels.InvoiceStatus</dt><dd>@await Html.PartialAsync("_StatusBadge", Model.Status)</dd></div>
         <div><dt>@L("Created by", "أنشأها")</dt><dd class="num">@Model.CreatedBy</dd></div>
         @if (!string.IsNullOrEmpty(Model.Notes))
         {
@@ -96,7 +96,7 @@
 
 @Html.AntiForgeryToken()
 
-@if (Request.QueryString["print"] == "True" || Request.QueryString["print"] == "true")
+@if (Context.Request.Query["print"] == "True" || Context.Request.Query["print"] == "true")
 {
     <!-- Auto-print after creation: print the standalone invoice from a hidden frame -->
     <iframe id="autoPrintFrame" src="@Url.Action("Print", new { id = Model.Id })"

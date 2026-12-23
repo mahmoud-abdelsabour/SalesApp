@@ -8,7 +8,7 @@
     @if (!Model.Items.Any())
     {
         ViewData["Illo"] = "no-results";
-        @Html.Partial("_EmptyState", (ViewData["EmptyText"] as string) ?? LanguageHelper.T("Nothing was recorded for this filter.", "لا يوجد نشاط مسجل لهذا الاختيار."), ViewData)
+        @await Html.PartialAsync("_EmptyState", (ViewData["EmptyText"] as string) ?? LanguageHelper.T("Nothing was recorded for this filter.", "لا يوجد نشاط مسجل لهذا الاختيار."), ViewData)
     }
     else
     {
@@ -20,9 +20,9 @@
                     day = group.Main.When.Date;
                     <li class="act-day"><span>@AuditText.Day(day.Value)</span></li>
                 }
-                @Html.Partial("_Entry", group)
+                @await Html.PartialAsync("_Entry", group)
             }
         </ol>
-        @Html.Partial("_Pagination")
+        @await Html.PartialAsync("_Pagination")
     }
 </section>

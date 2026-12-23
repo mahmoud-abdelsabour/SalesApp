@@ -101,6 +101,8 @@ public sealed class AuditTests(ActionsSite site)
 
         Assert.Equal(new[] { "23 months ago" }, Left());
         Assert.Equal(1, Db.Value<int>("SELECT COUNT(*) FROM AuditLogs WHERE Action = 'Cleanup'"));
+        var cleanup = Db.Row("SELECT UserName, IpAddress, Browser, Url FROM AuditLogs WHERE Action = 'Cleanup'");
+        Assert.Equal(("System", null, null, null), ((string)cleanup["UserName"], cleanup["IpAddress"], cleanup["Browser"], cleanup["Url"]));   // nobody's request
         Assert.True(Db.Value<int>("SELECT COUNT(*) FROM Invoices") >= InvoiceCount);
     }
 }

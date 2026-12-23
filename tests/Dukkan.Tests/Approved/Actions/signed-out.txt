@@ -1,0 +1,13 @@
+/: 302 -> /Auth/Login?ReturnUrl=%2f
+/Products: 302 -> /Auth/Login?ReturnUrl=%2fProducts
+/Products/Edit/abc?x=1&y=2: 302 -> /Auth/Login?ReturnUrl=%2fProducts%2fEdit%2fabc%3fx%3d1%26y%3d2&x=1&y=2
+/Customers?search=%D9%85%D9%86%D9%89: 302 -> /Auth/Login?ReturnUrl=%2fCustomers%3fsearch%3d%25D9%2585%25D9%2586%25D9%2589&search=%D9%85%D9%86%D9%89
+/Nothing: 302 -> /Auth/Login?ReturnUrl=%2fNothing
+/Home/Index: 302 -> /Auth/Login?ReturnUrl=%2fHome%2fIndex
+/Auth/Logout: 302 -> /Auth/Login
+/Auth: 404
+/Auth/Nothing: 404
+/Auth/Login?ReturnUrl=%2fProducts: 200
+script: /Pos/Catalog: 302 -> /Auth/Login?ReturnUrl=%2fPos%2fCatalog
+POST /Products/Create: 302 -> /Auth/Login?ReturnUrl=%2fProducts%2fCreate
+POST /Auth/KeepAlive: 200

@@ -18,5 +18,5 @@
     </div>
 </div>
 
-@Html.Partial("_Filter", Model)
-@Html.Partial("_Feed", Model.Feed)
+@await Html.PartialAsync("_Filter", Model)
+@await Html.PartialAsync("_Feed", Model.Feed)

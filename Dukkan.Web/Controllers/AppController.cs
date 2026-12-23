@@ -1,5 +1,5 @@
 ﻿using System;
-using System.Web.Mvc;
+using System.Linq;
 using Dukkan.Data;
 using Dukkan.Data.Auditing;
 using Dukkan.Services.Common;
@@ -7,6 +7,10 @@ using Dukkan.Services.Helpers;
 using Dukkan.Services.Models;
 using Dukkan.Services.Resources;
 using Dukkan.Web.Filters;
+using Microsoft.AspNetCore.Http.Extensions;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.Controllers;
+using Microsoft.AspNetCore.Mvc.Filters;
 
 namespace Dukkan.Web.Controllers
 {
@@ -72,19 +76,20 @@ namespace Dukkan.Web.Controllers
         // what was exported, with the filters applied; the same whatever language the user reads
         private string ExportName()
         {
-            return Request.Url.PathAndQuery.TrimStart('/');
+            return Request.GetEncodedPathAndQuery().TrimStart('/');
         }
 
-        /// <summary>A link with a missing or malformed id is "not found", not a server error.</summary>
-        protected override void OnException(ExceptionContext filterContext)
+        /// <summary>A link with a missing or malformed id is "not found", not an empty id.</summary>
+        public override void OnActionExecuting(ActionExecutingContext context)
         {
-            var badArgument = filterContext.Exception as ArgumentException;
-            if (!filterContext.ExceptionHandled && badArgument != null && badArgument.ParamName == "parameters")
+            foreach (var parameter in context.ActionDescriptor.Parameters.OfType<ControllerParameterDescriptor>())
             {
-                filterContext.ExceptionHandled = true;
-                filterContext.Result = HttpNotFound();
+                var type = parameter.ParameterType;
+                bool needed = type.IsValueType && Nullable.GetUnderlyingType(type) == null && !parameter.ParameterInfo.HasDefaultValue;
+                if (needed && !context.ActionArguments.ContainsKey(parameter.Name))
+                    context.Result = NotFound();
             }
-            base.OnException(filterContext);
+            base.OnActionExecuting(context);
         }
 
         protected override void Dispose(bool disposing)

@@ -58,7 +58,7 @@
     @if (!Model.Any())
     {
         ViewData["Illo"] = filtered ? "no-results" : "empty-table";
-        @Html.Partial("_EmptyState", Labels.NoData, ViewData)
+        @await Html.PartialAsync("_EmptyState", Labels.NoData, ViewData)
     }
     else
     {
@@ -85,7 +85,7 @@
                             <td>@item.CustomerName</td>
                             <td class="num">@item.InvoiceDate.ToString("yyyy-MM-dd HH:mm")</td>
                             <td class="num cell-strong">@Ui.Amount(item.TotalAmount)</td>
-                            <td>@Html.Partial("_StatusBadge", item.Status)</td>
+                            <td>@await Html.PartialAsync("_StatusBadge", item.Status)</td>
                             <td class="col-actions">
                                 <a class="btn btn-ghost btn-icon btn-sm act" href="/Invoices/Details/@item.Id" title="@L("View", "عرض")" aria-label="@L("View", "عرض")">@Ui.Icon("eye")</a>
                                 <a class="btn btn-ghost btn-icon btn-sm act" href="/Invoices/Print/@item.Id" target="_blank" title="@Labels.Print" aria-label="@Labels.Print">@Ui.Icon("printer")</a>
@@ -101,7 +101,7 @@
             </table>
         </div>
     }
-    @Html.Partial("_Pagination")
+    @await Html.PartialAsync("_Pagination")
 </section>
 
 @Html.AntiForgeryToken()

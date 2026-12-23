@@ -1,11 +1,12 @@
 ﻿using System.Collections.Generic;
 using System.Linq;
-using System.Web.Mvc;
 using Dukkan.Data.Security;
 using Dukkan.Services;
 using Dukkan.Services.Helpers;
 using Dukkan.Services.Models;
 using Dukkan.Web.Filters;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.ModelBinding;
 
 namespace Dukkan.Web.Controllers
 {
@@ -45,7 +46,7 @@ namespace Dukkan.Web.Controllers
                 categories = categories.GetActive().Select(c => new { id = c.Id, name = ar ? c.NameAr : c.NameEn }),
                 products = products.GetPosCatalog(),
                 lowStock = new SettingsService(Db).GetLowStockThreshold()
-            }, JsonRequestBehavior.AllowGet);
+            });
         }
 
         // POST: Pos/Checkout  (no CustomerId = walk-in customer, no AmountPaid = paid the exact total)
@@ -63,7 +64,7 @@ namespace Dukkan.Web.Controllers
                 model.CustomerId = customers.GetOrCreateWalkInId();
 
             // text that isn't a number arrives as "empty", which would mean "paid exactly"
-            if (!ModelState.IsValidField("AmountPaid"))
+            if (ModelState.GetFieldValidationState("AmountPaid") == ModelValidationState.Invalid)
                 return Json(new { success = false, message = LanguageHelper.T("The amount paid is not valid.", "المبلغ المدفوع غير صحيح.") });
 
             model.PaidExact = !model.AmountPaid.HasValue;

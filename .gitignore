@@ -15,3 +15,7 @@ tests/.packages/
 tests/**/bin/
 tests/**/Received/
 tests/**/testsettings.local.json
+
+# The server's own settings and login-cookie keys
+appsettings.Production.json
+Dukkan.Web/keys/

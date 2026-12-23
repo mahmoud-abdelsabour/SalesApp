@@ -2,7 +2,6 @@
 using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
-using System.Web.Mvc;
 using Dukkan.Data.Helpers;
 using Dukkan.Services.Auditing;
 using Dukkan.Services.Common;
@@ -142,7 +141,7 @@ namespace Dukkan.Services.Models
     {
         public ActivityFilter Filter { get; set; }
         public PagedResult<ActivityGroup> Feed { get; set; }
-        public List<SelectListItem> Users { get; set; }
+        public List<Option> Users { get; set; }
 
         /// <summary>The first day anything was logged (the "All time" range).</summary>
         public DateTime? FirstDay { get; set; }

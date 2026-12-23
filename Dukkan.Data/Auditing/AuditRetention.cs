@@ -6,7 +6,6 @@ using System.Globalization;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
-using System.Web.Hosting;
 using Dukkan.Data.Entities;
 using Dukkan.Data.Helpers;
 using Dukkan.Data.Security;
@@ -69,10 +68,10 @@ namespace Dukkan.Data.Auditing
         internal static void Check()
         {
             int today = (int)(AppTime.Now.Date.Ticks / TimeSpan.TicksPerDay);
-            if (!HostingEnvironment.IsHosted || Interlocked.Exchange(ref lastDay, today) == today)
+            if (AppHost.RunInBackground == null || Interlocked.Exchange(ref lastDay, today) == today)
                 return;
 
-            HostingEnvironment.QueueBackgroundWorkItem(token => Clean(token));
+            AppHost.RunInBackground(Clean);
         }
 
         private static async Task Clean(CancellationToken token)

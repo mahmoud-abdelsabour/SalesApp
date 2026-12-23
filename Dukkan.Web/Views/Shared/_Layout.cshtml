@@ -13,7 +13,7 @@
     string userName = User.Identity.Name ?? "";
     string initials = userName.Length >= 2 ? userName.Substring(0, 2).ToUpperInvariant() : userName.ToUpperInvariant();
 
-    Func<bool, IHtmlString> active = on => new HtmlString(on ? "active\" aria-current=\"page" : "");
+    Func<bool, IHtmlContent> active = on => new HtmlString(on ? "active\" aria-current=\"page" : "");
 }
 <!DOCTYPE html>
 <html lang="@(ar ? "ar" : "en")" dir="@(ar ? "rtl" : "ltr")">
@@ -22,7 +22,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>@ViewBag.Title · @Labels.AppName</title>
     <link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
-    @Html.Partial("_VtsHead")
+    @await Html.PartialAsync("_VtsHead")
     @RenderSection("Styles", required: false)
 </head>
 <body class="@ViewBag.BodyClass">
@@ -30,9 +30,9 @@
         <header class="topbar">
             <button type="button" class="btn btn-icon" data-toggle="sidebar" aria-label="@L("Toggle menu", "إظهار القائمة")" aria-controls="sidebar">@Ui.Icon("list")</button>
             <a class="brand" href="/">@Ui.Logo()@Ui.BrandName()</a>
-            @Html.Partial("_QuickSearch")
+            @await Html.PartialAsync("_QuickSearch")
             <span class="topbar-spacer"></span>
-            @Html.Partial("_ThemeToggle")
+            @await Html.PartialAsync("_ThemeToggle")
             <div class="lang-switch" role="group" aria-label="Language">
                 <a href="/Auth/SetLanguage?lang=en" lang="en" class="@(ar ? "" : "active")">English</a>
                 <a href="/Auth/SetLanguage?lang=ar" lang="ar" class="@(ar ? "active" : "")">العربية</a>

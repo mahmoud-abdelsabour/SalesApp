@@ -1,30 +1,21 @@
-﻿using System.Web;
-using System.Web.Mvc;
 using Dukkan.Data.Auditing;
 using Dukkan.Services.Helpers;
+using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Mvc;
 
 namespace Dukkan.Web.Security
 {
     /// <summary>The 403 answer: a page for normal requests, JSON for background (AJAX) requests.</summary>
     public static class AccessDenied
     {
-        public static ActionResult Result(HttpContextBase context)
+        public static ActionResult Result(HttpContext context)
         {
             Audit.Log(AuditActions.AccessDenied, context.Request.Path);
 
-            context.Response.StatusCode = 403;
-            context.Response.TrySkipIisCustomErrors = true;   // keep our own body
+            if (context.Request.Headers.XRequestedWith == "XMLHttpRequest")
+                return new JsonResult(new { success = false, message = Message }) { StatusCode = StatusCodes.Status403Forbidden };
 
-            if (context.Request.IsAjaxRequest())
-            {
-                return new JsonResult
-                {
-                    Data = new { success = false, message = Message },
-                    JsonRequestBehavior = JsonRequestBehavior.AllowGet
-                };
-            }
-
-            return new ViewResult { ViewName = "~/Views/Shared/AccessDenied.cshtml" };
+            return new ViewResult { ViewName = "~/Views/Shared/AccessDenied.cshtml", StatusCode = StatusCodes.Status403Forbidden };
         }
 
         public static string Message

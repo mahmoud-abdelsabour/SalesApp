@@ -1,43 +1,46 @@
-﻿using System.Web;
-using System.Web.Mvc;
-using System.Web.Security;
+using System;
+using System.Threading.Tasks;
 using Dukkan.Data;
 using Dukkan.Data.Security;
 using Dukkan.Services;
 using Dukkan.Web.Helpers;
+using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.Filters;
 
 namespace Dukkan.Web.Filters
 {
-    public class CustomAuthorizeAttribute : AuthorizeAttribute
+    /// <summary>Requires a signed-in user whose session is still the current one.</summary>
+    [AttributeUsage(AttributeTargets.Class)]
+    public class CustomAuthorizeAttribute : Attribute, IAsyncAuthorizationFilter
     {
-        protected override bool AuthorizeCore(HttpContextBase httpContext)
+        public async Task OnAuthorizationAsync(AuthorizationFilterContext context)
         {
-            // Respect [AllowAnonymous]
-            var actionDescriptor = httpContext.Items["ActionDescriptor"] as ActionDescriptor;
-            if (actionDescriptor != null)
-            {
-                bool isAnonymous = actionDescriptor.IsDefined(typeof(AllowAnonymousAttribute), true) ||
-                                   actionDescriptor.ControllerDescriptor.IsDefined(typeof(AllowAnonymousAttribute), true);
-                if (isAnonymous) return true;
-            }
+            if (IsSignedIn(context.HttpContext))
+                return;
 
-            if (!httpContext.User.Identity.IsAuthenticated)
+            // Drop a stale login cookie (e.g. its session was taken over or expired);
+            // otherwise Login would see an "authenticated" user and redirect back here forever.
+            await AuthCookieHelper.SignOut(context.HttpContext);
+            context.Result = new RedirectResult("~/Auth/Login");
+        }
+
+        private static bool IsSignedIn(HttpContext context)
+        {
+            if (!context.User.Identity.IsAuthenticated)
                 return false;
-
-            var ticket = AuthCookieHelper.GetTicket(httpContext.Request);
-            if (ticket == null || ticket.Expired) return false;
 
             try
             {
                 // The cookie is only valid while its session row exists (single-session control)
                 using (var db = new AppDbContext())
                 {
-                    var userId = new SessionService(db).ValidateAndTouch(ticket.UserData);
+                    var userId = new SessionService(db).ValidateAndTouch(AuthCookieHelper.GetSessionToken(context.User));
                     if (!userId.HasValue)
                         return false;
 
                     // every change saved during this request is stamped with this user
-                    CurrentUser.Set(userId.Value, httpContext.User.Identity.Name);
+                    CurrentUser.Set(userId.Value, context.User.Identity.Name);
                     return true;
                 }
             }
@@ -45,14 +48,6 @@ namespace Dukkan.Web.Filters
             {
                 return false;
             }
-        }
-
-        protected override void HandleUnauthorizedRequest(AuthorizationContext filterContext)
-        {
-            // Drop a stale login cookie (e.g. its session was taken over or expired);
-            // otherwise Login would see an "authenticated" user and redirect back here forever.
-            FormsAuthentication.SignOut();
-            filterContext.Result = new RedirectResult("~/Auth/Login");
         }
     }
 }

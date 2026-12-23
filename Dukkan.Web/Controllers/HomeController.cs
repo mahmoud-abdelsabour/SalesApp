@@ -1,9 +1,9 @@
-﻿using System.Web.Mvc;
-using Dukkan.Data.Security;
+﻿using Dukkan.Data.Security;
 using Dukkan.Services;
 using Dukkan.Services.Security;
 using Dukkan.Web.Filters;
 using Dukkan.Web.Security;
+using Microsoft.AspNetCore.Mvc;
 
 namespace Dukkan.Web.Controllers
 {
@@ -22,7 +22,7 @@ namespace Dukkan.Web.Controllers
             if (!access.Has(Permissions.Dashboard))
             {
                 // The site's front door sends people to their own start page; asking for the dashboard is refused
-                if (Request.AppRelativeCurrentExecutionFilePath == "~/" && access.LandingUrl != null)
+                if (Request.Path == "/" && access.LandingUrl != null)
                     return Redirect(access.LandingUrl);
 
                 return AccessDenied.Result(HttpContext);
@@ -64,7 +64,7 @@ namespace Dukkan.Web.Controllers
 
         private JsonResult ChartJson(ChartSeries series)
         {
-            return Json(new { labels = series.Labels, values = series.Values }, JsonRequestBehavior.AllowGet);
+            return Json(new { labels = series.Labels, values = series.Values });
         }
     }
 }

@@ -61,6 +61,6 @@
     </div>
 </div>
 
-@Html.Partial("_Filter", Model)
+@await Html.PartialAsync("_Filter", Model)
 @{ ViewData["EmptyText"] = L("This user did nothing that matches the filter.", "لا يوجد نشاط لهذا المستخدم يطابق الاختيار."); }
-@Html.Partial("_Feed", Model.Feed, ViewData)
+@await Html.PartialAsync("_Feed", Model.Feed, ViewData)

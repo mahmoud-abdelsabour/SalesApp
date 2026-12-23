@@ -15,7 +15,7 @@ namespace Dukkan.Data
         private const string SoftDeleteFilter = "SoftDelete";
         private int includingDeleted;
 
-        public AppDbContext() : base("name=DefaultConnection")
+        public AppDbContext() : base(AppHost.ConnectionString)
         {
         }
 

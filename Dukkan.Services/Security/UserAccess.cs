@@ -2,7 +2,6 @@
 using System.Collections.Generic;
 using System.Data.Entity;
 using System.Linq;
-using System.Web;
 using Dukkan.Data;
 using Dukkan.Data.Security;
 
@@ -47,14 +46,13 @@ namespace Dukkan.Services.Security
         {
             get
             {
-                var context = HttpContext.Current;
-                var access = context.Items[ItemKey] as UserAccess;
+                var request = AppHost.Request;
+                var access = request[ItemKey] as UserAccess;
                 if (access == null)
                 {
-                    string username = context.User != null && context.User.Identity.IsAuthenticated ? context.User.Identity.Name : null;
                     using (var db = new AppDbContext())
-                        access = ForUser(db, username);
-                    context.Items[ItemKey] = access;
+                        access = ForUser(db, request.Username);
+                    request[ItemKey] = access;
                 }
                 return access;
             }

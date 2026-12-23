@@ -8,9 +8,11 @@ public static class Paths
 {
     public static readonly string Tests = Path.GetFullPath(Path.Combine(ThisFolder(), ".."));
     public static readonly string Solution = Path.GetFullPath(Path.Combine(Tests, "..", ".."));
-    /// <summary>The app to test; DUKKAN_APP points the same tests at another build of it.</summary>
+    /// <summary>The app to test; DUKKAN_APP points the same tests at a published copy of it.</summary>
     public static readonly string App = Environment.GetEnvironmentVariable("DUKKAN_APP") ?? Path.Combine(Solution, "Dukkan.Web");
     public static readonly bool IsOtherBuild = Environment.GetEnvironmentVariable("DUKKAN_APP") != null;
+    /// <summary>The compiled app.</summary>
+    public static readonly string Build = IsOtherBuild ? App : Path.Combine(App, "bin", "Debug", "net10.0");
     public static readonly string Temp = Path.Combine(Tests, "bin", "sites");
 
     /// <summary>

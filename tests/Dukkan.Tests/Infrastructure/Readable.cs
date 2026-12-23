@@ -19,7 +19,7 @@ public static partial class Readable
 
     public static string Of(Reply reply)
     {
-        var head = $"{(int)reply.Status} {reply.ContentType}{(reply.Location == null ? "" : " -> " + reply.Location)}";
+        var head = $"{(int)reply.Status} {(reply.Location == null ? reply.ContentType : "-> " + reply.Location)}";
         var body = reply.ContentType switch
         {
             "text/html" when reply.Status != System.Net.HttpStatusCode.Redirect && (int)reply.Status is 200 or 403 => Page(reply.Page),
@@ -87,12 +87,12 @@ public static partial class Readable
     private static string Attribute(IElement element, IAttr a)
     {
         var value = Spaces(a.Value);
-        return a.Name == "class" ? string.Join(' ', value.Split(' ')) : Version().Replace(value, "?v=*");
+        return a.Name == "class" ? string.Join(' ', value.Split(' ')) : AtSign().Replace(Version().Replace(value, "?v=*"), "%40");
     }
 
-    // JSON inside a script may escape letters or not; both mean the same
+    // JSON inside a script may escape letters or not, and an apostrophe has two codes; both mean the same
     private static string Script(string line) =>
-        Spaces(Escaped().Replace(line, m => ((char)int.Parse(m.Groups[1].Value, NumberStyles.HexNumber)).ToString()));
+        Spaces(Escaped().Replace(line.Replace("&#x27;", "&#39;"), m => ((char)int.Parse(m.Groups[1].Value, NumberStyles.HexNumber)).ToString()));
 
     private static string Spaces(string text) => WhiteSpace().Replace(text ?? "", " ").Trim();
 
@@ -160,6 +160,7 @@ public static partial class Readable
     [GeneratedRegex(@"\s+")] private static partial Regex WhiteSpace();
     [GeneratedRegex(@"\\u([0-9a-fA-F]{4})")] private static partial Regex Escaped();
     [GeneratedRegex(@"\?v=[^""&]+")] private static partial Regex Version();
+    [GeneratedRegex(@"(?<=\?[^ ]*=)@")] private static partial Regex AtSign();   // in a link, "@" and "%40" are the same
     [GeneratedRegex(@"_\d{8}_\d{4}(?=\.xlsx)")] private static partial Regex FileStamp();
     [GeneratedRegex(@"(\d{4}-\d{2}-\d{2} \d{2}:\d{2})|(\d{2})/(\d{2})/(\d{4}) · (\d{2}:\d{2})")] private static partial Regex Moment();
 }

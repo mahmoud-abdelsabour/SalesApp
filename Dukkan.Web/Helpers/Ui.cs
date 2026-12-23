@@ -1,14 +1,17 @@
 using System.Collections.Concurrent;
 using System.Globalization;
 using System.IO;
-using System.Web;
 using Dukkan.Services.Helpers;
+using Microsoft.AspNetCore.Html;
 
 namespace Dukkan.Web.Helpers
 {
     /// <summary>Small markup helpers for the "Dukkan" design (money, icons, illustrations).</summary>
     public static class Ui
     {
+        /// <summary>The folder of the public files (wwwroot), set when the site starts.</summary>
+        public static string FilesFolder { get; set; }
+
         private static readonly ConcurrentDictionary<string, string> Illustrations = new ConcurrentDictionary<string, string>();
 
         /// <summary>Formats an amount with 2 decimals (always Latin digits, like the rest of the app).</summary>
@@ -18,7 +21,7 @@ namespace Dukkan.Web.Helpers
         }
 
         /// <summary>EGP amount as the design's money markup; the currency goes after the number in Arabic.</summary>
-        public static IHtmlString Money(decimal value, string cssClass = "money")
+        public static HtmlString Money(decimal value, string cssClass = "money")
         {
             string amt = "<span class=\"amt\">" + Amount(value) + "</span>";
             string cur = "<span class=\"cur\">" + (LanguageHelper.IsArabic() ? "ج.م" : "EGP") + "</span>";
@@ -29,7 +32,7 @@ namespace Dukkan.Web.Helpers
         /// Dukkan logo: a signage-yellow tile with a scalloped shop awning over a doorway shaped like the letter D
         /// (the hibiscus dot is the door knob). Inline SVG so print and theme styles can recolour it.
         /// </summary>
-        public static IHtmlString Logo(string extraClass = null)
+        public static HtmlString Logo(string extraClass = null)
         {
             return new HtmlString(
                 "<span class=\"brand-logo" + (extraClass != null ? " " + extraClass : "") + "\" aria-hidden=\"true\">" +
@@ -43,7 +46,7 @@ namespace Dukkan.Web.Helpers
         }
 
         /// <summary>Product name; the current language comes first and the other one is the accent.</summary>
-        public static IHtmlString BrandName()
+        public static HtmlString BrandName()
         {
             return new HtmlString(LanguageHelper.IsArabic()
                 ? "<span class=\"brand-name\">دكان <b>Dukkan</b></span>"
@@ -51,17 +54,17 @@ namespace Dukkan.Web.Helpers
         }
 
         /// <summary>Phosphor duotone icon.</summary>
-        public static IHtmlString Icon(string name, string extraClass = null)
+        public static HtmlString Icon(string name, string extraClass = null)
         {
             return new HtmlString("<i class=\"ph-duotone ph-" + name + (extraClass != null ? " " + extraClass : "") + "\" aria-hidden=\"true\"></i>");
         }
 
         /// <summary>Inline SVG illustration from Content/vts/illustrations (inline so it takes its colours from the CSS).</summary>
-        public static IHtmlString Illustration(string name)
+        public static HtmlString Illustration(string name)
         {
             string svg = Illustrations.GetOrAdd(name, n =>
             {
-                string path = HttpContext.Current.Server.MapPath("~/Content/vts/illustrations/" + n + ".svg");
+                string path = Path.Combine(FilesFolder, "Content", "vts", "illustrations", n + ".svg");
                 return File.Exists(path) ? File.ReadAllText(path) : "";
             });
             return new HtmlString(svg);

@@ -1,6 +1,6 @@
 ﻿# Dukkan | دكان
 
-> A bilingual (Arabic / English) point-of-sale and sales management system for retail shops, built with ASP.NET MVC 5, Entity Framework 6 and SQL Server.
+> A bilingual (Arabic / English) point-of-sale and sales management system for retail shops, built with ASP.NET Core MVC (.NET 10), Entity Framework 6 and SQL Server.
 
 ---
 
@@ -55,7 +55,7 @@ Dukkan ("shop" in Arabic) covers the full sales cycle of a small retail business
 
 | Layer | Technology |
 |-------|-----------|
-| Framework | ASP.NET MVC 5 (.NET Framework 4.8.1) |
+| Framework | ASP.NET Core MVC (.NET 10) |
 | Language | C# |
 | ORM | Entity Framework 6.5 (Code First), EntityFramework.DynamicFilters (soft-delete filter) |
 | Database | SQL Server / LocalDB |
@@ -63,7 +63,7 @@ Dukkan ("shop" in Arabic) covers the full sales cycle of a small retail business
 | UI Libraries | Select2 (searchable drop-downs), SweetAlert2 11 (dialogs) |
 | Charts | Chart.js 3.9.1 |
 | Icons & fonts | Phosphor Duotone icons; Reem Kufi, IBM Plex Sans Arabic, IBM Plex Mono |
-| Auth | FormsAuthentication with single-session control and role-based permissions |
+| Auth | Cookie authentication with single-session control and role-based permissions |
 | Password hashing | PBKDF2 (HMAC-SHA256, 100,000 iterations, per-user salt) |
 | Excel export | EPPlus 4.5.3.3 |
 | PDF | Printable, RTL-aware pages saved as PDF from the browser's print dialog |
@@ -226,12 +226,13 @@ Dukkan.Web/                 The website
 ├── Controllers/            AppController (base), Auth, Home, Pos, Invoices, Products,
 │                           Categories, Customers, Reports, Users, Roles, Settings,
 │                           Activity, RecycleBin
+├── Program.cs              Start-up: settings, services and the order requests pass through
+├── Infrastructure/         Sign-in wall, how forms are read, error page, background work
 ├── Filters/                CustomAuthorize (login + session), Permission (role rules)
 ├── Helpers/, Security/     Auth cookie, UI markup, "access denied" replies
 ├── Models/                 View data that only the pages use
 ├── Views/                  One folder per controller, plus shared layout and partials
-├── Content/vts/            Design tokens, stylesheets, illustrations
-└── Scripts/vts/            Shell behaviour and chart theme
+└── wwwroot/                Public files: design tokens, stylesheets, illustrations, scripts
 
 Dukkan.Services/            The shop's rules
 ├── (root)                  Session, User, Role, Category, Customer, Product, Invoice,
@@ -244,6 +245,7 @@ Dukkan.Services/            The shop's rules
 
 Dukkan.Data/                The database
 ├── AppDbContext, ModelStamper
+├── AppHost                 What the website hands over: connection string, current request
 ├── Entities/               Entity classes and BaseModel (id, who / when stamps, soft delete)
 ├── Auditing/               Recording of every change, and deleting old activity
 ├── Security/               Permissions (the list), CurrentUser, password hashing
@@ -264,7 +266,7 @@ Passwords are hashed with **PBKDF2 (HMAC-SHA256, 100,000 iterations, 16-byte ran
 Accounts created before this change hold an older reversible value. They keep working and are re-saved as PBKDF2 hashes at their first login; `EncryptionHelper` and the `EncryptionKey` setting exist only for that upgrade.
 
 ### Sessions
-- FormsAuthentication; the ticket carries a random session token
+- Cookie authentication; the encrypted cookie carries a random session token
 - Every request checks that token against `ConcurrentSessions`
 - Signing in while already signed in elsewhere offers a confirmed **take over**, which signs the other browser out
 - Sessions are removed on logout, expiry (3 hours) and user deactivation
@@ -331,8 +333,8 @@ Business records are never removed from the database: a deleted record is hidden
 ## Local Setup
 
 ### Prerequisites
-- Visual Studio 2022 or later with the ASP.NET workload
-- .NET Framework 4.8.1
+- Windows, and Visual Studio 2026 with the ASP.NET and web development workload
+- .NET 10 SDK
 - SQL Server (any edition: Express, Developer or LocalDB)
 
 ### Steps
@@ -344,11 +346,9 @@ Business records are never removed from the database: a deleted record is hidden
 
 2. **Open the solution**: `Dukkan.sln`
 
-3. **Check the connection string** in `Web.config`:
-   ```xml
-   <add name="DefaultConnection"
-        connectionString="Data Source=.;Initial Catalog=DukkanDB;Integrated Security=True;MultipleActiveResultSets=True"
-        providerName="System.Data.SqlClient" />
+3. **Check the connection string** in `Dukkan.Web/appsettings.json`:
+   ```json
+   "DefaultConnection": "Data Source=.;Initial Catalog=DukkanDB;Integrated Security=True;MultipleActiveResultSets=True"
    ```
    `.` is the default SQL Server instance on this machine; use `.\SQLEXPRESS` for Express or `(localdb)\MSSQLLocalDB` for LocalDB.
 
@@ -379,11 +379,20 @@ See [tests/README.md](tests/README.md).
 
 ## Deployment
 
-Hosted on **SmarterASP.NET** (.NET Framework 4.8.1).
+The app needs a Windows server with the **ASP.NET Core 10** hosting bundle (made for **SmarterASP.NET**).
 
-1. Switch the build configuration to **Release** and publish
-2. Upload the published files to the site folder over FTP
+1. Publish `Dukkan.Web` in the **Release** configuration and upload the files to the site folder over FTP
+2. On the server, put its own settings in `appsettings.Production.json`, next to `appsettings.json` (this file is never in Git):
+   ```json
+   {
+     "ConnectionStrings": { "DefaultConnection": "..." },
+     "KeysFolder": "keys"
+   }
+   ```
+   `KeysFolder` keeps the keys that protect the login cookie. Without it, some hosts lose them and everyone is signed out whenever the site restarts.
 3. Apply any new migrations to the production database (generate a script with `Update-Database -Script`)
+
+A database from the app's first versions may still hold passwords in the old format. It also needs the `EncryptionKey` setting it was created with, until those users have signed in once.
 
 ---
 

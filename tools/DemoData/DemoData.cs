@@ -3,14 +3,12 @@
 // audit log (sign-ins, exports, printing, refused pages...). Run it once, right after
 // Update-Database on an empty database; it refuses to run when invoices already exist.
 //
-// Build (from the repository root, after building the web project):
-//   Dukkan.Web\bin\roslyn\csc.exe -nologo -out:tools\DemoData\bin\DemoData.exe ^
-//     -r:Dukkan.Web\bin\Dukkan.Data.dll -r:Dukkan.Web\bin\Newtonsoft.Json.dll -r:System.Data.dll tools\DemoData\DemoData.cs
-//   copy Dukkan.Web\bin\Dukkan.Data.dll and Newtonsoft.Json.dll next to DemoData.exe
-// Run:
-//   DemoData.exe "Data Source=.;Initial Catalog=DukkanDB;Integrated Security=True" [--dry]
+// Run (from the repository root; --dry only shows what it would add):
+//   dotnet run tools/DemoData/DemoData.cs -- "Data Source=.;Initial Catalog=DukkanDB;Integrated Security=True" --dry
 //
 // Demo staff sign in with the same password as the seeded admin account.
+
+#:project ../../Dukkan.Data/Dukkan.Data.csproj
 
 using System;
 using System.Collections.Generic;

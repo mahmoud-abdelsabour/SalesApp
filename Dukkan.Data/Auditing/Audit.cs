@@ -1,6 +1,5 @@
 ﻿using System;
 using System.Diagnostics;
-using System.Web;
 using Dukkan.Data.Entities;
 using Dukkan.Data.Security;
 
@@ -54,12 +53,12 @@ namespace Dukkan.Data.Auditing
         {
             var entry = new AuditLog { Action = action, OccurredOn = Helpers.AppTime.UtcNow, RequestId = RequestId() };
 
-            var context = HttpContext.Current;   // none when seeding from Visual Studio
-            if (context != null)
+            var request = AppHost.Request;   // none when seeding from Visual Studio
+            if (request != null)
             {
-                entry.IpAddress = Cut(context.Request.UserHostAddress, AuditLog.IpLength);
-                entry.Browser = Cut(context.Request.UserAgent, AuditLog.BrowserLength);
-                entry.Url = Cut(context.Request.RawUrl, AuditLog.UrlLength);
+                entry.IpAddress = Cut(request.IpAddress, AuditLog.IpLength);
+                entry.Browser = Cut(request.Browser, AuditLog.BrowserLength);
+                entry.Url = Cut(request.Url, AuditLog.UrlLength);
             }
 
             return entry;
@@ -72,14 +71,14 @@ namespace Dukkan.Data.Auditing
 
         private static Guid RequestId()
         {
-            var context = HttpContext.Current;
-            if (context == null)
+            var request = AppHost.Request;
+            if (request == null)
                 return Guid.NewGuid();
 
-            if (!(context.Items[RequestKey] is Guid))
-                context.Items[RequestKey] = Guid.NewGuid();
+            if (!(request[RequestKey] is Guid))
+                request[RequestKey] = Guid.NewGuid();
 
-            return (Guid)context.Items[RequestKey];
+            return (Guid)request[RequestKey];
         }
     }
 }

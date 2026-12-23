@@ -15,8 +15,8 @@
     var values = Model.Chart.Select(p => p.Value).ToList();
 
     var exportRoute = new { groupBy = Model.GroupBy, from, to };
-    var pagerRoute = new System.Web.Routing.RouteValueDictionary { { "groupBy", Model.GroupBy }, { "from", from }, { "to", to } };
-    var rangeExtra = new System.Web.Routing.RouteValueDictionary { { "groupBy", Model.GroupBy } };
+    var pagerRoute = new RouteValueDictionary { { "groupBy", Model.GroupBy }, { "from", from }, { "to", to } };
+    var rangeExtra = new RouteValueDictionary { { "groupBy", Model.GroupBy } };
 
     Func<string, string> switchUrl = g => Url.Action("Profit", new { groupBy = g, from, to });
     bool lossMaking = Model.Profit < 0;
@@ -37,7 +37,7 @@
     </div>
 </div>
 
-@Html.Partial("_RangeFilter", new Dukkan.Web.Models.ReportRangeModel { Action = "Profit", From = Model.From, To = Model.To, Extra = rangeExtra })
+@await Html.PartialAsync("_RangeFilter", new Dukkan.Web.Models.ReportRangeModel { Action = "Profit", From = Model.From, To = Model.To, Extra = rangeExtra })
 
 <div class="d-flex flex-wrap align-items-center mb-4" style="gap:16px">
     <div class="seg" role="group" aria-label="@L("Group by", "التجميع حسب")">
@@ -86,16 +86,16 @@
 </section>
 
 <section class="card table-card">
-    @Html.Partial("_ReportTable", Model.Table)
-    @Html.Partial("_ReportPager", new Dukkan.Web.Models.ReportPagerModel { Action = "Profit", Table = Model.Table, Route = pagerRoute })
+    @await Html.PartialAsync("_ReportTable", Model.Table)
+    @await Html.PartialAsync("_ReportPager", new Dukkan.Web.Models.ReportPagerModel { Action = "Profit", Table = Model.Table, Route = pagerRoute })
 </section>
 
 @section Scripts {
     <script src="https://cdn.jsdelivr.net/npm/chart.js@3.9.1/dist/chart.min.js"></script>
     <script src="~/Scripts/vts/vts-charts.js"></script>
     <script>
-        var labels = @Html.Raw(Json.Encode(labels));
-        var values = @Html.Raw(Json.Encode(values));
+        var labels = @Json.Serialize(labels);
+        var values = @Json.Serialize(values);
         var el = document.getElementById('profitChart');
         if (!labels.length) {
             $(el).closest('.chart-box').replaceWith('<p class="text-center text-muted my-4">@L("No sales in this period", "لا توجد مبيعات في هذه الفترة")</p>');

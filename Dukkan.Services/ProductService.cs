@@ -1,7 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Linq;
-using System.Web.Mvc;
 using Dukkan.Data;
 using Dukkan.Data.Entities;
 using Dukkan.Data.Helpers;
@@ -67,7 +66,7 @@ namespace Dukkan.Services
         }
 
         /// <summary>Category drop-down for the list filter.</summary>
-        public IEnumerable<SelectListItem> GetCategoryList(Guid? selectedId)
+        public IEnumerable<Option> GetCategoryList(Guid? selectedId)
         {
             return categories.GetSelectList(selectedId);
         }

@@ -1,0 +1,49 @@
+/Products/Edit: 404
+/Products/Edit/abc: 404
+/Products/Edit/12345: 404
+/Products/Edit/00000000-0000-0000-0000-000000000000: 404
+/Categories/Edit: 404
+/Customers/Edit/x: 404
+/Users/Edit: 404
+/Users/ResetPassword: 404
+/Roles/Edit/x: 404
+/Invoices/Details: 404
+/Invoices/Details/x: 404
+/Invoices/Print/x: 404
+/Invoices/ExportDetails: 404
+/Activity/ByUser: 404
+/Activity/Record: 404
+/Activity/Record/dddddddd-0000-4000-8000-000000000002: 404
+/Activity/Record/x?type=Product: 404
+/Products?page=abc: 200
+/Products?page=-5: 200
+/Products?page=0: 200
+/Products?categoryId=abc: 200
+/Invoices?page=: 200
+/Invoices?customerId=x&status=Nothing: 200
+/Invoices?dateFrom=notadate: 200
+/Reports/ByDate?page=x: 200
+/Reports/ByPeriod?granularity=nothing: 200
+/Reports/Inventory?threshold=abc&lowOnly=maybe: 200
+/Reports/Inventory?threshold=-1: 200
+/Reports/Export?type=nothing: 200
+/Activity?userId=x: 200
+/Activity?page=99999: 200
+/RecycleBin?type=Nothing: 200
+/products/index: 200
+/PRODUCTS: 200
+/Products/: 200
+/Home: 200
+/Home/Index/5: 200
+/Nothing: 404
+/Products/Nothing: 404
+/Products/Index/1/2: 404
+POST /Products/Delete: 404
+POST /Products/Delete/abc: 404
+POST /Categories/Delete/x: 404
+POST /Customers/Delete: 404
+POST /Roles/Delete/x: 404
+POST /Invoices/Cancel: 404
+POST /Users/ToggleActive/x: 404
+POST /RecycleBin/Restore/x?type=Product: 404
+POST /RecycleBin/Restore: 404

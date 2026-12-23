@@ -1,7 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
-using System.Web.Mvc;
 
 namespace Dukkan.Services.Models
 {
@@ -33,7 +32,7 @@ namespace Dukkan.Services.Models
         public bool IsAdministrator { get; set; }
         public bool IsSelf { get; set; }
         public bool CanManage { get; set; }
-        public IEnumerable<SelectListItem> RoleOptions { get; set; }
+        public IEnumerable<Option> RoleOptions { get; set; }
     }
 
     public class ResetPasswordViewModel

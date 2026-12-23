@@ -44,7 +44,7 @@
             </div>
             <div class="form-group">
                 <label for="RoleId" class="req">@L("Role", "الدور")</label>
-                @Html.DropDownListFor(m => m.RoleId, Model.RoleOptions, L("Select a role", "اختر دوراً"), new { @class = "custom-select" })
+                @Html.DropDownListFor(m => m.RoleId, Model.RoleOptions.ToListItems(), L("Select a role", "اختر دوراً"), new { @class = "custom-select" })
                 @Html.ValidationMessageFor(m => m.RoleId)
             </div>
         </div>

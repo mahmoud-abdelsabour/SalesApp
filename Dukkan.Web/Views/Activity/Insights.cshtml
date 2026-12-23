@@ -16,16 +16,18 @@
     int most = Model.Users.Any() ? Model.Users.Max(u => u.Actions) : 0;
     string hours = Model.OpenAllDay ? L("open all day", "مفتوح طوال اليوم") : Model.Opens + " – " + Model.Closes;
 }
-@helper Tools(string excelUrl, string pdfUrl)
+@{
+void Tools(string excelUrl, string pdfUrl)
 {
     <div class="card-tools">
         <a class="btn btn-ghost btn-icon btn-sm" href="@excelUrl" title="@LanguageHelper.T("Export Excel", "تصدير Excel")" aria-label="@LanguageHelper.T("Export Excel", "تصدير Excel")">@Ui.Icon("file-xls")</a>
         <a class="btn btn-ghost btn-icon btn-sm" href="@pdfUrl" target="_blank" title="@LanguageHelper.T("Export PDF", "تصدير PDF")" aria-label="@LanguageHelper.T("Export PDF", "تصدير PDF")">@Ui.Icon("file-pdf")</a>
     </div>
 }
-@helper Count(int n, string warn = "")
+void Count(int n, string warn = "")
 {
     <td class="num @(n == 0 ? "text-muted" : warn)">@n</td>
+}
 }
 
 <div class="page-head">
@@ -36,7 +38,7 @@
     </div>
 </div>
 
-@Html.Partial("~/Views/Reports/_RangeFilter.cshtml", new ReportRangeModel
+@await Html.PartialAsync("~/Views/Reports/_RangeFilter.cshtml", new ReportRangeModel
 {
     Controller = "Activity", Action = "Insights", From = Model.From, To = Model.To,
     Note = L("A sale counts as one action, together with its lines and stock changes.", "تُحسب عملية البيع إجراءً واحداً مع أصنافها وتغييرات المخزون.")
@@ -77,20 +79,20 @@
 
 @if (Model.Actions == 0)
 {
-    <section class="card">@Html.Partial("_EmptyState", L("Nothing was recorded in this period.", "لا يوجد نشاط مسجل في هذه الفترة."), new ViewDataDictionary { { "Illo", "no-results" } })</section>
+    <section class="card">@await Html.PartialAsync("_EmptyState", L("Nothing was recorded in this period.", "لا يوجد نشاط مسجل في هذه الفترة."), new ViewDataDictionary(ViewData) { { "Illo", "no-results" } })</section>
 }
 else
 {
     <section class="card chart-card mb-4">
         <div class="card-header">
             <h2 class="card-title">@Ui.Icon("chart-bar")@(Model.Trend.Monthly ? L("Actions per user per month", "الإجراءات لكل مستخدم شهرياً") : L("Actions per user per day", "الإجراءات لكل مستخدم يومياً"))</h2>
-            @Tools(excel("daily"), pdf("daily"))
+            @{ Tools(excel("daily"), pdf("daily")); }
         </div>
         <div class="card-body"><div class="chart-box" style="height:320px"><canvas id="trendChart" role="img" aria-label="@L("Actions per user over time", "الإجراءات لكل مستخدم عبر الوقت")"></canvas></div></div>
     </section>
 
     <section class="card table-card mb-4">
-        <div class="card-header"><h2 class="card-title">@Ui.Icon("users-three")@L("Activity by user", "النشاط حسب المستخدم")</h2>@Tools(excel("users"), pdf("users"))</div>
+        <div class="card-header"><h2 class="card-title">@Ui.Icon("users-three")@L("Activity by user", "النشاط حسب المستخدم")</h2>@{ Tools(excel("users"), pdf("users")); }</div>
         <div class="table-wrap">
             <table class="table table-hover" id="usersTable">
                 <thead>
@@ -124,14 +126,14 @@ else
                                 }
                             </td>
                             <td><div class="share-bar"><div class="sb-track"><div class="sb-fill" style="width:@(width)%"></div></div><span class="num">@u.Actions</span></div></td>
-                            @Count(u.Sales)
-                            @Count(u.Cancellations)
-                            @Count(u.Edits)
-                            @Count(u.Deletions)
-                            @Count(u.SignIns)
-                            @Count(u.FailedSignIns, "ins-warn")
-                            @Count(u.RefusedPages, "ins-warn")
-                            @Count(u.OutOfHours, "ins-warn")
+                            @{ Count(u.Sales); }
+                            @{ Count(u.Cancellations); }
+                            @{ Count(u.Edits); }
+                            @{ Count(u.Deletions); }
+                            @{ Count(u.SignIns); }
+                            @{ Count(u.FailedSignIns, "ins-warn"); }
+                            @{ Count(u.RefusedPages, "ins-warn"); }
+                            @{ Count(u.OutOfHours, "ins-warn"); }
                             <td class="num">@u.LastSeen.ToString("yyyy-MM-dd HH:mm")</td>
                         </tr>
                     }
@@ -153,7 +155,7 @@ else
         </section>
 
         <section class="card table-card">
-            <div class="card-header"><h2 class="card-title">@Ui.Icon("list-checks")@L("Changes by record type", "التغييرات حسب نوع السجل")</h2>@Tools(excel("records"), pdf("records"))</div>
+            <div class="card-header"><h2 class="card-title">@Ui.Icon("list-checks")@L("Changes by record type", "التغييرات حسب نوع السجل")</h2>@{ Tools(excel("records"), pdf("records")); }</div>
             <div class="table-wrap">
                 <table class="table table-hover" id="recordsTable">
                     <thead>
@@ -171,11 +173,11 @@ else
                         {
                             <tr>
                                 <td class="cell-strong">@AuditText.TypeName(r.Type)</td>
-                                @Count(r.Created)
-                                @Count(r.Changed)
-                                @Count(r.Cancelled)
-                                @Count(r.Deleted)
-                                @Count(r.Restored)
+                                @{ Count(r.Created); }
+                                @{ Count(r.Changed); }
+                                @{ Count(r.Cancelled); }
+                                @{ Count(r.Deleted); }
+                                @{ Count(r.Restored); }
                             </tr>
                         }
                     </tbody>
@@ -204,7 +206,7 @@ else
                         day = group.Main.When.Date;
                         <li class="act-day"><span>@AuditText.Day(day.Value)</span></li>
                     }
-                    @Html.Partial("_Entry", group)
+                    @await Html.PartialAsync("_Entry", group)
                 }
             </ol>
         </section>
@@ -217,12 +219,12 @@ else
         <script src="https://cdn.jsdelivr.net/npm/chart.js@3.9.1/dist/chart.min.js"></script>
         <script src="~/Scripts/vts/vts-charts.js?v=2"></script>
         <script>
-            VtsCharts.stacked(document.getElementById('trendChart'), @Html.Raw(Json.Encode(Model.Trend.Labels)), @Html.Raw(Json.Encode(Model.Trend.Series)));
+            VtsCharts.stacked(document.getElementById('trendChart'), @Json.Serialize(Model.Trend.Labels), @Json.Serialize(Model.Trend.Series));
 
             // hours outside the shop's working day stand out
-            var open = @Html.Raw(Json.Encode(Model.HoursOpen));
+            var open = @Json.Serialize(Model.HoursOpen);
             var hours = open.map(function (o, h) { return ('0' + h).slice(-2) + ':00'; });
-            VtsCharts.bar(document.getElementById('hoursChart'), hours, @Html.Raw(Json.Encode(Model.Hours)), '@L("Actions", "الإجراءات")', {
+            VtsCharts.bar(document.getElementById('hoursChart'), hours, @Json.Serialize(Model.Hours), '@L("Actions", "الإجراءات")', {
                 count: true,
                 color: function (n, h, token) { return token(open[h] ? '--chart-1' : '--color-danger'); }
             });

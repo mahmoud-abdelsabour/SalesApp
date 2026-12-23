@@ -1,0 +1,7 @@
+paid '50.5': 19.50 50.50 31.00
+paid '1,000': The amount paid is not valid.
+paid '٥٠': The amount paid is not valid.
+paid 'abc': The amount paid is not valid.
+paid '': 19.50 19.50 0.00
+paid '-5': The amount paid is not valid.
+paid '10': The amount paid is less than the total: 19.50

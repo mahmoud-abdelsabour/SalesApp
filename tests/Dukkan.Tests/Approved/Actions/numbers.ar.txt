@@ -1,0 +1,22 @@
+price '1500.50': 1500.50
+price '1500,50': The value '1500,50' is not valid for Price.
+price '1,500': The value '1,500' is not valid for Price.
+price '1,500.50': The value '1,500.50' is not valid for Price.
+price ' 12.5 ': 12.50
+price '+5': 5.00
+price '1e3': 1000.00
+price '0x10': The value '0x10' is not valid for Price.
+price '٥': The value '٥' is not valid for Price.
+price '٥٫٥': The value '٥٫٥' is not valid for Price.
+price '5٫5': The value '5٫5' is not valid for Price.
+price '5.': 5.00
+price '.5': 0.50
+price '12.345': 12.34
+price '$5': The value '$5' is not valid for Price.
+price '(5)': The value '(5)' is not valid for Price.
+stock '1,000': The value '1,000' is not valid for StockQuantity.
+stock ' 7 ': 7
+stock '7.0': The value '7.0' is not valid for StockQuantity.
+stock '0x10': 16
+stock '٧': The value '٧' is not valid for StockQuantity.
+stock '': الحقل StockQuantity مطلوب.

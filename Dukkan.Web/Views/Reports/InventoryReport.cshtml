@@ -11,7 +11,7 @@
     var values = Model.Chart.Select(p => p.Value).ToList();
 
     // Filters carried by the pager and the export buttons
-    var filters = new System.Web.Routing.RouteValueDictionary
+    var filters = new RouteValueDictionary
     {
         { "threshold", Model.Threshold },
         { "categoryId", Model.CategoryId },
@@ -39,7 +39,7 @@
     <div class="range-row">
         <div class="form-group mb-0" style="width:220px;max-width:100%">
             <label for="categoryId">@L("Category", "الفئة")</label>
-            @Html.DropDownList("categoryId", Model.Categories, L("All categories", "كل الفئات"), new { @class = "custom-select" })
+            @Html.DropDownList("categoryId", Model.Categories.ToListItems(), L("All categories", "كل الفئات"), new { @class = "custom-select" })
         </div>
         <div class="form-group mb-0" style="width:200px;max-width:100%">
             <label for="threshold">@L("Low stock level (units or fewer)", "حد المخزون المنخفض (وحدة أو أقل)")</label>
@@ -89,7 +89,7 @@
     @if (table.Rows.Count == 0)
     {
         ViewData["Illo"] = "no-results";
-        @Html.Partial("_EmptyState", L("No products match", "لا توجد منتجات مطابقة"), ViewData)
+        @await Html.PartialAsync("_EmptyState", L("No products match", "لا توجد منتجات مطابقة"), ViewData)
     }
     else
     {
@@ -135,15 +135,15 @@
             </table>
         </div>
     }
-    @Html.Partial("_ReportPager", new Dukkan.Web.Models.ReportPagerModel { Action = "Inventory", Table = table, Route = filters })
+    @await Html.PartialAsync("_ReportPager", new Dukkan.Web.Models.ReportPagerModel { Action = "Inventory", Table = table, Route = filters })
 </section>
 
 @section Scripts {
     <script src="https://cdn.jsdelivr.net/npm/chart.js@3.9.1/dist/chart.min.js"></script>
     <script src="~/Scripts/vts/vts-charts.js"></script>
     <script>
-        var labels = @Html.Raw(Json.Encode(labels));
-        var values = @Html.Raw(Json.Encode(values));
+        var labels = @Json.Serialize(labels);
+        var values = @Json.Serialize(values);
         var threshold = @Model.Threshold;
         var el = document.getElementById('stockChart');
         if (!labels.length) {

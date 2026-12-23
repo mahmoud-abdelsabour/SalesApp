@@ -1,6 +1,6 @@
 ﻿using System;
-using System.Web.Routing;
 using Dukkan.Services.Models;
+using Microsoft.AspNetCore.Routing;
 
 namespace Dukkan.Web.Models
 {

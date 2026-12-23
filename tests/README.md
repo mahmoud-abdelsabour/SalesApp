@@ -1,6 +1,6 @@
 # Dukkan tests
 
-These tests use the app **from the outside**, the way a person does: they open pages, press buttons, download files and compare the result with what was approved. They don't call the app's own classes, so the same tests can check the app after it moves to .NET 10.
+These tests use the app **from the outside**, the way a person does: they open pages, press buttons, download files and compare the result with what was approved. They don't call the app's own classes, so the same tests checked the app before and after it moved to .NET 10.
 
 They never touch the real database. Each group of tests starts its own copy of the app on its own temporary database (named `DukkanTests_...`) and deletes the database at the end.
 
@@ -14,7 +14,7 @@ They never touch the real database. Each group of tests starts its own copy of t
 
 ## Running them
 
-Needed: SQL Server on this computer (`.`), IIS Express, Microsoft Edge, the .NET 10 SDK, an internet connection (the app loads its libraries from a CDN) and about 1 GB free on this drive.
+Needed: SQL Server on this computer (`.`), Microsoft Edge, the .NET 10 SDK, an internet connection (the app loads its libraries from a CDN) and about 1 GB free on this drive.
 
 1. Build `Dukkan.sln` in Visual Studio. The tests run what is in `bin`, and stop if the code is newer than the build.
 2. From this folder:
@@ -47,6 +47,6 @@ Build the solution, then run `update-schema.ps1`. It rewrites `Dukkan.Tests/Data
 ## Settings
 
 - `Dukkan.Tests/testsettings.local.json` (not in Git): `{ "yearBackup": "D:\\...\\DukkanDB.bak" }`. SQL Server must be able to read the file. Its approved pages are kept beside it, in `approved-pages`.
-- `DUKKAN_APP`: the folder of another build of the app to test.
+- `DUKKAN_APP`: the folder of a published copy of the app to test, instead of the Debug build.
 - `DUKKAN_BROWSER`: `chrome` instead of `msedge`.
 - `Dukkan.Tests/xunit.runner.json`: `maxParallelThreads` is 1 because several copies at once can use up the memory of a busy computer.
