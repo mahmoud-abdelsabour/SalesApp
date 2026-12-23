@@ -1,0 +1,408 @@
+200 text/html
+title: سجل النشاط · دكان
+html: lang=ar dir=rtl body=
+main class="content" id="main"
+  div class="content-inner"
+    div class="page-head"
+      div class="ph-title"
+        h1
+          i aria-hidden="true" class="ph-duotone ph-footprints"
+          | سجل النشاط
+        p class="ph-sub"
+          | من فعل ماذا، ومتى · 3 إجراء في هذه الفترة
+      div class="ph-actions"
+        a class="btn btn-success" href="/Activity/Export?from=2026-03-01&to=2026-03-31&type=Product&q=orange"
+          i aria-hidden="true" class="ph-duotone ph-file-xls"
+          span
+            | تصدير Excel
+        a class="btn btn-pdf" href="/Activity/ExportPdf?from=2026-03-01&to=2026-03-31&type=Product&q=orange" target="_blank"
+          i aria-hidden="true" class="ph-duotone ph-file-pdf"
+          span
+            | تصدير PDF
+    form action="/Activity" aria-label="تصفية النشاط" class="range act-filter" id="actForm" method="get" role="search"
+      div class="range-row"
+        div aria-label="فترات سريعة" class="chips" role="group"
+          button class="chip quick-range" data-days="0" type="button"
+            | اليوم
+          button class="chip quick-range" data-days="6" type="button"
+            | ٧ أيام
+          button class="chip quick-range" data-days="29" type="button"
+            | ٣٠ يوم
+          button class="chip quick-range" data-month="1" type="button"
+            | هذا الشهر
+          button class="chip quick-range" data-from="2026-03-01" type="button"
+            | كل الوقت
+        div class="range-dates"
+          div class="form-group"
+            label for="actFrom"
+              | من
+            input class="form-control" id="actFrom" name="from" type="date" value="2026-03-01"
+          div class="form-group"
+            label for="actTo"
+              | إلى
+            input class="form-control" id="actTo" name="to" type="date" value="2026-03-31"
+      div class="act-filter-row"
+        div class="form-group"
+          label for="actUser"
+            | المستخدم
+          select class="custom-select" id="actUser" name="userId"
+            option value=""
+              | الجميع
+            option value="bbbbbbbb-0000-4000-8000-000000000001"
+              | Admin Test (admin)
+            option value="bbbbbbbb-0000-4000-8000-000000000003"
+              | Cashier Test (cashier)
+            option value="bbbbbbbb-0000-4000-8000-000000000004"
+              | Former Test (former)
+            option value="bbbbbbbb-0000-4000-8000-000000000002"
+              | Manager Test (manager)
+            option value="bbbbbbbb-0000-4000-8000-000000000005"
+              | Oldpassword Test (oldpassword)
+            option value="00000000-0000-0000-0000-000000000001"
+              | النظام (تلقائي)
+        div class="form-group"
+          label for="actKind"
+            | الإجراء
+          select class="custom-select" id="actKind" name="kind"
+            option value=""
+              | كل الإجراءات
+            optgroup label="التغييرات"
+              option value="@changes"
+                | الكل: التغييرات
+              option value="Create"
+                | إنشاء
+              option value="Update"
+                | تعديل
+              option value="Delete"
+                | حذف
+              option value="Restore"
+                | استعادة
+              option value="Cancel"
+                | إلغاء
+              option value="Activate"
+                | تفعيل
+              option value="Deactivate"
+                | إيقاف
+            optgroup label="الدخول والأمان"
+              option value="@security"
+                | الكل: الدخول والأمان
+              option value="Login"
+                | تسجيل دخول
+              option value="Logout"
+                | تسجيل خروج
+              option value="LoginFailed"
+                | محاولة دخول فاشلة
+              option value="LoginBlocked"
+                | منع تسجيل الدخول
+              option value="SessionTakeOver"
+                | إنهاء جلسة أخرى
+              option value="AccessDenied"
+                | رفض الوصول
+              option value="Cleanup"
+                | حذف النشاط القديم
+            optgroup label="التصدير والطباعة"
+              option value="@output"
+                | الكل: التصدير والطباعة
+              option value="ExportExcel"
+                | تصدير Excel
+              option value="ExportPdf"
+                | تصدير PDF
+              option value="Print"
+                | طباعة
+        div class="form-group"
+          label for="actType"
+            | السجل
+          select class="custom-select" id="actType" name="type"
+            option value=""
+              | كل السجلات
+            option value="Invoice"
+              | فاتورة
+            option selected="selected" value="Product"
+              | منتج
+            option value="Category"
+              | فئة
+            option value="Customer"
+              | عميل
+            option value="User"
+              | حساب مستخدم
+            option value="Role"
+              | دور
+            option value="AppSetting"
+              | إعداد
+        div class="form-group act-search"
+          label for="actQ"
+            | بحث
+          input class="form-control" id="actQ" maxlength="100" name="q" placeholder="اسم أو رقم فاتورة أو اسم مستخدم" type="search" value="orange"
+        div class="fb-actions"
+          button class="btn btn-primary" type="submit"
+            i aria-hidden="true" class="ph-duotone ph-funnel"
+            span
+              | تطبيق
+          a class="btn btn-light" href="/Activity"
+            i aria-hidden="true" class="ph-duotone ph-funnel-x"
+            span
+              | مسح
+    script
+      // Quick ranges fill the dates and apply them (plain JS: jQuery loads at the end of the layout)
+      (function () {
+      function fmt(d) {
+      var m = ('0' + (d.getMonth() + 1)).slice(-2), day = ('0' + d.getDate()).slice(-2);
+      return d.getFullYear() + '-' + m + '-' + day;
+      }
+      function startOf(btn, today) {
+      if (btn.getAttribute('data-from')) return btn.getAttribute('data-from');
+      if (btn.getAttribute('data-month')) return fmt(new Date(today.getFullYear(), today.getMonth(), 1));
+      var start = new Date(today.getFullYear(), today.getMonth(), today.getDate());
+      start.setDate(today.getDate() - parseInt(btn.getAttribute('data-days'), 10));
+      return fmt(start);
+      }
+      var buttons = document.querySelectorAll('#actForm .quick-range'), today = new Date();
+      var from = document.getElementById('actFrom'), to = document.getElementById('actTo'), marked = false;
+      for (var i = 0; i < buttons.length; i++) {
+      var on = !marked && to.value === fmt(today) && from.value === startOf(buttons[i], today);
+      if (on) marked = true;
+      buttons[i].classList.toggle('active', on);
+      buttons[i].setAttribute('aria-pressed', on ? 'true' : 'false');
+      buttons[i].addEventListener('click', function () {
+      from.value = startOf(this, new Date());
+      to.value = fmt(new Date());
+      document.getElementById('actForm').submit();
+      });
+      }
+      })();
+    section class="card act-card"
+      ol class="act-feed"
+        li class="act-day"
+          span
+            | الأربعاء, 4 مارس 2026
+        li class="act-item tone-info"
+          time class="act-time num" datetime="2026-03-04T11:00:41" title="2026-03-04 11:00:41"
+            | 11:00
+          span aria-hidden="true" class="act-ico"
+            i aria-hidden="true" class="ph-duotone ph-pencil-simple-line"
+          div class="act-body"
+            div class="act-head"
+              a class="act-user" href="/Activity/ByUser/bbbbbbbb-0000-4000-8000-000000000003" title="نشاط هذا المستخدم"
+                span class="avatar"
+                  | CA
+                span
+                  | cashier
+              span class="badge badge-info"
+                | تعديل
+              span class="act-type"
+                | منتج
+              a class="act-rec" href="/Activity/Record/dddddddd-0000-4000-8000-000000000004?type=Product" title="سجل هذا العنصر"
+                | Orange juice
+            ul class="act-changes"
+              li
+                span class="ac-field"
+                  | المخزون
+                bdi class="ac-old"
+                  | 9
+                i aria-hidden="true" class="ph-duotone ph-arrow-right flip-rtl ac-arrow"
+                bdi class="ac-new"
+                  | 7
+            p class="act-note"
+              i aria-hidden="true" class="ph-duotone ph-link-simple"
+              span
+                | أثناء بيع
+              a href="/Activity/Record/ffffffff-0000-4000-8000-000000000040?type=Invoice"
+                | INV-20260314-0001
+            details class="act-more"
+              summary
+                i aria-hidden="true" class="ph-duotone ph-caret-down"
+                span
+                  | التفاصيل
+                span class="act-counts"
+                  | · فاتورة ×1 · سطر فاتورة ×1
+              div class="act-detail"
+                ul class="act-related"
+                  li
+                    span class="badge badge-success"
+                      | إنشاء
+                    span class="act-type"
+                      | فاتورة
+                    span
+                      | INV-20260314-0001
+                  li
+                    span class="badge badge-success"
+                      | إنشاء
+                    span class="act-type"
+                      | سطر فاتورة
+                    span
+                      | INV-20260314-0001 · Orange juice
+                    span class="act-rel-change num"
+                      | ×2
+                dl class="act-meta"
+                  dt
+                    | الوقت
+                  dd class="num"
+                    | 2026-03-04 11:00:41
+                  dt
+                    | عنوان IP
+                  dd class="num"
+                    | 127.0.0.1
+                  dt
+                    | الجهاز
+                  dd
+                    | Chrome على Windows
+                  dt
+                    | الصفحة
+                  dd class="act-path"
+                    | /test/41
+        li class="act-day"
+          span
+            | الإثنين, 2 مارس 2026
+        li class="act-item tone-info"
+          time class="act-time num" datetime="2026-03-02T12:00:32" title="2026-03-02 12:00:32"
+            | 12:00
+          span aria-hidden="true" class="act-ico"
+            i aria-hidden="true" class="ph-duotone ph-pencil-simple-line"
+          div class="act-body"
+            div class="act-head"
+              a class="act-user" href="/Activity/ByUser/bbbbbbbb-0000-4000-8000-000000000002" title="نشاط هذا المستخدم"
+                span class="avatar"
+                  | MA
+                span
+                  | manager
+              span class="badge badge-info"
+                | تعديل
+              span class="act-type"
+                | منتج
+              a class="act-rec" href="/Activity/Record/dddddddd-0000-4000-8000-000000000004?type=Product" title="سجل هذا العنصر"
+                | Orange juice
+            ul class="act-changes"
+              li
+                span class="ac-field"
+                  | السعر
+                bdi class="ac-old"
+                  | 30.00
+                i aria-hidden="true" class="ph-duotone ph-arrow-right flip-rtl ac-arrow"
+                bdi class="ac-new"
+                  | 33.33
+              li
+                span class="ac-field"
+                  | CategoryId
+                bdi class="ac-old"
+                  | cccccccc-0000-4000-8000-000000000002
+                i aria-hidden="true" class="ph-duotone ph-arrow-right flip-rtl ac-arrow"
+                bdi class="ac-new"
+                  | cccccccc-0000-4000-8000-000000000001
+            details class="act-more"
+              summary
+                i aria-hidden="true" class="ph-duotone ph-caret-down"
+                span
+                  | التفاصيل
+              div class="act-detail"
+                dl class="act-meta"
+                  dt
+                    | الوقت
+                  dd class="num"
+                    | 2026-03-02 12:00:32
+                  dt
+                    | عنوان IP
+                  dd class="num"
+                    | 127.0.0.1
+                  dt
+                    | الجهاز
+                  dd
+                    | Chrome على Windows
+                  dt
+                    | الصفحة
+                  dd class="act-path"
+                    | /test/32
+        li class="act-item tone-ok"
+          time class="act-time num" datetime="2026-03-02T11:00:31" title="2026-03-02 11:00:31"
+            | 11:00
+          span aria-hidden="true" class="act-ico"
+            i aria-hidden="true" class="ph-duotone ph-plus-circle"
+          div class="act-body"
+            div class="act-head"
+              a class="act-user" href="/Activity/ByUser/bbbbbbbb-0000-4000-8000-000000000002" title="نشاط هذا المستخدم"
+                span class="avatar"
+                  | MA
+                span
+                  | manager
+              span class="badge badge-success"
+                | إنشاء
+              span class="act-type"
+                | منتج
+              a class="act-rec" href="/Activity/Record/dddddddd-0000-4000-8000-000000000004?type=Product" title="سجل هذا العنصر"
+                | Orange juice
+            details class="act-more"
+              summary
+                i aria-hidden="true" class="ph-duotone ph-caret-down"
+                span
+                  | التفاصيل
+              div class="act-detail"
+                dl class="act-values"
+                  dt
+                    | الاسم (إنجليزي)
+                  dd
+                    bdi
+                      | Orange juice
+                  dt
+                    | الاسم (عربي)
+                  dd
+                    bdi
+                      | عصير برتقال
+                  dt
+                    | السعر
+                  dd
+                    bdi
+                      | 30.00
+                  dt
+                    | المخزون
+                  dd
+                    bdi
+                      | 9
+                dl class="act-meta"
+                  dt
+                    | الوقت
+                  dd class="num"
+                    | 2026-03-02 11:00:31
+                  dt
+                    | عنوان IP
+                  dd class="num"
+                    | 127.0.0.1
+                  dt
+                    | الجهاز
+                  dd
+                    | Chrome على Windows
+                  dt
+                    | الصفحة
+                  dd class="act-path"
+                    | /test/31
+      div class="table-foot"
+        span
+          | عرض 1–3 من 3
+script src="https://cdn.jsdelivr.net/npm/jquery@3.7.1/dist/jquery.min.js"
+script src="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/js/bootstrap.bundle.min.js"
+script src="https://cdn.jsdelivr.net/npm/sweetalert2@11.10.8/dist/sweetalert2.min.js"
+script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"
+script src="https://cdn.jsdelivr.net/npm/jquery-validation@1.19.5/dist/jquery.validate.min.js"
+script src="https://cdn.jsdelivr.net/npm/jquery-validation-unobtrusive@3.2.12/dist/jquery.validate.unobtrusive.min.js"
+script src="/Scripts/vts/app.js"
+script
+  var isRtl = $('html').attr('dir') === 'rtl';
+  // Arabic: SweetAlert2 dialogs mirror
+  if (isRtl && window.Swal) {
+  Swal = Swal.mixin({ customClass: { container: 'swal2-rtl' } });
+  }
+  // A background request the user's role doesn't allow (HTTP 403)
+  $(document).ajaxError(function (e, xhr) {
+  if (xhr.status === 403)
+  VtsDialog.error((xhr.responseJSON && xhr.responseJSON.message) || 'ليس لديك صلاحية لتنفيذ هذا الإجراء.');
+  });
+  // Idle timeout: warn after 2 idle minutes
+  var idleTime = 0, warningShown = false;
+  setInterval(function () {
+  if (warningShown) return;
+  if (++idleTime >= 2) { warningShown = true; $('#idleModal').modal('show'); }
+  }, 60000);
+  $(document).on('mousemove keydown click scroll', function () { if (!warningShown) idleTime = 0; });
+  $('#idleContinue').on('click', function () {
+  $.post('/Auth/KeepAlive');
+  idleTime = 0; warningShown = false;
+  $('#idleModal').modal('hide');
+  });

@@ -1,0 +1,160 @@
+200 application/json
+{
+  "categories": [
+    {
+      "id": "cccccccc-0000-4000-8000-000000000001",
+      "name": "Drinks"
+    },
+    {
+      "id": "cccccccc-0000-4000-8000-000000000003",
+      "name": "Empty shelf"
+    },
+    {
+      "id": "cccccccc-0000-4000-8000-000000000002",
+      "name": "Food"
+    }
+  ],
+  "products": [
+    {
+      "Id": "dddddddd-0000-4000-8000-000000000003",
+      "Name": "Baladi bread",
+      "Price": 5.00,
+      "Stock": 0,
+      "CategoryId": "cccccccc-0000-4000-8000-000000000002"
+    },
+    {
+      "Id": "dddddddd-0000-4000-8000-000000000007",
+      "Name": "Item 07",
+      "Price": 18.05,
+      "Stock": 27,
+      "CategoryId": "cccccccc-0000-4000-8000-000000000001"
+    },
+    {
+      "Id": "dddddddd-0000-4000-8000-000000000008",
+      "Name": "Item 08",
+      "Price": 19.20,
+      "Stock": 28,
+      "CategoryId": "cccccccc-0000-4000-8000-000000000001"
+    },
+    {
+      "Id": "dddddddd-0000-4000-8000-000000000009",
+      "Name": "Item 09",
+      "Price": 20.35,
+      "Stock": 29,
+      "CategoryId": "cccccccc-0000-4000-8000-000000000002"
+    },
+    {
+      "Id": "dddddddd-0000-4000-8000-000000000010",
+      "Name": "Item 10",
+      "Price": 21.50,
+      "Stock": 30,
+      "CategoryId": "cccccccc-0000-4000-8000-000000000001"
+    },
+    {
+      "Id": "dddddddd-0000-4000-8000-000000000011",
+      "Name": "Item 11",
+      "Price": 22.65,
+      "Stock": 31,
+      "CategoryId": "cccccccc-0000-4000-8000-000000000001"
+    },
+    {
+      "Id": "dddddddd-0000-4000-8000-000000000012",
+      "Name": "Item 12",
+      "Price": 23.80,
+      "Stock": 32,
+      "CategoryId": "cccccccc-0000-4000-8000-000000000002"
+    },
+    {
+      "Id": "dddddddd-0000-4000-8000-000000000013",
+      "Name": "Item 13",
+      "Price": 24.95,
+      "Stock": 33,
+      "CategoryId": "cccccccc-0000-4000-8000-000000000001"
+    },
+    {
+      "Id": "dddddddd-0000-4000-8000-000000000014",
+      "Name": "Item 14",
+      "Price": 26.10,
+      "Stock": 34,
+      "CategoryId": "cccccccc-0000-4000-8000-000000000001"
+    },
+    {
+      "Id": "dddddddd-0000-4000-8000-000000000015",
+      "Name": "Item 15",
+      "Price": 27.25,
+      "Stock": 35,
+      "CategoryId": "cccccccc-0000-4000-8000-000000000002"
+    },
+    {
+      "Id": "dddddddd-0000-4000-8000-000000000016",
+      "Name": "Item 16",
+      "Price": 28.40,
+      "Stock": 36,
+      "CategoryId": "cccccccc-0000-4000-8000-000000000001"
+    },
+    {
+      "Id": "dddddddd-0000-4000-8000-000000000017",
+      "Name": "Item 17",
+      "Price": 29.55,
+      "Stock": 37,
+      "CategoryId": "cccccccc-0000-4000-8000-000000000001"
+    },
+    {
+      "Id": "dddddddd-0000-4000-8000-000000000018",
+      "Name": "Item 18",
+      "Price": 30.70,
+      "Stock": 38,
+      "CategoryId": "cccccccc-0000-4000-8000-000000000002"
+    },
+    {
+      "Id": "dddddddd-0000-4000-8000-000000000019",
+      "Name": "Item 19",
+      "Price": 31.85,
+      "Stock": 39,
+      "CategoryId": "cccccccc-0000-4000-8000-000000000001"
+    },
+    {
+      "Id": "dddddddd-0000-4000-8000-000000000020",
+      "Name": "Item 20",
+      "Price": 33.00,
+      "Stock": 40,
+      "CategoryId": "cccccccc-0000-4000-8000-000000000001"
+    },
+    {
+      "Id": "dddddddd-0000-4000-8000-000000000005",
+      "Name": "Mineral water",
+      "Price": 8.00,
+      "Stock": 10,
+      "CategoryId": "cccccccc-0000-4000-8000-000000000001"
+    },
+    {
+      "Id": "dddddddd-0000-4000-8000-000000000004",
+      "Name": "Orange juice",
+      "Price": 33.33,
+      "Stock": 7,
+      "CategoryId": "cccccccc-0000-4000-8000-000000000001"
+    },
+    {
+      "Id": "dddddddd-0000-4000-8000-000000000006",
+      "Name": "Rice 1 kg",
+      "Price": 38.00,
+      "Stock": 120,
+      "CategoryId": "cccccccc-0000-4000-8000-000000000002"
+    },
+    {
+      "Id": "dddddddd-0000-4000-8000-000000000001",
+      "Name": "Tea 250 g",
+      "Price": 75.50,
+      "Stock": 80,
+      "CategoryId": "cccccccc-0000-4000-8000-000000000001"
+    },
+    {
+      "Id": "dddddddd-0000-4000-8000-000000000002",
+      "Name": "Tom & Jerry's \"Best\" <b>Cola</b>",
+      "Price": 12.25,
+      "Stock": 60,
+      "CategoryId": "cccccccc-0000-4000-8000-000000000001"
+    }
+  ],
+  "lowStock": 10
+}

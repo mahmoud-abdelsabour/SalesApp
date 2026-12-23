@@ -1,0 +1,22 @@
+200 application/vnd.openxmlformats-officedocument.spreadsheetml.sheet
+Invoice_INV-20260224-0001_{now}.xlsx
+sheet: Invoice Number, frozen rows: 0, filter: none
+1: A='Dukkan [bold]
+3: A='Invoice Number [bold] | B='INV-20260224-0001
+4: A='Invoice Date [bold] | B=2026-02-24 16:35:00 [yyyy-mm-dd hh:mm]
+5: A='Status [bold] | B='Confirmed
+6: A='Customer [bold] | B='Walk-in customer
+7: A='Phone [bold] | B='0000000000
+8: A='Email [bold]
+9: A='Created by [bold] | B='Cashier Test
+11: A='# [bold] | B='Products [bold] | C='Unit Price [bold] | D='Qty [bold] | E='Discount % [bold] | F='Line Total [bold]
+12: A=1 | B='Item 07 | C=18.05 | D=1 | E=0 | F=18.05
+13: A=2 | B='Item 14 | C=26.1 | D=3 | E=0 | F=78.3
+14: A=3 | B='Old lemonade | C=15 | D=5 | E=12.5 | F=65.62
+16: E='Sub Total | F=161.97
+17: E='Invoice Discount (7.50%) | F=12.15
+18: E='Total [bold] | F=149.82 [bold]
+19: E='Paid | F=150
+20: E='Change | F=0.18
+22: A='Notes [bold] | B='Deliver before 5 & call "first"
+ملاحظة

@@ -1,0 +1,22 @@
+200 application/vnd.openxmlformats-officedocument.spreadsheetml.sheet
+Invoice_INV-20260224-0001_{now}.xlsx
+sheet: رقم الفاتورة (right to left), frozen rows: 0, filter: none
+1: A='دكان [bold]
+3: A='رقم الفاتورة [bold] | B='INV-20260224-0001
+4: A='تاريخ الفاتورة [bold] | B=2026-02-24 16:35:00 [yyyy-mm-dd hh:mm]
+5: A='الحالة [bold] | B='مؤكد
+6: A='العميل [bold] | B='Walk-in customer
+7: A='رقم الهاتف [bold] | B='0000000000
+8: A='البريد الإلكتروني [bold]
+9: A='أنشأها [bold] | B='Cashier Test
+11: A='# [bold] | B='المنتجات [bold] | C='سعر الوحدة [bold] | D='الكمية [bold] | E='الخصم % [bold] | F='إجمالي السطر [bold]
+12: A=1 | B='Item 07 | C=18.05 | D=1 | E=0 | F=18.05
+13: A=2 | B='Item 14 | C=26.1 | D=3 | E=0 | F=78.3
+14: A=3 | B='Old lemonade | C=15 | D=5 | E=12.5 | F=65.62
+16: E='المجموع الفرعي | F=161.97
+17: E='خصم الفاتورة (7.50%) | F=12.15
+18: E='الإجمالي [bold] | F=149.82 [bold]
+19: E='المدفوع | F=150
+20: E='الباقي | F=0.18
+22: A='ملاحظات [bold] | B='Deliver before 5 & call "first"
+ملاحظة

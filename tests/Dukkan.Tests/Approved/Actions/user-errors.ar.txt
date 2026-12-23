@@ -1,0 +1,7 @@
+empty: اسم المستخدم مطلوب + الاسم الكامل مطلوب + كلمة المرور مطلوبة
+same name in other case: اسم المستخدم موجود مسبقاً
+no role: اختر دوراً.
+unknown role: اختر دوراً.
+bad email: بريد إلكتروني غير صحيح
+own role: لا يمكنك تغيير دورك.
+stopping the last administrator: يجب أن يبقى مدير نظام نشط واحد على الأقل.

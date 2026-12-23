@@ -1,0 +1,2 @@
+Refused: more than the stock: Quantity exceeds available stock (Available: 5)
+منتج Refused: more than the stock: الكمية تتجاوز المخزون المتاح (المتاح: 5)

@@ -1,0 +1,228 @@
+200 text/html
+title: رقم الفاتورة INV-20260120-0001 · دكان
+html: lang=ar dir=rtl body=
+main class="content" id="main"
+  div class="content-inner"
+    div class="page-head"
+      div class="ph-title"
+        a class="crumb" href="/Invoices/Index"
+          i aria-hidden="true" class="ph-duotone ph-arrow-left flip-rtl"
+          | الفواتير
+        h1
+          i aria-hidden="true" class="ph-duotone ph-receipt"
+          span class="inv-head-no"
+            | INV-20260120-0001
+          span class="badge badge-confirmed"
+            i aria-hidden="true" class="ph-duotone ph-check-circle"
+            | مؤكد
+      div class="ph-actions"
+        a class="btn btn-light" href="/Invoices/Print/ffffffff-0000-4000-8000-000000000010" target="_blank"
+          i aria-hidden="true" class="ph-duotone ph-printer"
+          span
+            | طباعة
+        a class="btn btn-success" href="/Invoices/ExportDetails/ffffffff-0000-4000-8000-000000000010"
+          i aria-hidden="true" class="ph-duotone ph-file-xls"
+          span
+            | Excel
+        button class="btn btn-outline-danger" id="cancelInvoice" type="button"
+          i aria-hidden="true" class="ph-duotone ph-receipt-x"
+          span
+            | إلغاء الفاتورة
+        a class="btn btn-light" href="/Activity/Record/ffffffff-0000-4000-8000-000000000010?type=Invoice"
+          i aria-hidden="true" class="ph-duotone ph-clock-counter-clockwise"
+          span
+            | السجل
+        a class="btn btn-ghost" href="/Invoices/Index"
+          i aria-hidden="true" class="ph-duotone ph-arrow-left flip-rtl"
+          span
+            | رجوع
+        a class="btn btn-primary" href="/Invoices/Create"
+          i aria-hidden="true" class="ph-duotone ph-note-pencil"
+          span
+            | إنشاء فاتورة
+    section class="card mb-4"
+      dl class="inv-meta m-0"
+        div
+          dt
+            | تاريخ الفاتورة
+          dd class="num"
+            | 2026-01-20 20:15
+        div
+          dt
+            | العميل
+          dd
+            | Customer 12
+            small class="d-block text-muted num" style="font-weight:400"
+              | 01100000012
+        div
+          dt
+            | الحالة
+          dd
+            span class="badge badge-confirmed"
+              i aria-hidden="true" class="ph-duotone ph-check-circle"
+              | مؤكد
+        div
+          dt
+            | أنشأها
+          dd class="num"
+            | Cashier Test
+        div
+          dt
+            | ملاحظات
+          dd style="font-weight:400"
+            | Deliver before 5 & call "first" ملاحظة
+    section class="card table-card mb-4"
+      div class="card-header"
+        h2 class="card-title"
+          i aria-hidden="true" class="ph-duotone ph-list"
+          | المنتجات
+        div class="card-tools"
+          span class="badge badge-count"
+            | 3
+      div class="table-wrap"
+        table class="table"
+          thead
+            tr
+              th class="col-idx"
+                | #
+              th
+                | المنتجات
+              th class="num"
+                | الكمية
+              th class="num"
+                | سعر الوحدة
+              th class="num"
+                | الخصم %
+              th class="num"
+                | إجمالي السطر
+          tbody
+            tr
+              td class="col-idx"
+                | 1
+              td class="cell-strong"
+                | Item 10
+              td class="num"
+                | 1
+              td class="num"
+                | 21.50
+              td class="num"
+                span dir="ltr"
+                  | 0%
+              td class="num cell-strong"
+                | 21.50
+            tr
+              td class="col-idx"
+                | 2
+              td class="cell-strong"
+                | Item 17
+              td class="num"
+                | 3
+              td class="num"
+                | 29.55
+              td class="num"
+                span dir="ltr"
+                  | 0%
+              td class="num cell-strong"
+                | 88.65
+            tr
+              td class="col-idx"
+                | 3
+              td class="cell-strong"
+                | Baladi bread
+              td class="num"
+                | 5
+              td class="num"
+                | 5.00
+              td class="num"
+                span dir="ltr"
+                  | 12.5%
+              td class="num cell-strong"
+                | 21.87
+    div class="receipt-shadow" style="max-width:380px;margin-inline-start:auto"
+      div class="inv-summary receipt-edge" style="position:static"
+        div class="rline"
+          span class="rl-label"
+            | المجموع الفرعي
+          span class="rl-dots"
+          span class="rl-value"
+            | 132.02
+        div class="rline"
+          span class="rl-label"
+            | خصم الفاتورة
+            span dir="ltr"
+              | (0%)
+          span class="rl-dots"
+          span class="rl-value"
+            | 0.00
+        hr class="perf"
+        div class="rline rl-total"
+          span class="rl-label"
+            | الإجمالي
+          span class="rl-dots"
+          span class="rl-value"
+            span class="money"
+              span class="amt"
+                | 132.02
+              span class="cur"
+                | ج.م
+        div class="rline"
+          span class="rl-label"
+            | المدفوع
+          span class="rl-dots"
+          span class="rl-value"
+            | 150.00
+        div class="rline"
+          span class="rl-label"
+            | الباقي
+          span class="rl-dots"
+          span class="rl-value"
+            | 17.98
+script src="https://cdn.jsdelivr.net/npm/jquery@3.7.1/dist/jquery.min.js"
+script src="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/js/bootstrap.bundle.min.js"
+script src="https://cdn.jsdelivr.net/npm/sweetalert2@11.10.8/dist/sweetalert2.min.js"
+script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"
+script src="https://cdn.jsdelivr.net/npm/jquery-validation@1.19.5/dist/jquery.validate.min.js"
+script src="https://cdn.jsdelivr.net/npm/jquery-validation-unobtrusive@3.2.12/dist/jquery.validate.unobtrusive.min.js"
+script src="/Scripts/vts/app.js"
+script
+  var isRtl = $('html').attr('dir') === 'rtl';
+  // Arabic: SweetAlert2 dialogs mirror
+  if (isRtl && window.Swal) {
+  Swal = Swal.mixin({ customClass: { container: 'swal2-rtl' } });
+  }
+  // A background request the user's role doesn't allow (HTTP 403)
+  $(document).ajaxError(function (e, xhr) {
+  if (xhr.status === 403)
+  VtsDialog.error((xhr.responseJSON && xhr.responseJSON.message) || 'ليس لديك صلاحية لتنفيذ هذا الإجراء.');
+  });
+  // Idle timeout: warn after 2 idle minutes
+  var idleTime = 0, warningShown = false;
+  setInterval(function () {
+  if (warningShown) return;
+  if (++idleTime >= 2) { warningShown = true; $('#idleModal').modal('show'); }
+  }, 60000);
+  $(document).on('mousemove keydown click scroll', function () { if (!warningShown) idleTime = 0; });
+  $('#idleContinue').on('click', function () {
+  $.post('/Auth/KeepAlive');
+  idleTime = 0; warningShown = false;
+  $('#idleModal').modal('hide');
+  });
+script
+  $('#cancelInvoice').on('click', function () {
+  VtsDialog.confirm({
+  danger: true,
+  title: 'إلغاء الفاتورة INV-20260120-0001?',
+  text: 'سيتم إلغاء الفاتورة وإرجاع أصنافها إلى المخزون.',
+  confirmButtonText: 'إلغاء الفاتورة',
+  cancelButtonText: 'الإبقاء على الفاتورة'
+  }).then(function (result) {
+  if (!result.isConfirmed) return;
+  $.post('/Invoices/Cancel/ffffffff-0000-4000-8000-000000000010', { __RequestVerificationToken: $('input[name="__RequestVerificationToken"]').val() }, function (response) {
+  if (response.success) {
+  Swal.fire({ title: response.message, icon: 'success', timer: 1500, showConfirmButton: false }).then(function () { location.reload(); });
+  } else {
+  VtsDialog.error(response.message);
+  }
+  });
+  });
+  });

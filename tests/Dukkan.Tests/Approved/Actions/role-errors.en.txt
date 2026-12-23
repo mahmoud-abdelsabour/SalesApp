@@ -1,0 +1,5 @@
+empty: Enter the English name.
+no Arabic name: Enter the Arabic name.
+no permissions: Choose at least one permission.
+same English name: A role with this English name already exists.
+same Arabic name: A role with this Arabic name already exists.

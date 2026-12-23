@@ -1,0 +1,312 @@
+200 text/html
+title: المبيعات حسب التاريخ · دكان
+html: lang=ar dir=rtl body=
+main class="content" id="main"
+  div class="content-inner"
+    div class="page-head"
+      div class="ph-title"
+        a class="crumb" href="/Reports?from=2026-01-01&to=2026-03-31"
+          i aria-hidden="true" class="ph-duotone ph-arrow-left flip-rtl"
+          | نظرة عامة على التقارير
+        h1
+          i aria-hidden="true" class="ph-duotone ph-calendar-dots"
+          | المبيعات حسب التاريخ
+      div class="ph-actions"
+        a class="btn btn-success" href="/Reports/Export?type=date&from=2026-01-01&to=2026-03-31"
+          i aria-hidden="true" class="ph-duotone ph-file-xls"
+          span
+            | تصدير Excel
+        a class="btn btn-pdf" href="/Reports/ExportPdf?type=date&from=2026-01-01&to=2026-03-31" target="_blank"
+          i aria-hidden="true" class="ph-duotone ph-file-pdf"
+          span
+            | تصدير PDF
+    form action="/Reports/ByDate" aria-label="الفترة" class="range" id="rangeForm" method="get" role="search"
+      div class="range-row"
+        div aria-label="فترات سريعة" class="chips" role="group"
+          button class="chip quick-range" data-days="0" type="button"
+            | اليوم
+          button class="chip quick-range" data-days="6" type="button"
+            | ٧ أيام
+          button class="chip quick-range" data-days="29" type="button"
+            | ٣٠ يوم
+          button class="chip quick-range" data-month="1" type="button"
+            | هذا الشهر
+          button class="chip quick-range" data-months="6" type="button"
+            | ٦ أشهر
+          button class="chip quick-range" data-years="1" type="button"
+            | هذه السنة
+          button class="chip quick-range" data-months="12" type="button"
+            | ١٢ شهراً
+          button class="chip quick-range" data-years="5" type="button"
+            | ٥ سنوات
+        div class="range-dates"
+          div class="form-group"
+            label for="fromDate"
+              | من
+            input class="form-control" id="fromDate" name="from" type="date" value="2026-01-01"
+          div class="form-group"
+            label for="toDate"
+              | إلى
+            input class="form-control" id="toDate" name="to" type="date" value="2026-03-31"
+          button class="btn btn-primary" type="submit"
+            i aria-hidden="true" class="ph-duotone ph-funnel"
+            span
+              | تطبيق
+      p class="note mb-0"
+        i aria-hidden="true" class="ph-duotone ph-info"
+        span
+          | تُحتسب الفواتير المؤكدة فقط؛ الفواتير الملغاة مستبعدة.
+    script
+      // Plain JS on purpose: jQuery is loaded at the end of the layout
+      (function () {
+      function fmt(d) {
+      var m = ('0' + (d.getMonth() + 1)).slice(-2), day = ('0' + d.getDate()).slice(-2);
+      return d.getFullYear() + '-' + m + '-' + day;
+      }
+      function startOf(btn, today) {
+      var start = new Date(today.getFullYear(), today.getMonth(), today.getDate());
+      if (btn.getAttribute('data-month')) return new Date(today.getFullYear(), today.getMonth(), 1);
+      if (btn.getAttribute('data-months')) return new Date(today.getFullYear(), today.getMonth() - (parseInt(btn.getAttribute('data-months'), 10) - 1), 1);
+      if (btn.getAttribute('data-years')) return new Date(today.getFullYear() - (parseInt(btn.getAttribute('data-years'), 10) - 1), 0, 1);
+      start.setDate(today.getDate() - parseInt(btn.getAttribute('data-days'), 10));
+      return start;
+      }
+      var buttons = document.querySelectorAll('.quick-range'), today = new Date();
+      var from = document.getElementById('fromDate').value, to = document.getElementById('toDate').value;
+      var marked = false;
+      for (var i = 0; i < buttons.length; i++) {
+      // highlight the preset that matches the current range
+      var on = !marked && to === fmt(today) && from === fmt(startOf(buttons[i], today));
+      if (on) marked = true;
+      buttons[i].classList.toggle('active', on);
+      buttons[i].setAttribute('aria-pressed', on ? 'true' : 'false');
+      buttons[i].addEventListener('click', function () {
+      document.getElementById('fromDate').value = fmt(startOf(this, new Date()));
+      document.getElementById('toDate').value = fmt(new Date());
+      document.getElementById('rangeForm').submit();
+      });
+      }
+      })();
+    section class="card chart-card mb-4"
+      div class="card-header"
+        h2 class="card-title"
+          i aria-hidden="true" class="ph-duotone ph-chart-line-up"
+          | المبيعات حسب التاريخ
+      div class="card-body"
+        div class="chart-box" style="height:280px"
+          canvas aria-label="المبيعات حسب التاريخ" id="reportChart" role="img"
+    section class="card table-card"
+      div class="table-wrap"
+        table class="table table-hover"
+          thead
+            tr
+              th class="num"
+                | التاريخ
+              th class="num"
+                | الفواتير
+              th class="num"
+                | إجمالي المبيعات
+              th class="num"
+                | متوسط الفاتورة
+          tbody
+            tr
+              td class="num cell-strong"
+                | 2026-02-01
+              td class="num"
+                | 1
+              td class="num"
+                | 212.25
+              td class="num"
+                | 212.25
+            tr
+              td class="num cell-strong"
+                | 2026-02-03
+              td class="num"
+                | 1
+              td class="num"
+                | 215.11
+              td class="num"
+                | 215.11
+            tr
+              td class="num cell-strong"
+                | 2026-02-05
+              td class="num"
+                | 1
+              td class="num"
+                | 273.24
+              td class="num"
+                | 273.24
+            tr
+              td class="num cell-strong"
+                | 2026-02-07
+              td class="num"
+                | 1
+              td class="num"
+                | 27.87
+              td class="num"
+                | 27.87
+            tr
+              td class="num cell-strong"
+                | 2026-02-08
+              td class="num"
+                | 1
+              td class="num"
+                | 227.80
+              td class="num"
+                | 227.80
+            tr
+              td class="num cell-strong"
+                | 2026-02-12
+              td class="num"
+                | 1
+              td class="num"
+                | 230.29
+              td class="num"
+                | 230.29
+            tr
+              td class="num cell-strong"
+                | 2026-02-14
+              td class="num"
+                | 1
+              td class="num"
+                | 87.01
+              td class="num"
+                | 87.01
+            tr
+              td class="num cell-strong"
+                | 2026-02-15
+              td class="num"
+                | 1
+              td class="num"
+                | 123.95
+              td class="num"
+                | 123.95
+            tr
+              td class="num cell-strong"
+                | 2026-02-17
+              td class="num"
+                | 1
+              td class="num"
+                | 123.61
+              td class="num"
+                | 123.61
+            tr
+              td class="num cell-strong"
+                | 2026-02-19
+              td class="num"
+                | 1
+              td class="num"
+                | 305.55
+              td class="num"
+                | 305.55
+            tr
+              td class="num cell-strong"
+                | 2026-02-21
+              td class="num"
+                | 1
+              td class="num"
+                | 264.25
+              td class="num"
+                | 264.25
+            tr
+              td class="num cell-strong"
+                | 2026-02-22
+              td class="num"
+                | 1
+              td class="num"
+                | 211.95
+              td class="num"
+                | 211.95
+            tr
+              td class="num cell-strong"
+                | 2026-02-24
+              td class="num"
+                | 1
+              td class="num"
+                | 149.82
+              td class="num"
+                | 149.82
+            tr
+              td class="num cell-strong"
+                | 2026-02-26
+              td class="num"
+                | 1
+              td class="num"
+                | 215.92
+              td class="num"
+                | 215.92
+            tr
+              td class="num cell-strong"
+                | 2026-02-28
+              td class="num"
+                | 1
+              td class="num"
+                | 65.49
+              td class="num"
+                | 65.49
+      div class="table-foot"
+        span
+          | عرض 16–30 من 41
+        nav aria-label="الصفحات"
+          ul class="pagination"
+            li class="page-item"
+              a aria-label="السابق" class="page-link" href="/Reports/ByDate?from=2026-01-01&to=2026-03-31&page=1"
+                i aria-hidden="true" class="ph-duotone ph-caret-left flip-rtl"
+            li class="page-item"
+              a class="page-link" href="/Reports/ByDate?from=2026-01-01&to=2026-03-31&page=1"
+                | 1
+            li class="page-item active"
+              a class="page-link" href="/Reports/ByDate?from=2026-01-01&to=2026-03-31&page=2"
+                | 2
+            li class="page-item"
+              a class="page-link" href="/Reports/ByDate?from=2026-01-01&to=2026-03-31&page=3"
+                | 3
+            li class="page-item"
+              a aria-label="التالي" class="page-link" href="/Reports/ByDate?from=2026-01-01&to=2026-03-31&page=3"
+                i aria-hidden="true" class="ph-duotone ph-caret-right flip-rtl"
+script src="https://cdn.jsdelivr.net/npm/jquery@3.7.1/dist/jquery.min.js"
+script src="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/js/bootstrap.bundle.min.js"
+script src="https://cdn.jsdelivr.net/npm/sweetalert2@11.10.8/dist/sweetalert2.min.js"
+script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"
+script src="https://cdn.jsdelivr.net/npm/jquery-validation@1.19.5/dist/jquery.validate.min.js"
+script src="https://cdn.jsdelivr.net/npm/jquery-validation-unobtrusive@3.2.12/dist/jquery.validate.unobtrusive.min.js"
+script src="/Scripts/vts/app.js"
+script
+  var isRtl = $('html').attr('dir') === 'rtl';
+  // Arabic: SweetAlert2 dialogs mirror
+  if (isRtl && window.Swal) {
+  Swal = Swal.mixin({ customClass: { container: 'swal2-rtl' } });
+  }
+  // A background request the user's role doesn't allow (HTTP 403)
+  $(document).ajaxError(function (e, xhr) {
+  if (xhr.status === 403)
+  VtsDialog.error((xhr.responseJSON && xhr.responseJSON.message) || 'ليس لديك صلاحية لتنفيذ هذا الإجراء.');
+  });
+  // Idle timeout: warn after 2 idle minutes
+  var idleTime = 0, warningShown = false;
+  setInterval(function () {
+  if (warningShown) return;
+  if (++idleTime >= 2) { warningShown = true; $('#idleModal').modal('show'); }
+  }, 60000);
+  $(document).on('mousemove keydown click scroll', function () { if (!warningShown) idleTime = 0; });
+  $('#idleContinue').on('click', function () {
+  $.post('/Auth/KeepAlive');
+  idleTime = 0; warningShown = false;
+  $('#idleModal').modal('hide');
+  });
+script src="https://cdn.jsdelivr.net/npm/chart.js@3.9.1/dist/chart.min.js"
+script src="/Scripts/vts/vts-charts.js"
+script
+  var labels = ["01/04","01/06","01/08","01/10","01/11","01/13","01/15","01/17","01/18","01/20","01/24","01/25","01/27","01/29","01/31","02/01","02/03","02/05","02/07","02/08","02/12","02/14","02/15","02/17","02/19","02/21","02/22","02/24","02/26","02/28","03/03","03/05","03/07","03/08","03/10","03/12","03/14","03/15","03/17","03/19","03/22"];
+  var values = [157.26,210.90,234.36,109.16,65.15,107.78,667.00,116.65,142.45,132.02,68.96,135.40,511.27,312.95,31.59,212.25,215.11,273.24,27.87,227.80,230.29,87.01,123.95,123.61,305.55,264.25,211.95,149.82,215.92,65.49,258.55,413.15,53.96,184.65,128.67,359.45,24.85,95.70,342.43,411.89,110.15];
+  var salesLabel = 'المبيعات';
+  var el = document.getElementById('reportChart');
+  if (!labels.length) {
+  $(el).closest('.chart-box').replaceWith('<p class="text-center text-muted my-4">لا توجد بيانات في هذه الفترة</p>');
+  } else if ('line' === 'line') {
+  // a line needs several points; with only a few days a bar chart reads better
+  if (labels.length < 4) VtsCharts.bar(el, labels, values, salesLabel);
+  else VtsCharts.line(el, labels, values, salesLabel);
+  } else {
+  VtsCharts.bar(el, labels, values, salesLabel, { horizontal: true });
+  }

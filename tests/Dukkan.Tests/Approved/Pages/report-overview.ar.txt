@@ -1,0 +1,317 @@
+200 text/html
+title: التقارير · دكان
+html: lang=ar dir=rtl body=
+main class="content" id="main"
+  div class="content-inner"
+    div class="page-head"
+      div class="ph-title"
+        h1
+          i aria-hidden="true" class="ph-duotone ph-chart-pie-slice"
+          | تقارير المبيعات
+        p class="ph-sub"
+          | نظرة عامة على الأداء خلال الفترة المحددة.
+    form action="/Reports" aria-label="الفترة" class="range" id="rangeForm" method="get" role="search"
+      div class="range-row"
+        div aria-label="فترات سريعة" class="chips" role="group"
+          button class="chip quick-range" data-days="0" type="button"
+            | اليوم
+          button class="chip quick-range" data-days="6" type="button"
+            | ٧ أيام
+          button class="chip quick-range" data-days="29" type="button"
+            | ٣٠ يوم
+          button class="chip quick-range" data-month="1" type="button"
+            | هذا الشهر
+          button class="chip quick-range" data-months="6" type="button"
+            | ٦ أشهر
+          button class="chip quick-range" data-years="1" type="button"
+            | هذه السنة
+          button class="chip quick-range" data-months="12" type="button"
+            | ١٢ شهراً
+          button class="chip quick-range" data-years="5" type="button"
+            | ٥ سنوات
+        div class="range-dates"
+          div class="form-group"
+            label for="fromDate"
+              | من
+            input class="form-control" id="fromDate" name="from" type="date" value="2026-01-01"
+          div class="form-group"
+            label for="toDate"
+              | إلى
+            input class="form-control" id="toDate" name="to" type="date" value="2026-03-31"
+          button class="btn btn-primary" type="submit"
+            i aria-hidden="true" class="ph-duotone ph-funnel"
+            span
+              | تطبيق
+      p class="note mb-0"
+        i aria-hidden="true" class="ph-duotone ph-info"
+        span
+          | تُحتسب الفواتير المؤكدة فقط؛ الفواتير الملغاة مستبعدة.
+    script
+      // Plain JS on purpose: jQuery is loaded at the end of the layout
+      (function () {
+      function fmt(d) {
+      var m = ('0' + (d.getMonth() + 1)).slice(-2), day = ('0' + d.getDate()).slice(-2);
+      return d.getFullYear() + '-' + m + '-' + day;
+      }
+      function startOf(btn, today) {
+      var start = new Date(today.getFullYear(), today.getMonth(), today.getDate());
+      if (btn.getAttribute('data-month')) return new Date(today.getFullYear(), today.getMonth(), 1);
+      if (btn.getAttribute('data-months')) return new Date(today.getFullYear(), today.getMonth() - (parseInt(btn.getAttribute('data-months'), 10) - 1), 1);
+      if (btn.getAttribute('data-years')) return new Date(today.getFullYear() - (parseInt(btn.getAttribute('data-years'), 10) - 1), 0, 1);
+      start.setDate(today.getDate() - parseInt(btn.getAttribute('data-days'), 10));
+      return start;
+      }
+      var buttons = document.querySelectorAll('.quick-range'), today = new Date();
+      var from = document.getElementById('fromDate').value, to = document.getElementById('toDate').value;
+      var marked = false;
+      for (var i = 0; i < buttons.length; i++) {
+      // highlight the preset that matches the current range
+      var on = !marked && to === fmt(today) && from === fmt(startOf(buttons[i], today));
+      if (on) marked = true;
+      buttons[i].classList.toggle('active', on);
+      buttons[i].setAttribute('aria-pressed', on ? 'true' : 'false');
+      buttons[i].addEventListener('click', function () {
+      document.getElementById('fromDate').value = fmt(startOf(this, new Date()));
+      document.getElementById('toDate').value = fmt(new Date());
+      document.getElementById('rangeForm').submit();
+      });
+      }
+      })();
+    div class="kpis kpis-3"
+      div class="kpi is-hero"
+        div class="k-label"
+          i aria-hidden="true" class="ph-duotone ph-money"
+          | إجمالي المبيعات
+        div class="k-value"
+          span class="money"
+            span class="amt"
+              | 8,120.46
+            span class="cur"
+              | ج.م
+        div class="k-meta"
+          | هذا الشهر
+          b class="num"
+            | 0.00
+          span
+            | · لا مبيعات الشهر الماضي للمقارنة
+      div class="kpi"
+        div class="k-label"
+          i aria-hidden="true" class="ph-duotone ph-receipt"
+          | الفواتير
+        div class="k-value"
+          span
+            | 41
+      div class="kpi"
+        div class="k-label"
+          i aria-hidden="true" class="ph-duotone ph-calculator"
+          | متوسط الفاتورة
+        div class="k-value"
+          span class="money"
+            span class="amt"
+              | 198.06
+            span class="cur"
+              | ج.م
+      div class="kpi"
+        div class="k-label"
+          i aria-hidden="true" class="ph-duotone ph-package"
+          | الوحدات المباعة
+        div class="k-value"
+          | 308
+      div class="kpi is-ok"
+        div class="k-label"
+          i aria-hidden="true" class="ph-duotone ph-hand-coins"
+          | الربح
+        div class="k-value"
+          span class="money"
+            span class="amt"
+              | 2,823.00
+            span class="cur"
+              | ج.م
+        div class="k-meta"
+          b class="num"
+            | 34.76%
+          | هامش
+      div class="kpi is-warn"
+        div class="k-label"
+          i aria-hidden="true" class="ph-duotone ph-hourglass-low"
+          | منتجات بمخزون منخفض
+        div class="k-value"
+          | 3
+        div class="k-meta"
+          a href="/Reports/Inventory?lowOnly=True"
+            | عند 10 وحدة أو أقل
+    div class="highlights"
+      div class="hl"
+        span class="hl-ico"
+          i aria-hidden="true" class="ph-duotone ph-trophy"
+        div
+          span class="hl-label"
+            | أفضل يوم
+          span class="hl-value"
+            | 2026-01-15
+          span class="hl-sub"
+            span class="num"
+              span class="amt"
+                | 667.00
+              span class="cur"
+                | ج.م
+      div class="hl"
+        span class="hl-ico"
+          i aria-hidden="true" class="ph-duotone ph-barcode"
+        div
+          span class="hl-label"
+            | أفضل منتج
+          span class="hl-value"
+            | Tea 250 g
+          span class="hl-sub"
+            span class="num"
+              span class="amt"
+                | 1,774.25
+              span class="cur"
+                | ج.م
+      div class="hl"
+        span class="hl-ico"
+          i aria-hidden="true" class="ph-duotone ph-user-focus"
+        div
+          span class="hl-label"
+            | أفضل عميل
+          span class="hl-value"
+            | Walk-in customer
+          span class="hl-sub"
+            span class="num"
+              span class="amt"
+                | 2,717.78
+              span class="cur"
+                | ج.م
+      div class="hl"
+        span class="hl-ico"
+          i aria-hidden="true" class="ph-duotone ph-chart-donut"
+        div
+          span class="hl-label"
+            | أفضل فئة
+          span class="hl-value"
+            | Drinks
+          span class="hl-sub"
+            span class="num"
+              span class="amt"
+                | 7,066.48
+              span class="cur"
+                | ج.م
+    section class="card chart-card mb-5"
+      div class="card-header"
+        h2 class="card-title"
+          i aria-hidden="true" class="ph-duotone ph-chart-line-up"
+          | اتجاه المبيعات
+      div class="card-body"
+        div class="chart-box" style="height:260px"
+          canvas aria-label="اتجاه المبيعات" id="trendChart" role="img"
+    h2 class="h4 mb-3"
+      | استعرض التقارير
+    div class="report-cards"
+      a class="report-card" href="/Reports/ByDate?from=2026-01-01&to=2026-03-31"
+        i aria-hidden="true" class="ph-duotone ph-calendar-dots rc-ico"
+        h3
+          | المبيعات حسب التاريخ
+        p
+          | الإجماليات اليومية وعدد الفواتير والمتوسط.
+        span class="rc-link"
+          | فتح التقرير
+          i aria-hidden="true" class="ph-duotone ph-arrow-right flip-rtl"
+      a class="report-card" href="/Reports/ByPeriod"
+        i aria-hidden="true" class="ph-duotone ph-clock-counter-clockwise rc-ico"
+        h3
+          | المبيعات حسب الفترة
+        p
+          | المبيعات الأسبوعية والشهرية والسنوية مع النمو.
+        span class="rc-link"
+          | فتح التقرير
+          i aria-hidden="true" class="ph-duotone ph-arrow-right flip-rtl"
+      a class="report-card" href="/Reports/ByCustomer?from=2026-01-01&to=2026-03-31"
+        i aria-hidden="true" class="ph-duotone ph-user-focus rc-ico"
+        h3
+          | المبيعات حسب العميل
+        p
+          | من يشتري أكثر، مع نسبة كل عميل.
+        span class="rc-link"
+          | فتح التقرير
+          i aria-hidden="true" class="ph-duotone ph-arrow-right flip-rtl"
+      a class="report-card" href="/Reports/ByProduct?from=2026-01-01&to=2026-03-31"
+        i aria-hidden="true" class="ph-duotone ph-barcode rc-ico"
+        h3
+          | المبيعات حسب المنتج
+        p
+          | الكمية المباعة والإيراد لكل منتج.
+        span class="rc-link"
+          | فتح التقرير
+          i aria-hidden="true" class="ph-duotone ph-arrow-right flip-rtl"
+      a class="report-card" href="/Reports/ByCategory?from=2026-01-01&to=2026-03-31"
+        i aria-hidden="true" class="ph-duotone ph-chart-donut rc-ico"
+        h3
+          | المبيعات حسب الفئة
+        p
+          | الإيراد ونسبة كل فئة من المنتجات.
+        span class="rc-link"
+          | فتح التقرير
+          i aria-hidden="true" class="ph-duotone ph-arrow-right flip-rtl"
+      a class="report-card" href="/Reports/Profit"
+        i aria-hidden="true" class="ph-duotone ph-hand-coins rc-ico"
+        h3
+          | الربح والهامش
+        p
+          | الإيراد ناقص التكلفة، حسب المنتج والفئة.
+        span class="rc-link"
+          | فتح التقرير
+          i aria-hidden="true" class="ph-duotone ph-arrow-right flip-rtl"
+      a class="report-card" href="/Reports/Inventory"
+        i aria-hidden="true" class="ph-duotone ph-warehouse rc-ico"
+        h3
+          | المخزون والمخزون المنخفض
+        p
+          | مستويات المخزون وقيمته والمنتجات التي توشك على النفاد.
+        span class="rc-link"
+          | فتح التقرير
+          i aria-hidden="true" class="ph-duotone ph-arrow-right flip-rtl"
+script src="https://cdn.jsdelivr.net/npm/jquery@3.7.1/dist/jquery.min.js"
+script src="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/js/bootstrap.bundle.min.js"
+script src="https://cdn.jsdelivr.net/npm/sweetalert2@11.10.8/dist/sweetalert2.min.js"
+script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"
+script src="https://cdn.jsdelivr.net/npm/jquery-validation@1.19.5/dist/jquery.validate.min.js"
+script src="https://cdn.jsdelivr.net/npm/jquery-validation-unobtrusive@3.2.12/dist/jquery.validate.unobtrusive.min.js"
+script src="/Scripts/vts/app.js"
+script
+  var isRtl = $('html').attr('dir') === 'rtl';
+  // Arabic: SweetAlert2 dialogs mirror
+  if (isRtl && window.Swal) {
+  Swal = Swal.mixin({ customClass: { container: 'swal2-rtl' } });
+  }
+  // A background request the user's role doesn't allow (HTTP 403)
+  $(document).ajaxError(function (e, xhr) {
+  if (xhr.status === 403)
+  VtsDialog.error((xhr.responseJSON && xhr.responseJSON.message) || 'ليس لديك صلاحية لتنفيذ هذا الإجراء.');
+  });
+  // Idle timeout: warn after 2 idle minutes
+  var idleTime = 0, warningShown = false;
+  setInterval(function () {
+  if (warningShown) return;
+  if (++idleTime >= 2) { warningShown = true; $('#idleModal').modal('show'); }
+  }, 60000);
+  $(document).on('mousemove keydown click scroll', function () { if (!warningShown) idleTime = 0; });
+  $('#idleContinue').on('click', function () {
+  $.post('/Auth/KeepAlive');
+  idleTime = 0; warningShown = false;
+  $('#idleModal').modal('hide');
+  });
+script src="https://cdn.jsdelivr.net/npm/chart.js@3.9.1/dist/chart.min.js"
+script src="/Scripts/vts/vts-charts.js"
+script
+  var labels = ["01/04","01/06","01/08","01/10","01/11","01/13","01/15","01/17","01/18","01/20","01/24","01/25","01/27","01/29","01/31","02/01","02/03","02/05","02/07","02/08","02/12","02/14","02/15","02/17","02/19","02/21","02/22","02/24","02/26","02/28","03/03","03/05","03/07","03/08","03/10","03/12","03/14","03/15","03/17","03/19","03/22"];
+  var values = [157.26,210.90,234.36,109.16,65.15,107.78,667.00,116.65,142.45,132.02,68.96,135.40,511.27,312.95,31.59,212.25,215.11,273.24,27.87,227.80,230.29,87.01,123.95,123.61,305.55,264.25,211.95,149.82,215.92,65.49,258.55,413.15,53.96,184.65,128.67,359.45,24.85,95.70,342.43,411.89,110.15];
+  var el = document.getElementById('trendChart');
+  if (!labels.length) {
+  $(el).closest('.chart-box').replaceWith('<p class="text-center text-muted my-4">لا توجد مبيعات في هذه الفترة</p>');
+  } else if (labels.length < 4) {
+  // a line needs several points; with only a few days a bar chart reads better
+  VtsCharts.bar(el, labels, values, 'المبيعات');
+  } else {
+  VtsCharts.line(el, labels, values, 'المبيعات');
+  }

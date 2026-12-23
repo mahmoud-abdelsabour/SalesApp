@@ -1,0 +1,788 @@
+200 text/html
+title: سجل النشاط · دكان
+html: lang=ar dir=rtl body=
+body
+  div class="print-page"
+    div class="print-toolbar no-print"
+      a class="btn btn-light" href="javascript:history.back()"
+        i aria-hidden="true" class="ph-duotone ph-arrow-left flip-rtl"
+        span
+          | رجوع
+      button class="btn btn-primary" onclick="window.print()" type="button"
+        i aria-hidden="true" class="ph-duotone ph-printer"
+        span
+          | طباعة / حفظ PDF
+    article class="print-doc is-activity"
+      header class="pd-head"
+        div class="pd-shop"
+          span aria-hidden="true" class="brand-logo"
+            svg viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg"
+              rect class="lg-tile" height="48" rx="12" width="48"
+              path class="lg-ink" d="M9 13a3 3 0 0 1 3-3h24a3 3 0 0 1 3 3v4a3.75 3.75 0 0 1-7.5 0a3.75 3.75 0 0 1-7.5 0a3.75 3.75 0 0 1-7.5 0a3.75 3.75 0 0 1-7.5 0z"
+              path class="lg-ink" d="M17 22h5.5a8.5 8.5 0 0 1 0 17H17z"
+              path class="lg-cut" d="M21 26h1.5a4.5 4.5 0 0 1 0 9H21z"
+              circle class="lg-knob" cx="24.6" cy="30.5" r="1.6"
+          div
+            div class="pd-shop-name"
+              | دكان
+        div class="pd-title"
+          h1
+            | سجل النشاط
+          div class="al-generated"
+            | تاريخ الإنشاء
+            bdi
+              | {now}
+            | بواسطة admin
+      div class="pd-summary"
+        span
+          | من ‎2026-03-01‎ إلى ‎2026-03-31‎
+        span
+          b
+            | الإجراءات:
+          | 43
+        span
+          b
+            | التغييرات والأحداث المسجلة:
+          | 45
+      table class="al-table"
+        thead
+          tr
+            th class="al-time"
+              | الوقت
+            th
+              | المستخدم
+            th
+              | الإجراء
+            th
+              | السجل
+            th
+              | التفاصيل
+        tbody
+          tr class="al-day"
+            td colspan="5"
+              | الخميس, 12 مارس 2026
+          tr
+            td class="al-time num"
+              | 18:00
+            td class="al-user"
+              | cashier
+            td class="al-actcell"
+              span class="al-act is-muted"
+                | تسجيل خروج
+            td class="al-rec"
+            td class="al-lines"
+              div class="al-origin"
+                bdi
+                  | 127.0.0.1 · Chrome على Windows
+          tr
+            td class="al-time num"
+              | 09:00
+            td class="al-user"
+              | cashier
+            td class="al-actcell"
+              span class="al-act is-muted"
+                | تسجيل دخول
+            td class="al-rec"
+            td class="al-lines"
+              div class="al-origin"
+                bdi
+                  | 127.0.0.1 · Chrome على Windows
+          tr class="al-day"
+            td colspan="5"
+              | الأربعاء, 11 مارس 2026
+          tr
+            td class="al-time num"
+              | 18:00
+            td class="al-user"
+              | cashier
+            td class="al-actcell"
+              span class="al-act is-muted"
+                | تسجيل خروج
+            td class="al-rec"
+            td class="al-lines"
+              div class="al-origin"
+                bdi
+                  | 127.0.0.1 · Chrome على Windows
+          tr
+            td class="al-time num"
+              | 09:00
+            td class="al-user"
+              | cashier
+            td class="al-actcell"
+              span class="al-act is-muted"
+                | تسجيل دخول
+            td class="al-rec"
+            td class="al-lines"
+              div class="al-origin"
+                bdi
+                  | 127.0.0.1 · Chrome على Windows
+          tr class="al-day"
+            td colspan="5"
+              | الثلاثاء, 10 مارس 2026
+          tr
+            td class="al-time num"
+              | 18:00
+            td class="al-user"
+              | cashier
+            td class="al-actcell"
+              span class="al-act is-muted"
+                | تسجيل خروج
+            td class="al-rec"
+            td class="al-lines"
+              div class="al-origin"
+                bdi
+                  | 127.0.0.1 · Chrome على Windows
+          tr
+            td class="al-time num"
+              | 09:00
+            td class="al-user"
+              | cashier
+            td class="al-actcell"
+              span class="al-act is-muted"
+                | تسجيل دخول
+            td class="al-rec"
+            td class="al-lines"
+              div class="al-origin"
+                bdi
+                  | 127.0.0.1 · Chrome على Windows
+          tr class="al-day"
+            td colspan="5"
+              | الإثنين, 9 مارس 2026
+          tr
+            td class="al-time num"
+              | 18:00
+            td class="al-user"
+              | cashier
+            td class="al-actcell"
+              span class="al-act is-muted"
+                | تسجيل خروج
+            td class="al-rec"
+            td class="al-lines"
+              div class="al-origin"
+                bdi
+                  | 127.0.0.1 · Chrome على Windows
+          tr
+            td class="al-time num"
+              | 09:00
+            td class="al-user"
+              | cashier
+            td class="al-actcell"
+              span class="al-act is-muted"
+                | تسجيل دخول
+            td class="al-rec"
+            td class="al-lines"
+              div class="al-origin"
+                bdi
+                  | 127.0.0.1 · Chrome على Windows
+          tr class="al-day"
+            td colspan="5"
+              | الأحد, 8 مارس 2026
+          tr
+            td class="al-time num"
+              | 18:00
+            td class="al-user"
+              | cashier
+            td class="al-actcell"
+              span class="al-act is-muted"
+                | تسجيل خروج
+            td class="al-rec"
+            td class="al-lines"
+              div class="al-origin"
+                bdi
+                  | 127.0.0.1 · Chrome على Windows
+          tr
+            td class="al-time num"
+              | 09:00
+            td class="al-user"
+              | cashier
+            td class="al-actcell"
+              span class="al-act is-muted"
+                | تسجيل دخول
+            td class="al-rec"
+            td class="al-lines"
+              div class="al-origin"
+                bdi
+                  | 127.0.0.1 · Chrome على Windows
+          tr class="al-day"
+            td colspan="5"
+              | السبت, 7 مارس 2026
+          tr
+            td class="al-time num"
+              | 18:00
+            td class="al-user"
+              | cashier
+            td class="al-actcell"
+              span class="al-act is-muted"
+                | تسجيل خروج
+            td class="al-rec"
+            td class="al-lines"
+              div class="al-origin"
+                bdi
+                  | 127.0.0.1 · Chrome على Windows
+          tr
+            td class="al-time num"
+              | 09:00
+            td class="al-user"
+              | cashier
+            td class="al-actcell"
+              span class="al-act is-muted"
+                | تسجيل دخول
+            td class="al-rec"
+            td class="al-lines"
+              div class="al-origin"
+                bdi
+                  | 127.0.0.1 · Chrome على Windows
+          tr class="al-day"
+            td colspan="5"
+              | الجمعة, 6 مارس 2026
+          tr
+            td class="al-time num"
+              | 18:00
+            td class="al-user"
+              | cashier
+            td class="al-actcell"
+              span class="al-act is-muted"
+                | تسجيل خروج
+            td class="al-rec"
+            td class="al-lines"
+              div class="al-origin"
+                bdi
+                  | 127.0.0.1 · Chrome على Windows
+          tr
+            td class="al-time num"
+              | 09:00
+            td class="al-user"
+              | cashier
+            td class="al-actcell"
+              span class="al-act is-muted"
+                | تسجيل دخول
+            td class="al-rec"
+            td class="al-lines"
+              div class="al-origin"
+                bdi
+                  | 127.0.0.1 · Chrome على Windows
+          tr class="al-day"
+            td colspan="5"
+              | الخميس, 5 مارس 2026
+          tr
+            td class="al-time num"
+              | 18:00
+            td class="al-user"
+              | cashier
+            td class="al-actcell"
+              span class="al-act is-muted"
+                | تسجيل خروج
+            td class="al-rec"
+            td class="al-lines"
+              div class="al-origin"
+                bdi
+                  | 127.0.0.1 · Chrome على Windows
+          tr
+            td class="al-time num"
+              | 09:00
+            td class="al-user"
+              | cashier
+            td class="al-actcell"
+              span class="al-act is-muted"
+                | تسجيل دخول
+            td class="al-rec"
+            td class="al-lines"
+              div class="al-origin"
+                bdi
+                  | 127.0.0.1 · Chrome على Windows
+          tr class="al-day"
+            td colspan="5"
+              | الأربعاء, 4 مارس 2026
+          tr
+            td class="al-time num"
+              | 18:00
+            td class="al-user"
+              | cashier
+            td class="al-actcell"
+              span class="al-act is-muted"
+                | تسجيل خروج
+            td class="al-rec"
+            td class="al-lines"
+              div class="al-origin"
+                bdi
+                  | 127.0.0.1 · Chrome على Windows
+          tr
+            td class="al-time num"
+              | 15:00
+            td class="al-user"
+              | manager
+            td class="al-actcell"
+              span class="al-act is-sign"
+                | تصدير PDF
+            td class="al-rec"
+            td class="al-lines"
+              div class="al-line"
+                span class="al-part"
+                  span class="al-path"
+                    | Invoices/ExportPdf
+          tr
+            td class="al-time num"
+              | 14:00
+            td class="al-user"
+              | manager
+            td class="al-actcell"
+              span class="al-act is-sign"
+                | تصدير Excel
+            td class="al-rec"
+            td class="al-lines"
+              div class="al-line"
+                span class="al-part"
+                  span class="al-path"
+                    | Reports/ExportProfit?groupBy=product
+          tr
+            td class="al-time num"
+              | 13:00
+            td class="al-user"
+              | cashier
+            td class="al-actcell"
+              span class="al-act is-sign"
+                | طباعة
+            td class="al-rec"
+              span class="al-type"
+                | فاتورة
+              bdi class="al-name"
+                | INV-20260314-0001
+            td class="al-lines"
+          tr
+            td class="al-time num"
+              | 12:00
+            td class="al-user"
+              | manager
+            td class="al-actcell"
+              span class="al-act is-bad"
+                | إلغاء
+            td class="al-rec"
+              span class="al-type"
+                | فاتورة
+              bdi class="al-name"
+                | INV-20260321-0001
+            td class="al-lines"
+              div class="al-line"
+                span class="al-part al-tight"
+                  span class="al-k"
+                    | الحالة:
+                  bdi class="al-old"
+                    | مؤكد
+                  span class="al-arrow"
+                    | ←
+                  bdi class="al-new"
+                    | ملغي
+          tr
+            td class="al-time num"
+              | 11:00
+            td class="al-user"
+              | cashier
+            td class="al-actcell"
+              span class="al-act is-ok"
+                | إنشاء
+            td class="al-rec"
+              span class="al-type"
+                | فاتورة
+              bdi class="al-name"
+                | INV-20260314-0001
+            td class="al-lines"
+              div class="al-line"
+                span class="al-part al-tight"
+                  span class="al-k"
+                    | الإجمالي:
+                  bdi
+                    | 148.50
+                span class="al-sep"
+                  | ·
+                span class="al-part al-tight"
+                  bdi
+                    | صنف واحد
+              div class="al-line"
+                span class="al-part al-tight"
+                  bdi
+                    | INV-20260314-0001 · Orange juice ×2
+          tr
+            td class="al-time num"
+              | 09:00
+            td class="al-user"
+              | cashier
+            td class="al-actcell"
+              span class="al-act is-muted"
+                | تسجيل دخول
+            td class="al-rec"
+            td class="al-lines"
+              div class="al-origin"
+                bdi
+                  | 127.0.0.1 · Chrome على Windows
+          tr class="al-day"
+            td colspan="5"
+              | الثلاثاء, 3 مارس 2026
+          tr
+            td class="al-time num"
+              | 18:00
+            td class="al-user"
+              | cashier
+            td class="al-actcell"
+              span class="al-act is-muted"
+                | تسجيل خروج
+            td class="al-rec"
+            td class="al-lines"
+              div class="al-origin"
+                bdi
+                  | 127.0.0.1 · Chrome على Windows
+          tr
+            td class="al-time num"
+              | 16:00
+            td class="al-user"
+              | admin
+            td class="al-actcell"
+              span class="al-act is-ok"
+                | إنشاء
+            td class="al-rec"
+              span class="al-type"
+                | صلاحية دور
+              bdi class="al-name"
+                | Cashier · عرض وطباعة وتصدير الفواتير
+            td class="al-lines"
+              div class="al-line"
+                span class="al-part al-tight"
+                  span class="al-k"
+                    | الصلاحية:
+                  bdi
+                    | عرض وطباعة وتصدير الفواتير
+          tr
+            td class="al-time num"
+              | 15:00
+            td class="al-user"
+              | admin
+            td class="al-actcell"
+              span class="al-act is-bad"
+                | إيقاف
+            td class="al-rec"
+              span class="al-type"
+                | حساب مستخدم
+              bdi class="al-name"
+                | former
+            td class="al-lines"
+              div class="al-line"
+                span class="al-part al-tight"
+                  span class="al-k"
+                    | نشط:
+                  bdi class="al-old"
+                    | true
+                  span class="al-arrow"
+                    | ←
+                  bdi class="al-new"
+                    | false
+          tr
+            td class="al-time num"
+              | 14:00
+            td class="al-user"
+              | admin
+            td class="al-actcell"
+              span class="al-act is-info"
+                | تعديل
+            td class="al-rec"
+              span class="al-type"
+                | إعداد
+              bdi class="al-name"
+                | حد المخزون المنخفض
+            td class="al-lines"
+              div class="al-line"
+                span class="al-part al-tight"
+                  span class="al-k"
+                    | القيمة:
+                  bdi class="al-old"
+                    | 15
+                  span class="al-arrow"
+                    | ←
+                  bdi class="al-new"
+                    | 10
+          tr
+            td class="al-time num"
+              | 13:00
+            td class="al-user"
+              | admin
+            td class="al-actcell"
+              span class="al-act is-ok"
+                | استعادة
+            td class="al-rec"
+              span class="al-type"
+                | فئة
+              bdi class="al-name"
+                | Empty shelf
+            td class="al-lines"
+          tr
+            td class="al-time num"
+              | 12:00
+            td class="al-user"
+              | admin
+            td class="al-actcell"
+              span class="al-act is-bad"
+                | حذف
+            td class="al-rec"
+              span class="al-type"
+                | عميل
+              bdi class="al-name"
+                | Deleted customer
+            td class="al-lines"
+          tr
+            td class="al-time num"
+              | 11:00
+            td class="al-user"
+              | manager
+            td class="al-actcell"
+              span class="al-act is-bad"
+                | حذف
+            td class="al-rec"
+              span class="al-type"
+                | منتج
+              bdi class="al-name"
+                | Old lemonade
+            td class="al-lines"
+          tr
+            td class="al-time num"
+              | 09:00
+            td class="al-user"
+              | cashier
+            td class="al-actcell"
+              span class="al-act is-muted"
+                | تسجيل دخول
+            td class="al-rec"
+            td class="al-lines"
+              div class="al-origin"
+                bdi
+                  | 127.0.0.1 · Chrome على Windows
+          tr class="al-day"
+            td colspan="5"
+              | الإثنين, 2 مارس 2026
+          tr
+            td class="al-time num"
+              | 18:00
+            td class="al-user"
+              | cashier
+            td class="al-actcell"
+              span class="al-act is-muted"
+                | تسجيل خروج
+            td class="al-rec"
+            td class="al-lines"
+              div class="al-origin"
+                bdi
+                  | 127.0.0.1 · Chrome على Windows
+          tr
+            td class="al-time num"
+              | 12:00
+            td class="al-user"
+              | manager
+            td class="al-actcell"
+              span class="al-act is-info"
+                | تعديل
+            td class="al-rec"
+              span class="al-type"
+                | منتج
+              bdi class="al-name"
+                | Orange juice
+            td class="al-lines"
+              div class="al-line"
+                span class="al-part al-tight"
+                  span class="al-k"
+                    | السعر:
+                  bdi class="al-old"
+                    | 30.00
+                  span class="al-arrow"
+                    | ←
+                  bdi class="al-new"
+                    | 33.33
+              div class="al-line"
+                span class="al-part"
+                  span class="al-k"
+                    | CategoryId:
+                  bdi class="al-old"
+                    | cccccccc-0000-4000-8000-000000000002
+                  span class="al-arrow"
+                    | ←
+                  bdi class="al-new"
+                    | cccccccc-0000-4000-8000-000000000001
+          tr
+            td class="al-time num"
+              | 11:00
+            td class="al-user"
+              | manager
+            td class="al-actcell"
+              span class="al-act is-ok"
+                | إنشاء
+            td class="al-rec"
+              span class="al-type"
+                | منتج
+              bdi class="al-name"
+                | Orange juice
+            td class="al-lines"
+              div class="al-line"
+                span class="al-part al-tight"
+                  span class="al-k"
+                    | الاسم (إنجليزي):
+                  bdi
+                    | Orange juice
+                span class="al-sep"
+                  | ·
+                span class="al-part al-tight"
+                  span class="al-k"
+                    | الاسم (عربي):
+                  bdi
+                    | عصير برتقال
+                span class="al-sep"
+                  | ·
+                span class="al-part al-tight"
+                  span class="al-k"
+                    | السعر:
+                  bdi
+                    | 30.00
+                span class="al-sep"
+                  | ·
+                span class="al-part al-tight"
+                  span class="al-k"
+                    | المخزون:
+                  bdi
+                    | 9
+          tr
+            td class="al-time num"
+              | 09:00
+            td class="al-user"
+              | cashier
+            td class="al-actcell"
+              span class="al-act is-muted"
+                | تسجيل دخول
+            td class="al-rec"
+            td class="al-lines"
+              div class="al-origin"
+                bdi
+                  | 127.0.0.1 · Chrome على Windows
+          tr class="al-day"
+            td colspan="5"
+              | الأحد, 1 مارس 2026
+          tr
+            td class="al-time num"
+              | 18:00
+            td class="al-user"
+              | cashier
+            td class="al-actcell"
+              span class="al-act is-muted"
+                | تسجيل خروج
+            td class="al-rec"
+            td class="al-lines"
+              div class="al-origin"
+                bdi
+                  | 127.0.0.1 · Chrome على Windows
+          tr
+            td class="al-time num"
+              | 13:00
+            td class="al-user"
+              | cashier
+            td class="al-actcell"
+              span class="al-act is-bad"
+                | رفض الوصول
+            td class="al-rec"
+            td class="al-lines"
+              div class="al-line"
+                span class="al-part"
+                  span class="al-path"
+                    | /Settings
+              div class="al-origin"
+                bdi
+                  | 127.0.0.1 · Chrome على Windows
+          tr
+            td class="al-time num"
+              | 12:00
+            td class="al-user"
+              | cashier
+            td class="al-actcell"
+              span class="al-act is-warn"
+                | إنهاء جلسة أخرى
+            td class="al-rec"
+            td class="al-lines"
+              div class="al-line"
+                span class="al-part al-tight"
+                  bdi
+                    | أنهى الجلسة على الجهاز الآخر
+              div class="al-origin"
+                bdi
+                  | 127.0.0.1 · Chrome على Windows
+          tr
+            td class="al-time num"
+              | 12:00
+            td class="al-user"
+              | cashier
+            td class="al-actcell"
+              span class="al-act is-warn"
+                | منع تسجيل الدخول
+            td class="al-rec"
+            td class="al-lines"
+              div class="al-line"
+                span class="al-part al-tight"
+                  bdi
+                    | مسجّل الدخول على جهاز آخر
+              div class="al-origin"
+                bdi
+                  | 127.0.0.1 · Chrome على Windows
+          tr
+            td class="al-time num"
+              | 11:00
+            td class="al-user"
+              | nobody
+            td class="al-actcell"
+              span class="al-act is-warn"
+                | محاولة دخول فاشلة
+            td class="al-rec"
+            td class="al-lines"
+              div class="al-line"
+                span class="al-part al-tight"
+                  bdi
+                    | لا يوجد حساب بهذا الاسم
+              div class="al-origin"
+                bdi
+                  | 127.0.0.1 · Chrome على Windows
+          tr
+            td class="al-time num"
+              | 11:00
+            td class="al-user"
+              | cashier
+            td class="al-actcell"
+              span class="al-act is-warn"
+                | محاولة دخول فاشلة
+            td class="al-rec"
+            td class="al-lines"
+              div class="al-line"
+                span class="al-part al-tight"
+                  bdi
+                    | كلمة مرور خاطئة أو حساب موقوف
+              div class="al-origin"
+                bdi
+                  | 127.0.0.1 · Chrome على Windows
+          tr
+            td class="al-time num"
+              | 10:00
+            td class="al-user"
+              | manager
+            td class="al-actcell"
+              span class="al-act is-muted"
+                | تسجيل دخول
+            td class="al-rec"
+            td class="al-lines"
+              div class="al-origin"
+                bdi
+                  | 127.0.0.1 · Chrome على Windows
+          tr
+            td class="al-time num"
+              | 09:00
+            td class="al-user"
+              | cashier
+            td class="al-actcell"
+              span class="al-act is-muted"
+                | تسجيل دخول
+            td class="al-rec"
+            td class="al-lines"
+              div class="al-origin"
+                bdi
+                  | 127.0.0.1 · Chrome على Windows
+      footer class="pd-foot"
+        | دكان · سجل النشاط · 43 إجراء

@@ -1,0 +1,409 @@
+200 text/html
+title: العملاء · دكان
+html: lang=ar dir=rtl body=
+main class="content" id="main"
+  div class="content-inner"
+    div class="page-head"
+      div class="ph-title"
+        h1
+          i aria-hidden="true" class="ph-duotone ph-users-three"
+          | العملاء
+        p class="ph-sub"
+          | 18 عميل
+      div class="ph-actions"
+        a class="btn btn-primary" href="/Customers/Create"
+          i aria-hidden="true" class="ph-duotone ph-plus-circle"
+          span
+            | إضافة عميل
+        a class="btn btn-success" href="/Customers/Export"
+          i aria-hidden="true" class="ph-duotone ph-file-xls"
+          span
+            | تصدير Excel
+        a class="btn btn-pdf" href="/Customers/ExportPdf" target="_blank"
+          i aria-hidden="true" class="ph-duotone ph-file-pdf"
+          span
+            | تصدير PDF
+    form action="/Customers" class="filter-bar" method="get"
+      div class="input-icon search-box" style="flex:1;max-width:420px"
+        i aria-hidden="true" class="ph-duotone ph-magnifying-glass"
+        label class="sr-only" for="search"
+          | بحث
+        input class="form-control" id="search" name="search" placeholder="بحث..." type="search"
+      div class="fb-actions"
+        button class="btn btn-primary" type="submit"
+          i aria-hidden="true" class="ph-duotone ph-magnifying-glass"
+          span
+            | بحث
+    section class="card table-card"
+      div class="table-wrap"
+        table class="table table-hover"
+          thead
+            tr
+              th class="col-idx"
+                | #
+              th
+                | الاسم الكامل
+              th
+                | رقم الهاتف
+              th
+                | البريد الإلكتروني
+              th
+                | العنوان
+              th
+                | الفواتير
+              th class="col-actions"
+                | الإجراءات
+          tbody
+            tr id="row-eeeeeeee-0000-4000-8000-000000000002"
+              td class="col-idx"
+                | 1
+              td class="cell-strong"
+                | Ahmed Hassan
+              td class="num"
+                | 01000000001
+              td
+                | ahmed@example.com
+              td class="text-muted"
+                | 12 Tahrir St., Cairo
+              td
+                span class="badge badge-count"
+                  | 0
+              td class="col-actions"
+                a aria-label="تعديل" class="btn btn-ghost btn-icon btn-sm act" href="/Customers/Edit/eeeeeeee-0000-4000-8000-000000000002" title="تعديل"
+                  i aria-hidden="true" class="ph-duotone ph-pencil-simple-line"
+                button aria-label="حذف" class="btn btn-ghost btn-icon btn-sm act-danger" data-id="eeeeeeee-0000-4000-8000-000000000002" data-name="Ahmed Hassan" onclick="confirmDelete(this)" title="حذف" type="button"
+                  i aria-hidden="true" class="ph-duotone ph-trash"
+            tr id="row-eeeeeeee-0000-4000-8000-000000000005"
+              td class="col-idx"
+                | 2
+              td class="cell-strong"
+                | Customer 05
+              td class="num"
+                | 01100000005
+              td
+                span class="text-muted"
+                  | —
+              td class="text-muted"
+              td
+                span class="badge badge-count"
+                  | 0
+              td class="col-actions"
+                a aria-label="تعديل" class="btn btn-ghost btn-icon btn-sm act" href="/Customers/Edit/eeeeeeee-0000-4000-8000-000000000005" title="تعديل"
+                  i aria-hidden="true" class="ph-duotone ph-pencil-simple-line"
+                button aria-label="حذف" class="btn btn-ghost btn-icon btn-sm act-danger" data-id="eeeeeeee-0000-4000-8000-000000000005" data-name="Customer 05" onclick="confirmDelete(this)" title="حذف" type="button"
+                  i aria-hidden="true" class="ph-duotone ph-trash"
+            tr id="row-eeeeeeee-0000-4000-8000-000000000006"
+              td class="col-idx"
+                | 3
+              td class="cell-strong"
+                | Customer 06
+              td class="num"
+                | 01100000006
+              td
+                span class="text-muted"
+                  | —
+              td class="text-muted"
+              td
+                span class="badge badge-count"
+                  | 4
+              td class="col-actions"
+                a aria-label="تعديل" class="btn btn-ghost btn-icon btn-sm act" href="/Customers/Edit/eeeeeeee-0000-4000-8000-000000000006" title="تعديل"
+                  i aria-hidden="true" class="ph-duotone ph-pencil-simple-line"
+                button aria-label="حذف" class="btn btn-ghost btn-icon btn-sm act-danger" data-id="eeeeeeee-0000-4000-8000-000000000006" data-name="Customer 06" onclick="confirmDelete(this)" title="حذف" type="button"
+                  i aria-hidden="true" class="ph-duotone ph-trash"
+            tr id="row-eeeeeeee-0000-4000-8000-000000000007"
+              td class="col-idx"
+                | 4
+              td class="cell-strong"
+                | Customer 07
+              td class="num"
+                | 01100000007
+              td
+                span class="text-muted"
+                  | —
+              td class="text-muted"
+              td
+                span class="badge badge-count"
+                  | 4
+              td class="col-actions"
+                a aria-label="تعديل" class="btn btn-ghost btn-icon btn-sm act" href="/Customers/Edit/eeeeeeee-0000-4000-8000-000000000007" title="تعديل"
+                  i aria-hidden="true" class="ph-duotone ph-pencil-simple-line"
+                button aria-label="حذف" class="btn btn-ghost btn-icon btn-sm act-danger" data-id="eeeeeeee-0000-4000-8000-000000000007" data-name="Customer 07" onclick="confirmDelete(this)" title="حذف" type="button"
+                  i aria-hidden="true" class="ph-duotone ph-trash"
+            tr id="row-eeeeeeee-0000-4000-8000-000000000008"
+              td class="col-idx"
+                | 5
+              td class="cell-strong"
+                | Customer 08
+              td class="num"
+                | 01100000008
+              td
+                span class="text-muted"
+                  | —
+              td class="text-muted"
+              td
+                span class="badge badge-count"
+                  | 0
+              td class="col-actions"
+                a aria-label="تعديل" class="btn btn-ghost btn-icon btn-sm act" href="/Customers/Edit/eeeeeeee-0000-4000-8000-000000000008" title="تعديل"
+                  i aria-hidden="true" class="ph-duotone ph-pencil-simple-line"
+                button aria-label="حذف" class="btn btn-ghost btn-icon btn-sm act-danger" data-id="eeeeeeee-0000-4000-8000-000000000008" data-name="Customer 08" onclick="confirmDelete(this)" title="حذف" type="button"
+                  i aria-hidden="true" class="ph-duotone ph-trash"
+            tr id="row-eeeeeeee-0000-4000-8000-000000000009"
+              td class="col-idx"
+                | 6
+              td class="cell-strong"
+                | Customer 09
+              td class="num"
+                | 01100000009
+              td
+                span class="text-muted"
+                  | —
+              td class="text-muted"
+              td
+                span class="badge badge-count"
+                  | 3
+              td class="col-actions"
+                a aria-label="تعديل" class="btn btn-ghost btn-icon btn-sm act" href="/Customers/Edit/eeeeeeee-0000-4000-8000-000000000009" title="تعديل"
+                  i aria-hidden="true" class="ph-duotone ph-pencil-simple-line"
+                button aria-label="حذف" class="btn btn-ghost btn-icon btn-sm act-danger" data-id="eeeeeeee-0000-4000-8000-000000000009" data-name="Customer 09" onclick="confirmDelete(this)" title="حذف" type="button"
+                  i aria-hidden="true" class="ph-duotone ph-trash"
+            tr id="row-eeeeeeee-0000-4000-8000-000000000010"
+              td class="col-idx"
+                | 7
+              td class="cell-strong"
+                | Customer 10
+              td class="num"
+                | 01100000010
+              td
+                span class="text-muted"
+                  | —
+              td class="text-muted"
+              td
+                span class="badge badge-count"
+                  | 4
+              td class="col-actions"
+                a aria-label="تعديل" class="btn btn-ghost btn-icon btn-sm act" href="/Customers/Edit/eeeeeeee-0000-4000-8000-000000000010" title="تعديل"
+                  i aria-hidden="true" class="ph-duotone ph-pencil-simple-line"
+                button aria-label="حذف" class="btn btn-ghost btn-icon btn-sm act-danger" data-id="eeeeeeee-0000-4000-8000-000000000010" data-name="Customer 10" onclick="confirmDelete(this)" title="حذف" type="button"
+                  i aria-hidden="true" class="ph-duotone ph-trash"
+            tr id="row-eeeeeeee-0000-4000-8000-000000000011"
+              td class="col-idx"
+                | 8
+              td class="cell-strong"
+                | Customer 11
+              td class="num"
+                | 01100000011
+              td
+                span class="text-muted"
+                  | —
+              td class="text-muted"
+              td
+                span class="badge badge-count"
+                  | 0
+              td class="col-actions"
+                a aria-label="تعديل" class="btn btn-ghost btn-icon btn-sm act" href="/Customers/Edit/eeeeeeee-0000-4000-8000-000000000011" title="تعديل"
+                  i aria-hidden="true" class="ph-duotone ph-pencil-simple-line"
+                button aria-label="حذف" class="btn btn-ghost btn-icon btn-sm act-danger" data-id="eeeeeeee-0000-4000-8000-000000000011" data-name="Customer 11" onclick="confirmDelete(this)" title="حذف" type="button"
+                  i aria-hidden="true" class="ph-duotone ph-trash"
+            tr id="row-eeeeeeee-0000-4000-8000-000000000012"
+              td class="col-idx"
+                | 9
+              td class="cell-strong"
+                | Customer 12
+              td class="num"
+                | 01100000012
+              td
+                span class="text-muted"
+                  | —
+              td class="text-muted"
+              td
+                span class="badge badge-count"
+                  | 3
+              td class="col-actions"
+                a aria-label="تعديل" class="btn btn-ghost btn-icon btn-sm act" href="/Customers/Edit/eeeeeeee-0000-4000-8000-000000000012" title="تعديل"
+                  i aria-hidden="true" class="ph-duotone ph-pencil-simple-line"
+                button aria-label="حذف" class="btn btn-ghost btn-icon btn-sm act-danger" data-id="eeeeeeee-0000-4000-8000-000000000012" data-name="Customer 12" onclick="confirmDelete(this)" title="حذف" type="button"
+                  i aria-hidden="true" class="ph-duotone ph-trash"
+            tr id="row-eeeeeeee-0000-4000-8000-000000000013"
+              td class="col-idx"
+                | 10
+              td class="cell-strong"
+                | Customer 13
+              td class="num"
+                | 01100000013
+              td
+                span class="text-muted"
+                  | —
+              td class="text-muted"
+              td
+                span class="badge badge-count"
+                  | 3
+              td class="col-actions"
+                a aria-label="تعديل" class="btn btn-ghost btn-icon btn-sm act" href="/Customers/Edit/eeeeeeee-0000-4000-8000-000000000013" title="تعديل"
+                  i aria-hidden="true" class="ph-duotone ph-pencil-simple-line"
+                button aria-label="حذف" class="btn btn-ghost btn-icon btn-sm act-danger" data-id="eeeeeeee-0000-4000-8000-000000000013" data-name="Customer 13" onclick="confirmDelete(this)" title="حذف" type="button"
+                  i aria-hidden="true" class="ph-duotone ph-trash"
+            tr id="row-eeeeeeee-0000-4000-8000-000000000014"
+              td class="col-idx"
+                | 11
+              td class="cell-strong"
+                | Customer 14
+              td class="num"
+                | 01100000014
+              td
+                span class="text-muted"
+                  | —
+              td class="text-muted"
+              td
+                span class="badge badge-count"
+                  | 0
+              td class="col-actions"
+                a aria-label="تعديل" class="btn btn-ghost btn-icon btn-sm act" href="/Customers/Edit/eeeeeeee-0000-4000-8000-000000000014" title="تعديل"
+                  i aria-hidden="true" class="ph-duotone ph-pencil-simple-line"
+                button aria-label="حذف" class="btn btn-ghost btn-icon btn-sm act-danger" data-id="eeeeeeee-0000-4000-8000-000000000014" data-name="Customer 14" onclick="confirmDelete(this)" title="حذف" type="button"
+                  i aria-hidden="true" class="ph-duotone ph-trash"
+            tr id="row-eeeeeeee-0000-4000-8000-000000000015"
+              td class="col-idx"
+                | 12
+              td class="cell-strong"
+                | Customer 15
+              td class="num"
+                | 01100000015
+              td
+                span class="text-muted"
+                  | —
+              td class="text-muted"
+              td
+                span class="badge badge-count"
+                  | 0
+              td class="col-actions"
+                a aria-label="تعديل" class="btn btn-ghost btn-icon btn-sm act" href="/Customers/Edit/eeeeeeee-0000-4000-8000-000000000015" title="تعديل"
+                  i aria-hidden="true" class="ph-duotone ph-pencil-simple-line"
+                button aria-label="حذف" class="btn btn-ghost btn-icon btn-sm act-danger" data-id="eeeeeeee-0000-4000-8000-000000000015" data-name="Customer 15" onclick="confirmDelete(this)" title="حذف" type="button"
+                  i aria-hidden="true" class="ph-duotone ph-trash"
+            tr id="row-eeeeeeee-0000-4000-8000-000000000016"
+              td class="col-idx"
+                | 13
+              td class="cell-strong"
+                | Customer 16
+              td class="num"
+                | 01100000016
+              td
+                span class="text-muted"
+                  | —
+              td class="text-muted"
+              td
+                span class="badge badge-count"
+                  | 0
+              td class="col-actions"
+                a aria-label="تعديل" class="btn btn-ghost btn-icon btn-sm act" href="/Customers/Edit/eeeeeeee-0000-4000-8000-000000000016" title="تعديل"
+                  i aria-hidden="true" class="ph-duotone ph-pencil-simple-line"
+                button aria-label="حذف" class="btn btn-ghost btn-icon btn-sm act-danger" data-id="eeeeeeee-0000-4000-8000-000000000016" data-name="Customer 16" onclick="confirmDelete(this)" title="حذف" type="button"
+                  i aria-hidden="true" class="ph-duotone ph-trash"
+            tr id="row-eeeeeeee-0000-4000-8000-000000000017"
+              td class="col-idx"
+                | 14
+              td class="cell-strong"
+                | Customer 17
+              td class="num"
+                | 01100000017
+              td
+                span class="text-muted"
+                  | —
+              td class="text-muted"
+              td
+                span class="badge badge-count"
+                  | 0
+              td class="col-actions"
+                a aria-label="تعديل" class="btn btn-ghost btn-icon btn-sm act" href="/Customers/Edit/eeeeeeee-0000-4000-8000-000000000017" title="تعديل"
+                  i aria-hidden="true" class="ph-duotone ph-pencil-simple-line"
+                button aria-label="حذف" class="btn btn-ghost btn-icon btn-sm act-danger" data-id="eeeeeeee-0000-4000-8000-000000000017" data-name="Customer 17" onclick="confirmDelete(this)" title="حذف" type="button"
+                  i aria-hidden="true" class="ph-duotone ph-trash"
+            tr id="row-eeeeeeee-0000-4000-8000-000000000018"
+              td class="col-idx"
+                | 15
+              td class="cell-strong"
+                | Customer 18
+              td class="num"
+                | 01100000018
+              td
+                span class="text-muted"
+                  | —
+              td class="text-muted"
+              td
+                span class="badge badge-count"
+                  | 0
+              td class="col-actions"
+                a aria-label="تعديل" class="btn btn-ghost btn-icon btn-sm act" href="/Customers/Edit/eeeeeeee-0000-4000-8000-000000000018" title="تعديل"
+                  i aria-hidden="true" class="ph-duotone ph-pencil-simple-line"
+                button aria-label="حذف" class="btn btn-ghost btn-icon btn-sm act-danger" data-id="eeeeeeee-0000-4000-8000-000000000018" data-name="Customer 18" onclick="confirmDelete(this)" title="حذف" type="button"
+                  i aria-hidden="true" class="ph-duotone ph-trash"
+      div class="table-foot"
+        span
+          | عرض 1–15 من 18
+        nav aria-label="الصفحات"
+          ul class="pagination"
+            li class="page-item disabled"
+              a aria-label="السابق" class="page-link" href="/Customers?page=0"
+                i aria-hidden="true" class="ph-duotone ph-caret-left flip-rtl"
+            li class="page-item active"
+              a class="page-link" href="/Customers?page=1"
+                | 1
+            li class="page-item"
+              a class="page-link" href="/Customers?page=2"
+                | 2
+            li class="page-item"
+              a aria-label="التالي" class="page-link" href="/Customers?page=2"
+                i aria-hidden="true" class="ph-duotone ph-caret-right flip-rtl"
+script src="https://cdn.jsdelivr.net/npm/jquery@3.7.1/dist/jquery.min.js"
+script src="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/js/bootstrap.bundle.min.js"
+script src="https://cdn.jsdelivr.net/npm/sweetalert2@11.10.8/dist/sweetalert2.min.js"
+script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"
+script src="https://cdn.jsdelivr.net/npm/jquery-validation@1.19.5/dist/jquery.validate.min.js"
+script src="https://cdn.jsdelivr.net/npm/jquery-validation-unobtrusive@3.2.12/dist/jquery.validate.unobtrusive.min.js"
+script src="/Scripts/vts/app.js"
+script
+  var isRtl = $('html').attr('dir') === 'rtl';
+  // Arabic: SweetAlert2 dialogs mirror
+  if (isRtl && window.Swal) {
+  Swal = Swal.mixin({ customClass: { container: 'swal2-rtl' } });
+  }
+  // A background request the user's role doesn't allow (HTTP 403)
+  $(document).ajaxError(function (e, xhr) {
+  if (xhr.status === 403)
+  VtsDialog.error((xhr.responseJSON && xhr.responseJSON.message) || 'ليس لديك صلاحية لتنفيذ هذا الإجراء.');
+  });
+  // Idle timeout: warn after 2 idle minutes
+  var idleTime = 0, warningShown = false;
+  setInterval(function () {
+  if (warningShown) return;
+  if (++idleTime >= 2) { warningShown = true; $('#idleModal').modal('show'); }
+  }, 60000);
+  $(document).on('mousemove keydown click scroll', function () { if (!warningShown) idleTime = 0; });
+  $('#idleContinue').on('click', function () {
+  $.post('/Auth/KeepAlive');
+  idleTime = 0; warningShown = false;
+  $('#idleModal').modal('hide');
+  });
+script
+  function confirmDelete(btn) {
+  var id = $(btn).data('id'), name = $(btn).data('name');
+  VtsDialog.confirm({
+  danger: true,
+  title: 'هل أنت متأكد أنك تريد حذف هذا العنصر؟',
+  text: name,
+  confirmButtonText: 'حذف',
+  cancelButtonText: 'إلغاء'
+  }).then(function (result) {
+  if (!result.isConfirmed) return;
+  $.post('/Customers/Delete/' + id, { __RequestVerificationToken: $('input[name="__RequestVerificationToken"]').val() }, function (response) {
+  if (response.success) {
+  $('#row-' + id).fadeOut(300, function () { $(this).remove(); });
+  Swal.fire({ title: response.message, icon: 'success', timer: 1500, showConfirmButton: false });
+  } else {
+  VtsDialog.error(response.message);
+  }
+  });
+  });
+  }

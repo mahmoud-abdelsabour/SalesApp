@@ -1,0 +1,253 @@
+200 text/html
+title: Products · Dukkan
+html: lang=en dir=ltr body=
+main class="content" id="main"
+  div class="content-inner"
+    div class="page-head"
+      div class="ph-title"
+        h1
+          i aria-hidden="true" class="ph-duotone ph-package"
+          | Products
+        p class="ph-sub"
+          | 20 products
+      div class="ph-actions"
+        a class="btn btn-primary" href="/Products/Create"
+          i aria-hidden="true" class="ph-duotone ph-plus-circle"
+          span
+            | Add Product
+        a class="btn btn-success" href="/Products/Export"
+          i aria-hidden="true" class="ph-duotone ph-file-xls"
+          span
+            | Export Excel
+        a class="btn btn-pdf" href="/Products/ExportPdf" target="_blank"
+          i aria-hidden="true" class="ph-duotone ph-file-pdf"
+          span
+            | Export PDF
+    form action="/Products" class="filter-bar" method="get"
+      div class="form-group" style="max-width:280px"
+        label for="categoryId"
+          | Category
+        select class="custom-select" id="categoryId" name="categoryId" onchange="this.form.submit()"
+          option value=""
+            | Select Category
+          option value="cccccccc-0000-4000-8000-000000000001"
+            | Drinks
+          option value="cccccccc-0000-4000-8000-000000000003"
+            | Empty shelf
+          option value="cccccccc-0000-4000-8000-000000000002"
+            | Food
+      div class="fb-actions"
+        button class="btn btn-primary" type="submit"
+          i aria-hidden="true" class="ph-duotone ph-funnel"
+          span
+            | Filter
+        a class="btn btn-light" href="/Products/Index"
+          i aria-hidden="true" class="ph-duotone ph-funnel-x"
+          span
+            | Clear
+      div class="fb-actions"
+        span class="tag tag-low"
+          i aria-hidden="true" class="ph-duotone ph-hourglass-low"
+          | 2 low stock
+        span class="tag tag-out"
+          i aria-hidden="true" class="ph-duotone ph-prohibit"
+          | 1 out of stock
+    section class="card table-card"
+      div class="table-wrap"
+        table class="table table-hover"
+          thead
+            tr
+              th class="col-idx"
+                | #
+              th
+                | Name (English)
+              th
+                | Name (Arabic)
+              th
+                | Category
+              th class="num"
+                | Price
+              th
+                | Stock Quantity
+              th class="col-actions"
+                | Actions
+          tbody
+            tr id="row-dddddddd-0000-4000-8000-000000000005"
+              td class="col-idx"
+                | 16
+              td class="cell-strong"
+                | Mineral water
+              td class="ar" dir="rtl" lang="ar"
+                | مياه معدنية
+              td
+                span class="badge badge-count" style="font-family:var(--font-body)"
+                  | Drinks
+              td class="num"
+                | 8.00
+              td
+                span class="stock-cell"
+                  span class="num cell-strong"
+                    | 10
+                  span class="tag tag-low"
+                    i aria-hidden="true" class="ph-duotone ph-hourglass-low"
+                    | 10 left
+              td class="col-actions"
+                a aria-label="Edit" class="btn btn-ghost btn-icon btn-sm act" href="/Products/Edit/dddddddd-0000-4000-8000-000000000005" title="Edit"
+                  i aria-hidden="true" class="ph-duotone ph-pencil-simple-line"
+                button aria-label="Delete" class="btn btn-ghost btn-icon btn-sm act-danger" data-id="dddddddd-0000-4000-8000-000000000005" data-name="Mineral water" onclick="confirmDelete(this)" title="Delete" type="button"
+                  i aria-hidden="true" class="ph-duotone ph-trash"
+            tr id="row-dddddddd-0000-4000-8000-000000000004"
+              td class="col-idx"
+                | 17
+              td class="cell-strong"
+                | Orange juice
+              td class="ar" dir="rtl" lang="ar"
+                | عصير برتقال
+              td
+                span class="badge badge-count" style="font-family:var(--font-body)"
+                  | Drinks
+              td class="num"
+                | 33.33
+              td
+                span class="stock-cell"
+                  span class="num cell-strong"
+                    | 7
+                  span class="tag tag-low"
+                    i aria-hidden="true" class="ph-duotone ph-hourglass-low"
+                    | 7 left
+              td class="col-actions"
+                a aria-label="Edit" class="btn btn-ghost btn-icon btn-sm act" href="/Products/Edit/dddddddd-0000-4000-8000-000000000004" title="Edit"
+                  i aria-hidden="true" class="ph-duotone ph-pencil-simple-line"
+                button aria-label="Delete" class="btn btn-ghost btn-icon btn-sm act-danger" data-id="dddddddd-0000-4000-8000-000000000004" data-name="Orange juice" onclick="confirmDelete(this)" title="Delete" type="button"
+                  i aria-hidden="true" class="ph-duotone ph-trash"
+            tr id="row-dddddddd-0000-4000-8000-000000000006"
+              td class="col-idx"
+                | 18
+              td class="cell-strong"
+                | Rice 1 kg
+              td class="ar" dir="rtl" lang="ar"
+                | أرز 1 كجم
+              td
+                span class="badge badge-count" style="font-family:var(--font-body)"
+                  | Food
+              td class="num"
+                | 38.00
+              td
+                span class="stock-cell"
+                  span class="num cell-strong"
+                    | 120
+              td class="col-actions"
+                a aria-label="Edit" class="btn btn-ghost btn-icon btn-sm act" href="/Products/Edit/dddddddd-0000-4000-8000-000000000006" title="Edit"
+                  i aria-hidden="true" class="ph-duotone ph-pencil-simple-line"
+                button aria-label="Delete" class="btn btn-ghost btn-icon btn-sm act-danger" data-id="dddddddd-0000-4000-8000-000000000006" data-name="Rice 1 kg" onclick="confirmDelete(this)" title="Delete" type="button"
+                  i aria-hidden="true" class="ph-duotone ph-trash"
+            tr id="row-dddddddd-0000-4000-8000-000000000001"
+              td class="col-idx"
+                | 19
+              td class="cell-strong"
+                | Tea 250 g
+              td class="ar" dir="rtl" lang="ar"
+                | شاي 250 جم
+              td
+                span class="badge badge-count" style="font-family:var(--font-body)"
+                  | Drinks
+              td class="num"
+                | 75.50
+              td
+                span class="stock-cell"
+                  span class="num cell-strong"
+                    | 80
+              td class="col-actions"
+                a aria-label="Edit" class="btn btn-ghost btn-icon btn-sm act" href="/Products/Edit/dddddddd-0000-4000-8000-000000000001" title="Edit"
+                  i aria-hidden="true" class="ph-duotone ph-pencil-simple-line"
+                button aria-label="Delete" class="btn btn-ghost btn-icon btn-sm act-danger" data-id="dddddddd-0000-4000-8000-000000000001" data-name="Tea 250 g" onclick="confirmDelete(this)" title="Delete" type="button"
+                  i aria-hidden="true" class="ph-duotone ph-trash"
+            tr id="row-dddddddd-0000-4000-8000-000000000002"
+              td class="col-idx"
+                | 20
+              td class="cell-strong"
+                | Tom & Jerry's "Best" <b>Cola</b>
+              td class="ar" dir="rtl" lang="ar"
+                | كولا "توم" و<b>جيري</b>
+              td
+                span class="badge badge-count" style="font-family:var(--font-body)"
+                  | Drinks
+              td class="num"
+                | 12.25
+              td
+                span class="stock-cell"
+                  span class="num cell-strong"
+                    | 60
+              td class="col-actions"
+                a aria-label="Edit" class="btn btn-ghost btn-icon btn-sm act" href="/Products/Edit/dddddddd-0000-4000-8000-000000000002" title="Edit"
+                  i aria-hidden="true" class="ph-duotone ph-pencil-simple-line"
+                button aria-label="Delete" class="btn btn-ghost btn-icon btn-sm act-danger" data-id="dddddddd-0000-4000-8000-000000000002" data-name="Tom & Jerry's "Best" <b>Cola</b>" onclick="confirmDelete(this)" title="Delete" type="button"
+                  i aria-hidden="true" class="ph-duotone ph-trash"
+      div class="table-foot"
+        span
+          | Showing 16–20 of 20
+        nav aria-label="Pagination"
+          ul class="pagination"
+            li class="page-item"
+              a aria-label="Previous" class="page-link" href="/Products?page=1"
+                i aria-hidden="true" class="ph-duotone ph-caret-left flip-rtl"
+            li class="page-item"
+              a class="page-link" href="/Products?page=1"
+                | 1
+            li class="page-item active"
+              a class="page-link" href="/Products?page=2"
+                | 2
+            li class="page-item disabled"
+              a aria-label="Next" class="page-link" href="/Products?page=3"
+                i aria-hidden="true" class="ph-duotone ph-caret-right flip-rtl"
+script src="https://cdn.jsdelivr.net/npm/jquery@3.7.1/dist/jquery.min.js"
+script src="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/js/bootstrap.bundle.min.js"
+script src="https://cdn.jsdelivr.net/npm/sweetalert2@11.10.8/dist/sweetalert2.min.js"
+script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"
+script src="https://cdn.jsdelivr.net/npm/jquery-validation@1.19.5/dist/jquery.validate.min.js"
+script src="https://cdn.jsdelivr.net/npm/jquery-validation-unobtrusive@3.2.12/dist/jquery.validate.unobtrusive.min.js"
+script src="/Scripts/vts/app.js"
+script
+  var isRtl = $('html').attr('dir') === 'rtl';
+  // Arabic: SweetAlert2 dialogs mirror
+  if (isRtl && window.Swal) {
+  Swal = Swal.mixin({ customClass: { container: 'swal2-rtl' } });
+  }
+  // A background request the user's role doesn't allow (HTTP 403)
+  $(document).ajaxError(function (e, xhr) {
+  if (xhr.status === 403)
+  VtsDialog.error((xhr.responseJSON && xhr.responseJSON.message) || 'You don&#39;t have permission to do this.');
+  });
+  // Idle timeout: warn after 2 idle minutes
+  var idleTime = 0, warningShown = false;
+  setInterval(function () {
+  if (warningShown) return;
+  if (++idleTime >= 2) { warningShown = true; $('#idleModal').modal('show'); }
+  }, 60000);
+  $(document).on('mousemove keydown click scroll', function () { if (!warningShown) idleTime = 0; });
+  $('#idleContinue').on('click', function () {
+  $.post('/Auth/KeepAlive');
+  idleTime = 0; warningShown = false;
+  $('#idleModal').modal('hide');
+  });
+script
+  function confirmDelete(btn) {
+  var id = $(btn).data('id'), name = $(btn).data('name');
+  VtsDialog.confirm({
+  danger: true,
+  title: 'Are you sure you want to delete this item?',
+  text: name,
+  confirmButtonText: 'Delete',
+  cancelButtonText: 'Cancel'
+  }).then(function (result) {
+  if (!result.isConfirmed) return;
+  $.post('/Products/Delete/' + id, { __RequestVerificationToken: $('input[name="__RequestVerificationToken"]').val() }, function (response) {
+  if (response.success) {
+  $('#row-' + id).fadeOut(300, function () { $(this).remove(); });
+  Swal.fire({ title: response.message, icon: 'success', timer: 1500, showConfirmButton: false });
+  } else {
+  VtsDialog.error(response.message);
+  }
+  });
+  });
+  }

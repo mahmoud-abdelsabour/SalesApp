@@ -1,0 +1,511 @@
+html dir="rtl" lang="ar"
+  head
+    meta charset="utf-8"
+    meta content="width=device-width, initial-scale=1.0" name="viewport"
+    title
+      | إنشاء فاتورة · دكان
+    link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet"
+    script
+      // Theme before anything paints: the saved choice, or the device theme on the first visit (then saved)
+      (function () {
+      var t = null;
+      try { t = localStorage.getItem('vts.theme'); } catch (e) { }
+      if (t !== 'dark' && t !== 'light') {
+      t = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+      try { localStorage.setItem('vts.theme', t); } catch (e) { }
+      }
+      document.documentElement.setAttribute('data-theme', t);
+      })();
+    link href="https://fonts.googleapis.com" rel="preconnect"
+    link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"
+    link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Reem+Kufi:wght@400;500;600;700&display=swap" rel="stylesheet"
+    link href="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/css/bootstrap.min.css" rel="stylesheet"
+    link href="https://unpkg.com/%40phosphor-icons/web@2.1.1/src/duotone/style.css" rel="stylesheet"
+    link href="https://cdn.jsdelivr.net/npm/sweetalert2@11.10.8/dist/sweetalert2.min.css" rel="stylesheet"
+    link href="/Content/vts/tokens.css?v=*" rel="stylesheet"
+    link href="/Content/vts/app.css?v=*" rel="stylesheet"
+    link href="/Content/vts/app-extra.css?v=*" rel="stylesheet"
+    link href="/Content/logo.svg?v=*" rel="icon"
+  body
+    div class="app"
+      header class="topbar"
+        button aria-controls="sidebar" aria-label="إظهار القائمة" class="btn btn-icon" data-toggle="sidebar" type="button"
+          i aria-hidden="true" class="ph-duotone ph-list"
+        a class="brand" href="/"
+          span aria-hidden="true" class="brand-logo"
+            svg viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg"
+              rect class="lg-tile" height="48" rx="12" width="48"
+              path class="lg-ink" d="M9 13a3 3 0 0 1 3-3h24a3 3 0 0 1 3 3v4a3.75 3.75 0 0 1-7.5 0a3.75 3.75 0 0 1-7.5 0a3.75 3.75 0 0 1-7.5 0a3.75 3.75 0 0 1-7.5 0z"
+              path class="lg-ink" d="M17 22h5.5a8.5 8.5 0 0 1 0 17H17z"
+              path class="lg-cut" d="M21 26h1.5a4.5 4.5 0 0 1 0 9H21z"
+              circle class="lg-knob" cx="24.6" cy="30.5" r="1.6"
+          span class="brand-name"
+            | دكان
+            b
+              | Dukkan
+        div class="qs" id="quickSearch"
+          button aria-label="ابحث عن صفحة" class="btn btn-icon qs-open" type="button"
+            i aria-hidden="true" class="ph-duotone ph-magnifying-glass"
+          div class="qs-box"
+            i aria-hidden="true" class="ph-duotone ph-magnifying-glass qs-lens"
+            input aria-autocomplete="list" aria-controls="qsList" aria-expanded="false" aria-label="ابحث عن صفحة" autocomplete="off" class="qs-input" dir="auto" placeholder="ابحث عن صفحة…" role="combobox" spellcheck="false" type="search"
+            kbd class="qs-kbd"
+              | Ctrl K
+            div class="qs-panel" hidden=""
+              ul class="qs-list" id="qsList" role="listbox"
+                li data-search="Create Invoice إنشاء فاتورة" id="qs--Invoices-Create" role="option"
+                  a href="/Invoices/Create" tabindex="-1"
+                    i aria-hidden="true" class="ph-duotone ph-note-pencil"
+                    span class="qs-title"
+                      | إنشاء فاتورة
+                    span class="qs-alt" dir="auto"
+                      | Create Invoice
+                li data-search="Cashier (POS) الكاشير" id="qs--Pos" role="option"
+                  a href="/Pos" tabindex="-1"
+                    i aria-hidden="true" class="ph-duotone ph-cash-register"
+                    span class="qs-title"
+                      | الكاشير
+                    span class="qs-alt" dir="auto"
+                      | Cashier (POS)
+                li data-search="Invoices الفواتير" id="qs--Invoices-Index" role="option"
+                  a href="/Invoices/Index" tabindex="-1"
+                    i aria-hidden="true" class="ph-duotone ph-receipt"
+                    span class="qs-title"
+                      | الفواتير
+                    span class="qs-alt" dir="auto"
+                      | Invoices
+              p class="qs-none" hidden=""
+                | لا توجد صفحات مطابقة.
+        script
+          // Plain JS on purpose: jQuery is loaded at the end of the layout
+          (function () {
+          var root = document.getElementById('quickSearch');
+          var input = root.querySelector('.qs-input'), panel = root.querySelector('.qs-panel');
+          var items = Array.prototype.slice.call(root.querySelectorAll('.qs-list li'));
+          var none = root.querySelector('.qs-none'), active = -1, shown = [];
+          // Ignore case, Arabic diacritics and the usual letter variants (أ/إ/آ → ا, ة → ه, ى → ي)
+          function norm(s) {
+          return s.toLowerCase().replace(/[ً-ٰٟـ]/g, '')
+          .replace(/[آأإ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي').trim();
+          }
+          function setActive(i) {
+          active = shown.length ? (i + shown.length) % shown.length : -1;
+          items.forEach(function (li) { li.classList.remove('active'); li.setAttribute('aria-selected', 'false'); });
+          if (active < 0) { input.removeAttribute('aria-activedescendant'); return; }
+          shown[active].classList.add('active');
+          shown[active].setAttribute('aria-selected', 'true');
+          input.setAttribute('aria-activedescendant', shown[active].id);
+          shown[active].scrollIntoView({ block: 'nearest' });
+          }
+          function filter() {
+          var words = norm(input.value).split(/\s+/);
+          shown = items.filter(function (li) {
+          var text = norm(li.getAttribute('data-search'));
+          var match = words.every(function (w) { return text.indexOf(w) >= 0; });
+          li.hidden = !match;
+          return match;
+          });
+          none.hidden = shown.length > 0;
+          setActive(0);
+          }
+          function open() { panel.hidden = false; input.setAttribute('aria-expanded', 'true'); filter(); }
+          function close() { panel.hidden = true; input.setAttribute('aria-expanded', 'false'); root.classList.remove('is-open'); }
+          function focusSearch() { root.classList.add('is-open'); input.focus(); input.select(); open(); }
+          input.addEventListener('focus', open);
+          input.addEventListener('click', open);
+          input.addEventListener('input', open);
+          input.addEventListener('keydown', function (e) {
+          if (e.key === 'ArrowDown') { e.preventDefault(); if (panel.hidden) open(); else setActive(active + 1); }
+          else if (e.key === 'ArrowUp') { e.preventDefault(); setActive(active - 1); }
+          else if (e.key === 'Enter') { e.preventDefault(); if (!panel.hidden && active >= 0) window.location.href = shown[active].querySelector('a').getAttribute('href'); }
+          else if (e.key === 'Escape') { e.preventDefault(); input.value = ''; close(); input.blur(); }
+          else if (e.key === 'Tab') close();
+          });
+          root.querySelector('.qs-open').addEventListener('click', function () { if (root.classList.contains('is-open')) close(); else focusSearch(); });
+          // keep the input focused while clicking a result
+          panel.addEventListener('mousedown', function (e) { e.preventDefault(); });
+          document.addEventListener('click', function (e) { if (!root.contains(e.target)) close(); });
+          // Ctrl+K / Cmd+K from anywhere (not in the cashier full screen, where the top bar is hidden)
+          document.addEventListener('keydown', function (e) {
+          if ((e.ctrlKey || e.metaKey) && (e.code === 'KeyK') && !document.body.classList.contains('pos-fullscreen')) { e.preventDefault(); focusSearch(); }
+          });
+          })();
+        span class="topbar-spacer"
+        button aria-label="تبديل الوضع الفاتح / الداكن" class="btn btn-icon theme-toggle" data-action="theme" title="تبديل الوضع الفاتح / الداكن" type="button"
+          i aria-hidden="true" class="ph-duotone ph-moon theme-icon-dark"
+          i aria-hidden="true" class="ph-duotone ph-sun theme-icon-light"
+        script
+          (function () {
+          if (window.__vtsThemeToggle) return;
+          window.__vtsThemeToggle = true;
+          document.addEventListener('click', function (e) {
+          var btn = e.target.closest && e.target.closest('[data-action="theme"]');
+          if (!btn) return;
+          var root = document.documentElement;
+          var next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+          root.setAttribute('data-theme', next);
+          try { localStorage.setItem('vts.theme', next); } catch (err) { }
+          document.dispatchEvent(new CustomEvent('vts:themechange', { detail: next }));
+          });
+          })();
+        div aria-label="Language" class="lang-switch" role="group"
+          a class="" href="/Auth/SetLanguage?lang=en" lang="en"
+            | English
+          a class="active" href="/Auth/SetLanguage?lang=ar" lang="ar"
+            | العربية
+        div class="dropdown user-menu"
+          button aria-expanded="false" aria-haspopup="true" class="btn dropdown-toggle-x" data-toggle="dropdown" type="button"
+            span class="avatar"
+              | CA
+            span class="um-name"
+              | cashier
+            i aria-hidden="true" class="ph-duotone ph-caret-down"
+          div class="dropdown-menu dropdown-menu-right"
+            span class="dropdown-header"
+              | مسجل الدخول باسم
+              b
+                | cashier
+            div class="dropdown-divider"
+            a class="dropdown-item" href="/Users/MyPassword"
+              i aria-hidden="true" class="ph-duotone ph-key"
+              | تغيير كلمة المرور
+            a class="dropdown-item text-danger" href="/Auth/Logout"
+              i aria-hidden="true" class="ph-duotone ph-sign-out"
+              | تسجيل الخروج
+      div class="shell"
+        nav aria-label="القائمة الرئيسية" class="sidebar" id="sidebar"
+          ul class="nav-shelf"
+            li
+              span class="nav-label"
+                | البيع
+            li class="nav-item"
+              a aria-current="page" class="nav-link-v active" data-title="إنشاء فاتورة" href="/Invoices/Create"
+                i aria-hidden="true" class="ph-duotone ph-note-pencil"
+                span class="nav-text"
+                  | إنشاء فاتورة
+            li class="nav-item"
+              a class="nav-link-v" data-title="الكاشير" href="/Pos"
+                i aria-hidden="true" class="ph-duotone ph-cash-register"
+                span class="nav-text"
+                  | الكاشير
+            li class="nav-item"
+              a class="nav-link-v" data-title="الفواتير" href="/Invoices/Index"
+                i aria-hidden="true" class="ph-duotone ph-receipt"
+                span class="nav-text"
+                  | الفواتير
+          div class="sidebar-foot"
+            | Dukkan · دكان
+        div class="sidebar-backdrop"
+        main class="content" id="main"
+          div class="content-inner"
+            div class="page-head"
+              div class="ph-title"
+                a class="crumb" href="/Invoices/Index"
+                  i aria-hidden="true" class="ph-duotone ph-arrow-left flip-rtl"
+                  | الفواتير
+                h1
+                  i aria-hidden="true" class="ph-duotone ph-note-pencil"
+                  | إنشاء فاتورة
+            form action="/Invoices/Create" class="inv-layout" id="invoiceForm" method="post"
+              div class="d-grid" style="display:grid;gap:24px;min-width:0"
+                section class="card"
+                  div class="card-header"
+                    h2 class="card-title"
+                      i aria-hidden="true" class="ph-duotone ph-user-circle"
+                      | العميل
+                  div class="card-body"
+                    div class="form-grid"
+                      div class="form-group mb-0"
+                        label class="req" for="customerSelect"
+                          | العميل
+                        select class="custom-select" id="customerSelect" name="CustomerId"
+                        small class="form-text"
+                          | اكتب للبحث بالاسم أو رقم الهاتف.
+                      div class="form-group mb-0"
+                        label for="categoryFilter"
+                          | تصفية حسب الفئة
+                        select class="custom-select select2-category" id="categoryFilter"
+                          option value=""
+                            | كل الفئات
+                          option value="cccccccc-0000-4000-8000-000000000001"
+                            | مشروبات
+                          option value="cccccccc-0000-4000-8000-000000000003"
+                            | رف فارغ
+                          option value="cccccccc-0000-4000-8000-000000000002"
+                            | مأكولات
+                section class="card inv-lines"
+                  div class="card-header"
+                    h2 class="card-title"
+                      i aria-hidden="true" class="ph-duotone ph-list"
+                      | المنتجات
+                    div class="card-tools"
+                      span class="badge badge-count" id="lineCount"
+                        | 0
+                  div class="table-wrap"
+                    table class="table" id="itemsTable"
+                      thead
+                        tr
+                          th class="col-idx"
+                            | #
+                          th
+                            | المنتجات
+                          th
+                            | الكمية
+                          th
+                            | سعر الوحدة
+                          th
+                            | الخصم %
+                          th class="num"
+                            | إجمالي السطر
+                          th class="col-actions"
+                            span class="sr-only"
+                              | الإجراءات
+                      tbody id="itemsBody"
+                  div class="card-footer"
+                    button class="btn btn-light" onclick="addLine()" type="button"
+                      i aria-hidden="true" class="ph-duotone ph-plus-circle"
+                      span
+                        | إضافة منتج
+                section class="card"
+                  div class="card-body"
+                    div class="form-grid"
+                      div class="form-group"
+                        label for="invoiceDiscountPct"
+                          | خصم الفاتورة (%)
+                        div class="input-group"
+                          input class="form-control num" id="invoiceDiscountPct" max="100" min="0" name="InvoiceDiscountPct" step="0.01" type="number" value="0"
+                          div class="input-group-append"
+                            span class="input-group-text"
+                              | %
+                      div class="form-group span-2 mb-0"
+                        label for="Notes"
+                          | ملاحظات
+                        textarea class="form-control" id="Notes" name="Notes" rows="3"
+              aside class="receipt-shadow"
+                div class="inv-summary receipt-edge"
+                  h2
+                    i aria-hidden="true" class="ph-duotone ph-receipt"
+                    | الملخص
+                  hr class="perf"
+                  div class="rline"
+                    span class="rl-label"
+                      | المجموع الفرعي
+                    span class="rl-dots"
+                    span class="rl-value" id="subTotalDisplay"
+                      | 0.00
+                  div class="rline"
+                    span class="rl-label"
+                      | خصم الفاتورة
+                    span class="rl-dots"
+                    span class="rl-value" id="invoiceDiscountDisplay"
+                      | 0.00
+                  hr class="perf"
+                  div class="rline rl-total"
+                    span class="rl-label"
+                      | الإجمالي
+                    span class="rl-dots"
+                    span class="rl-value" id="totalDisplay"
+                      span class="money"
+                        span class="amt"
+                          | 0.00
+                        span class="cur"
+                          | ج.م
+                  div class="mt-3"
+                    button class="btn btn-primary btn-block btn-lg" type="submit"
+                      i aria-hidden="true" class="ph-duotone ph-floppy-disk"
+                      span
+                        | حفظ
+                    a class="btn btn-light btn-block" href="/Invoices/Index"
+                      i aria-hidden="true" class="ph-duotone ph-x"
+                      span
+                        | إلغاء
+    div aria-labelledby="idleTitle" aria-modal="true" class="modal fade" data-backdrop="static" data-keyboard="false" id="idleModal" role="dialog" tabindex="-1"
+      div class="modal-dialog modal-dialog-centered" style="max-width:440px"
+        div class="modal-content"
+          div class="sign-stripe"
+          div class="modal-body text-center pt-4"
+            div class="dialog-icon warn"
+              i aria-hidden="true" class="ph-duotone ph-hourglass-medium"
+            h2 class="modal-title justify-content-center mb-2" id="idleTitle"
+              | هل لا تزال هنا؟
+            p class="text-muted mb-2"
+              | لقد كنت غير نشط لمدة دقيقتين. هل تريد الاستمرار؟
+          div class="modal-footer justify-content-center"
+            a class="btn btn-light" href="/Auth/Logout"
+              i aria-hidden="true" class="ph-duotone ph-sign-out"
+              span
+                | تسجيل الخروج
+            button class="btn btn-primary" id="idleContinue" type="button"
+              i aria-hidden="true" class="ph-duotone ph-arrows-clockwise"
+              span
+                | استمرار
+    script src="https://cdn.jsdelivr.net/npm/jquery@3.7.1/dist/jquery.min.js"
+    script src="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/js/bootstrap.bundle.min.js"
+    script src="https://cdn.jsdelivr.net/npm/sweetalert2@11.10.8/dist/sweetalert2.min.js"
+    script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"
+    script src="https://cdn.jsdelivr.net/npm/jquery-validation@1.19.5/dist/jquery.validate.min.js"
+    script src="https://cdn.jsdelivr.net/npm/jquery-validation-unobtrusive@3.2.12/dist/jquery.validate.unobtrusive.min.js"
+    script src="/Scripts/vts/app.js"
+    script
+      var isRtl = $('html').attr('dir') === 'rtl';
+      // Arabic: SweetAlert2 dialogs mirror
+      if (isRtl && window.Swal) {
+      Swal = Swal.mixin({ customClass: { container: 'swal2-rtl' } });
+      }
+      // A background request the user's role doesn't allow (HTTP 403)
+      $(document).ajaxError(function (e, xhr) {
+      if (xhr.status === 403)
+      VtsDialog.error((xhr.responseJSON && xhr.responseJSON.message) || 'ليس لديك صلاحية لتنفيذ هذا الإجراء.');
+      });
+      // Idle timeout: warn after 2 idle minutes
+      var idleTime = 0, warningShown = false;
+      setInterval(function () {
+      if (warningShown) return;
+      if (++idleTime >= 2) { warningShown = true; $('#idleModal').modal('show'); }
+      }, 60000);
+      $(document).on('mousemove keydown click scroll', function () { if (!warningShown) idleTime = 0; });
+      $('#idleContinue').on('click', function () {
+      $.post('/Auth/KeepAlive');
+      idleTime = 0; warningShown = false;
+      $('#idleModal').modal('hide');
+      });
+    script
+      var rowIndex = 0;
+      var allProducts = [];
+      var T = {
+      selectProduct: 'اختر منتج',
+      exceeds: 'الكمية تتجاوز المخزون المتاح',
+      inStock: 'في المخزون',
+      removeLine: 'حذف السطر',
+      currency: 'ج.م'
+      };
+      var isRtl = $('html').attr('dir') === 'rtl';
+      function fmt(n) { return n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
+      function money(n) {
+      var amt = '<span class="amt">' + fmt(n) + '</span>', cur = '<span class="cur">' + T.currency + '</span>';
+      return '<span class="money">' + (isRtl ? amt + cur : cur + amt) + '</span>';
+      }
+      // Load all products on page load
+      $.get('/Invoices/GetProducts', function (data) {
+      allProducts = data;
+      addLine(); // first empty line
+      });
+      // Category filter: reload the product lists of lines that have no product yet
+      $('#categoryFilter').change(function () {
+      var categoryId = $(this).val();
+      $.get('/Invoices/GetProducts' + (categoryId ? '?categoryId=' + categoryId : ''), function (data) {
+      allProducts = data;
+      updateAllProductDropdowns();
+      });
+      });
+      function productOptions() {
+      var options = '<option value="">' + T.selectProduct + '</option>';
+      $.each(allProducts, function (i, p) {
+      options += '<option value="' + p.id + '" data-price="' + p.price + '" data-stock="' + p.stock + '">' + $('<div>').text(p.text).html() + '</option>';
+      });
+      return options;
+      }
+      function updateAllProductDropdowns() {
+      $('#itemsBody tr').each(function () {
+      var select = $(this).find('.product-select');
+      if (select.val()) return;
+      select.empty().append(productOptions()).trigger('change.select2');
+      });
+      }
+      function renumber() {
+      $('#itemsBody tr').each(function (i) { $(this).find('.col-idx').text(i + 1); });
+      $('#lineCount').text($('#itemsBody tr').length);
+      }
+      function addLine() {
+      var row = '<tr id="line-' + rowIndex + '">' +
+      '<td class="col-idx"></td>' +
+      '<td class="col-product">' +
+      '<select name="Items[' + rowIndex + '].ProductId" class="custom-select product-select" aria-label="' + T.selectProduct + '">' + productOptions() + '</select>' +
+      '<input type="hidden" name="Items[' + rowIndex + '].UnitPrice" class="unit-price-input" value="0" />' +
+      '<small class="form-text stock-display"></small>' +
+      '</td>' +
+      '<td class="col-qty">' +
+      '<input type="number" name="Items[' + rowIndex + '].Quantity" class="form-control qty-input" value="1" min="1" />' +
+      '<div class="invalid-feedback"><i class="ph-duotone ph-warning" aria-hidden="true"></i>' + T.exceeds + '</div>' +
+      '</td>' +
+      '<td class="col-price"><input type="text" class="form-control num unit-price-display" readonly value="0.00" tabindex="-1" /></td>' +
+      '<td class="col-disc"><input type="number" name="Items[' + rowIndex + '].DiscountPct" class="form-control discount-input" value="0" min="0" max="100" step="0.01" /></td>' +
+      '<td class="col-total num line-total" style="text-align:end;font-weight:600" data-value="0">0.00</td>' +
+      '<td class="col-actions"><button type="button" class="btn btn-ghost btn-icon btn-sm act-danger" title="' + T.removeLine + '" aria-label="' + T.removeLine + '" onclick="removeLine(' + rowIndex + ')"><i class="ph-duotone ph-trash" aria-hidden="true"></i></button></td>' +
+      '</tr>';
+      $('#itemsBody').append(row);
+      var $row = $('#line-' + rowIndex);
+      $row.find('.product-select').select2({ placeholder: T.selectProduct, dir: isRtl ? 'rtl' : 'ltr' }).on('change', function () {
+      var selected = $(this).find(':selected');
+      var price = parseFloat(selected.data('price')) || 0;
+      var stock = selected.data('stock');
+      var r = $(this).closest('tr');
+      r.find('.unit-price-input').val(price);
+      r.find('.unit-price-display').val(fmt(price));
+      if (stock !== undefined && stock !== null && stock !== '') {
+      r.data('stock', stock);
+      r.find('.stock-display').text(stock + ' ' + T.inStock).toggleClass('text-danger font-weight-bold', stock === 0);
+      } else {
+      r.removeData('stock');
+      r.find('.stock-display').text('');
+      }
+      checkStock(r);
+      calculateRow(r);
+      });
+      $row.find('.qty-input').on('input', function () {
+      var r = $(this).closest('tr');
+      checkStock(r);
+      calculateRow(r);
+      });
+      $row.find('.discount-input').on('input', function () { calculateRow($(this).closest('tr')); });
+      rowIndex++;
+      renumber();
+      }
+      // Warn when the quantity is more than the stock
+      function checkStock(r) {
+      var stock = r.data('stock'), qty = parseInt(r.find('.qty-input').val()) || 0;
+      r.find('.qty-input').toggleClass('is-invalid', stock !== undefined && qty > stock);
+      }
+      function removeLine(index) {
+      if ($('#itemsBody tr').length === 1) {
+      Swal.fire({ title: 'يجب أن تحتوي الفاتورة على منتج واحد على الأقل', icon: 'warning' });
+      return;
+      }
+      $('#line-' + index).remove();
+      renumber();
+      calculateTotals();
+      }
+      // rounded like the server; the tiny extra makes exact halves round up despite floating point
+      function round2(n) { return Math.round(n * 100 + 1e-6) / 100; }
+      function calculateRow(row) {
+      var price = parseFloat(row.find('.unit-price-input').val()) || 0;
+      var qty = parseInt(row.find('.qty-input').val()) || 0;
+      var discount = parseFloat(row.find('.discount-input').val()) || 0;
+      var lineTotal = round2(price * qty - round2(price * qty * discount / 100));
+      row.find('.line-total').data('value', lineTotal).text(fmt(lineTotal));
+      calculateTotals();
+      }
+      function calculateTotals() {
+      var subTotal = 0;
+      $('#itemsBody .line-total').each(function () { subTotal += parseFloat($(this).data('value')) || 0; });
+      var invoiceDiscount = parseFloat($('#invoiceDiscountPct').val()) || 0;
+      var invoiceDiscountAmt = round2(subTotal * invoiceDiscount / 100);
+      $('#subTotalDisplay').text(fmt(subTotal));
+      $('#invoiceDiscountDisplay').text((invoiceDiscountAmt > 0 ? '−' : '') + fmt(invoiceDiscountAmt));
+      $('#totalDisplay').html(money(subTotal - invoiceDiscountAmt));
+      }
+      $('#invoiceDiscountPct').on('input', calculateTotals);
+      // Customer search
+      $('#customerSelect').select2({
+      placeholder: 'اختر عميل',
+      minimumInputLength: 1,
+      dir: isRtl ? 'rtl' : 'ltr',
+      ajax: {
+      url: '/Customers/Search',
+      dataType: 'json',
+      delay: 250,
+      data: function (params) { return { term: params.term }; },
+      processResults: function (data) { return { results: data }; }
+      }
+      });
+      $('.select2-category').select2({ placeholder: 'كل الفئات', allowClear: true, dir: isRtl ? 'rtl' : 'ltr' });

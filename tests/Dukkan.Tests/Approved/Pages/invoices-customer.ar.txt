@@ -1,0 +1,145 @@
+200 text/html
+title: الفواتير · دكان
+html: lang=ar dir=rtl body=
+main class="content" id="main"
+  div class="content-inner"
+    div class="page-head"
+      div class="ph-title"
+        h1
+          i aria-hidden="true" class="ph-duotone ph-receipt"
+          | الفواتير
+        p class="ph-sub"
+          | 0 فاتورة
+      div class="ph-actions"
+        a class="btn btn-primary" href="/Invoices/Create"
+          i aria-hidden="true" class="ph-duotone ph-note-pencil"
+          span
+            | إنشاء فاتورة
+        a class="btn btn-success" href="/Invoices/Export?customerId=eeeeeeee-0000-4000-8000-000000000002"
+          i aria-hidden="true" class="ph-duotone ph-file-xls"
+          span
+            | تصدير Excel
+        a class="btn btn-pdf" href="/Invoices/ExportPdf?customerId=eeeeeeee-0000-4000-8000-000000000002" target="_blank"
+          i aria-hidden="true" class="ph-duotone ph-file-pdf"
+          span
+            | تصدير PDF
+    form action="/Invoices" class="filter-bar" method="get" role="search"
+      div class="form-group"
+        label for="customerFilter"
+          | العميل
+        select class="custom-select" id="customerFilter" name="customerId"
+          option value=""
+            | الكل
+      div class="form-group"
+        label for="statusFilter"
+          | الحالة
+        select class="custom-select" id="statusFilter" name="status"
+          option value=""
+            | الكل
+          option value="Confirmed"
+            | مؤكد
+          option value="Cancelled"
+            | ملغي
+      div class="form-group"
+        label for="dateFrom"
+          | من تاريخ
+        input class="form-control" id="dateFrom" name="dateFrom" type="date"
+      div class="form-group"
+        label for="dateTo"
+          | إلى تاريخ
+        input class="form-control" id="dateTo" name="dateTo" type="date"
+      div class="fb-actions"
+        button class="btn btn-primary" type="submit"
+          i aria-hidden="true" class="ph-duotone ph-funnel"
+          span
+            | بحث
+        a class="btn btn-light" href="/Invoices/Index"
+          i aria-hidden="true" class="ph-duotone ph-funnel-x"
+          span
+            | مسح
+    section class="card table-card"
+      div class="empty"
+        svg aria-label="No results" class="illo" role="img" viewBox="0 0 200 150" width="168" xmlns="http://www.w3.org/2000/svg"
+          path class="f-paper" d="M46 14h80v104l-8 6-8-6-8 6-8-6-8 6-8-6-8 6-8-6-8 6-8-6z"
+          path d="M60 34h52M60 48h36M60 62h44M60 76h28" stroke-width="2"
+          circle class="f-sign" cx="132" cy="92" r="28"
+          circle class="f-paper" cx="132" cy="92" r="19"
+          path d="M152 112l22 22" stroke-width="6"
+          path d="M126 86c0-4 3-7 7-7s7 3 7 6c0 5-7 5-7 10M133 101v.5" stroke-width="2.5"
+        h3
+          | لا توجد سجلات
+script src="https://cdn.jsdelivr.net/npm/jquery@3.7.1/dist/jquery.min.js"
+script src="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/js/bootstrap.bundle.min.js"
+script src="https://cdn.jsdelivr.net/npm/sweetalert2@11.10.8/dist/sweetalert2.min.js"
+script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"
+script src="https://cdn.jsdelivr.net/npm/jquery-validation@1.19.5/dist/jquery.validate.min.js"
+script src="https://cdn.jsdelivr.net/npm/jquery-validation-unobtrusive@3.2.12/dist/jquery.validate.unobtrusive.min.js"
+script src="/Scripts/vts/app.js"
+script
+  var isRtl = $('html').attr('dir') === 'rtl';
+  // Arabic: SweetAlert2 dialogs mirror
+  if (isRtl && window.Swal) {
+  Swal = Swal.mixin({ customClass: { container: 'swal2-rtl' } });
+  }
+  // A background request the user's role doesn't allow (HTTP 403)
+  $(document).ajaxError(function (e, xhr) {
+  if (xhr.status === 403)
+  VtsDialog.error((xhr.responseJSON && xhr.responseJSON.message) || 'ليس لديك صلاحية لتنفيذ هذا الإجراء.');
+  });
+  // Idle timeout: warn after 2 idle minutes
+  var idleTime = 0, warningShown = false;
+  setInterval(function () {
+  if (warningShown) return;
+  if (++idleTime >= 2) { warningShown = true; $('#idleModal').modal('show'); }
+  }, 60000);
+  $(document).on('mousemove keydown click scroll', function () { if (!warningShown) idleTime = 0; });
+  $('#idleContinue').on('click', function () {
+  $.post('/Auth/KeepAlive');
+  idleTime = 0; warningShown = false;
+  $('#idleModal').modal('hide');
+  });
+script
+  $(function () {
+  $('#customerFilter').select2({
+  placeholder: 'الكل',
+  allowClear: true,
+  dir: $('html').attr('dir'),
+  ajax: {
+  url: '/Customers/Search',
+  dataType: 'json',
+  delay: 250,
+  data: function (params) { return { term: params.term || '' }; },
+  processResults: function (data) { return { results: data }; }
+  }
+  });
+  // Show the selected customer when the filter is active
+  var selectedCustomerId = 'eeeeeeee-0000-4000-8000-000000000002';
+  if (selectedCustomerId) {
+  $.get('/Customers/Search?term=', function (data) {
+  $.each(data, function (i, customer) {
+  if (customer.id == selectedCustomerId) {
+  $('#customerFilter').append(new Option(customer.text, customer.id, true, true)).trigger('change');
+  }
+  });
+  });
+  }
+  });
+  function confirmCancel(btn) {
+  var id = $(btn).data('id'), number = $(btn).data('number');
+  VtsDialog.confirm({
+  danger: true,
+  title: 'إلغاء الفاتورة ' + number + '?',
+  text: 'سيتم إلغاء الفاتورة وإرجاع أصنافها إلى المخزون.',
+  confirmButtonText: 'إلغاء الفاتورة',
+  cancelButtonText: 'الإبقاء على الفاتورة'
+  }).then(function (result) {
+  if (!result.isConfirmed) return;
+  $.post('/Invoices/Cancel/' + id, { __RequestVerificationToken: $('input[name="__RequestVerificationToken"]').val() }, function (response) {
+  if (response.success) {
+  Swal.fire({ title: response.message, icon: 'success', timer: 1500, showConfirmButton: false }).then(function () { location.reload(); });
+  } else {
+  VtsDialog.error(response.message);
+  }
+  });
+  });
+  }

@@ -27,8 +27,9 @@
 9. [Design, Themes & Languages](#design-themes--languages)
 10. [Business Logic](#business-logic)
 11. [Local Setup](#local-setup)
-12. [Deployment](#deployment)
-13. [Screenshots](#screenshots)
+12. [Tests](#tests)
+13. [Deployment](#deployment)
+14. [Screenshots](#screenshots)
 
 ---
 
@@ -239,6 +240,9 @@ WebApplication2/
 ├── Scripts/vts/        Shell behaviour and chart theme
 ├── Resources/          Labels.resx, Labels.ar.resx
 └── Migrations/         EF Code First migrations
+
+tests/
+└── Dukkan.Tests/       Tests that use the app from the outside (xUnit, Playwright)
 ```
 
 ---
@@ -348,6 +352,19 @@ Business records are never removed from the database: a deleted record is hidden
 5. **Run** with `F5`
 
 6. **Sign in** with `admin` / `Admin@123`, then change the password from the user menu
+
+---
+
+## Tests
+
+Over 400 automated tests use the app from the outside, on temporary databases: every page, report and export in both languages, sales and stock rules, permissions, sign-in, the activity log, and the main screens in a real browser.
+
+```
+cd tests
+dotnet test --project Dukkan.Tests
+```
+
+See [tests/README.md](tests/README.md).
 
 ---
 

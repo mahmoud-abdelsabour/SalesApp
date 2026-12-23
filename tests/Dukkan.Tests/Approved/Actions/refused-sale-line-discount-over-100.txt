@@ -1,0 +1,2 @@
+Discount must be between 0 and 100
+يجب أن يكون الخصم بين 0 و 100

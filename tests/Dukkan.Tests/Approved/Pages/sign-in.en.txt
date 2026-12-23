@@ -1,0 +1,119 @@
+200 text/html
+title: Login · Dukkan
+html: lang=en dir=ltr body=
+body
+  div class="login-page"
+    aside class="login-art"
+      div
+        span class="brand"
+          span aria-hidden="true" class="brand-logo"
+            svg viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg"
+              rect class="lg-tile" height="48" rx="12" width="48"
+              path class="lg-ink" d="M9 13a3 3 0 0 1 3-3h24a3 3 0 0 1 3 3v4a3.75 3.75 0 0 1-7.5 0a3.75 3.75 0 0 1-7.5 0a3.75 3.75 0 0 1-7.5 0a3.75 3.75 0 0 1-7.5 0z"
+              path class="lg-ink" d="M17 22h5.5a8.5 8.5 0 0 1 0 17H17z"
+              path class="lg-cut" d="M21 26h1.5a4.5 4.5 0 0 1 0 9H21z"
+              circle class="lg-knob" cx="24.6" cy="30.5" r="1.6"
+          span class="brand-name"
+            | Dukkan
+            b
+              | دكان
+      div class="la-figure"
+        svg aria-label="Dukkan shop front" class="illo on-dark" role="img" viewBox="0 0 420 330" xmlns="http://www.w3.org/2000/svg"
+          rect class="f-ink2 no-s" height="10" rx="5" width="340" x="40" y="300"
+          rect class="f-ink2" height="190" width="300" x="60" y="110"
+          rect class="f-sign" height="56" rx="6" width="228" x="96" y="26"
+          text class="illo-text" text-anchor="middle" x="210" y="66"
+            | دكان
+          path d="M150 82v28M270 82v28" stroke-width="2.5"
+          path class="f-sign" d="M52 110h316l-12 34H64z"
+          path class="f-ink2" d="M92 110l-6 34h-22l-12-34zM172 110l-4 34h-26l2-34zM250 110l2 34h-26l-4-34zM330 110l12 34h-22l-6-34z"
+          path d="M64 144c10 12 26 12 36 0 10 12 26 12 36 0 10 12 26 12 36 0 10 12 26 12 36 0 10 12 26 12 36 0 10 12 26 12 36 0 10 12 26 12 36 0 10 12 26 12 36 0"
+          rect class="f-ink" height="124" width="150" x="80" y="176"
+          path d="M80 214h150M80 256h150"
+          rect class="f-acc no-s" height="24" rx="2" width="18" x="92" y="190"
+          rect class="f-sign no-s" height="18" rx="2" width="22" x="116" y="196"
+          rect class="f-paperd no-s" height="28" rx="2" width="14" x="144" y="186"
+          rect class="f-acc no-s" height="16" rx="2" width="26" x="164" y="198"
+          rect class="f-paperd no-s" height="22" rx="2" width="22" x="196" y="192"
+          rect class="f-sign no-s" height="22" rx="2" width="30" x="96" y="234"
+          rect class="f-paperd no-s" height="28" rx="2" width="16" x="132" y="228"
+          rect class="f-acc no-s" height="18" rx="2" width="22" x="154" y="238"
+          rect class="f-sign no-s" height="26" rx="2" width="18" x="184" y="230"
+          rect class="f-ink" height="124" width="78" x="256" y="176"
+          circle class="f-sign no-s" cx="322" cy="242" r="4"
+          path class="f-paperd" d="M268 196h54v26h-54z"
+          text class="illo-text-sm" text-anchor="middle" x="295" y="214"
+            | OPEN
+          path class="f-sign" d="M346 206l26-8 8 26-26 8-9-12z"
+          circle class="f-ink no-s" cx="352" cy="214" r="2.6"
+          path d="M346 206l-12-30" stroke-width="2"
+      p class="la-quote"
+        | Every sale,
+        b
+          | stamped
+        | and counted — from the counter to the books.
+      div class="sign-stripe"
+    section class="login-form-side"
+      div class="lf-top"
+        button aria-label="Switch light / dark theme" class="btn btn-icon theme-toggle" data-action="theme" title="Switch light / dark theme" type="button"
+          i aria-hidden="true" class="ph-duotone ph-moon theme-icon-dark"
+          i aria-hidden="true" class="ph-duotone ph-sun theme-icon-light"
+        script
+          (function () {
+          if (window.__vtsThemeToggle) return;
+          window.__vtsThemeToggle = true;
+          document.addEventListener('click', function (e) {
+          var btn = e.target.closest && e.target.closest('[data-action="theme"]');
+          if (!btn) return;
+          var root = document.documentElement;
+          var next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+          root.setAttribute('data-theme', next);
+          try { localStorage.setItem('vts.theme', next); } catch (err) { }
+          document.dispatchEvent(new CustomEvent('vts:themechange', { detail: next }));
+          });
+          })();
+        div aria-label="Language" class="lang-switch" role="group"
+          a class="active" href="/Auth/SetLanguage?lang=en" lang="en"
+            | English
+          a class="" href="/Auth/SetLanguage?lang=ar" lang="ar"
+            | العربية
+      form action="/Auth/Login" class="login-card" method="post"
+        span class="brand d-lg-none"
+          span aria-hidden="true" class="brand-logo"
+            svg viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg"
+              rect class="lg-tile" height="48" rx="12" width="48"
+              path class="lg-ink" d="M9 13a3 3 0 0 1 3-3h24a3 3 0 0 1 3 3v4a3.75 3.75 0 0 1-7.5 0a3.75 3.75 0 0 1-7.5 0a3.75 3.75 0 0 1-7.5 0a3.75 3.75 0 0 1-7.5 0z"
+              path class="lg-ink" d="M17 22h5.5a8.5 8.5 0 0 1 0 17H17z"
+              path class="lg-cut" d="M21 26h1.5a4.5 4.5 0 0 1 0 9H21z"
+              circle class="lg-knob" cx="24.6" cy="30.5" r="1.6"
+          span class="brand-name"
+            | Dukkan
+            b
+              | دكان
+        span class="eyebrow"
+          | Dukkan
+        h1
+          | Login
+        p class="lc-sub"
+          | Sign in to open the till.
+        div class="form-group mt-4"
+          label for="Username"
+            | Username
+          div class="input-icon"
+            i aria-hidden="true" class="ph-duotone ph-user"
+            input autocomplete="username" class="form-control" data-val="true" data-val-maxlength="The field Username must be a string or array type with a maximum length of '100'." data-val-maxlength-max="100" data-val-required="Username is required" id="Username" name="Username" placeholder="Username" type="text" value=""
+          span class="field-validation-valid" data-valmsg-for="Username" data-valmsg-replace="true"
+        div class="form-group"
+          label for="Password"
+            | Password
+          div class="input-icon"
+            i aria-hidden="true" class="ph-duotone ph-lock-key"
+            input autocomplete="current-password" class="form-control" data-val="true" data-val-maxlength="The field Password must be a string or array type with a maximum length of '200'." data-val-maxlength-max="200" data-val-required="Password is required" id="Password" name="Password" placeholder="Password" type="password"
+          span class="field-validation-valid" data-valmsg-for="Password" data-valmsg-replace="true"
+        button class="btn btn-primary btn-block btn-lg" type="submit"
+          i aria-hidden="true" class="ph-duotone ph-sign-in"
+          span
+            | Login
+  script src="https://cdn.jsdelivr.net/npm/jquery@3.7.1/dist/jquery.min.js"
+  script src="https://cdn.jsdelivr.net/npm/jquery-validation@1.19.5/dist/jquery.validate.min.js"
+  script src="https://cdn.jsdelivr.net/npm/jquery-validation-unobtrusive@3.2.12/dist/jquery.validate.unobtrusive.min.js"

@@ -1,0 +1,6 @@
+200 application/vnd.openxmlformats-officedocument.spreadsheetml.sheet
+Report_category_{now}.xlsx
+sheet: المبيعات حسب الفئة (right to left), frozen rows: 1, filter: A1:E3
+1: A='الفئة [bold] | B='الفواتير [bold] | C='الكمية المباعة [bold] | D='الإيراد [bold] | E='النسبة % [bold]
+2: A='Drinks | B=41 | C=256 | D=7066.48 | E=86.14
+3: A='Food | B=17 | C=52 | D=1137.08 | E=13.86

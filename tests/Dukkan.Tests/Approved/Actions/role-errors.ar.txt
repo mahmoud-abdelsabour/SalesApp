@@ -1,0 +1,5 @@
+empty: أدخل الاسم بالإنجليزية.
+no Arabic name: أدخل الاسم بالعربية.
+no permissions: اختر صلاحية واحدة على الأقل.
+same English name: يوجد دور بنفس الاسم الإنجليزي.
+same Arabic name: يوجد دور بنفس الاسم العربي.

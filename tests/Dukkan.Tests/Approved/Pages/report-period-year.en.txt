@@ -1,0 +1,230 @@
+200 text/html
+title: Sales by Period · Dukkan
+html: lang=en dir=ltr body=
+main class="content" id="main"
+  div class="content-inner"
+    div class="page-head"
+      div class="ph-title"
+        a class="crumb" href="/Reports?from=2026-01-01&to=2026-12-31"
+          i aria-hidden="true" class="ph-duotone ph-arrow-left flip-rtl"
+          | Reports overview
+        h1
+          i aria-hidden="true" class="ph-duotone ph-clock-counter-clockwise"
+          | Sales by Period
+        p class="ph-sub"
+          | From ‎2026-01-01‎ to ‎2026-12-31‎ | Yearly
+      div class="ph-actions"
+        a class="btn btn-success" href="/Reports/ExportPeriod?granularity=year&from=2026-01-01&to=2026-12-31"
+          i aria-hidden="true" class="ph-duotone ph-file-xls"
+          span
+            | Export Excel
+        a class="btn btn-pdf" href="/Reports/ExportPeriodPdf?granularity=year&from=2026-01-01&to=2026-12-31" target="_blank"
+          i aria-hidden="true" class="ph-duotone ph-file-pdf"
+          span
+            | Export PDF
+    form action="/Reports/ByPeriod" aria-label="Date range" class="range" id="rangeForm" method="get" role="search"
+      input name="granularity" type="hidden" value="year"
+      div class="range-row"
+        div aria-label="Quick ranges" class="chips" role="group"
+          button class="chip quick-range" data-days="0" type="button"
+            | Today
+          button class="chip quick-range" data-days="6" type="button"
+            | 7 days
+          button class="chip quick-range" data-days="29" type="button"
+            | 30 days
+          button class="chip quick-range" data-month="1" type="button"
+            | This month
+          button class="chip quick-range" data-months="6" type="button"
+            | 6 months
+          button class="chip quick-range" data-years="1" type="button"
+            | This year
+          button class="chip quick-range" data-months="12" type="button"
+            | 12 months
+          button class="chip quick-range" data-years="5" type="button"
+            | 5 years
+        div class="range-dates"
+          div class="form-group"
+            label for="fromDate"
+              | From
+            input class="form-control" id="fromDate" name="from" type="date" value="2026-01-01"
+          div class="form-group"
+            label for="toDate"
+              | To
+            input class="form-control" id="toDate" name="to" type="date" value="2026-12-31"
+          button class="btn btn-primary" type="submit"
+            i aria-hidden="true" class="ph-duotone ph-funnel"
+            span
+              | Apply
+      p class="note mb-0"
+        i aria-hidden="true" class="ph-duotone ph-info"
+        span
+          | Only confirmed invoices are counted; cancelled invoices are excluded.
+    script
+      // Plain JS on purpose: jQuery is loaded at the end of the layout
+      (function () {
+      function fmt(d) {
+      var m = ('0' + (d.getMonth() + 1)).slice(-2), day = ('0' + d.getDate()).slice(-2);
+      return d.getFullYear() + '-' + m + '-' + day;
+      }
+      function startOf(btn, today) {
+      var start = new Date(today.getFullYear(), today.getMonth(), today.getDate());
+      if (btn.getAttribute('data-month')) return new Date(today.getFullYear(), today.getMonth(), 1);
+      if (btn.getAttribute('data-months')) return new Date(today.getFullYear(), today.getMonth() - (parseInt(btn.getAttribute('data-months'), 10) - 1), 1);
+      if (btn.getAttribute('data-years')) return new Date(today.getFullYear() - (parseInt(btn.getAttribute('data-years'), 10) - 1), 0, 1);
+      start.setDate(today.getDate() - parseInt(btn.getAttribute('data-days'), 10));
+      return start;
+      }
+      var buttons = document.querySelectorAll('.quick-range'), today = new Date();
+      var from = document.getElementById('fromDate').value, to = document.getElementById('toDate').value;
+      var marked = false;
+      for (var i = 0; i < buttons.length; i++) {
+      // highlight the preset that matches the current range
+      var on = !marked && to === fmt(today) && from === fmt(startOf(buttons[i], today));
+      if (on) marked = true;
+      buttons[i].classList.toggle('active', on);
+      buttons[i].setAttribute('aria-pressed', on ? 'true' : 'false');
+      buttons[i].addEventListener('click', function () {
+      document.getElementById('fromDate').value = fmt(startOf(this, new Date()));
+      document.getElementById('toDate').value = fmt(new Date());
+      document.getElementById('rangeForm').submit();
+      });
+      }
+      })();
+    div class="d-flex flex-wrap align-items-center mb-4" style="gap:16px"
+      div aria-label="Group by" class="seg" role="group"
+        a class="btn" href="/Reports/ByPeriod?granularity=week&from=2026-01-01&to=2026-03-31"
+          | Weekly
+        a class="btn" href="/Reports/ByPeriod?granularity=month&from=2026-01-01&to=2026-03-31"
+          | Monthly
+        a class="btn active" href="/Reports/ByPeriod?granularity=year&from=2026-01-01&to=2026-03-31"
+          | Yearly
+      div class="alert alert-info alert-sm mb-0" role="note" style="flex:1 1 360px"
+        i aria-hidden="true" class="ph-duotone ph-info"
+        div class="alert-body"
+          | Periods are shown in full, so the range is widened to whole weeks / months / years.
+          b class="num" dir="ltr"
+            | 2026-01-01 – 2026-12-31
+    div class="kpis"
+      div class="kpi is-hero"
+        div class="k-label"
+          i aria-hidden="true" class="ph-duotone ph-money"
+          | Total Sales
+        div class="k-value"
+          span class="money"
+            span class="cur"
+              | EGP
+            span class="amt"
+              | 8,120.46
+      div class="kpi"
+        div class="k-label"
+          i aria-hidden="true" class="ph-duotone ph-calculator"
+          | Average per period
+        div class="k-value"
+          span class="money"
+            span class="cur"
+              | EGP
+            span class="amt"
+              | 8,120.46
+      div class="kpi"
+        div class="k-label"
+          i aria-hidden="true" class="ph-duotone ph-trophy"
+          | Best period
+        div class="k-value"
+          span style="font-family:var(--font-body);font-size:1.3rem"
+            | 2026
+        div class="k-meta"
+          span class="num"
+            span class="cur"
+              | EGP
+            span class="amt"
+              | 8,120.46
+      div class="kpi"
+        div class="k-label"
+          i aria-hidden="true" class="ph-duotone ph-trend-up"
+          | Latest change
+        div class="k-value"
+          span class="" dir="ltr"
+            | —
+        div class="k-meta"
+          | vs the period before
+    section class="card chart-card mb-4"
+      div class="card-header"
+        h2 class="card-title"
+          i aria-hidden="true" class="ph-duotone ph-chart-bar"
+          | Sales by Period
+      div class="card-body"
+        div class="chart-box" style="height:280px"
+          canvas aria-label="Sales by Period" id="periodChart" role="img"
+    section class="card table-card"
+      div class="table-wrap"
+        table class="table table-hover"
+          thead
+            tr
+              th class=""
+                | Period
+              th class="num"
+                | Invoices
+              th class="num"
+                | Total Sales
+              th class="num"
+                | Average Invoice
+              th class=""
+                | Change
+              th class=""
+                | Change %
+          tbody
+            tr
+              td class="cell-strong"
+                | 2026
+              td class="num"
+                | 41
+              td class="num"
+                | 8,120.46
+              td class="num"
+                | 198.06
+              td class=""
+              td class=""
+      div class="table-foot"
+        span
+          | Showing 1–1 of 1
+script src="https://cdn.jsdelivr.net/npm/jquery@3.7.1/dist/jquery.min.js"
+script src="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/js/bootstrap.bundle.min.js"
+script src="https://cdn.jsdelivr.net/npm/sweetalert2@11.10.8/dist/sweetalert2.min.js"
+script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"
+script src="https://cdn.jsdelivr.net/npm/jquery-validation@1.19.5/dist/jquery.validate.min.js"
+script src="https://cdn.jsdelivr.net/npm/jquery-validation-unobtrusive@3.2.12/dist/jquery.validate.unobtrusive.min.js"
+script src="/Scripts/vts/app.js"
+script
+  var isRtl = $('html').attr('dir') === 'rtl';
+  // Arabic: SweetAlert2 dialogs mirror
+  if (isRtl && window.Swal) {
+  Swal = Swal.mixin({ customClass: { container: 'swal2-rtl' } });
+  }
+  // A background request the user's role doesn't allow (HTTP 403)
+  $(document).ajaxError(function (e, xhr) {
+  if (xhr.status === 403)
+  VtsDialog.error((xhr.responseJSON && xhr.responseJSON.message) || 'You don&#39;t have permission to do this.');
+  });
+  // Idle timeout: warn after 2 idle minutes
+  var idleTime = 0, warningShown = false;
+  setInterval(function () {
+  if (warningShown) return;
+  if (++idleTime >= 2) { warningShown = true; $('#idleModal').modal('show'); }
+  }, 60000);
+  $(document).on('mousemove keydown click scroll', function () { if (!warningShown) idleTime = 0; });
+  $('#idleContinue').on('click', function () {
+  $.post('/Auth/KeepAlive');
+  idleTime = 0; warningShown = false;
+  $('#idleModal').modal('hide');
+  });
+script src="https://cdn.jsdelivr.net/npm/chart.js@3.9.1/dist/chart.min.js"
+script src="/Scripts/vts/vts-charts.js"
+script
+  var labels = ["2026"];
+  var values = [8120.46];
+  var el = document.getElementById('periodChart');
+  if (!labels.length) {
+  $(el).closest('.chart-box').replaceWith('<p class="text-center text-muted my-4">No data in this period</p>');
+  } else {
+  VtsCharts.bar(el, labels, values, 'Sales');
+  }

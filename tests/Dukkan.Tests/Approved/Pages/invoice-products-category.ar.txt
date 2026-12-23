@@ -1,0 +1,39 @@
+200 application/json
+[
+  {
+    "id": "dddddddd-0000-4000-8000-000000000003",
+    "text": "Baladi bread",
+    "price": 5.00,
+    "stock": 0
+  },
+  {
+    "id": "dddddddd-0000-4000-8000-000000000009",
+    "text": "Item 09",
+    "price": 20.35,
+    "stock": 29
+  },
+  {
+    "id": "dddddddd-0000-4000-8000-000000000012",
+    "text": "Item 12",
+    "price": 23.80,
+    "stock": 32
+  },
+  {
+    "id": "dddddddd-0000-4000-8000-000000000015",
+    "text": "Item 15",
+    "price": 27.25,
+    "stock": 35
+  },
+  {
+    "id": "dddddddd-0000-4000-8000-000000000018",
+    "text": "Item 18",
+    "price": 30.70,
+    "stock": 38
+  },
+  {
+    "id": "dddddddd-0000-4000-8000-000000000006",
+    "text": "Rice 1 kg",
+    "price": 38.00,
+    "stock": 120
+  }
+]

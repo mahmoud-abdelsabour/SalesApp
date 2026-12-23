@@ -1,0 +1,25 @@
+200 application/vnd.openxmlformats-officedocument.spreadsheetml.sheet
+Report_profit_{now}.xlsx
+sheet: Profit & Margin, frozen rows: 1, filter: A1:F22
+1: A='Product [bold] | B='Quantity Sold [bold] | C='Revenue [bold] | D='Cost [bold] | E='Profit [bold] | F='Margin % [bold]
+2: A='Item 10 | B=28 | C=581.5055 | D=0 | E=581.5055 | F=100
+3: A='Tea 250 g | B=24 | C=1757.2625 | D=1392 | E=365.2625 | F=20.79
+4: A='Item 15 | B=13 | C=330.23325 | D=0 | E=330.23325 | F=100
+5: A='Orange juice | B=25 | C=803.87525 | D=525 | E=278.87525 | F=34.69
+6: A='Item 20 | B=6 | C=187.275 | D=0 | E=187.275 | F=100
+7: A='Item 19 | B=21 | C=660.0925 | D=486.15 | E=173.9425 | F=26.35
+8: A='Item 17 | B=17 | C=483.88 | D=364.65 | E=119.23 | F=24.64
+9: A='Item 07 | B=23 | C=409.28625 | D=297.85 | E=111.43625 | F=27.23
+10: A='Item 14 | B=16 | C=408.4675 | D=302.4 | E=106.0675 | F=25.97
+11: A='Item 13 | B=19 | C=441.615 | D=342.95 | E=98.665 | F=22.34
+12: A='Item 16 | B=13 | C=349.40875 | D=267.8 | E=81.60875 | F=23.36
+13: A='Item 08 | B=19 | C=338.4 | D=262.2 | E=76.2 | F=22.52
+14: A='Item 18 | B=8 | C=245.6 | D=178.4 | E=67.2 | F=27.36
+15: A='Item 11 | B=10 | C=215.18 | D=163.5 | E=51.68 | F=24.02
+16: A='Mineral water | B=16 | C=120.6 | D=80 | E=40.6 | F=33.67
+17: A='Old lemonade | B=10 | C=131.9485 | D=100 | E=31.9485 | F=24.21
+18: A='Item 12 | B=7 | C=150.1585 | D=120.4 | E=29.7585 | F=19.82
+19: A='Rice 1 kg | B=7 | C=244.26875 | D=217 | E=27.26875 | F=11.16
+20: A='Item 09 | B=5 | C=99.21 | D=73.25 | E=25.96 | F=26.17
+21: A='Tom & Jerry's "Best" <b>Cola</b> | B=9 | C=107.19 | D=81.9 | E=25.29 | F=23.59
+22: A='Baladi bread | B=12 | C=54.99 | D=42 | E=12.99 | F=23.62

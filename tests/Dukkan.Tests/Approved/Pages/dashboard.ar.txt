@@ -1,0 +1,233 @@
+200 text/html
+title: الرئيسية · دكان
+html: lang=ar dir=rtl body=
+main class="content" id="main"
+  div class="content-inner"
+    div class="page-head"
+      div class="ph-title"
+        h1
+          i aria-hidden="true" class="ph-duotone ph-storefront"
+          | الرئيسية
+        p class="ph-sub"
+          | {today}
+      div class="ph-actions"
+        a class="btn btn-secondary" href="/Pos"
+          i aria-hidden="true" class="ph-duotone ph-cash-register"
+          span
+            | الكاشير
+        a class="btn btn-primary" href="/Invoices/Create"
+          i aria-hidden="true" class="ph-duotone ph-note-pencil"
+          span
+            | إنشاء فاتورة
+    section aria-labelledby="qa" class="mb-4"
+      h2 class="h4 mb-3" id="qa"
+        | وصول سريع
+      div class="drawers is-compact"
+        a class="drawer is-primary" href="/Reports/Index"
+          i aria-hidden="true" class="ph-duotone ph-chart-pie-slice"
+          span
+            | نظرة عامة على التقارير
+        a class="drawer" href="/Invoices/Index"
+          i aria-hidden="true" class="ph-duotone ph-receipt"
+          span
+            | الفواتير
+        a class="drawer" href="/Customers/Index"
+          i aria-hidden="true" class="ph-duotone ph-users-three"
+          span
+            | العملاء
+        a class="drawer" href="/Products/Index"
+          i aria-hidden="true" class="ph-duotone ph-package"
+          span
+            | المنتجات
+        a class="drawer" href="/Settings/Index"
+          i aria-hidden="true" class="ph-duotone ph-gear-six"
+          span
+            | الإعدادات
+        a class="drawer" href="/Categories/Index"
+          i aria-hidden="true" class="ph-duotone ph-tag"
+          span
+            | الفئات
+    div class="dash"
+      aside class="dash-side"
+        div class="receipt-shadow"
+          div class="till receipt-edge"
+            div class="till-head"
+              span aria-hidden="true" class="brand-logo"
+                svg viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg"
+                  rect class="lg-tile" height="48" rx="12" width="48"
+                  path class="lg-ink" d="M9 13a3 3 0 0 1 3-3h24a3 3 0 0 1 3 3v4a3.75 3.75 0 0 1-7.5 0a3.75 3.75 0 0 1-7.5 0a3.75 3.75 0 0 1-7.5 0a3.75 3.75 0 0 1-7.5 0z"
+                  path class="lg-ink" d="M17 22h5.5a8.5 8.5 0 0 1 0 17H17z"
+                  path class="lg-cut" d="M21 26h1.5a4.5 4.5 0 0 1 0 9H21z"
+                  circle class="lg-knob" cx="24.6" cy="30.5" r="1.6"
+              span class="eyebrow"
+                | إجمالي الإيرادات المؤكدة
+            div class="till-total"
+              span class="money"
+                span class="amt"
+                  | 8,120.46
+                span class="cur"
+                  | ج.م
+            hr class="perf"
+            div class="till-lines"
+              div class="rline"
+                span class="rl-label"
+                  a href="/Categories/Index"
+                    i aria-hidden="true" class="ph-duotone ph-tag"
+                    | الفئات
+                span class="rl-dots"
+                span class="rl-value"
+                  | 3
+              div class="rline"
+                span class="rl-label"
+                  a href="/Products/Index"
+                    i aria-hidden="true" class="ph-duotone ph-package"
+                    | المنتجات
+                span class="rl-dots"
+                span class="rl-value"
+                  | 20
+              div class="rline"
+                span class="rl-label"
+                  a href="/Customers/Index"
+                    i aria-hidden="true" class="ph-duotone ph-users-three"
+                    | العملاء
+                span class="rl-dots"
+                span class="rl-value"
+                  | 18
+              div class="rline"
+                span class="rl-label"
+                  a href="/Invoices/Index"
+                    i aria-hidden="true" class="ph-duotone ph-receipt"
+                    | الفواتير
+                span class="rl-dots"
+                span class="rl-value"
+                  | 45
+            hr class="perf"
+            div aria-hidden="true" class="till-barcode"
+            div class="till-foot"
+              | DUKKAN · {now}
+      div class="dash-main"
+        section aria-labelledby="saT" class="card stock-alert is-crit"
+          div class="sa-head"
+            div class="sa-icon"
+              i aria-hidden="true" class="ph-duotone ph-warning"
+            div
+              h2 class="sa-title" id="saT"
+                | تنبيهات المخزون المنخفض
+              p class="sa-sub"
+                b
+                  | 3 منتج عند 10 وحدة أو أقل
+                span
+                  | ·
+                b class="text-danger"
+                  | 1 نفد من المخزون
+                span
+                  | ·
+                a class="sa-change" href="/Settings" title="تغيير حد المخزون المنخفض من الإعدادات"
+                  | تغيير
+          div class="shelf"
+            div class="shelf-item"
+              a href="/Products/Edit/dddddddd-0000-4000-8000-000000000003"
+                | عيش بلدي
+              span class="si-cat"
+                | مأكولات
+              span class="tag tag-out"
+                i aria-hidden="true" class="ph-duotone ph-prohibit"
+                | نفد من المخزون
+            div class="shelf-item"
+              a href="/Products/Edit/dddddddd-0000-4000-8000-000000000004"
+                | عصير برتقال
+              span class="si-cat"
+                | مشروبات
+              span class="tag tag-low"
+                i aria-hidden="true" class="ph-duotone ph-hourglass-low"
+                | 7 متبقي
+            div class="shelf-item"
+              a href="/Products/Edit/dddddddd-0000-4000-8000-000000000005"
+                | مياه معدنية
+              span class="si-cat"
+                | مشروبات
+              span class="tag tag-low"
+                i aria-hidden="true" class="ph-duotone ph-hourglass-low"
+                | 10 متبقي
+          div class="sa-foot"
+            a class="btn btn-link btn-sm" href="/Reports/Inventory?lowOnly=True"
+              span
+                | عرض الكل في تقرير المخزون
+              i aria-hidden="true" class="ph-duotone ph-arrow-right flip-rtl"
+        section class="card chart-card"
+          div class="card-header"
+            h2 class="card-title"
+              i aria-hidden="true" class="ph-duotone ph-chart-line-up"
+              | المبيعات — آخر 30 يوم
+            div class="card-tools"
+              span class="badge badge-count d-none" id="sales30Total"
+          div class="card-body"
+            div class="chart-box" style="height:260px"
+              canvas aria-label="المبيعات — آخر 30 يوم" id="salesChart" role="img"
+        div class="dash-grid-2"
+          section class="card chart-card"
+            div class="card-header"
+              h2 class="card-title"
+                i aria-hidden="true" class="ph-duotone ph-chart-donut"
+                | الإيرادات حسب الفئة
+            div class="card-body"
+              div class="chart-box" style="height:300px"
+                canvas aria-label="الإيرادات حسب الفئة" id="categoryChart" role="img"
+          section class="card chart-card"
+            div class="card-header"
+              h2 class="card-title"
+                i aria-hidden="true" class="ph-duotone ph-trophy"
+                | أفضل 5 منتجات
+            div class="card-body"
+              div class="chart-box" style="height:300px"
+                canvas aria-label="أفضل 5 منتجات" id="productsChart" role="img"
+script src="https://cdn.jsdelivr.net/npm/jquery@3.7.1/dist/jquery.min.js"
+script src="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/js/bootstrap.bundle.min.js"
+script src="https://cdn.jsdelivr.net/npm/sweetalert2@11.10.8/dist/sweetalert2.min.js"
+script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"
+script src="https://cdn.jsdelivr.net/npm/jquery-validation@1.19.5/dist/jquery.validate.min.js"
+script src="https://cdn.jsdelivr.net/npm/jquery-validation-unobtrusive@3.2.12/dist/jquery.validate.unobtrusive.min.js"
+script src="/Scripts/vts/app.js"
+script
+  var isRtl = $('html').attr('dir') === 'rtl';
+  // Arabic: SweetAlert2 dialogs mirror
+  if (isRtl && window.Swal) {
+  Swal = Swal.mixin({ customClass: { container: 'swal2-rtl' } });
+  }
+  // A background request the user's role doesn't allow (HTTP 403)
+  $(document).ajaxError(function (e, xhr) {
+  if (xhr.status === 403)
+  VtsDialog.error((xhr.responseJSON && xhr.responseJSON.message) || 'ليس لديك صلاحية لتنفيذ هذا الإجراء.');
+  });
+  // Idle timeout: warn after 2 idle minutes
+  var idleTime = 0, warningShown = false;
+  setInterval(function () {
+  if (warningShown) return;
+  if (++idleTime >= 2) { warningShown = true; $('#idleModal').modal('show'); }
+  }, 60000);
+  $(document).on('mousemove keydown click scroll', function () { if (!warningShown) idleTime = 0; });
+  $('#idleContinue').on('click', function () {
+  $.post('/Auth/KeepAlive');
+  idleTime = 0; warningShown = false;
+  $('#idleModal').modal('hide');
+  });
+script src="https://cdn.jsdelivr.net/npm/chart.js@3.9.1/dist/chart.min.js"
+script src="/Scripts/vts/vts-charts.js"
+script
+  function noData(id, text) {
+  $('#' + id).closest('.chart-box').replaceWith('<p class="text-center text-muted my-4">' + text + '</p>');
+  }
+  $.get('/Home/GetSalesChart', function (data) {
+  if (!data.labels.length) { noData('salesChart', 'لا توجد مبيعات خلال آخر 30 يوماً'); return; }
+  VtsCharts.line(document.getElementById('salesChart'), data.labels, data.values, 'المبيعات');
+  var total = data.values.reduce(function (a, b) { return a + b; }, 0);
+  $('#sales30Total').text(VtsCharts.money(total)).removeClass('d-none');
+  });
+  $.get('/Home/GetRevenueByCategory', function (data) {
+  if (!data.labels.length) { noData('categoryChart', 'لا توجد إيرادات بعد'); return; }
+  VtsCharts.doughnut(document.getElementById('categoryChart'), data.labels, data.values);
+  });
+  $.get('/Home/GetTopProducts', function (data) {
+  if (!data.labels.length) { noData('productsChart', 'لا توجد مبيعات منتجات بعد'); return; }
+  VtsCharts.bar(document.getElementById('productsChart'), data.labels, data.values, 'الكمية المباعة', { horizontal: true, count: true });
+  });

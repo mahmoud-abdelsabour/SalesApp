@@ -1,0 +1,19 @@
+Activate User 'logged' by admin at /Users/ToggleActive/{id}
+    [{"field":"IsActive","old":"False","new":"True"}]
+Create Role 'Logged role' by admin at /Roles/Create
+    [{"field":"NameEn","old":null,"new":"Logged role"},{"field":"NameAr","old":null,"new":"دور مسجل"},{"field":"IsSystem","old":null,"new":"False"}]
+Create RolePermission of Role 'Logged role · invoices.view' by admin at /Roles/Edit/{id}
+    [{"field":"Permission","old":null,"new":"invoices.view"}]
+Create RolePermission of Role 'Logged role · pos.use' by admin at /Roles/Create
+    [{"field":"Permission","old":null,"new":"pos.use"}]
+Create User 'logged' by admin at /Users/Create
+    [{"field":"Username","old":null,"new":"logged"},{"field":"Password","old":null,"new":"••••"},{"field":"FullName","old":null,"new":"Logged User"},{"field":"IsActive","old":null,"new":"True"},{"field":"Role","old":null,"new":"Cashier"}]
+Deactivate User 'logged' by admin at /Users/ToggleActive/{id}
+    [{"field":"IsActive","old":"True","new":"False"}]
+Delete RolePermission of Role 'Logged role · pos.use' by admin at /Roles/Edit/{id}
+Update AppSetting 'LowStockThreshold' by admin at /Settings
+    [{"field":"Value","old":"10","new":"11"}]
+Update AppSetting 'LowStockThreshold' by admin at /Settings
+    [{"field":"Value","old":"11","new":"10"}]
+Update User 'logged' by admin at /Users/Edit/{id}
+    [{"field":"Role","old":"Cashier","new":"Store Manager"}]

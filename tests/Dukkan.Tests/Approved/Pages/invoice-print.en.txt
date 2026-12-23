@@ -1,0 +1,174 @@
+200 text/html
+title: Invoice Number INV-20260224-0001
+html: lang=en dir=ltr body=
+body
+  div class="print-page"
+    div class="print-toolbar no-print"
+      div aria-label="Paper size" class="seg" role="group"
+        button class="btn active" data-paper="a4" type="button"
+          | A4
+        button class="btn" data-paper="thermal" type="button"
+          | 80 mm receipt
+      a class="btn btn-light" href="/Invoices/Details/ffffffff-0000-4000-8000-000000000030"
+        i aria-hidden="true" class="ph-duotone ph-arrow-left flip-rtl"
+        span
+          | Back
+      button class="btn btn-primary" onclick="window.print()" type="button"
+        i aria-hidden="true" class="ph-duotone ph-printer"
+        span
+          | Print / Save as PDF
+    article class="print-doc"
+      header class="pd-head"
+        div class="pd-shop"
+          span aria-hidden="true" class="brand-logo"
+            svg viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg"
+              rect class="lg-tile" height="48" rx="12" width="48"
+              path class="lg-ink" d="M9 13a3 3 0 0 1 3-3h24a3 3 0 0 1 3 3v4a3.75 3.75 0 0 1-7.5 0a3.75 3.75 0 0 1-7.5 0a3.75 3.75 0 0 1-7.5 0a3.75 3.75 0 0 1-7.5 0z"
+              path class="lg-ink" d="M17 22h5.5a8.5 8.5 0 0 1 0 17H17z"
+              path class="lg-cut" d="M21 26h1.5a4.5 4.5 0 0 1 0 9H21z"
+              circle class="lg-knob" cx="24.6" cy="30.5" r="1.6"
+          div
+            div class="pd-shop-name"
+              | Dukkan
+        div class="pd-title"
+          h1
+            | Invoice
+          div class="inv-no"
+            | INV-20260224-0001
+      dl class="pd-meta m-0"
+        div
+          dt
+            | Invoice Date
+          dd class="num"
+            | 2026-02-24 16:35
+        div
+          dt
+            | Status
+          dd
+            span class="pstatus"
+              | Confirmed
+        div
+          dt
+            | Customer
+          dd
+            | Walk-in customer
+            small class="d-block num"
+              | 0000000000
+        div
+          dt
+            | Created by
+          dd
+            | Cashier Test
+      table
+        thead
+          tr
+            th class="col-idx"
+              | #
+            th
+              | Products
+            th class="num"
+              | Qty
+            th class="num"
+              | Unit Price
+            th class="num col-disc"
+              | Discount %
+            th class="num"
+              | Line Total
+        tbody
+          tr
+            td class="col-idx"
+              | 1
+            td
+              | Item 07
+            td class="num"
+              | 1
+            td class="num"
+              | 18.05
+            td class="num col-disc"
+              span dir="ltr"
+                | 0%
+            td class="num"
+              | 18.05
+          tr
+            td class="col-idx"
+              | 2
+            td
+              | Item 14
+            td class="num"
+              | 3
+            td class="num"
+              | 26.10
+            td class="num col-disc"
+              span dir="ltr"
+                | 0%
+            td class="num"
+              | 78.30
+          tr
+            td class="col-idx"
+              | 3
+            td
+              | Old lemonade
+            td class="num"
+              | 5
+            td class="num"
+              | 15.00
+            td class="num col-disc"
+              span dir="ltr"
+                | 12.5%
+            td class="num"
+              | 65.62
+      div class="pd-bottom"
+        div class="pd-notes"
+          b
+            | Notes
+          | Deliver before 5 & call "first" ملاحظة
+        div class="pd-totals"
+          div class="rline"
+            span class="rl-label"
+              | Sub Total
+            span class="rl-dots"
+            span class="rl-value"
+              | 161.97
+          div class="rline"
+            span class="rl-label"
+              | Invoice Discount
+              span dir="ltr"
+                | (7.5%)
+            span class="rl-dots"
+            span class="rl-value"
+              | −12.15
+          div class="rline rl-total"
+            span class="rl-label"
+              | Total (EGP)
+            span class="rl-dots"
+            span class="rl-value"
+              | 149.82
+          div class="rline"
+            span class="rl-label"
+              | Paid
+            span class="rl-dots"
+            span class="rl-value"
+              | 150.00
+          div class="rline"
+            span class="rl-label"
+              | Change
+            span class="rl-dots"
+            span class="rl-value"
+              | 0.18
+      footer class="pd-foot"
+        span class="thanks"
+          | Thank you for shopping with us!
+  script
+    // A4 or 80 mm receipt; the choice is remembered on this computer (also used when the POS prints)
+    (function () {
+    var doc = document.querySelector('.print-doc'), btns = document.querySelectorAll('[data-paper]');
+    function set(p) {
+    doc.classList.toggle('is-thermal', p === 'thermal');
+    btns.forEach(function (b) { b.classList.toggle('active', b.getAttribute('data-paper') === p); });
+    try { localStorage.setItem('vts.paper', p); } catch (e) { }
+    }
+    var saved = 'a4';
+    try { saved = localStorage.getItem('vts.paper') || 'a4'; } catch (e) { }
+    set(saved);
+    btns.forEach(function (b) { b.addEventListener('click', function () { set(b.getAttribute('data-paper')); }); });
+    })();

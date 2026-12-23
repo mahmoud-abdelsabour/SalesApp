@@ -1,0 +1,380 @@
+200 text/html
+title: Invoices · Dukkan
+html: lang=en dir=ltr body=
+body
+  div class="print-page"
+    div class="print-toolbar no-print is-wide"
+      a class="btn btn-light" href="javascript:history.back()"
+        i aria-hidden="true" class="ph-duotone ph-arrow-left flip-rtl"
+        span
+          | Back
+      button class="btn btn-primary" onclick="window.print()" type="button"
+        i aria-hidden="true" class="ph-duotone ph-printer"
+        span
+          | Print / Save as PDF
+    article class="print-doc is-list is-wide"
+      header class="pd-head"
+        div class="pd-shop"
+          span aria-hidden="true" class="brand-logo"
+            svg viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg"
+              rect class="lg-tile" height="48" rx="12" width="48"
+              path class="lg-ink" d="M9 13a3 3 0 0 1 3-3h24a3 3 0 0 1 3 3v4a3.75 3.75 0 0 1-7.5 0a3.75 3.75 0 0 1-7.5 0a3.75 3.75 0 0 1-7.5 0a3.75 3.75 0 0 1-7.5 0z"
+              path class="lg-ink" d="M17 22h5.5a8.5 8.5 0 0 1 0 17H17z"
+              path class="lg-cut" d="M21 26h1.5a4.5 4.5 0 0 1 0 9H21z"
+              circle class="lg-knob" cx="24.6" cy="30.5" r="1.6"
+          div
+            div class="pd-shop-name"
+              | Dukkan
+        div class="pd-title"
+          h1
+            | Invoices
+          div style="font-size:9pt;color:#444"
+            | Generated {now} by admin
+      div class="pd-summary"
+        span
+          | Date From: 2026-02-01 | Date To: 2026-02-28 | Status: Confirmed
+        span
+          b
+            | Rows:
+          | 15
+      table
+        thead
+          tr
+            th class="col-idx"
+              | #
+            th class=""
+              | Invoice Number
+            th class=""
+              | Customer
+            th class=""
+              | Invoice Date
+            th class="num"
+              | Sub Total
+            th class="num"
+              | Discount %
+            th class="num"
+              | Invoice Discount
+            th class="num"
+              | Total
+            th class=""
+              | Status
+            th class=""
+              | Created by
+        tbody
+          tr
+            td class="col-idx"
+              | 1
+            td class="nowrap"
+              | INV-20260228-0001
+            td class=""
+              | Customer 10
+            td class="num"
+              | 2026-02-28 13:37
+            td class="num"
+              | 65.49
+            td class="num"
+              | 0.00
+            td class="num"
+              | 0.00
+            td class="num"
+              | 65.49
+            td class="nowrap"
+              | Confirmed
+            td class=""
+              | Cashier Test
+          tr
+            td class="col-idx"
+              | 2
+            td class="nowrap"
+              | INV-20260226-0001
+            td class=""
+              | Customer 09
+            td class="num"
+              | 2026-02-26 21:36
+            td class="num"
+              | 215.92
+            td class="num"
+              | 0.00
+            td class="num"
+              | 0.00
+            td class="num"
+              | 215.92
+            td class="nowrap"
+              | Confirmed
+            td class=""
+              | Manager Test
+          tr
+            td class="col-idx"
+              | 3
+            td class="nowrap"
+              | INV-20260224-0001
+            td class=""
+              | Walk-in customer
+            td class="num"
+              | 2026-02-24 16:35
+            td class="num"
+              | 161.97
+            td class="num"
+              | 7.50
+            td class="num"
+              | 12.15
+            td class="num"
+              | 149.82
+            td class="nowrap"
+              | Confirmed
+            td class=""
+              | Cashier Test
+          tr
+            td class="col-idx"
+              | 4
+            td class="nowrap"
+              | INV-20260222-0001
+            td class=""
+              | Customer 07
+            td class="num"
+              | 2026-02-22 11:34
+            td class="num"
+              | 211.95
+            td class="num"
+              | 0.00
+            td class="num"
+              | 0.00
+            td class="num"
+              | 211.95
+            td class="nowrap"
+              | Confirmed
+            td class=""
+              | Manager Test
+          tr
+            td class="col-idx"
+              | 5
+            td class="nowrap"
+              | INV-20260221-0001
+            td class=""
+              | Customer 06
+            td class="num"
+              | 2026-02-21 19:33
+            td class="num"
+              | 264.25
+            td class="num"
+              | 0.00
+            td class="num"
+              | 0.00
+            td class="num"
+              | 264.25
+            td class="nowrap"
+              | Confirmed
+            td class=""
+              | Cashier Test
+          tr
+            td class="col-idx"
+              | 6
+            td class="nowrap"
+              | INV-20260219-0001
+            td class=""
+              | Walk-in customer
+            td class="num"
+              | 2026-02-19 14:32
+            td class="num"
+              | 305.55
+            td class="num"
+              | 0.00
+            td class="num"
+              | 0.00
+            td class="num"
+              | 305.55
+            td class="nowrap"
+              | Confirmed
+            td class="nowrap"
+              | System
+          tr
+            td class="col-idx"
+              | 7
+            td class="nowrap"
+              | INV-20260217-0001
+            td class=""
+              | O'Brien & Sons <Ltd>
+            td class="num"
+              | 2026-02-17 09:31
+            td class="num"
+              | 123.61
+            td class="num"
+              | 0.00
+            td class="num"
+              | 0.00
+            td class="num"
+              | 123.61
+            td class="nowrap"
+              | Confirmed
+            td class=""
+              | Cashier Test
+          tr
+            td class="col-idx"
+              | 8
+            td class="nowrap"
+              | INV-20260215-0001
+            td class=""
+              | منى علي
+            td class="num"
+              | 2026-02-15 17:30
+            td class="num"
+              | 123.95
+            td class="num"
+              | 0.00
+            td class="num"
+              | 0.00
+            td class="num"
+              | 123.95
+            td class="nowrap"
+              | Confirmed
+            td class=""
+              | Manager Test
+          tr
+            td class="col-idx"
+              | 9
+            td class="nowrap"
+              | INV-20260214-0001
+            td class=""
+              | Walk-in customer
+            td class="num"
+              | 2026-02-14 12:29
+            td class="num"
+              | 94.06
+            td class="num"
+              | 7.50
+            td class="num"
+              | 7.05
+            td class="num"
+              | 87.01
+            td class="nowrap"
+              | Confirmed
+            td class=""
+              | Cashier Test
+          tr
+            td class="col-idx"
+              | 10
+            td class="nowrap"
+              | INV-20260212-0001
+            td class=""
+              | Customer 13
+            td class="num"
+              | 2026-02-12 20:28
+            td class="num"
+              | 230.29
+            td class="num"
+              | 0.00
+            td class="num"
+              | 0.00
+            td class="num"
+              | 230.29
+            td class="nowrap"
+              | Confirmed
+            td class=""
+              | Manager Test
+          tr
+            td class="col-idx"
+              | 11
+            td class="nowrap"
+              | INV-20260208-0001
+            td class=""
+              | Walk-in customer
+            td class="num"
+              | 2026-02-08 10:26
+            td class="num"
+              | 227.80
+            td class="num"
+              | 0.00
+            td class="num"
+              | 0.00
+            td class="num"
+              | 227.80
+            td class="nowrap"
+              | Confirmed
+            td class=""
+              | Manager Test
+          tr
+            td class="col-idx"
+              | 12
+            td class="nowrap"
+              | INV-20260207-0001
+            td class=""
+              | Customer 10
+            td class="num"
+              | 2026-02-07 18:25
+            td class="num"
+              | 27.87
+            td class="num"
+              | 0.00
+            td class="num"
+              | 0.00
+            td class="num"
+              | 27.87
+            td class="nowrap"
+              | Confirmed
+            td class=""
+              | Cashier Test
+          tr
+            td class="col-idx"
+              | 13
+            td class="nowrap"
+              | INV-20260205-0001
+            td class=""
+              | Customer 09
+            td class="num"
+              | 2026-02-05 13:24
+            td class="num"
+              | 273.24
+            td class="num"
+              | 0.00
+            td class="num"
+              | 0.00
+            td class="num"
+              | 273.24
+            td class="nowrap"
+              | Confirmed
+            td class=""
+              | Manager Test
+          tr
+            td class="col-idx"
+              | 14
+            td class="nowrap"
+              | INV-20260203-0001
+            td class=""
+              | Walk-in customer
+            td class="num"
+              | 2026-02-03 21:23
+            td class="num"
+              | 232.55
+            td class="num"
+              | 7.50
+            td class="num"
+              | 17.44
+            td class="num"
+              | 215.11
+            td class="nowrap"
+              | Confirmed
+            td class="nowrap"
+              | System
+          tr
+            td class="col-idx"
+              | 15
+            td class="nowrap"
+              | INV-20260201-0001
+            td class=""
+              | Customer 07
+            td class="num"
+              | 2026-02-01 16:22
+            td class="num"
+              | 212.25
+            td class="num"
+              | 0.00
+            td class="num"
+              | 0.00
+            td class="num"
+              | 212.25
+            td class="nowrap"
+              | Confirmed
+            td class=""
+              | Manager Test
+      footer class="pd-foot"
+        | Dukkan · Total records: 15

@@ -1,0 +1,17 @@
+200 application/json
+{
+  "labels": [
+    "Item 10",
+    "Orange juice",
+    "Tea 250 g",
+    "Item 07",
+    "Item 19"
+  ],
+  "values": [
+    28,
+    25,
+    24,
+    23,
+    21
+  ]
+}

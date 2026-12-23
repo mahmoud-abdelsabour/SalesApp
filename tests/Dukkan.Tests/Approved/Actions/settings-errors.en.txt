@@ -1,0 +1,8 @@
+low stock -1: Enter a whole number from 0 to 100000.
+low stock empty: Enter a whole number from 0 to 100000.
+low stock 100001: Enter a whole number from 0 to 100000.
+opens at 24: Choose the opening hour.
+closes empty: Choose the closing hour.
+2 months: Enter 3 to 120 months, or leave it empty.
+121 months: Enter 3 to 120 months, or leave it empty.
+months as text: The value 'x' is not valid for ActivityMonths.

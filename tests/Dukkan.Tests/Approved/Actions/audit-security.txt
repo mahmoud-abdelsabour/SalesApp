@@ -1,0 +1,6 @@
+AccessDenied  '/Settings' by watched at /Settings
+ExportExcel  'Products/Export?categoryId={id}' by watched at /Products/Export?categoryId={id}
+ExportPdf  'Products/ExportPdf' by watched at /Products/ExportPdf
+Login  '' by watched at /Auth/Login
+LoginFailed  '' by watched at /Auth/Login
+Logout  '' by watched at /Auth/Logout

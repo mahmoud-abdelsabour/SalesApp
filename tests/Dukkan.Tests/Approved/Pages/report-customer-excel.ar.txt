@@ -1,0 +1,14 @@
+200 application/vnd.openxmlformats-officedocument.spreadsheetml.sheet
+Report_customer_{now}.xlsx
+sheet: المبيعات حسب العميل (right to left), frozen rows: 1, filter: A1:D11
+1: A='العميل [bold] | B='الفواتير [bold] | C='إجمالي المبيعات [bold] | D='النسبة % [bold]
+2: A='Walk-in customer | B=14 | C=2717.78 | D=33.47
+3: A='O'Brien & Sons <Ltd> | B=4 | C=974.45 | D=12
+4: A='Customer 09 | B=3 | C=901.05 | D=11.1
+5: A='Deleted customer | B=1 | C=667 | D=8.21
+6: A='Customer 13 | B=2 | C=643.44 | D=7.92
+7: A='منى علي | B=4 | C=601.26 | D=7.4
+8: A='Customer 07 | B=4 | C=585.05 | D=7.2
+9: A='Customer 06 | B=4 | C=429.85 | D=5.29
+10: A='Customer 12 | B=2 | C=390.57 | D=4.81
+11: A='Customer 10 | B=3 | C=210.01 | D=2.59

@@ -1,0 +1,88 @@
+200 text/html
+title: إضافة مستخدم · دكان
+html: lang=ar dir=rtl body=
+main class="content" id="main"
+  div class="content-inner"
+    div class="page-head"
+      div class="ph-title"
+        a class="crumb" href="/Users/Index"
+          i aria-hidden="true" class="ph-duotone ph-arrow-left flip-rtl"
+          | المستخدمون
+        h1
+          i aria-hidden="true" class="ph-duotone ph-identification-badge"
+          | إضافة مستخدم
+    form action="/Users/Create" class="card form-card" method="post"
+      div class="card-body"
+        div class="form-grid"
+          div class="form-group"
+            label class="req" for="Username"
+              | اسم المستخدم
+            input autocomplete="off" class="form-control" data-val="true" data-val-maxlength="يجب أن يحتوي الحقل Username على نوع سلسلة أو صفيف بطول '100' كحد أقصى." data-val-maxlength-max="100" data-val-required="اسم المستخدم مطلوب" id="Username" name="Username" type="text" value=""
+            span class="field-validation-valid" data-valmsg-for="Username" data-valmsg-replace="true"
+          div class="form-group"
+            label class="req" for="FullName"
+              | الاسم الكامل
+            input class="form-control" data-val="true" data-val-maxlength="يجب أن يحتوي الحقل FullName على نوع سلسلة أو صفيف بطول '200' كحد أقصى." data-val-maxlength-max="200" data-val-required="الاسم الكامل مطلوب" id="FullName" name="FullName" type="text" value=""
+            span class="field-validation-valid" data-valmsg-for="FullName" data-valmsg-replace="true"
+          div class="form-group"
+            label for="Email"
+              | البريد الإلكتروني
+            input class="form-control" data-val="true" data-val-email="بريد إلكتروني غير صحيح" data-val-maxlength="يجب أن يحتوي الحقل Email على نوع سلسلة أو صفيف بطول '200' كحد أقصى." data-val-maxlength-max="200" id="Email" name="Email" type="email" value=""
+            span class="field-validation-valid" data-valmsg-for="Email" data-valmsg-replace="true"
+          div class="form-group"
+            label class="req" for="Password"
+              | كلمة المرور
+            input autocomplete="new-password" class="form-control" id="Password" name="Password" type="password"
+            span class="field-validation-valid" data-valmsg-for="Password" data-valmsg-replace="true"
+          div class="form-group"
+            label class="req" for="RoleId"
+              | الدور
+            select class="custom-select" id="RoleId" name="RoleId"
+              option value=""
+                | اختر دوراً
+              option value="aaaaaaaa-0000-4000-8000-000000000001"
+                | مدير النظام
+              option value="aaaaaaaa-0000-4000-8000-000000000002"
+                | مدير المتجر
+              option value="aaaaaaaa-0000-4000-8000-000000000003"
+                | كاشير
+            span class="field-validation-valid" data-valmsg-for="RoleId" data-valmsg-replace="true"
+        div class="form-actions"
+          a class="btn btn-light" href="/Users/Index"
+            i aria-hidden="true" class="ph-duotone ph-x"
+            span
+              | إلغاء
+          button class="btn btn-primary" type="submit"
+            i aria-hidden="true" class="ph-duotone ph-floppy-disk"
+            span
+              | حفظ
+script src="https://cdn.jsdelivr.net/npm/jquery@3.7.1/dist/jquery.min.js"
+script src="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/js/bootstrap.bundle.min.js"
+script src="https://cdn.jsdelivr.net/npm/sweetalert2@11.10.8/dist/sweetalert2.min.js"
+script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"
+script src="https://cdn.jsdelivr.net/npm/jquery-validation@1.19.5/dist/jquery.validate.min.js"
+script src="https://cdn.jsdelivr.net/npm/jquery-validation-unobtrusive@3.2.12/dist/jquery.validate.unobtrusive.min.js"
+script src="/Scripts/vts/app.js"
+script
+  var isRtl = $('html').attr('dir') === 'rtl';
+  // Arabic: SweetAlert2 dialogs mirror
+  if (isRtl && window.Swal) {
+  Swal = Swal.mixin({ customClass: { container: 'swal2-rtl' } });
+  }
+  // A background request the user's role doesn't allow (HTTP 403)
+  $(document).ajaxError(function (e, xhr) {
+  if (xhr.status === 403)
+  VtsDialog.error((xhr.responseJSON && xhr.responseJSON.message) || 'ليس لديك صلاحية لتنفيذ هذا الإجراء.');
+  });
+  // Idle timeout: warn after 2 idle minutes
+  var idleTime = 0, warningShown = false;
+  setInterval(function () {
+  if (warningShown) return;
+  if (++idleTime >= 2) { warningShown = true; $('#idleModal').modal('show'); }
+  }, 60000);
+  $(document).on('mousemove keydown click scroll', function () { if (!warningShown) idleTime = 0; });
+  $('#idleContinue').on('click', function () {
+  $.post('/Auth/KeepAlive');
+  idleTime = 0; warningShown = false;
+  $('#idleModal').modal('hide');
+  });

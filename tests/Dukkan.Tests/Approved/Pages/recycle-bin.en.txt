@@ -1,0 +1,231 @@
+200 text/html
+title: Recycle bin · Dukkan
+html: lang=en dir=ltr body=
+main class="content" id="main"
+  div class="content-inner"
+    div class="page-head"
+      div class="ph-title"
+        h1
+          i aria-hidden="true" class="ph-duotone ph-recycle"
+          | Recycle bin
+        p class="ph-sub"
+          | 5 deleted records · Old invoices and reports still show them
+    form action="/RecycleBin" class="filter-bar" method="get" role="search"
+      div class="form-group"
+        label for="binType"
+          | Record
+        select class="custom-select" id="binType" name="type"
+          option value=""
+            | All records
+          option value="Product"
+            | Product
+          option value="Category"
+            | Category
+          option value="Customer"
+            | Customer
+          option value="Role"
+            | Role
+      div class="form-group"
+        label for="binSearch"
+          | Search
+        input class="form-control" id="binSearch" maxlength="100" name="q" placeholder="Name or phone" type="search"
+      div class="fb-actions"
+        button class="btn btn-primary" type="submit"
+          i aria-hidden="true" class="ph-duotone ph-funnel"
+          span
+            | Apply
+        a class="btn btn-light" href="/RecycleBin"
+          i aria-hidden="true" class="ph-duotone ph-funnel-x"
+          span
+            | Clear
+    section class="card table-card"
+      div class="table-wrap"
+        table class="table table-hover"
+          thead
+            tr
+              th
+                | Record
+              th
+                | Name
+              th class="num"
+                | Deleted on
+              th
+                | Deleted by
+              th class="col-actions"
+                | Actions
+          tbody
+            tr id="row-aaaaaaaa-0000-4000-8000-000000000004"
+              td
+                span class="d-inline-flex align-items-center" style="gap:8px"
+                  i aria-hidden="true" class="ph-duotone ph-shield-check"
+                  | Role
+              td class="cell-strong"
+                bdi
+                  | Stock Keeper
+              td class="num"
+                | 2026-02-23 08:00
+              td
+                a class="act-user" href="/Activity/ByUser/bbbbbbbb-0000-4000-8000-000000000001"
+                  span class="avatar"
+                    | AD
+                  span
+                    | admin
+              td class="col-actions"
+                a aria-label="History" class="btn btn-ghost btn-icon btn-sm act" href="/Activity/Record/aaaaaaaa-0000-4000-8000-000000000004?type=Role" title="History"
+                  i aria-hidden="true" class="ph-duotone ph-clock-counter-clockwise"
+                button class="btn btn-light btn-sm" data-id="aaaaaaaa-0000-4000-8000-000000000004" data-name="Stock Keeper" data-type="Role" onclick="confirmRestore(this)" type="button"
+                  i aria-hidden="true" class="ph-duotone ph-arrow-counter-clockwise"
+                  span
+                    | Restore
+            tr id="row-cccccccc-0000-4000-8000-000000000004"
+              td
+                span class="d-inline-flex align-items-center" style="gap:8px"
+                  i aria-hidden="true" class="ph-duotone ph-tag"
+                  | Category
+              td class="cell-strong"
+                bdi
+                  | Toys
+              td class="num"
+                | 2026-02-22 08:00
+              td
+                a class="act-user" href="/Activity/ByUser/bbbbbbbb-0000-4000-8000-000000000001"
+                  span class="avatar"
+                    | AD
+                  span
+                    | admin
+              td class="col-actions"
+                a aria-label="History" class="btn btn-ghost btn-icon btn-sm act" href="/Activity/Record/cccccccc-0000-4000-8000-000000000004?type=Category" title="History"
+                  i aria-hidden="true" class="ph-duotone ph-clock-counter-clockwise"
+                button class="btn btn-light btn-sm" data-id="cccccccc-0000-4000-8000-000000000004" data-name="Toys" data-type="Category" onclick="confirmRestore(this)" type="button"
+                  i aria-hidden="true" class="ph-duotone ph-arrow-counter-clockwise"
+                  span
+                    | Restore
+            tr id="row-eeeeeeee-0000-4000-8000-000000000019"
+              td
+                span class="d-inline-flex align-items-center" style="gap:8px"
+                  i aria-hidden="true" class="ph-duotone ph-user"
+                  | Customer
+              td class="cell-strong"
+                bdi
+                  | Deleted customer
+                span class="cell-sub"
+                  bdi
+                    | 01299999999
+              td class="num"
+                | 2026-02-21 08:00
+              td
+                a class="act-user" href="/Activity/ByUser/bbbbbbbb-0000-4000-8000-000000000001"
+                  span class="avatar"
+                    | AD
+                  span
+                    | admin
+              td class="col-actions"
+                a aria-label="History" class="btn btn-ghost btn-icon btn-sm act" href="/Activity/Record/eeeeeeee-0000-4000-8000-000000000019?type=Customer" title="History"
+                  i aria-hidden="true" class="ph-duotone ph-clock-counter-clockwise"
+                button class="btn btn-light btn-sm" data-id="eeeeeeee-0000-4000-8000-000000000019" data-name="Deleted customer" data-type="Customer" onclick="confirmRestore(this)" type="button"
+                  i aria-hidden="true" class="ph-duotone ph-arrow-counter-clockwise"
+                  span
+                    | Restore
+            tr id="row-dddddddd-0000-4000-8000-000000000021"
+              td
+                span class="d-inline-flex align-items-center" style="gap:8px"
+                  i aria-hidden="true" class="ph-duotone ph-package"
+                  | Product
+              td class="cell-strong"
+                bdi
+                  | Old lemonade
+                span class="cell-sub"
+                  bdi
+                    | Drinks
+              td class="num"
+                | 2026-02-20 08:00
+              td
+                a class="act-user" href="/Activity/ByUser/bbbbbbbb-0000-4000-8000-000000000002"
+                  span class="avatar"
+                    | MA
+                  span
+                    | manager
+              td class="col-actions"
+                a aria-label="History" class="btn btn-ghost btn-icon btn-sm act" href="/Activity/Record/dddddddd-0000-4000-8000-000000000021?type=Product" title="History"
+                  i aria-hidden="true" class="ph-duotone ph-clock-counter-clockwise"
+                button class="btn btn-light btn-sm" data-id="dddddddd-0000-4000-8000-000000000021" data-name="Old lemonade" data-type="Product" onclick="confirmRestore(this)" type="button"
+                  i aria-hidden="true" class="ph-duotone ph-arrow-counter-clockwise"
+                  span
+                    | Restore
+            tr id="row-dddddddd-0000-4000-8000-000000000022"
+              td
+                span class="d-inline-flex align-items-center" style="gap:8px"
+                  i aria-hidden="true" class="ph-duotone ph-package"
+                  | Product
+              td class="cell-strong"
+                bdi
+                  | Toy car
+                span class="cell-sub"
+                  bdi
+                    | Toys
+              td class="num"
+                | 2026-02-20 08:00
+              td
+                a class="act-user" href="/Activity/ByUser/bbbbbbbb-0000-4000-8000-000000000002"
+                  span class="avatar"
+                    | MA
+                  span
+                    | manager
+              td class="col-actions"
+                a aria-label="History" class="btn btn-ghost btn-icon btn-sm act" href="/Activity/Record/dddddddd-0000-4000-8000-000000000022?type=Product" title="History"
+                  i aria-hidden="true" class="ph-duotone ph-clock-counter-clockwise"
+                button class="btn btn-light btn-sm" data-id="dddddddd-0000-4000-8000-000000000022" data-name="Toy car" data-type="Product" onclick="confirmRestore(this)" type="button"
+                  i aria-hidden="true" class="ph-duotone ph-arrow-counter-clockwise"
+                  span
+                    | Restore
+      div class="table-foot"
+        span
+          | Showing 1–5 of 5
+script src="https://cdn.jsdelivr.net/npm/jquery@3.7.1/dist/jquery.min.js"
+script src="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/js/bootstrap.bundle.min.js"
+script src="https://cdn.jsdelivr.net/npm/sweetalert2@11.10.8/dist/sweetalert2.min.js"
+script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"
+script src="https://cdn.jsdelivr.net/npm/jquery-validation@1.19.5/dist/jquery.validate.min.js"
+script src="https://cdn.jsdelivr.net/npm/jquery-validation-unobtrusive@3.2.12/dist/jquery.validate.unobtrusive.min.js"
+script src="/Scripts/vts/app.js"
+script
+  var isRtl = $('html').attr('dir') === 'rtl';
+  // Arabic: SweetAlert2 dialogs mirror
+  if (isRtl && window.Swal) {
+  Swal = Swal.mixin({ customClass: { container: 'swal2-rtl' } });
+  }
+  // A background request the user's role doesn't allow (HTTP 403)
+  $(document).ajaxError(function (e, xhr) {
+  if (xhr.status === 403)
+  VtsDialog.error((xhr.responseJSON && xhr.responseJSON.message) || 'You don&#39;t have permission to do this.');
+  });
+  // Idle timeout: warn after 2 idle minutes
+  var idleTime = 0, warningShown = false;
+  setInterval(function () {
+  if (warningShown) return;
+  if (++idleTime >= 2) { warningShown = true; $('#idleModal').modal('show'); }
+  }, 60000);
+  $(document).on('mousemove keydown click scroll', function () { if (!warningShown) idleTime = 0; });
+  $('#idleContinue').on('click', function () {
+  $.post('/Auth/KeepAlive');
+  idleTime = 0; warningShown = false;
+  $('#idleModal').modal('hide');
+  });
+script
+  function confirmRestore(btn) {
+  var id = $(btn).data('id');
+  VtsDialog.confirm({
+  title: 'Restore this record?',
+  text: String($(btn).data('name')),
+  confirmButtonText: 'Restore',
+  cancelButtonText: 'Cancel'
+  }).then(function (result) {
+  if (!result.isConfirmed) return;
+  $.post('/RecycleBin/Restore/' + id, { type: $(btn).data('type'), __RequestVerificationToken: $('input[name="__RequestVerificationToken"]').val() }, function (response) {
+  if (response.success)
+  Swal.fire({ title: response.message, icon: 'success', timer: 1500, showConfirmButton: false }).then(function () { location.reload(); });
+  else
+  VtsDialog.error(response.message);
+  });
+  });
+  }

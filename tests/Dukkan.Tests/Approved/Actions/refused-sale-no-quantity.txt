@@ -1,0 +1,2 @@
+Quantity must be greater than 0
+يجب أن تكون الكمية أكبر من 0

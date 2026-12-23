@@ -1,0 +1,52 @@
+# Dukkan tests
+
+These tests use the app **from the outside**, the way a person does: they open pages, press buttons, download files and compare the result with what was approved. They don't call the app's own classes, so the same tests can check the app after it moves to .NET 10.
+
+They never touch the real database. Each group of tests starts its own copy of the app on its own temporary database (named `DukkanTests_...`) and deletes the database at the end.
+
+| Group | What it checks |
+|---|---|
+| `Pages/PageTests` | Every page, report, Excel file and PDF page on a small fixed shop, in English and Arabic |
+| `Pages/YearTests` | Totals, paging and exports on a real-size backup (skipped when the backup isn't on the computer) |
+| `Actions` | Sales, stock, records, recycle bin, sign-in, users, roles, settings, the activity log, and every address against every permission |
+| `Browser` | The cashier screen, the invoice form, dialogs, shortcuts, printing, dark mode and script errors, in Microsoft Edge |
+| `Database` | The test tables match the app's migrations |
+
+## Running them
+
+Needed: SQL Server on this computer (`.`), IIS Express, Microsoft Edge, the .NET 10 SDK, an internet connection (the app loads its libraries from a CDN) and about 1 GB free on this drive.
+
+1. Build `WebApplication2.sln` in Visual Studio. The tests run what is in `bin`, and stop if the code is newer than the build.
+2. From this folder:
+
+   ```
+   dotnet test --project Dukkan.Tests
+   ```
+
+It takes 4 to 6 minutes. One group only: add `--filter-namespace Dukkan.Tests.Actions` (or `.Pages`, `.Browser`).
+
+## When a page changes
+
+The test shows the first differences and writes the new text to `Dukkan.Tests/Received`, next to the approved one in `Dukkan.Tests/Approved`.
+
+- **Not intended:** it's a bug; fix the app.
+- **Intended:** run the tests with `DUKKAN_APPROVE=1` (each new text is shown as a skipped test), read the changed files in Git, then run once more without it: everything must pass.
+
+  ```
+  $env:DUKKAN_APPROVE = 1; dotnet test --project Dukkan.Tests; $env:DUKKAN_APPROVE = $null
+  ```
+
+## When unrelated tests fail with timeouts or error 500
+
+The computer is probably short of memory, not the app broken: SQL Server gives up its memory to other programs and queries time out. Look for "insufficient system memory" in SQL Server's error log, close what you don't need (browsers, a second Visual Studio), and run again.
+
+## After adding a migration
+
+Build the solution, then run `update-schema.ps1`. It rewrites `Dukkan.Tests/Database/schema.sql`; no database is changed.
+
+## Settings
+
+- `Dukkan.Tests/testsettings.local.json` (not in Git): `{ "yearBackup": "D:\\...\\DukkanDB.bak" }`. SQL Server must be able to read the file. Its approved pages are kept beside it, in `approved-pages`.
+- `DUKKAN_APP`: the folder of another build of the app to test.
+- `DUKKAN_BROWSER`: `chrome` instead of `msedge`.
+- `Dukkan.Tests/xunit.runner.json`: `maxParallelThreads` is 1 because several copies at once can use up the memory of a busy computer.

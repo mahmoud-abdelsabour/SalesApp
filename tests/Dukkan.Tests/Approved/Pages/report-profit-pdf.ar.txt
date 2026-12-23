@@ -1,0 +1,89 @@
+200 text/html
+title: الربح والهامش · دكان
+html: lang=ar dir=rtl body=
+body
+  div class="print-page"
+    div class="print-toolbar no-print"
+      a class="btn btn-light" href="javascript:history.back()"
+        i aria-hidden="true" class="ph-duotone ph-arrow-left flip-rtl"
+        span
+          | رجوع
+      button class="btn btn-primary" onclick="window.print()" type="button"
+        i aria-hidden="true" class="ph-duotone ph-printer"
+        span
+          | طباعة / حفظ PDF
+    article class="print-doc is-list"
+      header class="pd-head"
+        div class="pd-shop"
+          span aria-hidden="true" class="brand-logo"
+            svg viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg"
+              rect class="lg-tile" height="48" rx="12" width="48"
+              path class="lg-ink" d="M9 13a3 3 0 0 1 3-3h24a3 3 0 0 1 3 3v4a3.75 3.75 0 0 1-7.5 0a3.75 3.75 0 0 1-7.5 0a3.75 3.75 0 0 1-7.5 0a3.75 3.75 0 0 1-7.5 0z"
+              path class="lg-ink" d="M17 22h5.5a8.5 8.5 0 0 1 0 17H17z"
+              path class="lg-cut" d="M21 26h1.5a4.5 4.5 0 0 1 0 9H21z"
+              circle class="lg-knob" cx="24.6" cy="30.5" r="1.6"
+          div
+            div class="pd-shop-name"
+              | دكان
+        div class="pd-title"
+          h1
+            | الربح والهامش
+          div style="font-size:9pt;color:#444"
+            | تاريخ الإنشاء {now} بواسطة admin
+      div class="pd-summary"
+        span
+          | من ‎2026-01-01‎ إلى ‎2026-03-31‎ | حسب الفئة
+        span
+          b
+            | عدد السجلات:
+          | 2
+      table
+        thead
+          tr
+            th class="col-idx"
+              | #
+            th class=""
+              | الفئة
+            th class="num"
+              | الكمية المباعة
+            th class="num"
+              | الإيراد
+            th class="num"
+              | التكلفة
+            th class="num"
+              | الربح
+            th class="num"
+              | الهامش %
+        tbody
+          tr
+            td class="col-idx"
+              | 1
+            td class="nowrap"
+              | Drinks
+            td class="num"
+              | 256
+            td class="num"
+              | 6,995.99
+            td class="num"
+              | 4,666.40
+            td class="num"
+              | 2,329.59
+            td class="num"
+              | 33.30
+          tr
+            td class="col-idx"
+              | 2
+            td class="nowrap"
+              | Food
+            td class="num"
+              | 52
+            td class="num"
+              | 1,124.46
+            td class="num"
+              | 631.05
+            td class="num"
+              | 493.41
+            td class="num"
+              | 43.88
+      footer class="pd-foot"
+        | دكان · الإجمالي: 2

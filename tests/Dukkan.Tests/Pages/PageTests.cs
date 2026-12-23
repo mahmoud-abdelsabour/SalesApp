@@ -1,0 +1,65 @@
+using Dukkan.Tests.Infrastructure;
+
+namespace Dukkan.Tests.Pages;
+
+/// <summary>The small shop, only looked at: no test here changes its data.</summary>
+public sealed class PagesSite() : Site("Pages")
+{
+    protected override void Fill(TestDatabase db)
+    {
+        db.Create();
+        TestData.Fill(db);
+    }
+}
+
+[CollectionDefinition(nameof(PagesSite))]
+public sealed class PagesCollection : ICollectionFixture<PagesSite>;
+
+/// <summary>Every page, report and export shows exactly what was approved, in both languages.</summary>
+[Collection(nameof(PagesSite))]
+public sealed class PageTests(PagesSite site)
+{
+    public static IEnumerable<TheoryDataRow<string, string>> FixedPages => InBothLanguages(ShopPages.Fixed.Keys);
+    public static IEnumerable<TheoryDataRow<string, string>> RelativePages => InBothLanguages(ShopPages.Relative.Keys);
+
+    [Theory, MemberData(nameof(FixedPages))]
+    public async Task Page_is_unchanged(string name, string language)
+    {
+        var admin = await site.As("admin", language);
+        Approved.Check("Pages", $"{name}.{language}", Readable.Of(await admin.Get(ShopPages.Fixed[name])));
+    }
+
+    [Theory, MemberData(nameof(RelativePages))]
+    public async Task Page_without_dates_is_unchanged(string name, string language)
+    {
+        var admin = await site.As("admin", language);
+        Approved.Check("Pages", $"{name}.{language}", Readable.WithRelativeDates(Readable.Of(await admin.Get(ShopPages.Relative[name]))));
+    }
+
+    [Theory]
+    [InlineData("admin", "en"), InlineData("admin", "ar"), InlineData("manager", "en"), InlineData("cashier", "en"), InlineData("cashier", "ar")]
+    public async Task Menu_and_top_bar_are_unchanged(string user, string language)
+    {
+        var visitor = await site.As(user, language);
+        Approved.Check("Pages", $"whole-page-{user}.{language}", Readable.Whole((await visitor.Get("/Invoices/Create")).Page));
+    }
+
+    [Theory]
+    [InlineData("manager", "/Home/Index", "dashboard"), InlineData("manager", "/Products/Index", "products"), InlineData("manager", "/Invoices/Index", "invoices")]
+    [InlineData("cashier", "/Invoices/Index", "invoices"), InlineData("cashier", "/Settings", "refused")]
+    public async Task Page_shows_only_what_the_role_allows(string user, string path, string name)
+    {
+        var visitor = await site.As(user);
+        Approved.Check("Pages", $"{name}-{user}.en", Readable.Of(await visitor.Get(path)));
+    }
+
+    [Theory, InlineData("en"), InlineData("ar")]
+    public async Task Sign_in_page_is_unchanged(string language)
+    {
+        using var stranger = site.Stranger(language);
+        Approved.Check("Pages", $"sign-in.{language}", Readable.Of(await stranger.Get("/Auth/Login")));
+    }
+
+    private static IEnumerable<TheoryDataRow<string, string>> InBothLanguages(IEnumerable<string> names) =>
+        from name in names from language in new[] { "en", "ar" } select new TheoryDataRow<string, string>(name, language);
+}

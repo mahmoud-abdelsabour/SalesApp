@@ -1,0 +1,9 @@
+empty: الاسم بالإنجليزية مطلوب + الاسم بالعربية مطلوب + الفئة مطلوبة + السعر يجب أن يكون أكبر من 0
+price 0: السعر يجب أن يكون أكبر من 0
+price text: The value 'abc' is not valid for Price.
+negative cost: سعر التكلفة يجب أن يكون 0 أو أكثر
+negative stock: كمية المخزون يجب أن تكون 0 أو أكثر
+stock 1.5: The value '1.5' is not valid for StockQuantity.
+unknown category: اختر فئة
+long name: يجب أن يحتوي الحقل NameEn على نوع سلسلة أو صفيف بطول '200' كحد أقصى.
+same name in other case: يوجد منتج بهذا الاسم في هذه الفئة بالفعل.

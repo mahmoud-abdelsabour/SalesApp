@@ -1,0 +1,243 @@
+200 text/html
+title: تعديل الدور · دكان
+html: lang=ar dir=rtl body=
+main class="content" id="main"
+  div class="content-inner"
+    div class="page-head"
+      div class="ph-title"
+        a class="crumb" href="/Roles/Index"
+          i aria-hidden="true" class="ph-duotone ph-arrow-left flip-rtl"
+          | الأدوار
+        h1
+          i aria-hidden="true" class="ph-duotone ph-shield-check"
+          | تعديل الدور
+      div class="ph-actions"
+        a class="btn btn-light" href="/Activity/Record/aaaaaaaa-0000-4000-8000-000000000003?type=Role"
+          i aria-hidden="true" class="ph-duotone ph-clock-counter-clockwise"
+          span
+            | السجل
+    form action="/Roles/Edit/aaaaaaaa-0000-4000-8000-000000000003" class="role-form" method="post"
+      section class="card mb-4"
+        div class="card-body"
+          div class="form-grid"
+            div class="form-group"
+              label class="req" for="NameEn"
+                | الاسم (إنجليزي)
+              input class="form-control" data-val="true" data-val-length="يجب أن يكون الحقل NameEn سلسلة يبلغ الحد الأقصى لطولها 100." data-val-length-max="100" dir="ltr" id="NameEn" maxlength="100" name="NameEn" required="required" type="text" value="Cashier"
+              span class="field-validation-valid" data-valmsg-for="NameEn" data-valmsg-replace="true"
+            div class="form-group"
+              label class="req" for="NameAr"
+                | الاسم (عربي)
+              input class="form-control" data-val="true" data-val-length="يجب أن يكون الحقل NameAr سلسلة يبلغ الحد الأقصى لطولها 100." data-val-length-max="100" dir="rtl" id="NameAr" lang="ar" maxlength="100" name="NameAr" required="required" type="text" value="كاشير"
+              span class="field-validation-valid" data-valmsg-for="NameAr" data-valmsg-replace="true"
+            div class="form-group span-2 mb-0"
+              label for="Description"
+                | الوصف
+              input class="form-control" data-val="true" data-val-length="يجب أن يكون الحقل Description سلسلة يبلغ الحد الأقصى لطولها 300." data-val-length-max="300" dir="auto" id="Description" maxlength="300" name="Description" type="text" value=""
+              span class="field-validation-valid" data-valmsg-for="Description" data-valmsg-replace="true"
+      h2 class="h4 mb-3"
+        | الصلاحيات
+      div class="perm-grid"
+        section class="card perm-card"
+          div class="card-header"
+            h3 class="card-title"
+              i aria-hidden="true" class="ph-duotone ph-storefront"
+              | البيع
+            div class="card-tools"
+              label class="check perm-all"
+                input type="checkbox"
+                | الكل
+          div class="card-body"
+            label class="check perm"
+              input data-implies="" name="Selected" type="checkbox" value="dashboard.view"
+              span
+                | لوحة التحكم
+            label class="check perm"
+              input checked="" data-implies="" name="Selected" type="checkbox" value="pos.use"
+              span
+                | الكاشير
+            label class="check perm"
+              input checked="" data-implies="" name="Selected" type="checkbox" value="invoices.create"
+              span
+                | إنشاء الفواتير
+            label class="check perm"
+              input checked="" data-implies="" name="Selected" type="checkbox" value="invoices.view"
+              span
+                | عرض وطباعة وتصدير الفواتير
+            label class="check perm"
+              input data-implies="invoices.view" name="Selected" type="checkbox" value="invoices.cancel"
+              span
+                | إلغاء الفواتير
+        section class="card perm-card"
+          div class="card-header"
+            h3 class="card-title"
+              i aria-hidden="true" class="ph-duotone ph-package"
+              | الكتالوج
+            div class="card-tools"
+              label class="check perm-all"
+                input type="checkbox"
+                | الكل
+          div class="card-body"
+            label class="check perm"
+              input data-implies="" name="Selected" type="checkbox" value="customers.view"
+              span
+                | عرض العملاء
+            label class="check perm"
+              input data-implies="customers.view" name="Selected" type="checkbox" value="customers.manage"
+              span
+                | إضافة وتعديل وحذف العملاء
+            label class="check perm"
+              input data-implies="" name="Selected" type="checkbox" value="products.view"
+              span
+                | عرض المنتجات
+            label class="check perm"
+              input data-implies="products.view" name="Selected" type="checkbox" value="products.manage"
+              span
+                | إضافة وتعديل وحذف المنتجات
+            label class="check perm"
+              input data-implies="" name="Selected" type="checkbox" value="categories.view"
+              span
+                | عرض الفئات
+            label class="check perm"
+              input data-implies="categories.view" name="Selected" type="checkbox" value="categories.manage"
+              span
+                | إضافة وتعديل وحذف الفئات
+        section class="card perm-card"
+          div class="card-header"
+            h3 class="card-title"
+              i aria-hidden="true" class="ph-duotone ph-chart-line-up"
+              | التقارير
+            div class="card-tools"
+              label class="check perm-all"
+                input type="checkbox"
+                | الكل
+          div class="card-body"
+            label class="check perm"
+              input data-implies="" name="Selected" type="checkbox" value="reports.overview"
+              span
+                | نظرة عامة على التقارير
+            label class="check perm"
+              input data-implies="" name="Selected" type="checkbox" value="reports.bydate"
+              span
+                | المبيعات حسب التاريخ
+            label class="check perm"
+              input data-implies="" name="Selected" type="checkbox" value="reports.byperiod"
+              span
+                | المبيعات حسب الفترة
+            label class="check perm"
+              input data-implies="" name="Selected" type="checkbox" value="reports.bycustomer"
+              span
+                | المبيعات حسب العميل
+            label class="check perm"
+              input data-implies="" name="Selected" type="checkbox" value="reports.byproduct"
+              span
+                | المبيعات حسب المنتج
+            label class="check perm"
+              input data-implies="" name="Selected" type="checkbox" value="reports.bycategory"
+              span
+                | المبيعات حسب الفئة
+            label class="check perm"
+              input data-implies="" name="Selected" type="checkbox" value="reports.profit"
+              span
+                | الربح والهامش
+            label class="check perm"
+              input data-implies="" name="Selected" type="checkbox" value="reports.inventory"
+              span
+                | المخزون والمخزون المنخفض
+        section class="card perm-card"
+          div class="card-header"
+            h3 class="card-title"
+              i aria-hidden="true" class="ph-duotone ph-gear-six"
+              | الإدارة
+            div class="card-tools"
+              label class="check perm-all"
+                input type="checkbox"
+                | الكل
+          div class="card-body"
+            label class="check perm"
+              input data-implies="" name="Selected" type="checkbox" value="users.manage"
+              span
+                | إدارة المستخدمين
+            label class="check perm"
+              input data-implies="" name="Selected" type="checkbox" value="roles.manage"
+              span
+                | إدارة الأدوار
+            label class="check perm"
+              input data-implies="" name="Selected" type="checkbox" value="settings.manage"
+              span
+                | الإعدادات
+            label class="check perm"
+              input data-implies="" name="Selected" type="checkbox" value="activity.view"
+              span
+                | عرض سجل النشاط (من فعل ماذا ومتى)
+            label class="check perm"
+              input data-implies="" name="Selected" type="checkbox" value="recyclebin.restore"
+              span
+                | سلة المحذوفات (استعادة السجلات المحذوفة)
+      div class="form-actions"
+        a class="btn btn-light" href="/Roles/Index"
+          i aria-hidden="true" class="ph-duotone ph-x"
+          span
+            | إلغاء
+        button class="btn btn-primary" type="submit"
+          i aria-hidden="true" class="ph-duotone ph-floppy-disk"
+          span
+            | حفظ
+script src="https://cdn.jsdelivr.net/npm/jquery@3.7.1/dist/jquery.min.js"
+script src="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/js/bootstrap.bundle.min.js"
+script src="https://cdn.jsdelivr.net/npm/sweetalert2@11.10.8/dist/sweetalert2.min.js"
+script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"
+script src="https://cdn.jsdelivr.net/npm/jquery-validation@1.19.5/dist/jquery.validate.min.js"
+script src="https://cdn.jsdelivr.net/npm/jquery-validation-unobtrusive@3.2.12/dist/jquery.validate.unobtrusive.min.js"
+script src="/Scripts/vts/app.js"
+script
+  var isRtl = $('html').attr('dir') === 'rtl';
+  // Arabic: SweetAlert2 dialogs mirror
+  if (isRtl && window.Swal) {
+  Swal = Swal.mixin({ customClass: { container: 'swal2-rtl' } });
+  }
+  // A background request the user's role doesn't allow (HTTP 403)
+  $(document).ajaxError(function (e, xhr) {
+  if (xhr.status === 403)
+  VtsDialog.error((xhr.responseJSON && xhr.responseJSON.message) || 'ليس لديك صلاحية لتنفيذ هذا الإجراء.');
+  });
+  // Idle timeout: warn after 2 idle minutes
+  var idleTime = 0, warningShown = false;
+  setInterval(function () {
+  if (warningShown) return;
+  if (++idleTime >= 2) { warningShown = true; $('#idleModal').modal('show'); }
+  }, 60000);
+  $(document).on('mousemove keydown click scroll', function () { if (!warningShown) idleTime = 0; });
+  $('#idleContinue').on('click', function () {
+  $.post('/Auth/KeepAlive');
+  idleTime = 0; warningShown = false;
+  $('#idleModal').modal('hide');
+  });
+script
+  (function () {
+  function box(key) { return $('.perm input[value="' + key + '"]'); }
+  // "All" in a card header mirrors that card's boxes
+  function refresh() {
+  $('.perm-card').each(function () {
+  var boxes = $(this).find('.perm input:enabled');
+  var on = boxes.filter(':checked').length;
+  $(this).find('.perm-all input')
+  .prop('checked', boxes.length > 0 && on === boxes.length)
+  .prop('indeterminate', on > 0 && on < boxes.length)
+  .prop('disabled', boxes.length === 0);
+  });
+  }
+  // Allowing changes includes allowing viewing; removing viewing removes the changes
+  function follow(input) {
+  var implied = $(input).data('implies');
+  if (input.checked && implied) box(implied).filter(':enabled').prop('checked', true);
+  if (!input.checked) $('.perm input[data-implies="' + input.value + '"]:enabled').prop('checked', false);
+  }
+  $('.perm input').on('change', function () { follow(this); refresh(); });
+  $('.perm-all input').on('change', function () {
+  var on = this.checked;
+  $(this).closest('.perm-card').find('.perm input:enabled').prop('checked', on).each(function () { follow(this); });
+  refresh();
+  });
+  refresh();
+  })();

@@ -1,0 +1,2 @@
+The amount paid is less than the total: 100.00
+المبلغ المدفوع أقل من الإجمالي: 100.00

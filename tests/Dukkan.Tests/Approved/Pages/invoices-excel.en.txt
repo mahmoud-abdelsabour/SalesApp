@@ -1,0 +1,49 @@
+200 application/vnd.openxmlformats-officedocument.spreadsheetml.sheet
+Invoices_{now}.xlsx
+sheet: Invoices, frozen rows: 1, filter: A1:I46
+1: A='Invoice Number [bold] | B='Customer [bold] | C='Invoice Date [bold] | D='Sub Total [bold] | E='Discount % [bold] | F='Invoice Discount [bold] | G='Total [bold] | H='Status [bold] | I='Created by [bold]
+2: A='INV-20260322-0001 | B='Walk-in customer | C=2026-03-22 13:50:00 [yyyy-mm-dd hh:mm] | D=110.15 | E=0 | F=0 | G=110.15 | H='Confirmed | I='System
+3: A='INV-20260321-0001 | B='Customer 10 | C=2026-03-21 21:49:00 [yyyy-mm-dd hh:mm] | D=78.97 | E=0 | F=0 | G=78.97 | H='Cancelled | I='Cashier Test
+4: A='INV-20260319-0001 | B='Customer 09 | C=2026-03-19 16:48:00 [yyyy-mm-dd hh:mm] | D=411.89 | E=0 | F=0 | G=411.89 | H='Confirmed | I='Manager Test
+5: A='INV-20260317-0001 | B='Walk-in customer | C=2026-03-17 11:47:00 [yyyy-mm-dd hh:mm] | D=370.19 | E=7.5 | F=27.76 | G=342.43 | H='Confirmed | I='Cashier Test
+6: A='INV-20260315-0001 | B='Customer 07 | C=2026-03-15 19:46:00 [yyyy-mm-dd hh:mm] | D=95.7 | E=0 | F=0 | G=95.7 | H='Confirmed | I='Manager Test
+7: A='INV-20260314-0001 | B='Customer 06 | C=2026-03-14 14:45:00 [yyyy-mm-dd hh:mm] | D=24.85 | E=0 | F=0 | G=24.85 | H='Confirmed | I='Cashier Test
+8: A='INV-20260312-0001 | B='Walk-in customer | C=2026-03-12 09:44:00 [yyyy-mm-dd hh:mm] | D=359.45 | E=0 | F=0 | G=359.45 | H='Confirmed | I='Manager Test
+9: A='INV-20260310-0001 | B='O'Brien & Sons <Ltd> | C=2026-03-10 17:43:00 [yyyy-mm-dd hh:mm] | D=128.67 | E=0 | F=0 | G=128.67 | H='Confirmed | I='Cashier Test
+10: A='INV-20260308-0001 | B='منى علي | C=2026-03-08 12:42:00 [yyyy-mm-dd hh:mm] | D=184.65 | E=0 | F=0 | G=184.65 | H='Confirmed | I='Manager Test
+11: A='INV-20260307-0001 | B='Walk-in customer | C=2026-03-07 20:41:00 [yyyy-mm-dd hh:mm] | D=58.33 | E=7.5 | F=4.37 | G=53.96 | H='Confirmed | I='System
+12: A='INV-20260305-0001 | B='Customer 13 | C=2026-03-05 15:40:00 [yyyy-mm-dd hh:mm] | D=413.15 | E=0 | F=0 | G=413.15 | H='Confirmed | I='Manager Test
+13: A='INV-20260303-0001 | B='Customer 12 | C=2026-03-03 10:39:00 [yyyy-mm-dd hh:mm] | D=258.55 | E=0 | F=0 | G=258.55 | H='Confirmed | I='Cashier Test
+14: A='INV-20260301-0001 | B='Walk-in customer | C=2026-03-01 18:38:00 [yyyy-mm-dd hh:mm] | D=125.85 | E=0 | F=0 | G=125.85 | H='Cancelled | I='Manager Test
+15: A='INV-20260228-0001 | B='Customer 10 | C=2026-02-28 13:37:00 [yyyy-mm-dd hh:mm] | D=65.49 | E=0 | F=0 | G=65.49 | H='Confirmed | I='Cashier Test
+16: A='INV-20260226-0001 | B='Customer 09 | C=2026-02-26 21:36:00 [yyyy-mm-dd hh:mm] | D=215.92 | E=0 | F=0 | G=215.92 | H='Confirmed | I='Manager Test
+17: A='INV-20260224-0001 | B='Walk-in customer | C=2026-02-24 16:35:00 [yyyy-mm-dd hh:mm] | D=161.97 | E=7.5 | F=12.15 | G=149.82 | H='Confirmed | I='Cashier Test
+18: A='INV-20260222-0001 | B='Customer 07 | C=2026-02-22 11:34:00 [yyyy-mm-dd hh:mm] | D=211.95 | E=0 | F=0 | G=211.95 | H='Confirmed | I='Manager Test
+19: A='INV-20260221-0001 | B='Customer 06 | C=2026-02-21 19:33:00 [yyyy-mm-dd hh:mm] | D=264.25 | E=0 | F=0 | G=264.25 | H='Confirmed | I='Cashier Test
+20: A='INV-20260219-0001 | B='Walk-in customer | C=2026-02-19 14:32:00 [yyyy-mm-dd hh:mm] | D=305.55 | E=0 | F=0 | G=305.55 | H='Confirmed | I='System
+21: A='INV-20260217-0001 | B='O'Brien & Sons <Ltd> | C=2026-02-17 09:31:00 [yyyy-mm-dd hh:mm] | D=123.61 | E=0 | F=0 | G=123.61 | H='Confirmed | I='Cashier Test
+22: A='INV-20260215-0001 | B='منى علي | C=2026-02-15 17:30:00 [yyyy-mm-dd hh:mm] | D=123.95 | E=0 | F=0 | G=123.95 | H='Confirmed | I='Manager Test
+23: A='INV-20260214-0001 | B='Walk-in customer | C=2026-02-14 12:29:00 [yyyy-mm-dd hh:mm] | D=94.06 | E=7.5 | F=7.05 | G=87.01 | H='Confirmed | I='Cashier Test
+24: A='INV-20260212-0001 | B='Customer 13 | C=2026-02-12 20:28:00 [yyyy-mm-dd hh:mm] | D=230.29 | E=0 | F=0 | G=230.29 | H='Confirmed | I='Manager Test
+25: A='INV-20260210-0001 | B='Customer 12 | C=2026-02-10 15:27:00 [yyyy-mm-dd hh:mm] | D=266.96 | E=0 | F=0 | G=266.96 | H='Cancelled | I='Cashier Test
+26: A='INV-20260208-0001 | B='Walk-in customer | C=2026-02-08 10:26:00 [yyyy-mm-dd hh:mm] | D=227.8 | E=0 | F=0 | G=227.8 | H='Confirmed | I='Manager Test
+27: A='INV-20260207-0001 | B='Customer 10 | C=2026-02-07 18:25:00 [yyyy-mm-dd hh:mm] | D=27.87 | E=0 | F=0 | G=27.87 | H='Confirmed | I='Cashier Test
+28: A='INV-20260205-0001 | B='Customer 09 | C=2026-02-05 13:24:00 [yyyy-mm-dd hh:mm] | D=273.24 | E=0 | F=0 | G=273.24 | H='Confirmed | I='Manager Test
+29: A='INV-20260203-0001 | B='Walk-in customer | C=2026-02-03 21:23:00 [yyyy-mm-dd hh:mm] | D=232.55 | E=7.5 | F=17.44 | G=215.11 | H='Confirmed | I='System
+30: A='INV-20260201-0001 | B='Customer 07 | C=2026-02-01 16:22:00 [yyyy-mm-dd hh:mm] | D=212.25 | E=0 | F=0 | G=212.25 | H='Confirmed | I='Manager Test
+31: A='INV-20260131-0001 | B='Customer 06 | C=2026-01-31 11:21:00 [yyyy-mm-dd hh:mm] | D=31.59 | E=0 | F=0 | G=31.59 | H='Confirmed | I='Cashier Test
+32: A='INV-20260129-0001 | B='Walk-in customer | C=2026-01-29 19:20:00 [yyyy-mm-dd hh:mm] | D=312.95 | E=0 | F=0 | G=312.95 | H='Confirmed | I='Manager Test
+33: A='INV-20260127-0001 | B='O'Brien & Sons <Ltd> | C=2026-01-27 14:19:00 [yyyy-mm-dd hh:mm] | D=511.27 | E=0 | F=0 | G=511.27 | H='Confirmed | I='Cashier Test
+34: A='INV-20260125-0001 | B='منى علي | C=2026-01-25 09:18:00 [yyyy-mm-dd hh:mm] | D=135.4 | E=0 | F=0 | G=135.4 | H='Confirmed | I='Manager Test
+35: A='INV-20260124-0001 | B='Walk-in customer | C=2026-01-24 17:17:00 [yyyy-mm-dd hh:mm] | D=74.55 | E=7.5 | F=5.59 | G=68.96 | H='Confirmed | I='Cashier Test
+36: A='INV-20260122-0001 | B='Customer 13 | C=2026-01-22 12:16:00 [yyyy-mm-dd hh:mm] | D=278.25 | E=0 | F=0 | G=278.25 | H='Cancelled | I='Manager Test
+37: A='INV-20260120-0001 | B='Customer 12 | C=2026-01-20 20:15:00 [yyyy-mm-dd hh:mm] | D=132.02 | E=0 | F=0 | G=132.02 | H='Confirmed | I='Cashier Test
+38: A='INV-20260118-0001 | B='Walk-in customer | C=2026-01-18 15:14:00 [yyyy-mm-dd hh:mm] | D=142.45 | E=0 | F=0 | G=142.45 | H='Confirmed | I='System
+39: A='INV-20260117-0001 | B='Customer 10 | C=2026-01-17 10:13:00 [yyyy-mm-dd hh:mm] | D=116.65 | E=0 | F=0 | G=116.65 | H='Confirmed | I='Cashier Test
+40: A='INV-20260115-0001 | B='Deleted customer | C=2026-01-15 18:12:00 [yyyy-mm-dd hh:mm] | D=667 | E=0 | F=0 | G=667 | H='Confirmed | I='Manager Test
+41: A='INV-20260113-0001 | B='Walk-in customer | C=2026-01-13 13:11:00 [yyyy-mm-dd hh:mm] | D=116.52 | E=7.5 | F=8.74 | G=107.78 | H='Confirmed | I='Cashier Test
+42: A='INV-20260111-0001 | B='Customer 07 | C=2026-01-11 21:10:00 [yyyy-mm-dd hh:mm] | D=65.15 | E=0 | F=0 | G=65.15 | H='Confirmed | I='Manager Test
+43: A='INV-20260110-0001 | B='Customer 06 | C=2026-01-10 16:09:00 [yyyy-mm-dd hh:mm] | D=109.16 | E=0 | F=0 | G=109.16 | H='Confirmed | I='Cashier Test
+44: A='INV-20260108-0001 | B='Walk-in customer | C=2026-01-08 11:08:00 [yyyy-mm-dd hh:mm] | D=234.36 | E=0 | F=0 | G=234.36 | H='Confirmed | I='Manager Test
+45: A='INV-20260106-0001 | B='O'Brien & Sons <Ltd> | C=2026-01-06 19:07:00 [yyyy-mm-dd hh:mm] | D=210.9 | E=0 | F=0 | G=210.9 | H='Confirmed | I='Cashier Test
+46: A='INV-20260104-0001 | B='منى علي | C=2026-01-04 14:06:00 [yyyy-mm-dd hh:mm] | D=157.26 | E=0 | F=0 | G=157.26 | H='Confirmed | I='Manager Test

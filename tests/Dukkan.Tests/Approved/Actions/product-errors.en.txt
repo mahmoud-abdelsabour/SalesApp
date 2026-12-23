@@ -1,0 +1,9 @@
+empty: English name is required + Arabic name is required + Category is required + Price must be greater than 0
+price 0: Price must be greater than 0
+price text: The value 'abc' is not valid for Price.
+negative cost: Cost price must be 0 or more
+negative stock: Stock quantity must be 0 or more
+stock 1.5: The value '1.5' is not valid for StockQuantity.
+unknown category: Select Category
+long name: The field NameEn must be a string or array type with a maximum length of '200'.
+same name in other case: A product with this name already exists in this category.

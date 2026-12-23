@@ -1,0 +1,460 @@
+200 text/html
+title: المنتجات · دكان
+html: lang=ar dir=rtl body=
+main class="content" id="main"
+  div class="content-inner"
+    div class="page-head"
+      div class="ph-title"
+        h1
+          i aria-hidden="true" class="ph-duotone ph-package"
+          | المنتجات
+        p class="ph-sub"
+          | 20 منتج
+      div class="ph-actions"
+        a class="btn btn-primary" href="/Products/Create"
+          i aria-hidden="true" class="ph-duotone ph-plus-circle"
+          span
+            | إضافة منتج
+        a class="btn btn-success" href="/Products/Export"
+          i aria-hidden="true" class="ph-duotone ph-file-xls"
+          span
+            | تصدير Excel
+        a class="btn btn-pdf" href="/Products/ExportPdf" target="_blank"
+          i aria-hidden="true" class="ph-duotone ph-file-pdf"
+          span
+            | تصدير PDF
+    form action="/Products" class="filter-bar" method="get"
+      div class="form-group" style="max-width:280px"
+        label for="categoryId"
+          | الفئة
+        select class="custom-select" id="categoryId" name="categoryId" onchange="this.form.submit()"
+          option value=""
+            | اختر فئة
+          option value="cccccccc-0000-4000-8000-000000000001"
+            | Drinks
+          option value="cccccccc-0000-4000-8000-000000000003"
+            | Empty shelf
+          option value="cccccccc-0000-4000-8000-000000000002"
+            | Food
+      div class="fb-actions"
+        button class="btn btn-primary" type="submit"
+          i aria-hidden="true" class="ph-duotone ph-funnel"
+          span
+            | بحث
+        a class="btn btn-light" href="/Products/Index"
+          i aria-hidden="true" class="ph-duotone ph-funnel-x"
+          span
+            | مسح
+      div class="fb-actions"
+        span class="tag tag-low"
+          i aria-hidden="true" class="ph-duotone ph-hourglass-low"
+          | 2 منخفض المخزون
+        span class="tag tag-out"
+          i aria-hidden="true" class="ph-duotone ph-prohibit"
+          | 1 نفد من المخزون
+    section class="card table-card"
+      div class="table-wrap"
+        table class="table table-hover"
+          thead
+            tr
+              th class="col-idx"
+                | #
+              th
+                | الاسم (إنجليزي)
+              th
+                | الاسم (عربي)
+              th
+                | الفئة
+              th class="num"
+                | السعر
+              th
+                | الكمية في المخزن
+              th class="col-actions"
+                | الإجراءات
+          tbody
+            tr id="row-dddddddd-0000-4000-8000-000000000003"
+              td class="col-idx"
+                | 1
+              td class="cell-strong"
+                | Baladi bread
+              td class="ar" dir="rtl" lang="ar"
+                | عيش بلدي
+              td
+                span class="badge badge-count" style="font-family:var(--font-body)"
+                  | Food
+              td class="num"
+                | 5.00
+              td
+                span class="stock-cell"
+                  span class="num cell-strong"
+                    | 0
+                  span class="tag tag-out"
+                    i aria-hidden="true" class="ph-duotone ph-prohibit"
+                    | نفد من المخزون
+              td class="col-actions"
+                a aria-label="تعديل" class="btn btn-ghost btn-icon btn-sm act" href="/Products/Edit/dddddddd-0000-4000-8000-000000000003" title="تعديل"
+                  i aria-hidden="true" class="ph-duotone ph-pencil-simple-line"
+                button aria-label="حذف" class="btn btn-ghost btn-icon btn-sm act-danger" data-id="dddddddd-0000-4000-8000-000000000003" data-name="Baladi bread" onclick="confirmDelete(this)" title="حذف" type="button"
+                  i aria-hidden="true" class="ph-duotone ph-trash"
+            tr id="row-dddddddd-0000-4000-8000-000000000007"
+              td class="col-idx"
+                | 2
+              td class="cell-strong"
+                | Item 07
+              td class="ar" dir="rtl" lang="ar"
+                | صنف 07
+              td
+                span class="badge badge-count" style="font-family:var(--font-body)"
+                  | Drinks
+              td class="num"
+                | 18.05
+              td
+                span class="stock-cell"
+                  span class="num cell-strong"
+                    | 27
+              td class="col-actions"
+                a aria-label="تعديل" class="btn btn-ghost btn-icon btn-sm act" href="/Products/Edit/dddddddd-0000-4000-8000-000000000007" title="تعديل"
+                  i aria-hidden="true" class="ph-duotone ph-pencil-simple-line"
+                button aria-label="حذف" class="btn btn-ghost btn-icon btn-sm act-danger" data-id="dddddddd-0000-4000-8000-000000000007" data-name="Item 07" onclick="confirmDelete(this)" title="حذف" type="button"
+                  i aria-hidden="true" class="ph-duotone ph-trash"
+            tr id="row-dddddddd-0000-4000-8000-000000000008"
+              td class="col-idx"
+                | 3
+              td class="cell-strong"
+                | Item 08
+              td class="ar" dir="rtl" lang="ar"
+                | صنف 08
+              td
+                span class="badge badge-count" style="font-family:var(--font-body)"
+                  | Drinks
+              td class="num"
+                | 19.20
+              td
+                span class="stock-cell"
+                  span class="num cell-strong"
+                    | 28
+              td class="col-actions"
+                a aria-label="تعديل" class="btn btn-ghost btn-icon btn-sm act" href="/Products/Edit/dddddddd-0000-4000-8000-000000000008" title="تعديل"
+                  i aria-hidden="true" class="ph-duotone ph-pencil-simple-line"
+                button aria-label="حذف" class="btn btn-ghost btn-icon btn-sm act-danger" data-id="dddddddd-0000-4000-8000-000000000008" data-name="Item 08" onclick="confirmDelete(this)" title="حذف" type="button"
+                  i aria-hidden="true" class="ph-duotone ph-trash"
+            tr id="row-dddddddd-0000-4000-8000-000000000009"
+              td class="col-idx"
+                | 4
+              td class="cell-strong"
+                | Item 09
+              td class="ar" dir="rtl" lang="ar"
+                | صنف 09
+              td
+                span class="badge badge-count" style="font-family:var(--font-body)"
+                  | Food
+              td class="num"
+                | 20.35
+              td
+                span class="stock-cell"
+                  span class="num cell-strong"
+                    | 29
+              td class="col-actions"
+                a aria-label="تعديل" class="btn btn-ghost btn-icon btn-sm act" href="/Products/Edit/dddddddd-0000-4000-8000-000000000009" title="تعديل"
+                  i aria-hidden="true" class="ph-duotone ph-pencil-simple-line"
+                button aria-label="حذف" class="btn btn-ghost btn-icon btn-sm act-danger" data-id="dddddddd-0000-4000-8000-000000000009" data-name="Item 09" onclick="confirmDelete(this)" title="حذف" type="button"
+                  i aria-hidden="true" class="ph-duotone ph-trash"
+            tr id="row-dddddddd-0000-4000-8000-000000000010"
+              td class="col-idx"
+                | 5
+              td class="cell-strong"
+                | Item 10
+              td class="ar" dir="rtl" lang="ar"
+                | صنف 10
+              td
+                span class="badge badge-count" style="font-family:var(--font-body)"
+                  | Drinks
+              td class="num"
+                | 21.50
+              td
+                span class="stock-cell"
+                  span class="num cell-strong"
+                    | 30
+              td class="col-actions"
+                a aria-label="تعديل" class="btn btn-ghost btn-icon btn-sm act" href="/Products/Edit/dddddddd-0000-4000-8000-000000000010" title="تعديل"
+                  i aria-hidden="true" class="ph-duotone ph-pencil-simple-line"
+                button aria-label="حذف" class="btn btn-ghost btn-icon btn-sm act-danger" data-id="dddddddd-0000-4000-8000-000000000010" data-name="Item 10" onclick="confirmDelete(this)" title="حذف" type="button"
+                  i aria-hidden="true" class="ph-duotone ph-trash"
+            tr id="row-dddddddd-0000-4000-8000-000000000011"
+              td class="col-idx"
+                | 6
+              td class="cell-strong"
+                | Item 11
+              td class="ar" dir="rtl" lang="ar"
+                | صنف 11
+              td
+                span class="badge badge-count" style="font-family:var(--font-body)"
+                  | Drinks
+              td class="num"
+                | 22.65
+              td
+                span class="stock-cell"
+                  span class="num cell-strong"
+                    | 31
+              td class="col-actions"
+                a aria-label="تعديل" class="btn btn-ghost btn-icon btn-sm act" href="/Products/Edit/dddddddd-0000-4000-8000-000000000011" title="تعديل"
+                  i aria-hidden="true" class="ph-duotone ph-pencil-simple-line"
+                button aria-label="حذف" class="btn btn-ghost btn-icon btn-sm act-danger" data-id="dddddddd-0000-4000-8000-000000000011" data-name="Item 11" onclick="confirmDelete(this)" title="حذف" type="button"
+                  i aria-hidden="true" class="ph-duotone ph-trash"
+            tr id="row-dddddddd-0000-4000-8000-000000000012"
+              td class="col-idx"
+                | 7
+              td class="cell-strong"
+                | Item 12
+              td class="ar" dir="rtl" lang="ar"
+                | صنف 12
+              td
+                span class="badge badge-count" style="font-family:var(--font-body)"
+                  | Food
+              td class="num"
+                | 23.80
+              td
+                span class="stock-cell"
+                  span class="num cell-strong"
+                    | 32
+              td class="col-actions"
+                a aria-label="تعديل" class="btn btn-ghost btn-icon btn-sm act" href="/Products/Edit/dddddddd-0000-4000-8000-000000000012" title="تعديل"
+                  i aria-hidden="true" class="ph-duotone ph-pencil-simple-line"
+                button aria-label="حذف" class="btn btn-ghost btn-icon btn-sm act-danger" data-id="dddddddd-0000-4000-8000-000000000012" data-name="Item 12" onclick="confirmDelete(this)" title="حذف" type="button"
+                  i aria-hidden="true" class="ph-duotone ph-trash"
+            tr id="row-dddddddd-0000-4000-8000-000000000013"
+              td class="col-idx"
+                | 8
+              td class="cell-strong"
+                | Item 13
+              td class="ar" dir="rtl" lang="ar"
+                | صنف 13
+              td
+                span class="badge badge-count" style="font-family:var(--font-body)"
+                  | Drinks
+              td class="num"
+                | 24.95
+              td
+                span class="stock-cell"
+                  span class="num cell-strong"
+                    | 33
+              td class="col-actions"
+                a aria-label="تعديل" class="btn btn-ghost btn-icon btn-sm act" href="/Products/Edit/dddddddd-0000-4000-8000-000000000013" title="تعديل"
+                  i aria-hidden="true" class="ph-duotone ph-pencil-simple-line"
+                button aria-label="حذف" class="btn btn-ghost btn-icon btn-sm act-danger" data-id="dddddddd-0000-4000-8000-000000000013" data-name="Item 13" onclick="confirmDelete(this)" title="حذف" type="button"
+                  i aria-hidden="true" class="ph-duotone ph-trash"
+            tr id="row-dddddddd-0000-4000-8000-000000000014"
+              td class="col-idx"
+                | 9
+              td class="cell-strong"
+                | Item 14
+              td class="ar" dir="rtl" lang="ar"
+                | صنف 14
+              td
+                span class="badge badge-count" style="font-family:var(--font-body)"
+                  | Drinks
+              td class="num"
+                | 26.10
+              td
+                span class="stock-cell"
+                  span class="num cell-strong"
+                    | 34
+              td class="col-actions"
+                a aria-label="تعديل" class="btn btn-ghost btn-icon btn-sm act" href="/Products/Edit/dddddddd-0000-4000-8000-000000000014" title="تعديل"
+                  i aria-hidden="true" class="ph-duotone ph-pencil-simple-line"
+                button aria-label="حذف" class="btn btn-ghost btn-icon btn-sm act-danger" data-id="dddddddd-0000-4000-8000-000000000014" data-name="Item 14" onclick="confirmDelete(this)" title="حذف" type="button"
+                  i aria-hidden="true" class="ph-duotone ph-trash"
+            tr id="row-dddddddd-0000-4000-8000-000000000015"
+              td class="col-idx"
+                | 10
+              td class="cell-strong"
+                | Item 15
+              td class="ar" dir="rtl" lang="ar"
+                | صنف 15
+              td
+                span class="badge badge-count" style="font-family:var(--font-body)"
+                  | Food
+              td class="num"
+                | 27.25
+              td
+                span class="stock-cell"
+                  span class="num cell-strong"
+                    | 35
+              td class="col-actions"
+                a aria-label="تعديل" class="btn btn-ghost btn-icon btn-sm act" href="/Products/Edit/dddddddd-0000-4000-8000-000000000015" title="تعديل"
+                  i aria-hidden="true" class="ph-duotone ph-pencil-simple-line"
+                button aria-label="حذف" class="btn btn-ghost btn-icon btn-sm act-danger" data-id="dddddddd-0000-4000-8000-000000000015" data-name="Item 15" onclick="confirmDelete(this)" title="حذف" type="button"
+                  i aria-hidden="true" class="ph-duotone ph-trash"
+            tr id="row-dddddddd-0000-4000-8000-000000000016"
+              td class="col-idx"
+                | 11
+              td class="cell-strong"
+                | Item 16
+              td class="ar" dir="rtl" lang="ar"
+                | صنف 16
+              td
+                span class="badge badge-count" style="font-family:var(--font-body)"
+                  | Drinks
+              td class="num"
+                | 28.40
+              td
+                span class="stock-cell"
+                  span class="num cell-strong"
+                    | 36
+              td class="col-actions"
+                a aria-label="تعديل" class="btn btn-ghost btn-icon btn-sm act" href="/Products/Edit/dddddddd-0000-4000-8000-000000000016" title="تعديل"
+                  i aria-hidden="true" class="ph-duotone ph-pencil-simple-line"
+                button aria-label="حذف" class="btn btn-ghost btn-icon btn-sm act-danger" data-id="dddddddd-0000-4000-8000-000000000016" data-name="Item 16" onclick="confirmDelete(this)" title="حذف" type="button"
+                  i aria-hidden="true" class="ph-duotone ph-trash"
+            tr id="row-dddddddd-0000-4000-8000-000000000017"
+              td class="col-idx"
+                | 12
+              td class="cell-strong"
+                | Item 17
+              td class="ar" dir="rtl" lang="ar"
+                | صنف 17
+              td
+                span class="badge badge-count" style="font-family:var(--font-body)"
+                  | Drinks
+              td class="num"
+                | 29.55
+              td
+                span class="stock-cell"
+                  span class="num cell-strong"
+                    | 37
+              td class="col-actions"
+                a aria-label="تعديل" class="btn btn-ghost btn-icon btn-sm act" href="/Products/Edit/dddddddd-0000-4000-8000-000000000017" title="تعديل"
+                  i aria-hidden="true" class="ph-duotone ph-pencil-simple-line"
+                button aria-label="حذف" class="btn btn-ghost btn-icon btn-sm act-danger" data-id="dddddddd-0000-4000-8000-000000000017" data-name="Item 17" onclick="confirmDelete(this)" title="حذف" type="button"
+                  i aria-hidden="true" class="ph-duotone ph-trash"
+            tr id="row-dddddddd-0000-4000-8000-000000000018"
+              td class="col-idx"
+                | 13
+              td class="cell-strong"
+                | Item 18
+              td class="ar" dir="rtl" lang="ar"
+                | صنف 18
+              td
+                span class="badge badge-count" style="font-family:var(--font-body)"
+                  | Food
+              td class="num"
+                | 30.70
+              td
+                span class="stock-cell"
+                  span class="num cell-strong"
+                    | 38
+              td class="col-actions"
+                a aria-label="تعديل" class="btn btn-ghost btn-icon btn-sm act" href="/Products/Edit/dddddddd-0000-4000-8000-000000000018" title="تعديل"
+                  i aria-hidden="true" class="ph-duotone ph-pencil-simple-line"
+                button aria-label="حذف" class="btn btn-ghost btn-icon btn-sm act-danger" data-id="dddddddd-0000-4000-8000-000000000018" data-name="Item 18" onclick="confirmDelete(this)" title="حذف" type="button"
+                  i aria-hidden="true" class="ph-duotone ph-trash"
+            tr id="row-dddddddd-0000-4000-8000-000000000019"
+              td class="col-idx"
+                | 14
+              td class="cell-strong"
+                | Item 19
+              td class="ar" dir="rtl" lang="ar"
+                | صنف 19
+              td
+                span class="badge badge-count" style="font-family:var(--font-body)"
+                  | Drinks
+              td class="num"
+                | 31.85
+              td
+                span class="stock-cell"
+                  span class="num cell-strong"
+                    | 39
+              td class="col-actions"
+                a aria-label="تعديل" class="btn btn-ghost btn-icon btn-sm act" href="/Products/Edit/dddddddd-0000-4000-8000-000000000019" title="تعديل"
+                  i aria-hidden="true" class="ph-duotone ph-pencil-simple-line"
+                button aria-label="حذف" class="btn btn-ghost btn-icon btn-sm act-danger" data-id="dddddddd-0000-4000-8000-000000000019" data-name="Item 19" onclick="confirmDelete(this)" title="حذف" type="button"
+                  i aria-hidden="true" class="ph-duotone ph-trash"
+            tr id="row-dddddddd-0000-4000-8000-000000000020"
+              td class="col-idx"
+                | 15
+              td class="cell-strong"
+                | Item 20
+              td class="ar" dir="rtl" lang="ar"
+                | صنف 20
+              td
+                span class="badge badge-count" style="font-family:var(--font-body)"
+                  | Drinks
+              td class="num"
+                | 33.00
+              td
+                span class="stock-cell"
+                  span class="num cell-strong"
+                    | 40
+              td class="col-actions"
+                a aria-label="تعديل" class="btn btn-ghost btn-icon btn-sm act" href="/Products/Edit/dddddddd-0000-4000-8000-000000000020" title="تعديل"
+                  i aria-hidden="true" class="ph-duotone ph-pencil-simple-line"
+                button aria-label="حذف" class="btn btn-ghost btn-icon btn-sm act-danger" data-id="dddddddd-0000-4000-8000-000000000020" data-name="Item 20" onclick="confirmDelete(this)" title="حذف" type="button"
+                  i aria-hidden="true" class="ph-duotone ph-trash"
+      div class="table-foot"
+        span
+          | عرض 1–15 من 20
+        nav aria-label="الصفحات"
+          ul class="pagination"
+            li class="page-item disabled"
+              a aria-label="السابق" class="page-link" href="/Products?page=0"
+                i aria-hidden="true" class="ph-duotone ph-caret-left flip-rtl"
+            li class="page-item active"
+              a class="page-link" href="/Products?page=1"
+                | 1
+            li class="page-item"
+              a class="page-link" href="/Products?page=2"
+                | 2
+            li class="page-item"
+              a aria-label="التالي" class="page-link" href="/Products?page=2"
+                i aria-hidden="true" class="ph-duotone ph-caret-right flip-rtl"
+script src="https://cdn.jsdelivr.net/npm/jquery@3.7.1/dist/jquery.min.js"
+script src="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/js/bootstrap.bundle.min.js"
+script src="https://cdn.jsdelivr.net/npm/sweetalert2@11.10.8/dist/sweetalert2.min.js"
+script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"
+script src="https://cdn.jsdelivr.net/npm/jquery-validation@1.19.5/dist/jquery.validate.min.js"
+script src="https://cdn.jsdelivr.net/npm/jquery-validation-unobtrusive@3.2.12/dist/jquery.validate.unobtrusive.min.js"
+script src="/Scripts/vts/app.js"
+script
+  var isRtl = $('html').attr('dir') === 'rtl';
+  // Arabic: SweetAlert2 dialogs mirror
+  if (isRtl && window.Swal) {
+  Swal = Swal.mixin({ customClass: { container: 'swal2-rtl' } });
+  }
+  // A background request the user's role doesn't allow (HTTP 403)
+  $(document).ajaxError(function (e, xhr) {
+  if (xhr.status === 403)
+  VtsDialog.error((xhr.responseJSON && xhr.responseJSON.message) || 'ليس لديك صلاحية لتنفيذ هذا الإجراء.');
+  });
+  // Idle timeout: warn after 2 idle minutes
+  var idleTime = 0, warningShown = false;
+  setInterval(function () {
+  if (warningShown) return;
+  if (++idleTime >= 2) { warningShown = true; $('#idleModal').modal('show'); }
+  }, 60000);
+  $(document).on('mousemove keydown click scroll', function () { if (!warningShown) idleTime = 0; });
+  $('#idleContinue').on('click', function () {
+  $.post('/Auth/KeepAlive');
+  idleTime = 0; warningShown = false;
+  $('#idleModal').modal('hide');
+  });
+script
+  function confirmDelete(btn) {
+  var id = $(btn).data('id'), name = $(btn).data('name');
+  VtsDialog.confirm({
+  danger: true,
+  title: 'هل أنت متأكد أنك تريد حذف هذا العنصر؟',
+  text: name,
+  confirmButtonText: 'حذف',
+  cancelButtonText: 'إلغاء'
+  }).then(function (result) {
+  if (!result.isConfirmed) return;
+  $.post('/Products/Delete/' + id, { __RequestVerificationToken: $('input[name="__RequestVerificationToken"]').val() }, function (response) {
+  if (response.success) {
+  $('#row-' + id).fadeOut(300, function () { $(this).remove(); });
+  Swal.fire({ title: response.message, icon: 'success', timer: 1500, showConfirmButton: false });
+  } else {
+  VtsDialog.error(response.message);
+  }
+  });
+  });
+  }

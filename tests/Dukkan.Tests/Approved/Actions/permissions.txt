@@ -1,0 +1,174 @@
+GET  /
+    dashboard.view, pos.use (302 /Pos), invoices.create (302 /Invoices/Create), invoices.view (302 /Invoices/Index), invoices.cancel (302 /Invoices/Index), customers.view (302 /Customers/Index), customers.manage (302 /Customers/Index), products.view (302 /Products/Index), products.manage (302 /Products/Index), categories.view (302 /Categories/Index), categories.manage (302 /Categories/Index), reports.overview (302 /Reports/Index), reports.bydate (302 /Reports/ByDate), reports.byperiod (302 /Reports/ByPeriod), reports.bycustomer (302 /Reports/ByCustomer), reports.byproduct (302 /Reports/ByProduct), reports.bycategory (302 /Reports/ByCategory), reports.profit (302 /Reports/Profit), reports.inventory (302 /Reports/Inventory), users.manage (302 /Users/Index), roles.manage (302 /Roles/Index), settings.manage (302 /Settings/Index), activity.view (302 /Activity), recyclebin.restore (302 /RecycleBin)
+GET  /Home/Index
+    dashboard.view
+GET  /Home/GetSalesChart
+    dashboard.view
+GET  /Home/GetTopProducts
+    dashboard.view
+GET  /Home/GetRevenueByCategory
+    dashboard.view
+GET  /Pos
+    pos.use
+GET  /Pos/Catalog
+    pos.use
+GET  /Invoices
+    invoices.view, invoices.cancel
+GET  /Invoices/Export
+    invoices.view, invoices.cancel
+GET  /Invoices/ExportPdf
+    invoices.view, invoices.cancel
+GET  /Invoices/ExportDetails/ffffffff-0000-4000-8000-000000000001
+    invoices.view, invoices.cancel
+GET  /Invoices/Create
+    invoices.create
+GET  /Invoices/Details/ffffffff-0000-4000-8000-000000000001
+    pos.use, invoices.create, invoices.view, invoices.cancel
+GET  /Invoices/Print/ffffffff-0000-4000-8000-000000000001
+    pos.use, invoices.create, invoices.view, invoices.cancel
+GET  /Invoices/GetProducts
+    invoices.create
+GET  /Products
+    products.view, products.manage
+GET  /Products/Export
+    products.view, products.manage
+GET  /Products/ExportPdf
+    products.view, products.manage
+GET  /Products/Create
+    products.manage
+GET  /Products/Edit/dddddddd-0000-4000-8000-000000000004
+    products.manage
+GET  /Categories
+    categories.view, categories.manage
+GET  /Categories/Create
+    categories.manage
+GET  /Categories/Edit/cccccccc-0000-4000-8000-000000000002
+    categories.manage
+GET  /Customers
+    customers.view, customers.manage
+GET  /Customers/Export
+    customers.view, customers.manage
+GET  /Customers/ExportPdf
+    customers.view, customers.manage
+GET  /Customers/Create
+    customers.manage
+GET  /Customers/Edit/eeeeeeee-0000-4000-8000-000000000002
+    customers.manage
+GET  /Customers/Search?term=a
+    pos.use, invoices.create, invoices.view, invoices.cancel, customers.view, customers.manage
+GET  /Reports
+    reports.overview
+GET  /Reports/ByDate
+    reports.bydate
+GET  /Reports/ByPeriod
+    reports.byperiod
+GET  /Reports/ExportPeriod
+    reports.byperiod
+GET  /Reports/ExportPeriodPdf
+    reports.byperiod
+GET  /Reports/Profit
+    reports.profit
+GET  /Reports/ExportProfit
+    reports.profit
+GET  /Reports/ExportProfitPdf
+    reports.profit
+GET  /Reports/ByCustomer
+    reports.bycustomer
+GET  /Reports/ByProduct
+    reports.byproduct
+GET  /Reports/ByCategory
+    reports.bycategory
+GET  /Reports/Inventory
+    reports.inventory
+GET  /Reports/ExportInventory
+    reports.inventory
+GET  /Reports/ExportInventoryPdf
+    reports.inventory
+GET  /Reports/Export?type=date
+    reports.bydate
+GET  /Reports/Export?type=customer
+    reports.bycustomer
+GET  /Reports/Export?type=product
+    reports.byproduct
+GET  /Reports/Export?type=category
+    reports.bycategory
+GET  /Reports/ExportPdf?type=date
+    reports.bydate
+GET  /Reports/ExportPdf?type=customer
+    reports.bycustomer
+GET  /Reports/ExportPdf?type=product
+    reports.byproduct
+GET  /Reports/ExportPdf?type=category
+    reports.bycategory
+GET  /Users
+    users.manage
+GET  /Users/Create
+    users.manage
+GET  /Users/Edit/bbbbbbbb-0000-4000-8000-000000000003
+    nobody
+GET  /Users/MyPassword
+    everyone (302 /Users/ResetPassword/{own id})
+GET  /Roles
+    roles.manage
+GET  /Roles/Create
+    roles.manage
+GET  /Roles/Edit/aaaaaaaa-0000-4000-8000-000000000003
+    roles.manage
+GET  /RecycleBin
+    recyclebin.restore
+GET  /Settings
+    settings.manage
+GET  /Activity
+    activity.view
+GET  /Activity/ByUser/bbbbbbbb-0000-4000-8000-000000000003
+    activity.view
+GET  /Activity/Record/dddddddd-0000-4000-8000-000000000004?type=Product
+    activity.view
+GET  /Activity/Insights
+    activity.view
+GET  /Activity/ExportInsights
+    activity.view
+GET  /Activity/ExportInsightsPdf
+    activity.view
+GET  /Activity/Export
+    activity.view
+GET  /Activity/ExportPdf
+    activity.view
+POST /Pos/Checkout
+    pos.use
+POST /Invoices/Create
+    invoices.create
+POST /Invoices/Cancel/00000000-0000-4000-8000-000000000007
+    invoices.cancel
+POST /Products/Create
+    products.manage
+POST /Products/Edit/00000000-0000-4000-8000-000000000007
+    products.manage
+POST /Products/Delete/00000000-0000-4000-8000-000000000007
+    products.manage
+POST /Categories/Create
+    categories.manage
+POST /Categories/Edit/00000000-0000-4000-8000-000000000007
+    categories.manage
+POST /Categories/Delete/00000000-0000-4000-8000-000000000007
+    categories.manage
+POST /Customers/Create
+    customers.manage
+POST /Customers/Edit/00000000-0000-4000-8000-000000000007
+    customers.manage
+POST /Customers/Delete/00000000-0000-4000-8000-000000000007
+    customers.manage
+POST /Users/Create
+    users.manage
+POST /Users/ToggleActive/00000000-0000-4000-8000-000000000007
+    users.manage
+POST /Roles/Create
+    roles.manage
+POST /Roles/Edit/00000000-0000-4000-8000-000000000007
+    roles.manage (404)
+POST /Roles/Delete/00000000-0000-4000-8000-000000000007
+    roles.manage
+POST /RecycleBin/Restore/00000000-0000-4000-8000-000000000007
+    recyclebin.restore
+POST /Settings
+    settings.manage

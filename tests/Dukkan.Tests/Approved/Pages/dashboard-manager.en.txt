@@ -1,0 +1,225 @@
+200 text/html
+title: Dashboard · Dukkan
+html: lang=en dir=ltr body=
+main class="content" id="main"
+  div class="content-inner"
+    div class="page-head"
+      div class="ph-title"
+        h1
+          i aria-hidden="true" class="ph-duotone ph-storefront"
+          | Dashboard
+        p class="ph-sub"
+          | {today}
+      div class="ph-actions"
+        a class="btn btn-secondary" href="/Pos"
+          i aria-hidden="true" class="ph-duotone ph-cash-register"
+          span
+            | Cashier (POS)
+        a class="btn btn-primary" href="/Invoices/Create"
+          i aria-hidden="true" class="ph-duotone ph-note-pencil"
+          span
+            | Create Invoice
+    section aria-labelledby="qa" class="mb-4"
+      h2 class="h4 mb-3" id="qa"
+        | Quick Access
+      div class="drawers is-compact"
+        a class="drawer is-primary" href="/Reports/Index"
+          i aria-hidden="true" class="ph-duotone ph-chart-pie-slice"
+          span
+            | Reports Overview
+        a class="drawer" href="/Invoices/Index"
+          i aria-hidden="true" class="ph-duotone ph-receipt"
+          span
+            | Invoices
+        a class="drawer" href="/Customers/Index"
+          i aria-hidden="true" class="ph-duotone ph-users-three"
+          span
+            | Customers
+        a class="drawer" href="/Products/Index"
+          i aria-hidden="true" class="ph-duotone ph-package"
+          span
+            | Products
+        a class="drawer" href="/Categories/Index"
+          i aria-hidden="true" class="ph-duotone ph-tag"
+          span
+            | Categories
+    div class="dash"
+      aside class="dash-side"
+        div class="receipt-shadow"
+          div class="till receipt-edge"
+            div class="till-head"
+              span aria-hidden="true" class="brand-logo"
+                svg viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg"
+                  rect class="lg-tile" height="48" rx="12" width="48"
+                  path class="lg-ink" d="M9 13a3 3 0 0 1 3-3h24a3 3 0 0 1 3 3v4a3.75 3.75 0 0 1-7.5 0a3.75 3.75 0 0 1-7.5 0a3.75 3.75 0 0 1-7.5 0a3.75 3.75 0 0 1-7.5 0z"
+                  path class="lg-ink" d="M17 22h5.5a8.5 8.5 0 0 1 0 17H17z"
+                  path class="lg-cut" d="M21 26h1.5a4.5 4.5 0 0 1 0 9H21z"
+                  circle class="lg-knob" cx="24.6" cy="30.5" r="1.6"
+              span class="eyebrow"
+                | Total Confirmed Revenue
+            div class="till-total"
+              span class="money"
+                span class="cur"
+                  | EGP
+                span class="amt"
+                  | 8,120.46
+            hr class="perf"
+            div class="till-lines"
+              div class="rline"
+                span class="rl-label"
+                  a href="/Categories/Index"
+                    i aria-hidden="true" class="ph-duotone ph-tag"
+                    | Categories
+                span class="rl-dots"
+                span class="rl-value"
+                  | 3
+              div class="rline"
+                span class="rl-label"
+                  a href="/Products/Index"
+                    i aria-hidden="true" class="ph-duotone ph-package"
+                    | Products
+                span class="rl-dots"
+                span class="rl-value"
+                  | 20
+              div class="rline"
+                span class="rl-label"
+                  a href="/Customers/Index"
+                    i aria-hidden="true" class="ph-duotone ph-users-three"
+                    | Customers
+                span class="rl-dots"
+                span class="rl-value"
+                  | 18
+              div class="rline"
+                span class="rl-label"
+                  a href="/Invoices/Index"
+                    i aria-hidden="true" class="ph-duotone ph-receipt"
+                    | Invoices
+                span class="rl-dots"
+                span class="rl-value"
+                  | 45
+            hr class="perf"
+            div aria-hidden="true" class="till-barcode"
+            div class="till-foot"
+              | DUKKAN · {now}
+      div class="dash-main"
+        section aria-labelledby="saT" class="card stock-alert is-crit"
+          div class="sa-head"
+            div class="sa-icon"
+              i aria-hidden="true" class="ph-duotone ph-warning"
+            div
+              h2 class="sa-title" id="saT"
+                | Low Stock Alerts
+              p class="sa-sub"
+                b
+                  | 3 product(s) at 10 units or fewer
+                span
+                  | ·
+                b class="text-danger"
+                  | 1 out of stock
+          div class="shelf"
+            div class="shelf-item"
+              a href="/Products/Edit/dddddddd-0000-4000-8000-000000000003"
+                | Baladi bread
+              span class="si-cat"
+                | Food
+              span class="tag tag-out"
+                i aria-hidden="true" class="ph-duotone ph-prohibit"
+                | Out of stock
+            div class="shelf-item"
+              a href="/Products/Edit/dddddddd-0000-4000-8000-000000000004"
+                | Orange juice
+              span class="si-cat"
+                | Drinks
+              span class="tag tag-low"
+                i aria-hidden="true" class="ph-duotone ph-hourglass-low"
+                | 7 left
+            div class="shelf-item"
+              a href="/Products/Edit/dddddddd-0000-4000-8000-000000000005"
+                | Mineral water
+              span class="si-cat"
+                | Drinks
+              span class="tag tag-low"
+                i aria-hidden="true" class="ph-duotone ph-hourglass-low"
+                | 10 left
+          div class="sa-foot"
+            a class="btn btn-link btn-sm" href="/Reports/Inventory?lowOnly=True"
+              span
+                | View all in the Inventory report
+              i aria-hidden="true" class="ph-duotone ph-arrow-right flip-rtl"
+        section class="card chart-card"
+          div class="card-header"
+            h2 class="card-title"
+              i aria-hidden="true" class="ph-duotone ph-chart-line-up"
+              | Sales — Last 30 Days
+            div class="card-tools"
+              span class="badge badge-count d-none" id="sales30Total"
+          div class="card-body"
+            div class="chart-box" style="height:260px"
+              canvas aria-label="Sales — Last 30 Days" id="salesChart" role="img"
+        div class="dash-grid-2"
+          section class="card chart-card"
+            div class="card-header"
+              h2 class="card-title"
+                i aria-hidden="true" class="ph-duotone ph-chart-donut"
+                | Revenue by Category
+            div class="card-body"
+              div class="chart-box" style="height:300px"
+                canvas aria-label="Revenue by Category" id="categoryChart" role="img"
+          section class="card chart-card"
+            div class="card-header"
+              h2 class="card-title"
+                i aria-hidden="true" class="ph-duotone ph-trophy"
+                | Top 5 Products
+            div class="card-body"
+              div class="chart-box" style="height:300px"
+                canvas aria-label="Top 5 Products" id="productsChart" role="img"
+script src="https://cdn.jsdelivr.net/npm/jquery@3.7.1/dist/jquery.min.js"
+script src="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/js/bootstrap.bundle.min.js"
+script src="https://cdn.jsdelivr.net/npm/sweetalert2@11.10.8/dist/sweetalert2.min.js"
+script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"
+script src="https://cdn.jsdelivr.net/npm/jquery-validation@1.19.5/dist/jquery.validate.min.js"
+script src="https://cdn.jsdelivr.net/npm/jquery-validation-unobtrusive@3.2.12/dist/jquery.validate.unobtrusive.min.js"
+script src="/Scripts/vts/app.js"
+script
+  var isRtl = $('html').attr('dir') === 'rtl';
+  // Arabic: SweetAlert2 dialogs mirror
+  if (isRtl && window.Swal) {
+  Swal = Swal.mixin({ customClass: { container: 'swal2-rtl' } });
+  }
+  // A background request the user's role doesn't allow (HTTP 403)
+  $(document).ajaxError(function (e, xhr) {
+  if (xhr.status === 403)
+  VtsDialog.error((xhr.responseJSON && xhr.responseJSON.message) || 'You don&#39;t have permission to do this.');
+  });
+  // Idle timeout: warn after 2 idle minutes
+  var idleTime = 0, warningShown = false;
+  setInterval(function () {
+  if (warningShown) return;
+  if (++idleTime >= 2) { warningShown = true; $('#idleModal').modal('show'); }
+  }, 60000);
+  $(document).on('mousemove keydown click scroll', function () { if (!warningShown) idleTime = 0; });
+  $('#idleContinue').on('click', function () {
+  $.post('/Auth/KeepAlive');
+  idleTime = 0; warningShown = false;
+  $('#idleModal').modal('hide');
+  });
+script src="https://cdn.jsdelivr.net/npm/chart.js@3.9.1/dist/chart.min.js"
+script src="/Scripts/vts/vts-charts.js"
+script
+  function noData(id, text) {
+  $('#' + id).closest('.chart-box').replaceWith('<p class="text-center text-muted my-4">' + text + '</p>');
+  }
+  $.get('/Home/GetSalesChart', function (data) {
+  if (!data.labels.length) { noData('salesChart', 'No sales data for the last 30 days'); return; }
+  VtsCharts.line(document.getElementById('salesChart'), data.labels, data.values, 'Sales');
+  var total = data.values.reduce(function (a, b) { return a + b; }, 0);
+  $('#sales30Total').text(VtsCharts.money(total)).removeClass('d-none');
+  });
+  $.get('/Home/GetRevenueByCategory', function (data) {
+  if (!data.labels.length) { noData('categoryChart', 'No revenue data yet'); return; }
+  VtsCharts.doughnut(document.getElementById('categoryChart'), data.labels, data.values);
+  });
+  $.get('/Home/GetTopProducts', function (data) {
+  if (!data.labels.length) { noData('productsChart', 'No product sales data yet'); return; }
+  VtsCharts.bar(document.getElementById('productsChart'), data.labels, data.values, 'Qty Sold', { horizontal: true, count: true });
+  });

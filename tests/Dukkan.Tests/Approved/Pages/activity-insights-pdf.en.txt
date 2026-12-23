@@ -1,0 +1,169 @@
+200 text/html
+title: Activity by user · Dukkan
+html: lang=en dir=ltr body=
+body
+  div class="print-page"
+    div class="print-toolbar no-print is-wide"
+      a class="btn btn-light" href="javascript:history.back()"
+        i aria-hidden="true" class="ph-duotone ph-arrow-left flip-rtl"
+        span
+          | Back
+      button class="btn btn-primary" onclick="window.print()" type="button"
+        i aria-hidden="true" class="ph-duotone ph-printer"
+        span
+          | Print / Save as PDF
+    article class="print-doc is-list is-wide"
+      header class="pd-head"
+        div class="pd-shop"
+          span aria-hidden="true" class="brand-logo"
+            svg viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg"
+              rect class="lg-tile" height="48" rx="12" width="48"
+              path class="lg-ink" d="M9 13a3 3 0 0 1 3-3h24a3 3 0 0 1 3 3v4a3.75 3.75 0 0 1-7.5 0a3.75 3.75 0 0 1-7.5 0a3.75 3.75 0 0 1-7.5 0a3.75 3.75 0 0 1-7.5 0z"
+              path class="lg-ink" d="M17 22h5.5a8.5 8.5 0 0 1 0 17H17z"
+              path class="lg-cut" d="M21 26h1.5a4.5 4.5 0 0 1 0 9H21z"
+              circle class="lg-knob" cx="24.6" cy="30.5" r="1.6"
+          div
+            div class="pd-shop-name"
+              | Dukkan
+        div class="pd-title"
+          h1
+            | Activity by user
+          div style="font-size:9pt;color:#444"
+            | Generated {now} by admin
+      div class="pd-summary"
+        span
+          | From ‎2026-03-01‎ to ‎2026-03-31‎
+        span
+          b
+            | Rows:
+          | 4
+      table
+        thead
+          tr
+            th class="col-idx"
+              | #
+            th class=""
+              | User
+            th class="num"
+              | Actions
+            th class="num"
+              | Sales
+            th class="num"
+              | Cancellations
+            th class="num"
+              | Edits
+            th class="num"
+              | Deletions
+            th class="num"
+              | Sign-ins
+            th class="num"
+              | Failed sign-ins
+            th class="num"
+              | Refused pages
+            th class="num"
+              | Out of hours
+            th class=""
+              | Last action
+        tbody
+          tr
+            td class="col-idx"
+              | 1
+            td class="nowrap"
+              | cashier
+            td class="num"
+              | 30
+            td class="num"
+              | 1
+            td class="num"
+              | 0
+            td class="num"
+              | 0
+            td class="num"
+              | 0
+            td class="num"
+              | 12
+            td class="num"
+              | 1
+            td class="num"
+              | 1
+            td class="num"
+              | 0
+            td class="num"
+              | 2026-03-12 18:00
+          tr
+            td class="col-idx"
+              | 2
+            td class="nowrap"
+              | manager
+            td class="num"
+              | 7
+            td class="num"
+              | 0
+            td class="num"
+              | 1
+            td class="num"
+              | 2
+            td class="num"
+              | 1
+            td class="num"
+              | 1
+            td class="num"
+              | 0
+            td class="num"
+              | 0
+            td class="num"
+              | 0
+            td class="num"
+              | 2026-03-04 15:00
+          tr
+            td class="col-idx"
+              | 3
+            td class="nowrap"
+              | admin
+            td class="num"
+              | 5
+            td class="num"
+              | 0
+            td class="num"
+              | 0
+            td class="num"
+              | 4
+            td class="num"
+              | 1
+            td class="num"
+              | 0
+            td class="num"
+              | 0
+            td class="num"
+              | 0
+            td class="num"
+              | 0
+            td class="num"
+              | 2026-03-03 16:00
+          tr
+            td class="col-idx"
+              | 4
+            td class=""
+              | Unknown names
+            td class="num"
+              | 1
+            td class="num"
+              | 0
+            td class="num"
+              | 0
+            td class="num"
+              | 0
+            td class="num"
+              | 0
+            td class="num"
+              | 0
+            td class="num"
+              | 1
+            td class="num"
+              | 0
+            td class="num"
+              | 0
+            td class="num"
+              | 2026-03-01 11:00
+      footer class="pd-foot"
+        | Dukkan · Total records: 4

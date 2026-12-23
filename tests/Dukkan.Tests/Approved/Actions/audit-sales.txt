@@ -1,0 +1,12 @@
+Cancel Invoice '{invoice number}' by admin at /Invoices/Cancel/{id}
+    [{"field":"Status","old":"Confirmed","new":"Cancelled"}]
+Create Invoice '{invoice number}' by admin at /Pos/Checkout
+    [{"field":"InvoiceNumber","old":null,"new":"{invoice number}"},{"field":"Customer","old":null,"new":"Ahmed Hassan"},{"field":"InvoiceDate","old":null,"new":"{time}"},{"field":"SubTotal","old":null,"new":"38.00"},{"field":"InvoiceDiscountPct","old":null,"new":"10"},{"field":"InvoiceDiscountAmt","old":null,"new":"3.80"},{"field":"TotalAmount","old":null,"new":"34.20"},{"field":"AmountPaid","old":null,"new":"50"},{"field":"Status","old":null,"new":"Confirmed"}]
+Create InvoiceItem of Invoice '{invoice number} · Logged sale' by admin at /Pos/Checkout
+    [{"field":"ProductName","old":null,"new":"Logged sale"},{"field":"UnitPrice","old":null,"new":"20.00"},{"field":"UnitCost","old":null,"new":"12.00"},{"field":"Quantity","old":null,"new":"2"},{"field":"DiscountPct","old":null,"new":"5"},{"field":"DiscountAmt","old":null,"new":"2.00"},{"field":"LineTotal","old":null,"new":"38.00"}]
+ExportExcel Invoice '{invoice number}' by admin at /Invoices/ExportDetails/{id}
+Print Invoice '{invoice number}' by admin at /Invoices/Print/{id}
+Update Product 'Logged sale' by admin at /Invoices/Cancel/{id}
+    [{"field":"StockQuantity","old":"8","new":"10"}]
+Update Product 'Logged sale' by admin at /Pos/Checkout
+    [{"field":"StockQuantity","old":"10","new":"8"}]

@@ -1,0 +1,22 @@
+200 application/vnd.openxmlformats-officedocument.spreadsheetml.sheet
+Customers_{now}.xlsx
+sheet: Customers, frozen rows: 1, filter: A1:F19
+1: A='Full Name [bold] | B='Phone [bold] | C='Email [bold] | D='Address [bold] | E='Invoices [bold] | F='Added on [bold]
+2: A='Ahmed Hassan | B='01000000001 | C='ahmed@example.com | D='12 Tahrir St., Cairo | E=0 | F=2026-01-01 08:00:00 [yyyy-mm-dd]
+3: A='Customer 05 | B='01100000005 | E=0 | F=2026-01-01 08:00:00 [yyyy-mm-dd]
+4: A='Customer 06 | B='01100000006 | E=4 | F=2026-01-01 08:00:00 [yyyy-mm-dd]
+5: A='Customer 07 | B='01100000007 | E=4 | F=2026-01-01 08:00:00 [yyyy-mm-dd]
+6: A='Customer 08 | B='01100000008 | E=0 | F=2026-01-01 08:00:00 [yyyy-mm-dd]
+7: A='Customer 09 | B='01100000009 | E=3 | F=2026-01-01 08:00:00 [yyyy-mm-dd]
+8: A='Customer 10 | B='01100000010 | E=4 | F=2026-01-01 08:00:00 [yyyy-mm-dd]
+9: A='Customer 11 | B='01100000011 | E=0 | F=2026-01-01 08:00:00 [yyyy-mm-dd]
+10: A='Customer 12 | B='01100000012 | E=3 | F=2026-01-01 08:00:00 [yyyy-mm-dd]
+11: A='Customer 13 | B='01100000013 | E=3 | F=2026-01-01 08:00:00 [yyyy-mm-dd]
+12: A='Customer 14 | B='01100000014 | E=0 | F=2026-01-01 08:00:00 [yyyy-mm-dd]
+13: A='Customer 15 | B='01100000015 | E=0 | F=2026-01-01 08:00:00 [yyyy-mm-dd]
+14: A='Customer 16 | B='01100000016 | E=0 | F=2026-01-01 08:00:00 [yyyy-mm-dd]
+15: A='Customer 17 | B='01100000017 | E=0 | F=2026-01-01 08:00:00 [yyyy-mm-dd]
+16: A='Customer 18 | B='01100000018 | E=0 | F=2026-01-01 08:00:00 [yyyy-mm-dd]
+17: A='O'Brien & Sons <Ltd> | B='01000000003 | C='sales@example.com | E=4 | F=2026-01-01 08:00:00 [yyyy-mm-dd]
+18: A='Walk-in customer | B='0000000000 | E=15 | F=2026-01-01 08:00:00 [yyyy-mm-dd]
+19: A='منى علي | B='01000000002 | D='الجيزة | E=4 | F=2026-01-01 08:00:00 [yyyy-mm-dd]

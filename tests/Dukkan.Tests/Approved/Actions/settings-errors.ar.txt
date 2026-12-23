@@ -1,0 +1,8 @@
+low stock -1: أدخل رقماً صحيحاً من 0 إلى 100000.
+low stock empty: أدخل رقماً صحيحاً من 0 إلى 100000.
+low stock 100001: أدخل رقماً صحيحاً من 0 إلى 100000.
+opens at 24: اختر ساعة الفتح.
+closes empty: اختر ساعة الإغلاق.
+2 months: أدخل من 3 إلى 120 شهراً، أو اتركه فارغاً.
+121 months: أدخل من 3 إلى 120 شهراً، أو اتركه فارغاً.
+months as text: The value 'x' is not valid for ActivityMonths.

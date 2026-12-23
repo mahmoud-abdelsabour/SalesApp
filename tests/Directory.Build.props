@@ -1,0 +1,6 @@
+<Project>
+  <PropertyGroup>
+    <!-- the test libraries are large (over 1 GB): keep them next to the tests instead of on the system drive -->
+    <RestorePackagesPath>$(MSBuildThisFileDirectory).packages</RestorePackagesPath>
+  </PropertyGroup>
+</Project>

@@ -1,0 +1,49 @@
+200 application/vnd.openxmlformats-officedocument.spreadsheetml.sheet
+Activity_{now}.xlsx
+sheet: سجل النشاط (right to left), frozen rows: 1, filter: A1:I46
+1: A='الوقت [bold] | B='المستخدم [bold] | C='الإجراء [bold] | D='نوع السجل [bold] | E='السجل [bold] | F='التفاصيل [bold] | G='عنوان IP [bold] | H='الجهاز [bold] | I='الصفحة [bold]
+2: A=2026-03-12 18:00:24 [yyyy-mm-dd hh:mm] | B='cashier | C='تسجيل خروج | G='127.0.0.1 | H='Chrome على Windows | I='/test/24
+3: A=2026-03-12 09:00:23 [yyyy-mm-dd hh:mm] | B='cashier | C='تسجيل دخول | G='127.0.0.1 | H='Chrome على Windows | I='/test/23
+4: A=2026-03-11 18:00:22 [yyyy-mm-dd hh:mm] | B='cashier | C='تسجيل خروج | G='127.0.0.1 | H='Chrome على Windows | I='/test/22
+5: A=2026-03-11 09:00:21 [yyyy-mm-dd hh:mm] | B='cashier | C='تسجيل دخول | G='127.0.0.1 | H='Chrome على Windows | I='/test/21
+6: A=2026-03-10 18:00:20 [yyyy-mm-dd hh:mm] | B='cashier | C='تسجيل خروج | G='127.0.0.1 | H='Chrome على Windows | I='/test/20
+7: A=2026-03-10 09:00:19 [yyyy-mm-dd hh:mm] | B='cashier | C='تسجيل دخول | G='127.0.0.1 | H='Chrome على Windows | I='/test/19
+8: A=2026-03-09 18:00:18 [yyyy-mm-dd hh:mm] | B='cashier | C='تسجيل خروج | G='127.0.0.1 | H='Chrome على Windows | I='/test/18
+9: A=2026-03-09 09:00:17 [yyyy-mm-dd hh:mm] | B='cashier | C='تسجيل دخول | G='127.0.0.1 | H='Chrome على Windows | I='/test/17
+10: A=2026-03-08 18:00:16 [yyyy-mm-dd hh:mm] | B='cashier | C='تسجيل خروج | G='127.0.0.1 | H='Chrome على Windows | I='/test/16
+11: A=2026-03-08 09:00:15 [yyyy-mm-dd hh:mm] | B='cashier | C='تسجيل دخول | G='127.0.0.1 | H='Chrome على Windows | I='/test/15
+12: A=2026-03-07 18:00:14 [yyyy-mm-dd hh:mm] | B='cashier | C='تسجيل خروج | G='127.0.0.1 | H='Chrome على Windows | I='/test/14
+13: A=2026-03-07 09:00:13 [yyyy-mm-dd hh:mm] | B='cashier | C='تسجيل دخول | G='127.0.0.1 | H='Chrome على Windows | I='/test/13
+14: A=2026-03-06 18:00:12 [yyyy-mm-dd hh:mm] | B='cashier | C='تسجيل خروج | G='127.0.0.1 | H='Chrome على Windows | I='/test/12
+15: A=2026-03-06 09:00:11 [yyyy-mm-dd hh:mm] | B='cashier | C='تسجيل دخول | G='127.0.0.1 | H='Chrome على Windows | I='/test/11
+16: A=2026-03-05 18:00:10 [yyyy-mm-dd hh:mm] | B='cashier | C='تسجيل خروج | G='127.0.0.1 | H='Chrome على Windows | I='/test/10
+17: A=2026-03-05 09:00:09 [yyyy-mm-dd hh:mm] | B='cashier | C='تسجيل دخول | G='127.0.0.1 | H='Chrome على Windows | I='/test/9
+18: A=2026-03-04 18:00:08 [yyyy-mm-dd hh:mm] | B='cashier | C='تسجيل خروج | G='127.0.0.1 | H='Chrome على Windows | I='/test/8
+19: A=2026-03-04 15:00:45 [yyyy-mm-dd hh:mm] | B='manager | C='تصدير PDF | E='Invoices/ExportPdf | G='127.0.0.1 | H='Chrome على Windows | I='/test/45
+20: A=2026-03-04 14:00:44 [yyyy-mm-dd hh:mm] | B='manager | C='تصدير Excel | E='Reports/ExportProfit?groupBy=product | G='127.0.0.1 | H='Chrome على Windows | I='/test/44
+21: A=2026-03-04 13:00:43 [yyyy-mm-dd hh:mm] | B='cashier | C='طباعة | D='فاتورة | E='INV-20260314-0001 | G='127.0.0.1 | H='Chrome على Windows | I='/test/43
+22: A=2026-03-04 12:00:42 [yyyy-mm-dd hh:mm] | B='manager | C='إلغاء | D='فاتورة | E='INV-20260321-0001 | F='الحالة: مؤكد → ملغي | G='127.0.0.1 | H='Chrome على Windows | I='/test/42
+23: A=2026-03-04 11:00:41 [yyyy-mm-dd hh:mm] | B='cashier | C='تعديل | D='منتج | E='Orange juice | F='المخزون: 9 → 7 | G='127.0.0.1 | H='Chrome على Windows | I='/test/41
+24: A=2026-03-04 11:00:40 [yyyy-mm-dd hh:mm] | B='cashier | C='إنشاء | D='سطر فاتورة | E='INV-20260314-0001 · Orange juice | F='الكمية: 2 | G='127.0.0.1 | H='Chrome على Windows | I='/test/40
+25: A=2026-03-04 11:00:39 [yyyy-mm-dd hh:mm] | B='cashier | C='إنشاء | D='فاتورة | E='INV-20260314-0001 | F='الإجمالي: 148.50 | G='127.0.0.1 | H='Chrome على Windows | I='/test/39
+26: A=2026-03-04 09:00:07 [yyyy-mm-dd hh:mm] | B='cashier | C='تسجيل دخول | G='127.0.0.1 | H='Chrome على Windows | I='/test/7
+27: A=2026-03-03 18:00:06 [yyyy-mm-dd hh:mm] | B='cashier | C='تسجيل خروج | G='127.0.0.1 | H='Chrome على Windows | I='/test/6
+28: A=2026-03-03 16:00:38 [yyyy-mm-dd hh:mm] | B='admin | C='إنشاء | D='صلاحية دور | E='Cashier · عرض وطباعة وتصدير الفواتير | F='الصلاحية: عرض وطباعة وتصدير الفواتير | G='127.0.0.1 | H='Chrome على Windows | I='/test/38
+29: A=2026-03-03 15:00:37 [yyyy-mm-dd hh:mm] | B='admin | C='إيقاف | D='حساب مستخدم | E='former | F='نشط: true → false | G='127.0.0.1 | H='Chrome على Windows | I='/test/37
+30: A=2026-03-03 14:00:36 [yyyy-mm-dd hh:mm] | B='admin | C='تعديل | D='إعداد | E='حد المخزون المنخفض | F='القيمة: 15 → 10 | G='127.0.0.1 | H='Chrome على Windows | I='/test/36
+31: A=2026-03-03 13:00:35 [yyyy-mm-dd hh:mm] | B='admin | C='استعادة | D='فئة | E='Empty shelf | G='127.0.0.1 | H='Chrome على Windows | I='/test/35
+32: A=2026-03-03 12:00:34 [yyyy-mm-dd hh:mm] | B='admin | C='حذف | D='عميل | E='Deleted customer | G='127.0.0.1 | H='Chrome على Windows | I='/test/34
+33: A=2026-03-03 11:00:33 [yyyy-mm-dd hh:mm] | B='manager | C='حذف | D='منتج | E='Old lemonade | G='127.0.0.1 | H='Chrome على Windows | I='/test/33
+34: A=2026-03-03 09:00:05 [yyyy-mm-dd hh:mm] | B='cashier | C='تسجيل دخول | G='127.0.0.1 | H='Chrome على Windows | I='/test/5
+35: A=2026-03-02 18:00:04 [yyyy-mm-dd hh:mm] | B='cashier | C='تسجيل خروج | G='127.0.0.1 | H='Chrome على Windows | I='/test/4
+36: A=2026-03-02 12:00:32 [yyyy-mm-dd hh:mm] | B='manager | C='تعديل | D='منتج | E='Orange juice | F='السعر: 30.00 → 33.33; CategoryId: cccccccc-0000-4000-8000-000000000002 → cccccccc-0000-4000-8000-000000000001 | G='127.0.0.1 | H='Chrome على Windows | I='/test/32
+37: A=2026-03-02 11:00:31 [yyyy-mm-dd hh:mm] | B='manager | C='إنشاء | D='منتج | E='Orange juice | F='الاسم (إنجليزي): Orange juice; الاسم (عربي): عصير برتقال; السعر: 30.00; المخزون: 9 | G='127.0.0.1 | H='Chrome على Windows | I='/test/31
+38: A=2026-03-02 09:00:03 [yyyy-mm-dd hh:mm] | B='cashier | C='تسجيل دخول | G='127.0.0.1 | H='Chrome على Windows | I='/test/3
+39: A=2026-03-01 18:00:02 [yyyy-mm-dd hh:mm] | B='cashier | C='تسجيل خروج | G='127.0.0.1 | H='Chrome على Windows | I='/test/2
+40: A=2026-03-01 13:00:30 [yyyy-mm-dd hh:mm] | B='cashier | C='رفض الوصول | E='/Settings | G='127.0.0.1 | H='Chrome على Windows | I='/test/30
+41: A=2026-03-01 12:00:29 [yyyy-mm-dd hh:mm] | B='cashier | C='إنهاء جلسة أخرى | E='Ended the session signed in elsewhere | F='أنهى الجلسة على الجهاز الآخر | G='127.0.0.1 | H='Chrome على Windows | I='/test/29
+42: A=2026-03-01 12:00:28 [yyyy-mm-dd hh:mm] | B='cashier | C='منع تسجيل الدخول | E='Already signed in elsewhere | F='مسجّل الدخول على جهاز آخر | G='127.0.0.1 | H='Chrome على Windows | I='/test/28
+43: A=2026-03-01 11:00:27 [yyyy-mm-dd hh:mm] | B='nobody | C='محاولة دخول فاشلة | F='لا يوجد حساب بهذا الاسم | G='127.0.0.1 | H='Chrome على Windows | I='/test/27
+44: A=2026-03-01 11:00:26 [yyyy-mm-dd hh:mm] | B='cashier | C='محاولة دخول فاشلة | F='كلمة مرور خاطئة أو حساب موقوف | G='127.0.0.1 | H='Chrome على Windows | I='/test/26
+45: A=2026-03-01 10:00:25 [yyyy-mm-dd hh:mm] | B='manager | C='تسجيل دخول | G='127.0.0.1 | H='Chrome على Windows | I='/test/25
+46: A=2026-03-01 09:00:01 [yyyy-mm-dd hh:mm] | B='cashier | C='تسجيل دخول | G='127.0.0.1 | H='Chrome على Windows | I='/test/1

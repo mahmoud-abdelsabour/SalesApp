@@ -1,0 +1,253 @@
+200 text/html
+title: Activity · former · Dukkan
+html: lang=en dir=ltr body=
+main class="content" id="main"
+  div class="content-inner"
+    div class="page-head"
+      div class="ph-title"
+        a class="crumb" href="/Activity"
+          i aria-hidden="true" class="ph-duotone ph-arrow-left flip-rtl"
+          | Activity log
+        h1 class="act-person"
+          span class="avatar avatar-lg"
+            | FO
+          span
+            | Former Test
+        p class="ph-sub"
+          span class="num"
+            | former
+          | · Cashier
+          span class="badge badge-inactive"
+            span class="dot"
+            | Inactive
+      div class="ph-actions"
+        a class="btn btn-light" href="/Activity/Record/bbbbbbbb-0000-4000-8000-000000000004?type=User" title="Changes made to this account"
+          i aria-hidden="true" class="ph-duotone ph-clock-counter-clockwise"
+          span
+            | Account history
+        a class="btn btn-success" href="/Activity/Export?from=2026-03-01&to=2026-03-31&userId=bbbbbbbb-0000-4000-8000-000000000004"
+          i aria-hidden="true" class="ph-duotone ph-file-xls"
+          span
+            | Export Excel
+        a class="btn btn-pdf" href="/Activity/ExportPdf?from=2026-03-01&to=2026-03-31&userId=bbbbbbbb-0000-4000-8000-000000000004" target="_blank"
+          i aria-hidden="true" class="ph-duotone ph-file-pdf"
+          span
+            | Export PDF
+    dl class="act-facts-bar"
+      div
+        dt
+          | Last signed in
+        dd class="num"
+          | —
+      div
+        dt
+          | Last seen
+        dd class="num"
+          | —
+    div class="kpis"
+      div class="kpi is-hero"
+        div class="k-label"
+          i aria-hidden="true" class="ph-duotone ph-footprints"
+          | Actions
+        div class="k-value"
+          | 0
+        div class="k-meta"
+          | in the chosen period
+      div class="kpi"
+        div class="k-label"
+          i aria-hidden="true" class="ph-duotone ph-receipt"
+          | Invoices created
+        div class="k-value"
+          | 0
+        div class="k-meta"
+          | sales, cancelled ones included
+      div class="kpi"
+        div class="k-label"
+          i aria-hidden="true" class="ph-duotone ph-sign-in"
+          | Sign-ins
+        div class="k-value"
+          | 0
+        div class="k-meta"
+          | successful
+      div class="kpi"
+        div class="k-label"
+          i aria-hidden="true" class="ph-duotone ph-warning-circle"
+          | Warnings
+        div class="k-value"
+          | 0
+        div class="k-meta"
+          | failed or blocked sign-ins, refused pages
+    form action="/Activity/ByUser/bbbbbbbb-0000-4000-8000-000000000004" aria-label="Filter the activity" class="range act-filter" id="actForm" method="get" role="search"
+      div class="range-row"
+        div aria-label="Quick ranges" class="chips" role="group"
+          button class="chip quick-range" data-days="0" type="button"
+            | Today
+          button class="chip quick-range" data-days="6" type="button"
+            | 7 days
+          button class="chip quick-range" data-days="29" type="button"
+            | 30 days
+          button class="chip quick-range" data-month="1" type="button"
+            | This month
+          button class="chip quick-range" data-from="2026-03-01" type="button"
+            | All time
+        div class="range-dates"
+          div class="form-group"
+            label for="actFrom"
+              | From
+            input class="form-control" id="actFrom" name="from" type="date" value="2026-03-01"
+          div class="form-group"
+            label for="actTo"
+              | To
+            input class="form-control" id="actTo" name="to" type="date" value="2026-03-31"
+      div class="act-filter-row"
+        div class="form-group"
+          label for="actKind"
+            | Action
+          select class="custom-select" id="actKind" name="kind"
+            option value=""
+              | All actions
+            optgroup label="Changes"
+              option value="@changes"
+                | All: Changes
+              option value="Create"
+                | Created
+              option value="Update"
+                | Changed
+              option value="Delete"
+                | Deleted
+              option value="Restore"
+                | Restored
+              option value="Cancel"
+                | Cancelled
+              option value="Activate"
+                | Activated
+              option value="Deactivate"
+                | Deactivated
+            optgroup label="Sign-in & security"
+              option value="@security"
+                | All: Sign-in & security
+              option value="Login"
+                | Signed in
+              option value="Logout"
+                | Signed out
+              option value="LoginFailed"
+                | Failed sign-in
+              option value="LoginBlocked"
+                | Blocked sign-in
+              option value="SessionTakeOver"
+                | Took over a session
+              option value="AccessDenied"
+                | Access denied
+              option value="Cleanup"
+                | Deleted old activity
+            optgroup label="Exports & printing"
+              option value="@output"
+                | All: Exports & printing
+              option value="ExportExcel"
+                | Exported Excel
+              option value="ExportPdf"
+                | Exported PDF
+              option value="Print"
+                | Printed
+        div class="form-group"
+          label for="actType"
+            | Record
+          select class="custom-select" id="actType" name="type"
+            option value=""
+              | All records
+            option value="Invoice"
+              | Invoice
+            option value="Product"
+              | Product
+            option value="Category"
+              | Category
+            option value="Customer"
+              | Customer
+            option value="User"
+              | User account
+            option value="Role"
+              | Role
+            option value="AppSetting"
+              | Setting
+        div class="form-group act-search"
+          label for="actQ"
+            | Search
+          input class="form-control" id="actQ" maxlength="100" name="q" placeholder="Name, invoice number or username" type="search"
+        div class="fb-actions"
+          button class="btn btn-primary" type="submit"
+            i aria-hidden="true" class="ph-duotone ph-funnel"
+            span
+              | Apply
+          a class="btn btn-light" href="/Activity/ByUser/bbbbbbbb-0000-4000-8000-000000000004"
+            i aria-hidden="true" class="ph-duotone ph-funnel-x"
+            span
+              | Clear
+    script
+      // Quick ranges fill the dates and apply them (plain JS: jQuery loads at the end of the layout)
+      (function () {
+      function fmt(d) {
+      var m = ('0' + (d.getMonth() + 1)).slice(-2), day = ('0' + d.getDate()).slice(-2);
+      return d.getFullYear() + '-' + m + '-' + day;
+      }
+      function startOf(btn, today) {
+      if (btn.getAttribute('data-from')) return btn.getAttribute('data-from');
+      if (btn.getAttribute('data-month')) return fmt(new Date(today.getFullYear(), today.getMonth(), 1));
+      var start = new Date(today.getFullYear(), today.getMonth(), today.getDate());
+      start.setDate(today.getDate() - parseInt(btn.getAttribute('data-days'), 10));
+      return fmt(start);
+      }
+      var buttons = document.querySelectorAll('#actForm .quick-range'), today = new Date();
+      var from = document.getElementById('actFrom'), to = document.getElementById('actTo'), marked = false;
+      for (var i = 0; i < buttons.length; i++) {
+      var on = !marked && to.value === fmt(today) && from.value === startOf(buttons[i], today);
+      if (on) marked = true;
+      buttons[i].classList.toggle('active', on);
+      buttons[i].setAttribute('aria-pressed', on ? 'true' : 'false');
+      buttons[i].addEventListener('click', function () {
+      from.value = startOf(this, new Date());
+      to.value = fmt(new Date());
+      document.getElementById('actForm').submit();
+      });
+      }
+      })();
+    section class="card act-card"
+      div class="empty"
+        svg aria-label="No results" class="illo" role="img" viewBox="0 0 200 150" width="168" xmlns="http://www.w3.org/2000/svg"
+          path class="f-paper" d="M46 14h80v104l-8 6-8-6-8 6-8-6-8 6-8-6-8 6-8-6-8 6-8-6z"
+          path d="M60 34h52M60 48h36M60 62h44M60 76h28" stroke-width="2"
+          circle class="f-sign" cx="132" cy="92" r="28"
+          circle class="f-paper" cx="132" cy="92" r="19"
+          path d="M152 112l22 22" stroke-width="6"
+          path d="M126 86c0-4 3-7 7-7s7 3 7 6c0 5-7 5-7 10M133 101v.5" stroke-width="2.5"
+        h3
+          | This user did nothing that matches the filter.
+script src="https://cdn.jsdelivr.net/npm/jquery@3.7.1/dist/jquery.min.js"
+script src="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/js/bootstrap.bundle.min.js"
+script src="https://cdn.jsdelivr.net/npm/sweetalert2@11.10.8/dist/sweetalert2.min.js"
+script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"
+script src="https://cdn.jsdelivr.net/npm/jquery-validation@1.19.5/dist/jquery.validate.min.js"
+script src="https://cdn.jsdelivr.net/npm/jquery-validation-unobtrusive@3.2.12/dist/jquery.validate.unobtrusive.min.js"
+script src="/Scripts/vts/app.js"
+script
+  var isRtl = $('html').attr('dir') === 'rtl';
+  // Arabic: SweetAlert2 dialogs mirror
+  if (isRtl && window.Swal) {
+  Swal = Swal.mixin({ customClass: { container: 'swal2-rtl' } });
+  }
+  // A background request the user's role doesn't allow (HTTP 403)
+  $(document).ajaxError(function (e, xhr) {
+  if (xhr.status === 403)
+  VtsDialog.error((xhr.responseJSON && xhr.responseJSON.message) || 'You don&#39;t have permission to do this.');
+  });
+  // Idle timeout: warn after 2 idle minutes
+  var idleTime = 0, warningShown = false;
+  setInterval(function () {
+  if (warningShown) return;
+  if (++idleTime >= 2) { warningShown = true; $('#idleModal').modal('show'); }
+  }, 60000);
+  $(document).on('mousemove keydown click scroll', function () { if (!warningShown) idleTime = 0; });
+  $('#idleContinue').on('click', function () {
+  $.post('/Auth/KeepAlive');
+  idleTime = 0; warningShown = false;
+  $('#idleModal').modal('hide');
+  });

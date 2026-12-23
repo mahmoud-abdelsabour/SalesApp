@@ -12,3 +12,9 @@ docs/
 
 # demo data generator build output
 tools/DemoData/bin/
+
+# test project: libraries, build output, differences found by a run, this computer's settings
+tests/.packages/
+tests/**/bin/
+tests/**/Received/
+tests/**/testsettings.local.json

@@ -1,0 +1,781 @@
+html dir="ltr" lang="en"
+  head
+    meta charset="utf-8"
+    meta content="width=device-width, initial-scale=1.0" name="viewport"
+    title
+      | Create Invoice · Dukkan
+    link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet"
+    script
+      // Theme before anything paints: the saved choice, or the device theme on the first visit (then saved)
+      (function () {
+      var t = null;
+      try { t = localStorage.getItem('vts.theme'); } catch (e) { }
+      if (t !== 'dark' && t !== 'light') {
+      t = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+      try { localStorage.setItem('vts.theme', t); } catch (e) { }
+      }
+      document.documentElement.setAttribute('data-theme', t);
+      })();
+    link href="https://fonts.googleapis.com" rel="preconnect"
+    link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"
+    link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Reem+Kufi:wght@400;500;600;700&display=swap" rel="stylesheet"
+    link href="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/css/bootstrap.min.css" rel="stylesheet"
+    link href="https://unpkg.com/%40phosphor-icons/web@2.1.1/src/duotone/style.css" rel="stylesheet"
+    link href="https://cdn.jsdelivr.net/npm/sweetalert2@11.10.8/dist/sweetalert2.min.css" rel="stylesheet"
+    link href="/Content/vts/tokens.css?v=*" rel="stylesheet"
+    link href="/Content/vts/app.css?v=*" rel="stylesheet"
+    link href="/Content/vts/app-extra.css?v=*" rel="stylesheet"
+    link href="/Content/logo.svg?v=*" rel="icon"
+  body
+    div class="app"
+      header class="topbar"
+        button aria-controls="sidebar" aria-label="Toggle menu" class="btn btn-icon" data-toggle="sidebar" type="button"
+          i aria-hidden="true" class="ph-duotone ph-list"
+        a class="brand" href="/"
+          span aria-hidden="true" class="brand-logo"
+            svg viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg"
+              rect class="lg-tile" height="48" rx="12" width="48"
+              path class="lg-ink" d="M9 13a3 3 0 0 1 3-3h24a3 3 0 0 1 3 3v4a3.75 3.75 0 0 1-7.5 0a3.75 3.75 0 0 1-7.5 0a3.75 3.75 0 0 1-7.5 0a3.75 3.75 0 0 1-7.5 0z"
+              path class="lg-ink" d="M17 22h5.5a8.5 8.5 0 0 1 0 17H17z"
+              path class="lg-cut" d="M21 26h1.5a4.5 4.5 0 0 1 0 9H21z"
+              circle class="lg-knob" cx="24.6" cy="30.5" r="1.6"
+          span class="brand-name"
+            | Dukkan
+            b
+              | دكان
+        div class="qs" id="quickSearch"
+          button aria-label="Search pages" class="btn btn-icon qs-open" type="button"
+            i aria-hidden="true" class="ph-duotone ph-magnifying-glass"
+          div class="qs-box"
+            i aria-hidden="true" class="ph-duotone ph-magnifying-glass qs-lens"
+            input aria-autocomplete="list" aria-controls="qsList" aria-expanded="false" aria-label="Search pages" autocomplete="off" class="qs-input" dir="auto" placeholder="Search pages…" role="combobox" spellcheck="false" type="search"
+            kbd class="qs-kbd"
+              | Ctrl K
+            div class="qs-panel" hidden=""
+              ul class="qs-list" id="qsList" role="listbox"
+                li data-search="Dashboard الرئيسية لوحة التحكم" id="qs--Home-Index" role="option"
+                  a href="/Home/Index" tabindex="-1"
+                    i aria-hidden="true" class="ph-duotone ph-storefront"
+                    span class="qs-title"
+                      | Dashboard
+                    span class="qs-alt" dir="auto"
+                      | الرئيسية
+                li data-search="Create Invoice إنشاء فاتورة" id="qs--Invoices-Create" role="option"
+                  a href="/Invoices/Create" tabindex="-1"
+                    i aria-hidden="true" class="ph-duotone ph-note-pencil"
+                    span class="qs-title"
+                      | Create Invoice
+                    span class="qs-alt" dir="auto"
+                      | إنشاء فاتورة
+                li data-search="Cashier (POS) الكاشير" id="qs--Pos" role="option"
+                  a href="/Pos" tabindex="-1"
+                    i aria-hidden="true" class="ph-duotone ph-cash-register"
+                    span class="qs-title"
+                      | Cashier (POS)
+                    span class="qs-alt" dir="auto"
+                      | الكاشير
+                li data-search="Invoices الفواتير" id="qs--Invoices-Index" role="option"
+                  a href="/Invoices/Index" tabindex="-1"
+                    i aria-hidden="true" class="ph-duotone ph-receipt"
+                    span class="qs-title"
+                      | Invoices
+                    span class="qs-alt" dir="auto"
+                      | الفواتير
+                li data-search="Customers العملاء" id="qs--Customers-Index" role="option"
+                  a href="/Customers/Index" tabindex="-1"
+                    i aria-hidden="true" class="ph-duotone ph-users-three"
+                    span class="qs-title"
+                      | Customers
+                    span class="qs-alt" dir="auto"
+                      | العملاء
+                li data-search="Add Customer إضافة عميل" id="qs--Customers-Create" role="option"
+                  a href="/Customers/Create" tabindex="-1"
+                    i aria-hidden="true" class="ph-duotone ph-plus-circle"
+                    span class="qs-title"
+                      | Add Customer
+                    span class="qs-alt" dir="auto"
+                      | إضافة عميل
+                li data-search="Products المنتجات" id="qs--Products-Index" role="option"
+                  a href="/Products/Index" tabindex="-1"
+                    i aria-hidden="true" class="ph-duotone ph-package"
+                    span class="qs-title"
+                      | Products
+                    span class="qs-alt" dir="auto"
+                      | المنتجات
+                li data-search="Add Product إضافة منتج" id="qs--Products-Create" role="option"
+                  a href="/Products/Create" tabindex="-1"
+                    i aria-hidden="true" class="ph-duotone ph-plus-circle"
+                    span class="qs-title"
+                      | Add Product
+                    span class="qs-alt" dir="auto"
+                      | إضافة منتج
+                li data-search="Categories الفئات" id="qs--Categories-Index" role="option"
+                  a href="/Categories/Index" tabindex="-1"
+                    i aria-hidden="true" class="ph-duotone ph-tag"
+                    span class="qs-title"
+                      | Categories
+                    span class="qs-alt" dir="auto"
+                      | الفئات
+                li data-search="Add Category إضافة فئة" id="qs--Categories-Create" role="option"
+                  a href="/Categories/Create" tabindex="-1"
+                    i aria-hidden="true" class="ph-duotone ph-plus-circle"
+                    span class="qs-title"
+                      | Add Category
+                    span class="qs-alt" dir="auto"
+                      | إضافة فئة
+                li data-search="Reports Overview نظرة عامة على التقارير reports التقارير" id="qs--Reports-Index" role="option"
+                  a href="/Reports/Index" tabindex="-1"
+                    i aria-hidden="true" class="ph-duotone ph-chart-pie-slice"
+                    span class="qs-title"
+                      | Reports Overview
+                    span class="qs-alt" dir="auto"
+                      | نظرة عامة على التقارير
+                li data-search="Sales by Date المبيعات حسب التاريخ reports التقارير" id="qs--Reports-ByDate" role="option"
+                  a href="/Reports/ByDate" tabindex="-1"
+                    i aria-hidden="true" class="ph-duotone ph-calendar-dots"
+                    span class="qs-title"
+                      | Sales by Date
+                    span class="qs-alt" dir="auto"
+                      | المبيعات حسب التاريخ
+                li data-search="Sales by Period المبيعات حسب الفترة reports التقارير" id="qs--Reports-ByPeriod" role="option"
+                  a href="/Reports/ByPeriod" tabindex="-1"
+                    i aria-hidden="true" class="ph-duotone ph-clock-counter-clockwise"
+                    span class="qs-title"
+                      | Sales by Period
+                    span class="qs-alt" dir="auto"
+                      | المبيعات حسب الفترة
+                li data-search="Sales by Customer المبيعات حسب العميل reports التقارير" id="qs--Reports-ByCustomer" role="option"
+                  a href="/Reports/ByCustomer" tabindex="-1"
+                    i aria-hidden="true" class="ph-duotone ph-user-focus"
+                    span class="qs-title"
+                      | Sales by Customer
+                    span class="qs-alt" dir="auto"
+                      | المبيعات حسب العميل
+                li data-search="Sales by Product المبيعات حسب المنتج reports التقارير" id="qs--Reports-ByProduct" role="option"
+                  a href="/Reports/ByProduct" tabindex="-1"
+                    i aria-hidden="true" class="ph-duotone ph-barcode"
+                    span class="qs-title"
+                      | Sales by Product
+                    span class="qs-alt" dir="auto"
+                      | المبيعات حسب المنتج
+                li data-search="Sales by Category المبيعات حسب الفئة reports التقارير" id="qs--Reports-ByCategory" role="option"
+                  a href="/Reports/ByCategory" tabindex="-1"
+                    i aria-hidden="true" class="ph-duotone ph-chart-donut"
+                    span class="qs-title"
+                      | Sales by Category
+                    span class="qs-alt" dir="auto"
+                      | المبيعات حسب الفئة
+                li data-search="Profit & Margin الربح والهامش reports التقارير" id="qs--Reports-Profit" role="option"
+                  a href="/Reports/Profit" tabindex="-1"
+                    i aria-hidden="true" class="ph-duotone ph-hand-coins"
+                    span class="qs-title"
+                      | Profit & Margin
+                    span class="qs-alt" dir="auto"
+                      | الربح والهامش
+                li data-search="Inventory & Low Stock المخزون والمخزون المنخفض reports التقارير" id="qs--Reports-Inventory" role="option"
+                  a href="/Reports/Inventory" tabindex="-1"
+                    i aria-hidden="true" class="ph-duotone ph-warehouse"
+                    span class="qs-title"
+                      | Inventory & Low Stock
+                    span class="qs-alt" dir="auto"
+                      | المخزون والمخزون المنخفض
+                li data-search="Users المستخدمون" id="qs--Users-Index" role="option"
+                  a href="/Users/Index" tabindex="-1"
+                    i aria-hidden="true" class="ph-duotone ph-identification-badge"
+                    span class="qs-title"
+                      | Users
+                    span class="qs-alt" dir="auto"
+                      | المستخدمون
+                li data-search="Add User إضافة مستخدم" id="qs--Users-Create" role="option"
+                  a href="/Users/Create" tabindex="-1"
+                    i aria-hidden="true" class="ph-duotone ph-plus-circle"
+                    span class="qs-title"
+                      | Add User
+                    span class="qs-alt" dir="auto"
+                      | إضافة مستخدم
+                li data-search="Roles الأدوار" id="qs--Roles-Index" role="option"
+                  a href="/Roles/Index" tabindex="-1"
+                    i aria-hidden="true" class="ph-duotone ph-shield-check"
+                    span class="qs-title"
+                      | Roles
+                    span class="qs-alt" dir="auto"
+                      | الأدوار
+                li data-search="Add Role إضافة دور" id="qs--Roles-Create" role="option"
+                  a href="/Roles/Create" tabindex="-1"
+                    i aria-hidden="true" class="ph-duotone ph-plus-circle"
+                    span class="qs-title"
+                      | Add Role
+                    span class="qs-alt" dir="auto"
+                      | إضافة دور
+                li data-search="Settings الإعدادات" id="qs--Settings-Index" role="option"
+                  a href="/Settings/Index" tabindex="-1"
+                    i aria-hidden="true" class="ph-duotone ph-gear-six"
+                    span class="qs-title"
+                      | Settings
+                    span class="qs-alt" dir="auto"
+                      | الإعدادات
+                li data-search="Activity log سجل النشاط" id="qs--Activity" role="option"
+                  a href="/Activity" tabindex="-1"
+                    i aria-hidden="true" class="ph-duotone ph-footprints"
+                    span class="qs-title"
+                      | Activity log
+                    span class="qs-alt" dir="auto"
+                      | سجل النشاط
+                li data-search="Activity reports تقارير النشاط" id="qs--Activity-Insights" role="option"
+                  a href="/Activity/Insights" tabindex="-1"
+                    i aria-hidden="true" class="ph-duotone ph-chart-line-up"
+                    span class="qs-title"
+                      | Activity reports
+                    span class="qs-alt" dir="auto"
+                      | تقارير النشاط
+                li data-search="Recycle bin سلة المحذوفات" id="qs--RecycleBin" role="option"
+                  a href="/RecycleBin" tabindex="-1"
+                    i aria-hidden="true" class="ph-duotone ph-recycle"
+                    span class="qs-title"
+                      | Recycle bin
+                    span class="qs-alt" dir="auto"
+                      | سلة المحذوفات
+              p class="qs-none" hidden=""
+                | No pages match.
+        script
+          // Plain JS on purpose: jQuery is loaded at the end of the layout
+          (function () {
+          var root = document.getElementById('quickSearch');
+          var input = root.querySelector('.qs-input'), panel = root.querySelector('.qs-panel');
+          var items = Array.prototype.slice.call(root.querySelectorAll('.qs-list li'));
+          var none = root.querySelector('.qs-none'), active = -1, shown = [];
+          // Ignore case, Arabic diacritics and the usual letter variants (أ/إ/آ → ا, ة → ه, ى → ي)
+          function norm(s) {
+          return s.toLowerCase().replace(/[ً-ٰٟـ]/g, '')
+          .replace(/[آأإ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي').trim();
+          }
+          function setActive(i) {
+          active = shown.length ? (i + shown.length) % shown.length : -1;
+          items.forEach(function (li) { li.classList.remove('active'); li.setAttribute('aria-selected', 'false'); });
+          if (active < 0) { input.removeAttribute('aria-activedescendant'); return; }
+          shown[active].classList.add('active');
+          shown[active].setAttribute('aria-selected', 'true');
+          input.setAttribute('aria-activedescendant', shown[active].id);
+          shown[active].scrollIntoView({ block: 'nearest' });
+          }
+          function filter() {
+          var words = norm(input.value).split(/\s+/);
+          shown = items.filter(function (li) {
+          var text = norm(li.getAttribute('data-search'));
+          var match = words.every(function (w) { return text.indexOf(w) >= 0; });
+          li.hidden = !match;
+          return match;
+          });
+          none.hidden = shown.length > 0;
+          setActive(0);
+          }
+          function open() { panel.hidden = false; input.setAttribute('aria-expanded', 'true'); filter(); }
+          function close() { panel.hidden = true; input.setAttribute('aria-expanded', 'false'); root.classList.remove('is-open'); }
+          function focusSearch() { root.classList.add('is-open'); input.focus(); input.select(); open(); }
+          input.addEventListener('focus', open);
+          input.addEventListener('click', open);
+          input.addEventListener('input', open);
+          input.addEventListener('keydown', function (e) {
+          if (e.key === 'ArrowDown') { e.preventDefault(); if (panel.hidden) open(); else setActive(active + 1); }
+          else if (e.key === 'ArrowUp') { e.preventDefault(); setActive(active - 1); }
+          else if (e.key === 'Enter') { e.preventDefault(); if (!panel.hidden && active >= 0) window.location.href = shown[active].querySelector('a').getAttribute('href'); }
+          else if (e.key === 'Escape') { e.preventDefault(); input.value = ''; close(); input.blur(); }
+          else if (e.key === 'Tab') close();
+          });
+          root.querySelector('.qs-open').addEventListener('click', function () { if (root.classList.contains('is-open')) close(); else focusSearch(); });
+          // keep the input focused while clicking a result
+          panel.addEventListener('mousedown', function (e) { e.preventDefault(); });
+          document.addEventListener('click', function (e) { if (!root.contains(e.target)) close(); });
+          // Ctrl+K / Cmd+K from anywhere (not in the cashier full screen, where the top bar is hidden)
+          document.addEventListener('keydown', function (e) {
+          if ((e.ctrlKey || e.metaKey) && (e.code === 'KeyK') && !document.body.classList.contains('pos-fullscreen')) { e.preventDefault(); focusSearch(); }
+          });
+          })();
+        span class="topbar-spacer"
+        button aria-label="Switch light / dark theme" class="btn btn-icon theme-toggle" data-action="theme" title="Switch light / dark theme" type="button"
+          i aria-hidden="true" class="ph-duotone ph-moon theme-icon-dark"
+          i aria-hidden="true" class="ph-duotone ph-sun theme-icon-light"
+        script
+          (function () {
+          if (window.__vtsThemeToggle) return;
+          window.__vtsThemeToggle = true;
+          document.addEventListener('click', function (e) {
+          var btn = e.target.closest && e.target.closest('[data-action="theme"]');
+          if (!btn) return;
+          var root = document.documentElement;
+          var next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+          root.setAttribute('data-theme', next);
+          try { localStorage.setItem('vts.theme', next); } catch (err) { }
+          document.dispatchEvent(new CustomEvent('vts:themechange', { detail: next }));
+          });
+          })();
+        div aria-label="Language" class="lang-switch" role="group"
+          a class="active" href="/Auth/SetLanguage?lang=en" lang="en"
+            | English
+          a class="" href="/Auth/SetLanguage?lang=ar" lang="ar"
+            | العربية
+        div class="dropdown user-menu"
+          button aria-expanded="false" aria-haspopup="true" class="btn dropdown-toggle-x" data-toggle="dropdown" type="button"
+            span class="avatar"
+              | AD
+            span class="um-name"
+              | admin
+            i aria-hidden="true" class="ph-duotone ph-caret-down"
+          div class="dropdown-menu dropdown-menu-right"
+            span class="dropdown-header"
+              | Signed in as
+              b
+                | admin
+            div class="dropdown-divider"
+            a class="dropdown-item" href="/Users/MyPassword"
+              i aria-hidden="true" class="ph-duotone ph-key"
+              | Change password
+            a class="dropdown-item text-danger" href="/Auth/Logout"
+              i aria-hidden="true" class="ph-duotone ph-sign-out"
+              | Logout
+      div class="shell"
+        nav aria-label="Main navigation" class="sidebar" id="sidebar"
+          ul class="nav-shelf"
+            li
+              span class="nav-label"
+                | Sell
+            li class="nav-item"
+              a class="nav-link-v" data-title="Dashboard" href="/Home/Index"
+                i aria-hidden="true" class="ph-duotone ph-storefront"
+                span class="nav-text"
+                  | Dashboard
+            li class="nav-item"
+              a aria-current="page" class="nav-link-v active" data-title="Create Invoice" href="/Invoices/Create"
+                i aria-hidden="true" class="ph-duotone ph-note-pencil"
+                span class="nav-text"
+                  | Create Invoice
+            li class="nav-item"
+              a class="nav-link-v" data-title="Cashier (POS)" href="/Pos"
+                i aria-hidden="true" class="ph-duotone ph-cash-register"
+                span class="nav-text"
+                  | Cashier (POS)
+            li class="nav-item"
+              a class="nav-link-v" data-title="Invoices" href="/Invoices/Index"
+                i aria-hidden="true" class="ph-duotone ph-receipt"
+                span class="nav-text"
+                  | Invoices
+          ul class="nav-shelf"
+            li
+              span class="nav-label"
+                | Catalog
+            li class="nav-item"
+              a class="nav-link-v" data-title="Customers" href="/Customers/Index"
+                i aria-hidden="true" class="ph-duotone ph-users-three"
+                span class="nav-text"
+                  | Customers
+            li class="nav-item"
+              a class="nav-link-v" data-title="Products" href="/Products/Index"
+                i aria-hidden="true" class="ph-duotone ph-package"
+                span class="nav-text"
+                  | Products
+            li class="nav-item"
+              a class="nav-link-v" data-title="Categories" href="/Categories/Index"
+                i aria-hidden="true" class="ph-duotone ph-tag"
+                span class="nav-text"
+                  | Categories
+          ul class="nav-shelf"
+            li
+              span class="nav-label"
+                | Insights
+            li class="nav-item"
+              a aria-controls="reportsMenu" aria-expanded="false" class="nav-link-v" data-title="Reports" data-toggle="collapse" href="#reportsMenu" role="button"
+                i aria-hidden="true" class="ph-duotone ph-chart-line-up"
+                span class="nav-text"
+                  | Reports
+                i aria-hidden="true" class="ph-duotone ph-caret-down nav-caret"
+              ul class="nav-sub collapse" id="reportsMenu"
+                li class="nav-item"
+                  a class="nav-link-v" data-title="Overview" href="/Reports/Index"
+                    i aria-hidden="true" class="ph-duotone ph-chart-pie-slice"
+                    span class="nav-text"
+                      | Overview
+                li class="nav-item"
+                  a class="nav-link-v" data-title="Sales by Date" href="/Reports/ByDate"
+                    i aria-hidden="true" class="ph-duotone ph-calendar-dots"
+                    span class="nav-text"
+                      | Sales by Date
+                li class="nav-item"
+                  a class="nav-link-v" data-title="Sales by Period" href="/Reports/ByPeriod"
+                    i aria-hidden="true" class="ph-duotone ph-clock-counter-clockwise"
+                    span class="nav-text"
+                      | Sales by Period
+                li class="nav-item"
+                  a class="nav-link-v" data-title="Sales by Customer" href="/Reports/ByCustomer"
+                    i aria-hidden="true" class="ph-duotone ph-user-focus"
+                    span class="nav-text"
+                      | Sales by Customer
+                li class="nav-item"
+                  a class="nav-link-v" data-title="Sales by Product" href="/Reports/ByProduct"
+                    i aria-hidden="true" class="ph-duotone ph-barcode"
+                    span class="nav-text"
+                      | Sales by Product
+                li class="nav-item"
+                  a class="nav-link-v" data-title="Sales by Category" href="/Reports/ByCategory"
+                    i aria-hidden="true" class="ph-duotone ph-chart-donut"
+                    span class="nav-text"
+                      | Sales by Category
+                li class="nav-item"
+                  a class="nav-link-v" data-title="Profit & Margin" href="/Reports/Profit"
+                    i aria-hidden="true" class="ph-duotone ph-hand-coins"
+                    span class="nav-text"
+                      | Profit & Margin
+                li class="nav-item"
+                  a class="nav-link-v" data-title="Inventory" href="/Reports/Inventory"
+                    i aria-hidden="true" class="ph-duotone ph-warehouse"
+                    span class="nav-text"
+                      | Inventory
+          ul class="nav-shelf"
+            li
+              span class="nav-label"
+                | Admin
+            li class="nav-item"
+              a class="nav-link-v" data-title="Users" href="/Users/Index"
+                i aria-hidden="true" class="ph-duotone ph-identification-badge"
+                span class="nav-text"
+                  | Users
+            li class="nav-item"
+              a class="nav-link-v" data-title="Roles" href="/Roles/Index"
+                i aria-hidden="true" class="ph-duotone ph-shield-check"
+                span class="nav-text"
+                  | Roles
+            li class="nav-item"
+              a class="nav-link-v" data-title="Settings" href="/Settings/Index"
+                i aria-hidden="true" class="ph-duotone ph-gear-six"
+                span class="nav-text"
+                  | Settings
+            li class="nav-item"
+              a class="nav-link-v" data-title="Activity log" href="/Activity"
+                i aria-hidden="true" class="ph-duotone ph-footprints"
+                span class="nav-text"
+                  | Activity log
+            li class="nav-item"
+              a class="nav-link-v" data-title="Activity reports" href="/Activity/Insights"
+                i aria-hidden="true" class="ph-duotone ph-chart-line-up"
+                span class="nav-text"
+                  | Activity reports
+            li class="nav-item"
+              a class="nav-link-v" data-title="Recycle bin" href="/RecycleBin"
+                i aria-hidden="true" class="ph-duotone ph-recycle"
+                span class="nav-text"
+                  | Recycle bin
+          div class="sidebar-foot"
+            | Dukkan · دكان
+        div class="sidebar-backdrop"
+        main class="content" id="main"
+          div class="content-inner"
+            div class="page-head"
+              div class="ph-title"
+                a class="crumb" href="/Invoices/Index"
+                  i aria-hidden="true" class="ph-duotone ph-arrow-left flip-rtl"
+                  | Invoices
+                h1
+                  i aria-hidden="true" class="ph-duotone ph-note-pencil"
+                  | Create Invoice
+            form action="/Invoices/Create" class="inv-layout" id="invoiceForm" method="post"
+              div class="d-grid" style="display:grid;gap:24px;min-width:0"
+                section class="card"
+                  div class="card-header"
+                    h2 class="card-title"
+                      i aria-hidden="true" class="ph-duotone ph-user-circle"
+                      | Customer
+                  div class="card-body"
+                    div class="form-grid"
+                      div class="form-group mb-0"
+                        label class="req" for="customerSelect"
+                          | Customer
+                        select class="custom-select" id="customerSelect" name="CustomerId"
+                        small class="form-text"
+                          | Type to search by name or phone.
+                      div class="form-group mb-0"
+                        label for="categoryFilter"
+                          | Filter by Category
+                        select class="custom-select select2-category" id="categoryFilter"
+                          option value=""
+                            | All Categories
+                          option value="cccccccc-0000-4000-8000-000000000001"
+                            | Drinks
+                          option value="cccccccc-0000-4000-8000-000000000003"
+                            | Empty shelf
+                          option value="cccccccc-0000-4000-8000-000000000002"
+                            | Food
+                section class="card inv-lines"
+                  div class="card-header"
+                    h2 class="card-title"
+                      i aria-hidden="true" class="ph-duotone ph-list"
+                      | Products
+                    div class="card-tools"
+                      span class="badge badge-count" id="lineCount"
+                        | 0
+                  div class="table-wrap"
+                    table class="table" id="itemsTable"
+                      thead
+                        tr
+                          th class="col-idx"
+                            | #
+                          th
+                            | Products
+                          th
+                            | Qty
+                          th
+                            | Unit Price
+                          th
+                            | Discount %
+                          th class="num"
+                            | Line Total
+                          th class="col-actions"
+                            span class="sr-only"
+                              | Actions
+                      tbody id="itemsBody"
+                  div class="card-footer"
+                    button class="btn btn-light" onclick="addLine()" type="button"
+                      i aria-hidden="true" class="ph-duotone ph-plus-circle"
+                      span
+                        | Add Product
+                section class="card"
+                  div class="card-body"
+                    div class="form-grid"
+                      div class="form-group"
+                        label for="invoiceDiscountPct"
+                          | Invoice Discount (%)
+                        div class="input-group"
+                          input class="form-control num" id="invoiceDiscountPct" max="100" min="0" name="InvoiceDiscountPct" step="0.01" type="number" value="0"
+                          div class="input-group-append"
+                            span class="input-group-text"
+                              | %
+                      div class="form-group span-2 mb-0"
+                        label for="Notes"
+                          | Notes
+                        textarea class="form-control" id="Notes" name="Notes" rows="3"
+              aside class="receipt-shadow"
+                div class="inv-summary receipt-edge"
+                  h2
+                    i aria-hidden="true" class="ph-duotone ph-receipt"
+                    | Summary
+                  hr class="perf"
+                  div class="rline"
+                    span class="rl-label"
+                      | Sub Total
+                    span class="rl-dots"
+                    span class="rl-value" id="subTotalDisplay"
+                      | 0.00
+                  div class="rline"
+                    span class="rl-label"
+                      | Invoice Discount
+                    span class="rl-dots"
+                    span class="rl-value" id="invoiceDiscountDisplay"
+                      | 0.00
+                  hr class="perf"
+                  div class="rline rl-total"
+                    span class="rl-label"
+                      | Total
+                    span class="rl-dots"
+                    span class="rl-value" id="totalDisplay"
+                      span class="money"
+                        span class="cur"
+                          | EGP
+                        span class="amt"
+                          | 0.00
+                  div class="mt-3"
+                    button class="btn btn-primary btn-block btn-lg" type="submit"
+                      i aria-hidden="true" class="ph-duotone ph-floppy-disk"
+                      span
+                        | Save
+                    a class="btn btn-light btn-block" href="/Invoices/Index"
+                      i aria-hidden="true" class="ph-duotone ph-x"
+                      span
+                        | Cancel
+    div aria-labelledby="idleTitle" aria-modal="true" class="modal fade" data-backdrop="static" data-keyboard="false" id="idleModal" role="dialog" tabindex="-1"
+      div class="modal-dialog modal-dialog-centered" style="max-width:440px"
+        div class="modal-content"
+          div class="sign-stripe"
+          div class="modal-body text-center pt-4"
+            div class="dialog-icon warn"
+              i aria-hidden="true" class="ph-duotone ph-hourglass-medium"
+            h2 class="modal-title justify-content-center mb-2" id="idleTitle"
+              | Are you still there?
+            p class="text-muted mb-2"
+              | You have been inactive for 2 minutes. Do you want to continue?
+          div class="modal-footer justify-content-center"
+            a class="btn btn-light" href="/Auth/Logout"
+              i aria-hidden="true" class="ph-duotone ph-sign-out"
+              span
+                | Logout
+            button class="btn btn-primary" id="idleContinue" type="button"
+              i aria-hidden="true" class="ph-duotone ph-arrows-clockwise"
+              span
+                | Continue
+    script src="https://cdn.jsdelivr.net/npm/jquery@3.7.1/dist/jquery.min.js"
+    script src="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/js/bootstrap.bundle.min.js"
+    script src="https://cdn.jsdelivr.net/npm/sweetalert2@11.10.8/dist/sweetalert2.min.js"
+    script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"
+    script src="https://cdn.jsdelivr.net/npm/jquery-validation@1.19.5/dist/jquery.validate.min.js"
+    script src="https://cdn.jsdelivr.net/npm/jquery-validation-unobtrusive@3.2.12/dist/jquery.validate.unobtrusive.min.js"
+    script src="/Scripts/vts/app.js"
+    script
+      var isRtl = $('html').attr('dir') === 'rtl';
+      // Arabic: SweetAlert2 dialogs mirror
+      if (isRtl && window.Swal) {
+      Swal = Swal.mixin({ customClass: { container: 'swal2-rtl' } });
+      }
+      // A background request the user's role doesn't allow (HTTP 403)
+      $(document).ajaxError(function (e, xhr) {
+      if (xhr.status === 403)
+      VtsDialog.error((xhr.responseJSON && xhr.responseJSON.message) || 'You don&#39;t have permission to do this.');
+      });
+      // Idle timeout: warn after 2 idle minutes
+      var idleTime = 0, warningShown = false;
+      setInterval(function () {
+      if (warningShown) return;
+      if (++idleTime >= 2) { warningShown = true; $('#idleModal').modal('show'); }
+      }, 60000);
+      $(document).on('mousemove keydown click scroll', function () { if (!warningShown) idleTime = 0; });
+      $('#idleContinue').on('click', function () {
+      $.post('/Auth/KeepAlive');
+      idleTime = 0; warningShown = false;
+      $('#idleModal').modal('hide');
+      });
+    script
+      var rowIndex = 0;
+      var allProducts = [];
+      var T = {
+      selectProduct: 'Select Product',
+      exceeds: 'Quantity exceeds available stock',
+      inStock: 'in stock',
+      removeLine: 'Remove line',
+      currency: 'EGP'
+      };
+      var isRtl = $('html').attr('dir') === 'rtl';
+      function fmt(n) { return n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
+      function money(n) {
+      var amt = '<span class="amt">' + fmt(n) + '</span>', cur = '<span class="cur">' + T.currency + '</span>';
+      return '<span class="money">' + (isRtl ? amt + cur : cur + amt) + '</span>';
+      }
+      // Load all products on page load
+      $.get('/Invoices/GetProducts', function (data) {
+      allProducts = data;
+      addLine(); // first empty line
+      });
+      // Category filter: reload the product lists of lines that have no product yet
+      $('#categoryFilter').change(function () {
+      var categoryId = $(this).val();
+      $.get('/Invoices/GetProducts' + (categoryId ? '?categoryId=' + categoryId : ''), function (data) {
+      allProducts = data;
+      updateAllProductDropdowns();
+      });
+      });
+      function productOptions() {
+      var options = '<option value="">' + T.selectProduct + '</option>';
+      $.each(allProducts, function (i, p) {
+      options += '<option value="' + p.id + '" data-price="' + p.price + '" data-stock="' + p.stock + '">' + $('<div>').text(p.text).html() + '</option>';
+      });
+      return options;
+      }
+      function updateAllProductDropdowns() {
+      $('#itemsBody tr').each(function () {
+      var select = $(this).find('.product-select');
+      if (select.val()) return;
+      select.empty().append(productOptions()).trigger('change.select2');
+      });
+      }
+      function renumber() {
+      $('#itemsBody tr').each(function (i) { $(this).find('.col-idx').text(i + 1); });
+      $('#lineCount').text($('#itemsBody tr').length);
+      }
+      function addLine() {
+      var row = '<tr id="line-' + rowIndex + '">' +
+      '<td class="col-idx"></td>' +
+      '<td class="col-product">' +
+      '<select name="Items[' + rowIndex + '].ProductId" class="custom-select product-select" aria-label="' + T.selectProduct + '">' + productOptions() + '</select>' +
+      '<input type="hidden" name="Items[' + rowIndex + '].UnitPrice" class="unit-price-input" value="0" />' +
+      '<small class="form-text stock-display"></small>' +
+      '</td>' +
+      '<td class="col-qty">' +
+      '<input type="number" name="Items[' + rowIndex + '].Quantity" class="form-control qty-input" value="1" min="1" />' +
+      '<div class="invalid-feedback"><i class="ph-duotone ph-warning" aria-hidden="true"></i>' + T.exceeds + '</div>' +
+      '</td>' +
+      '<td class="col-price"><input type="text" class="form-control num unit-price-display" readonly value="0.00" tabindex="-1" /></td>' +
+      '<td class="col-disc"><input type="number" name="Items[' + rowIndex + '].DiscountPct" class="form-control discount-input" value="0" min="0" max="100" step="0.01" /></td>' +
+      '<td class="col-total num line-total" style="text-align:end;font-weight:600" data-value="0">0.00</td>' +
+      '<td class="col-actions"><button type="button" class="btn btn-ghost btn-icon btn-sm act-danger" title="' + T.removeLine + '" aria-label="' + T.removeLine + '" onclick="removeLine(' + rowIndex + ')"><i class="ph-duotone ph-trash" aria-hidden="true"></i></button></td>' +
+      '</tr>';
+      $('#itemsBody').append(row);
+      var $row = $('#line-' + rowIndex);
+      $row.find('.product-select').select2({ placeholder: T.selectProduct, dir: isRtl ? 'rtl' : 'ltr' }).on('change', function () {
+      var selected = $(this).find(':selected');
+      var price = parseFloat(selected.data('price')) || 0;
+      var stock = selected.data('stock');
+      var r = $(this).closest('tr');
+      r.find('.unit-price-input').val(price);
+      r.find('.unit-price-display').val(fmt(price));
+      if (stock !== undefined && stock !== null && stock !== '') {
+      r.data('stock', stock);
+      r.find('.stock-display').text(stock + ' ' + T.inStock).toggleClass('text-danger font-weight-bold', stock === 0);
+      } else {
+      r.removeData('stock');
+      r.find('.stock-display').text('');
+      }
+      checkStock(r);
+      calculateRow(r);
+      });
+      $row.find('.qty-input').on('input', function () {
+      var r = $(this).closest('tr');
+      checkStock(r);
+      calculateRow(r);
+      });
+      $row.find('.discount-input').on('input', function () { calculateRow($(this).closest('tr')); });
+      rowIndex++;
+      renumber();
+      }
+      // Warn when the quantity is more than the stock
+      function checkStock(r) {
+      var stock = r.data('stock'), qty = parseInt(r.find('.qty-input').val()) || 0;
+      r.find('.qty-input').toggleClass('is-invalid', stock !== undefined && qty > stock);
+      }
+      function removeLine(index) {
+      if ($('#itemsBody tr').length === 1) {
+      Swal.fire({ title: 'Invoice must have at least one product', icon: 'warning' });
+      return;
+      }
+      $('#line-' + index).remove();
+      renumber();
+      calculateTotals();
+      }
+      // rounded like the server; the tiny extra makes exact halves round up despite floating point
+      function round2(n) { return Math.round(n * 100 + 1e-6) / 100; }
+      function calculateRow(row) {
+      var price = parseFloat(row.find('.unit-price-input').val()) || 0;
+      var qty = parseInt(row.find('.qty-input').val()) || 0;
+      var discount = parseFloat(row.find('.discount-input').val()) || 0;
+      var lineTotal = round2(price * qty - round2(price * qty * discount / 100));
+      row.find('.line-total').data('value', lineTotal).text(fmt(lineTotal));
+      calculateTotals();
+      }
+      function calculateTotals() {
+      var subTotal = 0;
+      $('#itemsBody .line-total').each(function () { subTotal += parseFloat($(this).data('value')) || 0; });
+      var invoiceDiscount = parseFloat($('#invoiceDiscountPct').val()) || 0;
+      var invoiceDiscountAmt = round2(subTotal * invoiceDiscount / 100);
+      $('#subTotalDisplay').text(fmt(subTotal));
+      $('#invoiceDiscountDisplay').text((invoiceDiscountAmt > 0 ? '−' : '') + fmt(invoiceDiscountAmt));
+      $('#totalDisplay').html(money(subTotal - invoiceDiscountAmt));
+      }
+      $('#invoiceDiscountPct').on('input', calculateTotals);
+      // Customer search
+      $('#customerSelect').select2({
+      placeholder: 'Select Customer',
+      minimumInputLength: 1,
+      dir: isRtl ? 'rtl' : 'ltr',
+      ajax: {
+      url: '/Customers/Search',
+      dataType: 'json',
+      delay: 250,
+      data: function (params) { return { term: params.term }; },
+      processResults: function (data) { return { results: data }; }
+      }
+      });
+      $('.select2-category').select2({ placeholder: 'All Categories', allowClear: true, dir: isRtl ? 'rtl' : 'ltr' });

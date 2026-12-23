@@ -1,0 +1,7 @@
+empty: Username is required + Full name is required + Password is required
+same name in other case: Username already exists
+no role: Choose a role.
+unknown role: Choose a role.
+bad email: Invalid email address
+own role: You can't change your own role.
+stopping the last administrator: There must be at least one active administrator.

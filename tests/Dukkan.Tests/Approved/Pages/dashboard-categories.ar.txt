@@ -1,0 +1,11 @@
+200 application/json
+{
+  "labels": [
+    "Drinks",
+    "Food"
+  ],
+  "values": [
+    7066.48,
+    1137.08
+  ]
+}

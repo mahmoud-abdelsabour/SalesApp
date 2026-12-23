@@ -1,0 +1,2 @@
+The amount paid is not valid.
+المبلغ المدفوع غير صحيح.

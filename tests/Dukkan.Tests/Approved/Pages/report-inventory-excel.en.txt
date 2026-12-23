@@ -1,0 +1,24 @@
+200 application/vnd.openxmlformats-officedocument.spreadsheetml.sheet
+Report_inventory_{now}.xlsx
+sheet: Inventory & Low Stock, frozen rows: 1, filter: A1:F21
+1: A='Product [bold] | B='Category [bold] | C='In Stock [bold] | D='Unit Price [bold] | E='Stock Value [bold] | F='Status [bold]
+2: A='Baladi bread | B='Food | C=0 | D=5 | E=0 | F='Out of stock
+3: A='Orange juice | B='Drinks | C=7 | D=33.33 | E=233.31 | F='Low
+4: A='Mineral water | B='Drinks | C=10 | D=8 | E=80 | F='Low
+5: A='Item 07 | B='Drinks | C=27 | D=18.05 | E=487.35 | F='OK
+6: A='Item 08 | B='Drinks | C=28 | D=19.2 | E=537.6 | F='OK
+7: A='Item 09 | B='Food | C=29 | D=20.35 | E=590.15 | F='OK
+8: A='Item 10 | B='Drinks | C=30 | D=21.5 | E=645 | F='OK
+9: A='Item 11 | B='Drinks | C=31 | D=22.65 | E=702.15 | F='OK
+10: A='Item 12 | B='Food | C=32 | D=23.8 | E=761.6 | F='OK
+11: A='Item 13 | B='Drinks | C=33 | D=24.95 | E=823.35 | F='OK
+12: A='Item 14 | B='Drinks | C=34 | D=26.1 | E=887.4 | F='OK
+13: A='Item 15 | B='Food | C=35 | D=27.25 | E=953.75 | F='OK
+14: A='Item 16 | B='Drinks | C=36 | D=28.4 | E=1022.4 | F='OK
+15: A='Item 17 | B='Drinks | C=37 | D=29.55 | E=1093.35 | F='OK
+16: A='Item 18 | B='Food | C=38 | D=30.7 | E=1166.6 | F='OK
+17: A='Item 19 | B='Drinks | C=39 | D=31.85 | E=1242.15 | F='OK
+18: A='Item 20 | B='Drinks | C=40 | D=33 | E=1320 | F='OK
+19: A='Tom & Jerry's "Best" <b>Cola</b> | B='Drinks | C=60 | D=12.25 | E=735 | F='OK
+20: A='Tea 250 g | B='Drinks | C=80 | D=75.5 | E=6040 | F='OK
+21: A='Rice 1 kg | B='Food | C=120 | D=38 | E=4560 | F='OK

@@ -1,0 +1,109 @@
+200 text/html
+title: تعديل منتج · دكان
+html: lang=ar dir=rtl body=
+main class="content" id="main"
+  div class="content-inner"
+    div class="page-head"
+      div class="ph-title"
+        a class="crumb" href="/Products/Index"
+          i aria-hidden="true" class="ph-duotone ph-arrow-left flip-rtl"
+          | المنتجات
+        h1
+          i aria-hidden="true" class="ph-duotone ph-package"
+          | تعديل منتج
+      div class="ph-actions"
+        a class="btn btn-light" href="/Activity/Record/dddddddd-0000-4000-8000-000000000002?type=Product"
+          i aria-hidden="true" class="ph-duotone ph-clock-counter-clockwise"
+          span
+            | السجل
+    form action="/Products/Edit/dddddddd-0000-4000-8000-000000000002" class="card form-card" method="post"
+      input data-val="true" data-val-required="الحقل Id مطلوب." id="Id" name="Id" type="hidden" value="dddddddd-0000-4000-8000-000000000002"
+      div class="card-body"
+        div class="form-grid"
+          div class="form-group"
+            label class="req" for="NameEn"
+              | الاسم (إنجليزي)
+            input class="form-control" data-val="true" data-val-maxlength="يجب أن يحتوي الحقل NameEn على نوع سلسلة أو صفيف بطول '200' كحد أقصى." data-val-maxlength-max="200" data-val-required="الاسم بالإنجليزية مطلوب" id="NameEn" name="NameEn" type="text" value="Tom & Jerry's "Best" <b>Cola</b>"
+            span class="field-validation-valid" data-valmsg-for="NameEn" data-valmsg-replace="true"
+          div class="form-group"
+            label class="req" for="NameAr"
+              | الاسم (عربي)
+            input class="form-control" data-val="true" data-val-maxlength="يجب أن يحتوي الحقل NameAr على نوع سلسلة أو صفيف بطول '200' كحد أقصى." data-val-maxlength-max="200" data-val-required="الاسم بالعربية مطلوب" dir="rtl" id="NameAr" lang="ar" name="NameAr" type="text" value="كولا "توم" و<b>جيري</b>"
+            span class="field-validation-valid" data-valmsg-for="NameAr" data-valmsg-replace="true"
+          div class="form-group"
+            label class="req" for="CategoryId"
+              | الفئة
+            select class="custom-select select2" data-val="true" data-val-required="الفئة مطلوبة" id="CategoryId" name="CategoryId"
+              option value=""
+                | اختر فئة
+              option selected="selected" value="cccccccc-0000-4000-8000-000000000001"
+                | Drinks
+              option value="cccccccc-0000-4000-8000-000000000003"
+                | Empty shelf
+              option value="cccccccc-0000-4000-8000-000000000002"
+                | Food
+            span class="field-validation-valid" data-valmsg-for="CategoryId" data-valmsg-replace="true"
+          div class="form-group"
+            label class="req" for="Price"
+              | السعر
+            input class="form-control num" data-val="true" data-val-number="The field Price must be a number." data-val-range="السعر يجب أن يكون أكبر من 0" data-val-range-max="9999999" data-val-range-min="0.01" data-val-required="السعر مطلوب" id="Price" min="0.01" name="Price" step="0.01" type="number" value="12.25"
+            span class="field-validation-valid" data-valmsg-for="Price" data-valmsg-replace="true"
+          div class="form-group"
+            label for="CostPrice"
+              | سعر التكلفة
+            input class="form-control num" data-val="true" data-val-number="The field CostPrice must be a number." data-val-range="سعر التكلفة يجب أن يكون 0 أو أكثر" data-val-range-max="9999999" data-val-range-min="0" data-val-required="الحقل CostPrice مطلوب." id="CostPrice" min="0" name="CostPrice" step="0.01" type="number" value="9.10"
+            span class="field-validation-valid" data-valmsg-for="CostPrice" data-valmsg-replace="true"
+            small class="form-text"
+              | يُستخدم في تقارير الربح والهامش.
+          div class="form-group"
+            label for="StockQuantity"
+              | الكمية في المخزن
+            input class="form-control num" data-val="true" data-val-number="The field StockQuantity must be a number." data-val-range="كمية المخزون يجب أن تكون 0 أو أكثر" data-val-range-max="999999" data-val-range-min="0" data-val-required="الحقل StockQuantity مطلوب." id="StockQuantity" min="0" name="StockQuantity" type="number" value="60"
+            span class="field-validation-valid" data-valmsg-for="StockQuantity" data-valmsg-replace="true"
+          div class="form-group span-2"
+            label for="Description"
+              | الوصف
+            textarea class="form-control" cols="20" data-val="true" data-val-maxlength="يجب أن يحتوي الحقل Description على نوع سلسلة أو صفيف بطول '500' كحد أقصى." data-val-maxlength-max="500" id="Description" name="Description" rows="3"
+              | Quotes " ' & <tags>
+            span class="field-validation-valid" data-valmsg-for="Description" data-valmsg-replace="true"
+        div class="form-actions"
+          a class="btn btn-light" href="/Products/Index"
+            i aria-hidden="true" class="ph-duotone ph-x"
+            span
+              | إلغاء
+          button class="btn btn-primary" type="submit"
+            i aria-hidden="true" class="ph-duotone ph-floppy-disk"
+            span
+              | حفظ
+script src="https://cdn.jsdelivr.net/npm/jquery@3.7.1/dist/jquery.min.js"
+script src="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/js/bootstrap.bundle.min.js"
+script src="https://cdn.jsdelivr.net/npm/sweetalert2@11.10.8/dist/sweetalert2.min.js"
+script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"
+script src="https://cdn.jsdelivr.net/npm/jquery-validation@1.19.5/dist/jquery.validate.min.js"
+script src="https://cdn.jsdelivr.net/npm/jquery-validation-unobtrusive@3.2.12/dist/jquery.validate.unobtrusive.min.js"
+script src="/Scripts/vts/app.js"
+script
+  var isRtl = $('html').attr('dir') === 'rtl';
+  // Arabic: SweetAlert2 dialogs mirror
+  if (isRtl && window.Swal) {
+  Swal = Swal.mixin({ customClass: { container: 'swal2-rtl' } });
+  }
+  // A background request the user's role doesn't allow (HTTP 403)
+  $(document).ajaxError(function (e, xhr) {
+  if (xhr.status === 403)
+  VtsDialog.error((xhr.responseJSON && xhr.responseJSON.message) || 'ليس لديك صلاحية لتنفيذ هذا الإجراء.');
+  });
+  // Idle timeout: warn after 2 idle minutes
+  var idleTime = 0, warningShown = false;
+  setInterval(function () {
+  if (warningShown) return;
+  if (++idleTime >= 2) { warningShown = true; $('#idleModal').modal('show'); }
+  }, 60000);
+  $(document).on('mousemove keydown click scroll', function () { if (!warningShown) idleTime = 0; });
+  $('#idleContinue').on('click', function () {
+  $.post('/Auth/KeepAlive');
+  idleTime = 0; warningShown = false;
+  $('#idleModal').modal('hide');
+  });
+script
+  $(function () { $('.select2').select2({ placeholder: 'اختر فئة', dir: $('html').attr('dir') }); });

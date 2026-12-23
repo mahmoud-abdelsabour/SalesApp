@@ -1,0 +1,49 @@
+200 application/vnd.openxmlformats-officedocument.spreadsheetml.sheet
+Activity_{now}.xlsx
+sheet: Activity log, frozen rows: 1, filter: A1:I46
+1: A='Time [bold] | B='User [bold] | C='Action [bold] | D='Record type [bold] | E='Record [bold] | F='Details [bold] | G='IP address [bold] | H='Device [bold] | I='Page [bold]
+2: A=2026-03-12 18:00:24 [yyyy-mm-dd hh:mm] | B='cashier | C='Signed out | G='127.0.0.1 | H='Chrome on Windows | I='/test/24
+3: A=2026-03-12 09:00:23 [yyyy-mm-dd hh:mm] | B='cashier | C='Signed in | G='127.0.0.1 | H='Chrome on Windows | I='/test/23
+4: A=2026-03-11 18:00:22 [yyyy-mm-dd hh:mm] | B='cashier | C='Signed out | G='127.0.0.1 | H='Chrome on Windows | I='/test/22
+5: A=2026-03-11 09:00:21 [yyyy-mm-dd hh:mm] | B='cashier | C='Signed in | G='127.0.0.1 | H='Chrome on Windows | I='/test/21
+6: A=2026-03-10 18:00:20 [yyyy-mm-dd hh:mm] | B='cashier | C='Signed out | G='127.0.0.1 | H='Chrome on Windows | I='/test/20
+7: A=2026-03-10 09:00:19 [yyyy-mm-dd hh:mm] | B='cashier | C='Signed in | G='127.0.0.1 | H='Chrome on Windows | I='/test/19
+8: A=2026-03-09 18:00:18 [yyyy-mm-dd hh:mm] | B='cashier | C='Signed out | G='127.0.0.1 | H='Chrome on Windows | I='/test/18
+9: A=2026-03-09 09:00:17 [yyyy-mm-dd hh:mm] | B='cashier | C='Signed in | G='127.0.0.1 | H='Chrome on Windows | I='/test/17
+10: A=2026-03-08 18:00:16 [yyyy-mm-dd hh:mm] | B='cashier | C='Signed out | G='127.0.0.1 | H='Chrome on Windows | I='/test/16
+11: A=2026-03-08 09:00:15 [yyyy-mm-dd hh:mm] | B='cashier | C='Signed in | G='127.0.0.1 | H='Chrome on Windows | I='/test/15
+12: A=2026-03-07 18:00:14 [yyyy-mm-dd hh:mm] | B='cashier | C='Signed out | G='127.0.0.1 | H='Chrome on Windows | I='/test/14
+13: A=2026-03-07 09:00:13 [yyyy-mm-dd hh:mm] | B='cashier | C='Signed in | G='127.0.0.1 | H='Chrome on Windows | I='/test/13
+14: A=2026-03-06 18:00:12 [yyyy-mm-dd hh:mm] | B='cashier | C='Signed out | G='127.0.0.1 | H='Chrome on Windows | I='/test/12
+15: A=2026-03-06 09:00:11 [yyyy-mm-dd hh:mm] | B='cashier | C='Signed in | G='127.0.0.1 | H='Chrome on Windows | I='/test/11
+16: A=2026-03-05 18:00:10 [yyyy-mm-dd hh:mm] | B='cashier | C='Signed out | G='127.0.0.1 | H='Chrome on Windows | I='/test/10
+17: A=2026-03-05 09:00:09 [yyyy-mm-dd hh:mm] | B='cashier | C='Signed in | G='127.0.0.1 | H='Chrome on Windows | I='/test/9
+18: A=2026-03-04 18:00:08 [yyyy-mm-dd hh:mm] | B='cashier | C='Signed out | G='127.0.0.1 | H='Chrome on Windows | I='/test/8
+19: A=2026-03-04 15:00:45 [yyyy-mm-dd hh:mm] | B='manager | C='Exported PDF | E='Invoices/ExportPdf | G='127.0.0.1 | H='Chrome on Windows | I='/test/45
+20: A=2026-03-04 14:00:44 [yyyy-mm-dd hh:mm] | B='manager | C='Exported Excel | E='Reports/ExportProfit?groupBy=product | G='127.0.0.1 | H='Chrome on Windows | I='/test/44
+21: A=2026-03-04 13:00:43 [yyyy-mm-dd hh:mm] | B='cashier | C='Printed | D='Invoice | E='INV-20260314-0001 | G='127.0.0.1 | H='Chrome on Windows | I='/test/43
+22: A=2026-03-04 12:00:42 [yyyy-mm-dd hh:mm] | B='manager | C='Cancelled | D='Invoice | E='INV-20260321-0001 | F='Status: Confirmed → Cancelled | G='127.0.0.1 | H='Chrome on Windows | I='/test/42
+23: A=2026-03-04 11:00:41 [yyyy-mm-dd hh:mm] | B='cashier | C='Changed | D='Product | E='Orange juice | F='Stock: 9 → 7 | G='127.0.0.1 | H='Chrome on Windows | I='/test/41
+24: A=2026-03-04 11:00:40 [yyyy-mm-dd hh:mm] | B='cashier | C='Created | D='Invoice line | E='INV-20260314-0001 · Orange juice | F='Quantity: 2 | G='127.0.0.1 | H='Chrome on Windows | I='/test/40
+25: A=2026-03-04 11:00:39 [yyyy-mm-dd hh:mm] | B='cashier | C='Created | D='Invoice | E='INV-20260314-0001 | F='Total: 148.50 | G='127.0.0.1 | H='Chrome on Windows | I='/test/39
+26: A=2026-03-04 09:00:07 [yyyy-mm-dd hh:mm] | B='cashier | C='Signed in | G='127.0.0.1 | H='Chrome on Windows | I='/test/7
+27: A=2026-03-03 18:00:06 [yyyy-mm-dd hh:mm] | B='cashier | C='Signed out | G='127.0.0.1 | H='Chrome on Windows | I='/test/6
+28: A=2026-03-03 16:00:38 [yyyy-mm-dd hh:mm] | B='admin | C='Created | D='Role permission | E='Cashier · View, print and export invoices | F='Permission: View, print and export invoices | G='127.0.0.1 | H='Chrome on Windows | I='/test/38
+29: A=2026-03-03 15:00:37 [yyyy-mm-dd hh:mm] | B='admin | C='Deactivated | D='User account | E='former | F='Active: true → false | G='127.0.0.1 | H='Chrome on Windows | I='/test/37
+30: A=2026-03-03 14:00:36 [yyyy-mm-dd hh:mm] | B='admin | C='Changed | D='Setting | E='Low-stock level | F='Value: 15 → 10 | G='127.0.0.1 | H='Chrome on Windows | I='/test/36
+31: A=2026-03-03 13:00:35 [yyyy-mm-dd hh:mm] | B='admin | C='Restored | D='Category | E='Empty shelf | G='127.0.0.1 | H='Chrome on Windows | I='/test/35
+32: A=2026-03-03 12:00:34 [yyyy-mm-dd hh:mm] | B='admin | C='Deleted | D='Customer | E='Deleted customer | G='127.0.0.1 | H='Chrome on Windows | I='/test/34
+33: A=2026-03-03 11:00:33 [yyyy-mm-dd hh:mm] | B='manager | C='Deleted | D='Product | E='Old lemonade | G='127.0.0.1 | H='Chrome on Windows | I='/test/33
+34: A=2026-03-03 09:00:05 [yyyy-mm-dd hh:mm] | B='cashier | C='Signed in | G='127.0.0.1 | H='Chrome on Windows | I='/test/5
+35: A=2026-03-02 18:00:04 [yyyy-mm-dd hh:mm] | B='cashier | C='Signed out | G='127.0.0.1 | H='Chrome on Windows | I='/test/4
+36: A=2026-03-02 12:00:32 [yyyy-mm-dd hh:mm] | B='manager | C='Changed | D='Product | E='Orange juice | F='Price: 30.00 → 33.33; CategoryId: cccccccc-0000-4000-8000-000000000002 → cccccccc-0000-4000-8000-000000000001 | G='127.0.0.1 | H='Chrome on Windows | I='/test/32
+37: A=2026-03-02 11:00:31 [yyyy-mm-dd hh:mm] | B='manager | C='Created | D='Product | E='Orange juice | F='Name (English): Orange juice; Name (Arabic): عصير برتقال; Price: 30.00; Stock: 9 | G='127.0.0.1 | H='Chrome on Windows | I='/test/31
+38: A=2026-03-02 09:00:03 [yyyy-mm-dd hh:mm] | B='cashier | C='Signed in | G='127.0.0.1 | H='Chrome on Windows | I='/test/3
+39: A=2026-03-01 18:00:02 [yyyy-mm-dd hh:mm] | B='cashier | C='Signed out | G='127.0.0.1 | H='Chrome on Windows | I='/test/2
+40: A=2026-03-01 13:00:30 [yyyy-mm-dd hh:mm] | B='cashier | C='Access denied | E='/Settings | G='127.0.0.1 | H='Chrome on Windows | I='/test/30
+41: A=2026-03-01 12:00:29 [yyyy-mm-dd hh:mm] | B='cashier | C='Took over a session | E='Ended the session signed in elsewhere | F='Ended the session on the other device | G='127.0.0.1 | H='Chrome on Windows | I='/test/29
+42: A=2026-03-01 12:00:28 [yyyy-mm-dd hh:mm] | B='cashier | C='Blocked sign-in | E='Already signed in elsewhere | F='Already signed in on another device | G='127.0.0.1 | H='Chrome on Windows | I='/test/28
+43: A=2026-03-01 11:00:27 [yyyy-mm-dd hh:mm] | B='nobody | C='Failed sign-in | F='No account has this username | G='127.0.0.1 | H='Chrome on Windows | I='/test/27
+44: A=2026-03-01 11:00:26 [yyyy-mm-dd hh:mm] | B='cashier | C='Failed sign-in | F='Wrong password, or the account is inactive | G='127.0.0.1 | H='Chrome on Windows | I='/test/26
+45: A=2026-03-01 10:00:25 [yyyy-mm-dd hh:mm] | B='manager | C='Signed in | G='127.0.0.1 | H='Chrome on Windows | I='/test/25
+46: A=2026-03-01 09:00:01 [yyyy-mm-dd hh:mm] | B='cashier | C='Signed in | G='127.0.0.1 | H='Chrome on Windows | I='/test/1

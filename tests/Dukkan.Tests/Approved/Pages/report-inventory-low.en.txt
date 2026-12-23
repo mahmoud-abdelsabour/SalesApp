@@ -1,0 +1,196 @@
+200 text/html
+title: Inventory & Low Stock · Dukkan
+html: lang=en dir=ltr body=
+main class="content" id="main"
+  div class="content-inner"
+    div class="page-head"
+      div class="ph-title"
+        a class="crumb" href="/Reports"
+          i aria-hidden="true" class="ph-duotone ph-arrow-left flip-rtl"
+          | Reports overview
+        h1
+          i aria-hidden="true" class="ph-duotone ph-warehouse"
+          | Inventory & Low Stock
+        p class="ph-sub"
+          | Low stock level: 30 | Low stock only
+      div class="ph-actions"
+        a class="btn btn-success" href="/Reports/ExportInventory?threshold=30&categoryId=cccccccc-0000-4000-8000-000000000002&lowOnly=True"
+          i aria-hidden="true" class="ph-duotone ph-file-xls"
+          span
+            | Export Excel
+        a class="btn btn-pdf" href="/Reports/ExportInventoryPdf?threshold=30&categoryId=cccccccc-0000-4000-8000-000000000002&lowOnly=True" target="_blank"
+          i aria-hidden="true" class="ph-duotone ph-file-pdf"
+          span
+            | Export PDF
+    form action="/Reports/Inventory" class="range" method="get"
+      div class="range-row"
+        div class="form-group mb-0" style="width:220px;max-width:100%"
+          label for="categoryId"
+            | Category
+          select class="custom-select" id="categoryId" name="categoryId"
+            option value=""
+              | All categories
+            option value="cccccccc-0000-4000-8000-000000000001"
+              | Drinks
+            option value="cccccccc-0000-4000-8000-000000000003"
+              | Empty shelf
+            option selected="selected" value="cccccccc-0000-4000-8000-000000000002"
+              | Food
+        div class="form-group mb-0" style="width:200px;max-width:100%"
+          label for="threshold"
+            | Low stock level (units or fewer)
+          input class="form-control" id="threshold" min="0" name="threshold" type="number" value="30"
+        label class="check mb-2"
+          input checked="" id="lowOnly" name="lowOnly" type="checkbox" value="true"
+          | Low stock only
+        button class="btn btn-primary mb-0" type="submit"
+          i aria-hidden="true" class="ph-duotone ph-funnel"
+          span
+            | Apply
+    div class="kpis"
+      div class="kpi"
+        div class="k-label"
+          i aria-hidden="true" class="ph-duotone ph-package"
+          | Products
+        div class="k-value"
+          | 6
+      div class="kpi is-hero"
+        div class="k-label"
+          i aria-hidden="true" class="ph-duotone ph-money"
+          | Stock Value
+        div class="k-value"
+          span class="money"
+            span class="cur"
+              | EGP
+            span class="amt"
+              | 8,032.10
+      div class="kpi is-ok"
+        div class="k-label"
+          i aria-hidden="true" class="ph-duotone ph-seal-check"
+          | In Stock
+        div class="k-value"
+          | 4
+      div class="kpi is-warn"
+        div class="k-label"
+          i aria-hidden="true" class="ph-duotone ph-hourglass-low"
+          | Low Stock
+        div class="k-value"
+          | 1
+      div class="kpi is-danger"
+        div class="k-label"
+          i aria-hidden="true" class="ph-duotone ph-prohibit"
+          | Out of Stock
+        div class="k-value"
+          | 1
+    section class="card chart-card mb-4"
+      div class="card-header"
+        h2 class="card-title"
+          i aria-hidden="true" class="ph-duotone ph-chart-bar"
+          | Lowest stock first
+        div class="card-tools"
+          span class="tag tag-in"
+            | 4 in stock
+          span class="tag tag-low"
+            | 1 low
+          span class="tag tag-out"
+            | 1 out
+      div class="card-body"
+        div class="chart-box" style="height:300px"
+          canvas aria-label="Stock" id="stockChart" role="img"
+    section class="card table-card"
+      div class="table-wrap"
+        table class="table table-hover"
+          thead
+            tr
+              th
+                | Product
+              th
+                | Category
+              th class="num"
+                | In Stock
+              th class="num"
+                | Unit Price
+              th class="num"
+                | Stock Value
+              th
+                | Status
+          tbody
+            tr
+              td class="cell-strong"
+                | Baladi bread
+              td
+                | Food
+              td class="num cell-strong"
+                | 0
+              td class="num"
+                | 5.00
+              td class="num"
+                | 0.00
+              td
+                span class="tag tag-out"
+                  i aria-hidden="true" class="ph-duotone ph-prohibit"
+                  | Out of stock
+            tr
+              td class="cell-strong"
+                | Item 09
+              td
+                | Food
+              td class="num cell-strong"
+                | 29
+              td class="num"
+                | 20.35
+              td class="num"
+                | 590.15
+              td
+                span class="tag tag-low"
+                  i aria-hidden="true" class="ph-duotone ph-hourglass-low"
+                  | 29 left
+      div class="table-foot"
+        span
+          | Showing 1–2 of 2
+script src="https://cdn.jsdelivr.net/npm/jquery@3.7.1/dist/jquery.min.js"
+script src="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/js/bootstrap.bundle.min.js"
+script src="https://cdn.jsdelivr.net/npm/sweetalert2@11.10.8/dist/sweetalert2.min.js"
+script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"
+script src="https://cdn.jsdelivr.net/npm/jquery-validation@1.19.5/dist/jquery.validate.min.js"
+script src="https://cdn.jsdelivr.net/npm/jquery-validation-unobtrusive@3.2.12/dist/jquery.validate.unobtrusive.min.js"
+script src="/Scripts/vts/app.js"
+script
+  var isRtl = $('html').attr('dir') === 'rtl';
+  // Arabic: SweetAlert2 dialogs mirror
+  if (isRtl && window.Swal) {
+  Swal = Swal.mixin({ customClass: { container: 'swal2-rtl' } });
+  }
+  // A background request the user's role doesn't allow (HTTP 403)
+  $(document).ajaxError(function (e, xhr) {
+  if (xhr.status === 403)
+  VtsDialog.error((xhr.responseJSON && xhr.responseJSON.message) || 'You don&#39;t have permission to do this.');
+  });
+  // Idle timeout: warn after 2 idle minutes
+  var idleTime = 0, warningShown = false;
+  setInterval(function () {
+  if (warningShown) return;
+  if (++idleTime >= 2) { warningShown = true; $('#idleModal').modal('show'); }
+  }, 60000);
+  $(document).on('mousemove keydown click scroll', function () { if (!warningShown) idleTime = 0; });
+  $('#idleContinue').on('click', function () {
+  $.post('/Auth/KeepAlive');
+  idleTime = 0; warningShown = false;
+  $('#idleModal').modal('hide');
+  });
+script src="https://cdn.jsdelivr.net/npm/chart.js@3.9.1/dist/chart.min.js"
+script src="/Scripts/vts/vts-charts.js"
+script
+  var labels = ["Baladi bread","Item 09"];
+  var values = [0,29];
+  var threshold = 30;
+  var el = document.getElementById('stockChart');
+  if (!labels.length) {
+  $(el).closest('.chart-box').replaceWith('<p class="text-center text-muted my-4">No products match</p>');
+  } else {
+  // red = out of stock, amber = low, green = ok (colours from the design tokens)
+  VtsCharts.bar(el, labels, values, 'In Stock', {
+  horizontal: true, count: true,
+  color: function (v, i, tok) { return v === 0 ? tok('--stock-out') : (v <= threshold ? tok('--sign-500') : tok('--stock-in')); }
+  });
+  }

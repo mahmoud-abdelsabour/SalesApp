@@ -1,0 +1,4 @@
+no customer: Please select a customer.
+no items: Invoice must have at least one product
+too many: Wrong form: Quantity exceeds available stock (Available: 3)
+bad discount: Discount must be between 0 and 100

@@ -1,0 +1,634 @@
+200 text/html
+title: Invoices · Dukkan
+html: lang=en dir=ltr body=
+main class="content" id="main"
+  div class="content-inner"
+    div class="page-head"
+      div class="ph-title"
+        h1
+          i aria-hidden="true" class="ph-duotone ph-receipt"
+          | Invoices
+        p class="ph-sub"
+          | 45 invoices
+      div class="ph-actions"
+        a class="btn btn-primary" href="/Invoices/Create"
+          i aria-hidden="true" class="ph-duotone ph-note-pencil"
+          span
+            | Create Invoice
+        a class="btn btn-success" href="/Invoices/Export"
+          i aria-hidden="true" class="ph-duotone ph-file-xls"
+          span
+            | Export Excel
+        a class="btn btn-pdf" href="/Invoices/ExportPdf" target="_blank"
+          i aria-hidden="true" class="ph-duotone ph-file-pdf"
+          span
+            | Export PDF
+    form action="/Invoices" class="filter-bar" method="get" role="search"
+      div class="form-group"
+        label for="customerFilter"
+          | Customer
+        select class="custom-select" id="customerFilter" name="customerId"
+          option value=""
+            | All
+      div class="form-group"
+        label for="statusFilter"
+          | Status
+        select class="custom-select" id="statusFilter" name="status"
+          option value=""
+            | All
+          option value="Confirmed"
+            | Confirmed
+          option value="Cancelled"
+            | Cancelled
+      div class="form-group"
+        label for="dateFrom"
+          | Date From
+        input class="form-control" id="dateFrom" name="dateFrom" type="date"
+      div class="form-group"
+        label for="dateTo"
+          | Date To
+        input class="form-control" id="dateTo" name="dateTo" type="date"
+      div class="fb-actions"
+        button class="btn btn-primary" type="submit"
+          i aria-hidden="true" class="ph-duotone ph-funnel"
+          span
+            | Filter
+        a class="btn btn-light" href="/Invoices/Index"
+          i aria-hidden="true" class="ph-duotone ph-funnel-x"
+          span
+            | Clear
+    section class="card table-card"
+      div class="table-wrap"
+        table class="table table-hover"
+          thead
+            tr
+              th class="col-idx"
+                | #
+              th
+                | Invoice Number
+              th
+                | Customer
+              th class="num"
+                | Invoice Date
+              th class="num"
+                | Total
+              th
+                | Status
+              th class="col-actions"
+                | Actions
+          tbody
+            tr class="" id="row-ffffffff-0000-4000-8000-000000000045"
+              td class="col-idx"
+                | 1
+              td
+                a class="inv-no cell-strong" href="/Invoices/Details/ffffffff-0000-4000-8000-000000000045"
+                  | INV-20260322-0001
+              td
+                | Walk-in customer
+              td class="num"
+                | 2026-03-22 13:50
+              td class="num cell-strong"
+                | 110.15
+              td
+                span class="badge badge-confirmed"
+                  i aria-hidden="true" class="ph-duotone ph-check-circle"
+                  | Confirmed
+              td class="col-actions"
+                a aria-label="View" class="btn btn-ghost btn-icon btn-sm act" href="/Invoices/Details/ffffffff-0000-4000-8000-000000000045" title="View"
+                  i aria-hidden="true" class="ph-duotone ph-eye"
+                a aria-label="Print" class="btn btn-ghost btn-icon btn-sm act" href="/Invoices/Print/ffffffff-0000-4000-8000-000000000045" target="_blank" title="Print"
+                  i aria-hidden="true" class="ph-duotone ph-printer"
+                button aria-label="Cancel invoice" class="btn btn-ghost btn-icon btn-sm act-danger" data-id="ffffffff-0000-4000-8000-000000000045" data-number="INV-20260322-0001" onclick="confirmCancel(this)" title="Cancel invoice" type="button"
+                  i aria-hidden="true" class="ph-duotone ph-receipt-x"
+            tr class="row-dim" id="row-ffffffff-0000-4000-8000-000000000044"
+              td class="col-idx"
+                | 2
+              td
+                a class="inv-no cell-strong" href="/Invoices/Details/ffffffff-0000-4000-8000-000000000044"
+                  | INV-20260321-0001
+              td
+                | Customer 10
+              td class="num"
+                | 2026-03-21 21:49
+              td class="num cell-strong"
+                | 78.97
+              td
+                span class="badge badge-cancelled"
+                  i aria-hidden="true" class="ph-duotone ph-x-circle"
+                  | Cancelled
+              td class="col-actions"
+                a aria-label="View" class="btn btn-ghost btn-icon btn-sm act" href="/Invoices/Details/ffffffff-0000-4000-8000-000000000044" title="View"
+                  i aria-hidden="true" class="ph-duotone ph-eye"
+                a aria-label="Print" class="btn btn-ghost btn-icon btn-sm act" href="/Invoices/Print/ffffffff-0000-4000-8000-000000000044" target="_blank" title="Print"
+                  i aria-hidden="true" class="ph-duotone ph-printer"
+                button aria-label="Cancel invoice" class="btn btn-ghost btn-icon btn-sm act-danger" data-id="ffffffff-0000-4000-8000-000000000044" data-number="INV-20260321-0001" disabled="" onclick="confirmCancel(this)" title="Cancel invoice" type="button"
+                  i aria-hidden="true" class="ph-duotone ph-receipt-x"
+            tr class="" id="row-ffffffff-0000-4000-8000-000000000043"
+              td class="col-idx"
+                | 3
+              td
+                a class="inv-no cell-strong" href="/Invoices/Details/ffffffff-0000-4000-8000-000000000043"
+                  | INV-20260319-0001
+              td
+                | Customer 09
+              td class="num"
+                | 2026-03-19 16:48
+              td class="num cell-strong"
+                | 411.89
+              td
+                span class="badge badge-confirmed"
+                  i aria-hidden="true" class="ph-duotone ph-check-circle"
+                  | Confirmed
+              td class="col-actions"
+                a aria-label="View" class="btn btn-ghost btn-icon btn-sm act" href="/Invoices/Details/ffffffff-0000-4000-8000-000000000043" title="View"
+                  i aria-hidden="true" class="ph-duotone ph-eye"
+                a aria-label="Print" class="btn btn-ghost btn-icon btn-sm act" href="/Invoices/Print/ffffffff-0000-4000-8000-000000000043" target="_blank" title="Print"
+                  i aria-hidden="true" class="ph-duotone ph-printer"
+                button aria-label="Cancel invoice" class="btn btn-ghost btn-icon btn-sm act-danger" data-id="ffffffff-0000-4000-8000-000000000043" data-number="INV-20260319-0001" onclick="confirmCancel(this)" title="Cancel invoice" type="button"
+                  i aria-hidden="true" class="ph-duotone ph-receipt-x"
+            tr class="" id="row-ffffffff-0000-4000-8000-000000000042"
+              td class="col-idx"
+                | 4
+              td
+                a class="inv-no cell-strong" href="/Invoices/Details/ffffffff-0000-4000-8000-000000000042"
+                  | INV-20260317-0001
+              td
+                | Walk-in customer
+              td class="num"
+                | 2026-03-17 11:47
+              td class="num cell-strong"
+                | 342.43
+              td
+                span class="badge badge-confirmed"
+                  i aria-hidden="true" class="ph-duotone ph-check-circle"
+                  | Confirmed
+              td class="col-actions"
+                a aria-label="View" class="btn btn-ghost btn-icon btn-sm act" href="/Invoices/Details/ffffffff-0000-4000-8000-000000000042" title="View"
+                  i aria-hidden="true" class="ph-duotone ph-eye"
+                a aria-label="Print" class="btn btn-ghost btn-icon btn-sm act" href="/Invoices/Print/ffffffff-0000-4000-8000-000000000042" target="_blank" title="Print"
+                  i aria-hidden="true" class="ph-duotone ph-printer"
+                button aria-label="Cancel invoice" class="btn btn-ghost btn-icon btn-sm act-danger" data-id="ffffffff-0000-4000-8000-000000000042" data-number="INV-20260317-0001" onclick="confirmCancel(this)" title="Cancel invoice" type="button"
+                  i aria-hidden="true" class="ph-duotone ph-receipt-x"
+            tr class="" id="row-ffffffff-0000-4000-8000-000000000041"
+              td class="col-idx"
+                | 5
+              td
+                a class="inv-no cell-strong" href="/Invoices/Details/ffffffff-0000-4000-8000-000000000041"
+                  | INV-20260315-0001
+              td
+                | Customer 07
+              td class="num"
+                | 2026-03-15 19:46
+              td class="num cell-strong"
+                | 95.70
+              td
+                span class="badge badge-confirmed"
+                  i aria-hidden="true" class="ph-duotone ph-check-circle"
+                  | Confirmed
+              td class="col-actions"
+                a aria-label="View" class="btn btn-ghost btn-icon btn-sm act" href="/Invoices/Details/ffffffff-0000-4000-8000-000000000041" title="View"
+                  i aria-hidden="true" class="ph-duotone ph-eye"
+                a aria-label="Print" class="btn btn-ghost btn-icon btn-sm act" href="/Invoices/Print/ffffffff-0000-4000-8000-000000000041" target="_blank" title="Print"
+                  i aria-hidden="true" class="ph-duotone ph-printer"
+                button aria-label="Cancel invoice" class="btn btn-ghost btn-icon btn-sm act-danger" data-id="ffffffff-0000-4000-8000-000000000041" data-number="INV-20260315-0001" onclick="confirmCancel(this)" title="Cancel invoice" type="button"
+                  i aria-hidden="true" class="ph-duotone ph-receipt-x"
+            tr class="" id="row-ffffffff-0000-4000-8000-000000000040"
+              td class="col-idx"
+                | 6
+              td
+                a class="inv-no cell-strong" href="/Invoices/Details/ffffffff-0000-4000-8000-000000000040"
+                  | INV-20260314-0001
+              td
+                | Customer 06
+              td class="num"
+                | 2026-03-14 14:45
+              td class="num cell-strong"
+                | 24.85
+              td
+                span class="badge badge-confirmed"
+                  i aria-hidden="true" class="ph-duotone ph-check-circle"
+                  | Confirmed
+              td class="col-actions"
+                a aria-label="View" class="btn btn-ghost btn-icon btn-sm act" href="/Invoices/Details/ffffffff-0000-4000-8000-000000000040" title="View"
+                  i aria-hidden="true" class="ph-duotone ph-eye"
+                a aria-label="Print" class="btn btn-ghost btn-icon btn-sm act" href="/Invoices/Print/ffffffff-0000-4000-8000-000000000040" target="_blank" title="Print"
+                  i aria-hidden="true" class="ph-duotone ph-printer"
+                button aria-label="Cancel invoice" class="btn btn-ghost btn-icon btn-sm act-danger" data-id="ffffffff-0000-4000-8000-000000000040" data-number="INV-20260314-0001" onclick="confirmCancel(this)" title="Cancel invoice" type="button"
+                  i aria-hidden="true" class="ph-duotone ph-receipt-x"
+            tr class="" id="row-ffffffff-0000-4000-8000-000000000039"
+              td class="col-idx"
+                | 7
+              td
+                a class="inv-no cell-strong" href="/Invoices/Details/ffffffff-0000-4000-8000-000000000039"
+                  | INV-20260312-0001
+              td
+                | Walk-in customer
+              td class="num"
+                | 2026-03-12 09:44
+              td class="num cell-strong"
+                | 359.45
+              td
+                span class="badge badge-confirmed"
+                  i aria-hidden="true" class="ph-duotone ph-check-circle"
+                  | Confirmed
+              td class="col-actions"
+                a aria-label="View" class="btn btn-ghost btn-icon btn-sm act" href="/Invoices/Details/ffffffff-0000-4000-8000-000000000039" title="View"
+                  i aria-hidden="true" class="ph-duotone ph-eye"
+                a aria-label="Print" class="btn btn-ghost btn-icon btn-sm act" href="/Invoices/Print/ffffffff-0000-4000-8000-000000000039" target="_blank" title="Print"
+                  i aria-hidden="true" class="ph-duotone ph-printer"
+                button aria-label="Cancel invoice" class="btn btn-ghost btn-icon btn-sm act-danger" data-id="ffffffff-0000-4000-8000-000000000039" data-number="INV-20260312-0001" onclick="confirmCancel(this)" title="Cancel invoice" type="button"
+                  i aria-hidden="true" class="ph-duotone ph-receipt-x"
+            tr class="" id="row-ffffffff-0000-4000-8000-000000000038"
+              td class="col-idx"
+                | 8
+              td
+                a class="inv-no cell-strong" href="/Invoices/Details/ffffffff-0000-4000-8000-000000000038"
+                  | INV-20260310-0001
+              td
+                | O'Brien & Sons <Ltd>
+              td class="num"
+                | 2026-03-10 17:43
+              td class="num cell-strong"
+                | 128.67
+              td
+                span class="badge badge-confirmed"
+                  i aria-hidden="true" class="ph-duotone ph-check-circle"
+                  | Confirmed
+              td class="col-actions"
+                a aria-label="View" class="btn btn-ghost btn-icon btn-sm act" href="/Invoices/Details/ffffffff-0000-4000-8000-000000000038" title="View"
+                  i aria-hidden="true" class="ph-duotone ph-eye"
+                a aria-label="Print" class="btn btn-ghost btn-icon btn-sm act" href="/Invoices/Print/ffffffff-0000-4000-8000-000000000038" target="_blank" title="Print"
+                  i aria-hidden="true" class="ph-duotone ph-printer"
+                button aria-label="Cancel invoice" class="btn btn-ghost btn-icon btn-sm act-danger" data-id="ffffffff-0000-4000-8000-000000000038" data-number="INV-20260310-0001" onclick="confirmCancel(this)" title="Cancel invoice" type="button"
+                  i aria-hidden="true" class="ph-duotone ph-receipt-x"
+            tr class="" id="row-ffffffff-0000-4000-8000-000000000037"
+              td class="col-idx"
+                | 9
+              td
+                a class="inv-no cell-strong" href="/Invoices/Details/ffffffff-0000-4000-8000-000000000037"
+                  | INV-20260308-0001
+              td
+                | منى علي
+              td class="num"
+                | 2026-03-08 12:42
+              td class="num cell-strong"
+                | 184.65
+              td
+                span class="badge badge-confirmed"
+                  i aria-hidden="true" class="ph-duotone ph-check-circle"
+                  | Confirmed
+              td class="col-actions"
+                a aria-label="View" class="btn btn-ghost btn-icon btn-sm act" href="/Invoices/Details/ffffffff-0000-4000-8000-000000000037" title="View"
+                  i aria-hidden="true" class="ph-duotone ph-eye"
+                a aria-label="Print" class="btn btn-ghost btn-icon btn-sm act" href="/Invoices/Print/ffffffff-0000-4000-8000-000000000037" target="_blank" title="Print"
+                  i aria-hidden="true" class="ph-duotone ph-printer"
+                button aria-label="Cancel invoice" class="btn btn-ghost btn-icon btn-sm act-danger" data-id="ffffffff-0000-4000-8000-000000000037" data-number="INV-20260308-0001" onclick="confirmCancel(this)" title="Cancel invoice" type="button"
+                  i aria-hidden="true" class="ph-duotone ph-receipt-x"
+            tr class="" id="row-ffffffff-0000-4000-8000-000000000036"
+              td class="col-idx"
+                | 10
+              td
+                a class="inv-no cell-strong" href="/Invoices/Details/ffffffff-0000-4000-8000-000000000036"
+                  | INV-20260307-0001
+              td
+                | Walk-in customer
+              td class="num"
+                | 2026-03-07 20:41
+              td class="num cell-strong"
+                | 53.96
+              td
+                span class="badge badge-confirmed"
+                  i aria-hidden="true" class="ph-duotone ph-check-circle"
+                  | Confirmed
+              td class="col-actions"
+                a aria-label="View" class="btn btn-ghost btn-icon btn-sm act" href="/Invoices/Details/ffffffff-0000-4000-8000-000000000036" title="View"
+                  i aria-hidden="true" class="ph-duotone ph-eye"
+                a aria-label="Print" class="btn btn-ghost btn-icon btn-sm act" href="/Invoices/Print/ffffffff-0000-4000-8000-000000000036" target="_blank" title="Print"
+                  i aria-hidden="true" class="ph-duotone ph-printer"
+                button aria-label="Cancel invoice" class="btn btn-ghost btn-icon btn-sm act-danger" data-id="ffffffff-0000-4000-8000-000000000036" data-number="INV-20260307-0001" onclick="confirmCancel(this)" title="Cancel invoice" type="button"
+                  i aria-hidden="true" class="ph-duotone ph-receipt-x"
+            tr class="" id="row-ffffffff-0000-4000-8000-000000000035"
+              td class="col-idx"
+                | 11
+              td
+                a class="inv-no cell-strong" href="/Invoices/Details/ffffffff-0000-4000-8000-000000000035"
+                  | INV-20260305-0001
+              td
+                | Customer 13
+              td class="num"
+                | 2026-03-05 15:40
+              td class="num cell-strong"
+                | 413.15
+              td
+                span class="badge badge-confirmed"
+                  i aria-hidden="true" class="ph-duotone ph-check-circle"
+                  | Confirmed
+              td class="col-actions"
+                a aria-label="View" class="btn btn-ghost btn-icon btn-sm act" href="/Invoices/Details/ffffffff-0000-4000-8000-000000000035" title="View"
+                  i aria-hidden="true" class="ph-duotone ph-eye"
+                a aria-label="Print" class="btn btn-ghost btn-icon btn-sm act" href="/Invoices/Print/ffffffff-0000-4000-8000-000000000035" target="_blank" title="Print"
+                  i aria-hidden="true" class="ph-duotone ph-printer"
+                button aria-label="Cancel invoice" class="btn btn-ghost btn-icon btn-sm act-danger" data-id="ffffffff-0000-4000-8000-000000000035" data-number="INV-20260305-0001" onclick="confirmCancel(this)" title="Cancel invoice" type="button"
+                  i aria-hidden="true" class="ph-duotone ph-receipt-x"
+            tr class="" id="row-ffffffff-0000-4000-8000-000000000034"
+              td class="col-idx"
+                | 12
+              td
+                a class="inv-no cell-strong" href="/Invoices/Details/ffffffff-0000-4000-8000-000000000034"
+                  | INV-20260303-0001
+              td
+                | Customer 12
+              td class="num"
+                | 2026-03-03 10:39
+              td class="num cell-strong"
+                | 258.55
+              td
+                span class="badge badge-confirmed"
+                  i aria-hidden="true" class="ph-duotone ph-check-circle"
+                  | Confirmed
+              td class="col-actions"
+                a aria-label="View" class="btn btn-ghost btn-icon btn-sm act" href="/Invoices/Details/ffffffff-0000-4000-8000-000000000034" title="View"
+                  i aria-hidden="true" class="ph-duotone ph-eye"
+                a aria-label="Print" class="btn btn-ghost btn-icon btn-sm act" href="/Invoices/Print/ffffffff-0000-4000-8000-000000000034" target="_blank" title="Print"
+                  i aria-hidden="true" class="ph-duotone ph-printer"
+                button aria-label="Cancel invoice" class="btn btn-ghost btn-icon btn-sm act-danger" data-id="ffffffff-0000-4000-8000-000000000034" data-number="INV-20260303-0001" onclick="confirmCancel(this)" title="Cancel invoice" type="button"
+                  i aria-hidden="true" class="ph-duotone ph-receipt-x"
+            tr class="row-dim" id="row-ffffffff-0000-4000-8000-000000000033"
+              td class="col-idx"
+                | 13
+              td
+                a class="inv-no cell-strong" href="/Invoices/Details/ffffffff-0000-4000-8000-000000000033"
+                  | INV-20260301-0001
+              td
+                | Walk-in customer
+              td class="num"
+                | 2026-03-01 18:38
+              td class="num cell-strong"
+                | 125.85
+              td
+                span class="badge badge-cancelled"
+                  i aria-hidden="true" class="ph-duotone ph-x-circle"
+                  | Cancelled
+              td class="col-actions"
+                a aria-label="View" class="btn btn-ghost btn-icon btn-sm act" href="/Invoices/Details/ffffffff-0000-4000-8000-000000000033" title="View"
+                  i aria-hidden="true" class="ph-duotone ph-eye"
+                a aria-label="Print" class="btn btn-ghost btn-icon btn-sm act" href="/Invoices/Print/ffffffff-0000-4000-8000-000000000033" target="_blank" title="Print"
+                  i aria-hidden="true" class="ph-duotone ph-printer"
+                button aria-label="Cancel invoice" class="btn btn-ghost btn-icon btn-sm act-danger" data-id="ffffffff-0000-4000-8000-000000000033" data-number="INV-20260301-0001" disabled="" onclick="confirmCancel(this)" title="Cancel invoice" type="button"
+                  i aria-hidden="true" class="ph-duotone ph-receipt-x"
+            tr class="" id="row-ffffffff-0000-4000-8000-000000000032"
+              td class="col-idx"
+                | 14
+              td
+                a class="inv-no cell-strong" href="/Invoices/Details/ffffffff-0000-4000-8000-000000000032"
+                  | INV-20260228-0001
+              td
+                | Customer 10
+              td class="num"
+                | 2026-02-28 13:37
+              td class="num cell-strong"
+                | 65.49
+              td
+                span class="badge badge-confirmed"
+                  i aria-hidden="true" class="ph-duotone ph-check-circle"
+                  | Confirmed
+              td class="col-actions"
+                a aria-label="View" class="btn btn-ghost btn-icon btn-sm act" href="/Invoices/Details/ffffffff-0000-4000-8000-000000000032" title="View"
+                  i aria-hidden="true" class="ph-duotone ph-eye"
+                a aria-label="Print" class="btn btn-ghost btn-icon btn-sm act" href="/Invoices/Print/ffffffff-0000-4000-8000-000000000032" target="_blank" title="Print"
+                  i aria-hidden="true" class="ph-duotone ph-printer"
+                button aria-label="Cancel invoice" class="btn btn-ghost btn-icon btn-sm act-danger" data-id="ffffffff-0000-4000-8000-000000000032" data-number="INV-20260228-0001" onclick="confirmCancel(this)" title="Cancel invoice" type="button"
+                  i aria-hidden="true" class="ph-duotone ph-receipt-x"
+            tr class="" id="row-ffffffff-0000-4000-8000-000000000031"
+              td class="col-idx"
+                | 15
+              td
+                a class="inv-no cell-strong" href="/Invoices/Details/ffffffff-0000-4000-8000-000000000031"
+                  | INV-20260226-0001
+              td
+                | Customer 09
+              td class="num"
+                | 2026-02-26 21:36
+              td class="num cell-strong"
+                | 215.92
+              td
+                span class="badge badge-confirmed"
+                  i aria-hidden="true" class="ph-duotone ph-check-circle"
+                  | Confirmed
+              td class="col-actions"
+                a aria-label="View" class="btn btn-ghost btn-icon btn-sm act" href="/Invoices/Details/ffffffff-0000-4000-8000-000000000031" title="View"
+                  i aria-hidden="true" class="ph-duotone ph-eye"
+                a aria-label="Print" class="btn btn-ghost btn-icon btn-sm act" href="/Invoices/Print/ffffffff-0000-4000-8000-000000000031" target="_blank" title="Print"
+                  i aria-hidden="true" class="ph-duotone ph-printer"
+                button aria-label="Cancel invoice" class="btn btn-ghost btn-icon btn-sm act-danger" data-id="ffffffff-0000-4000-8000-000000000031" data-number="INV-20260226-0001" onclick="confirmCancel(this)" title="Cancel invoice" type="button"
+                  i aria-hidden="true" class="ph-duotone ph-receipt-x"
+            tr class="" id="row-ffffffff-0000-4000-8000-000000000030"
+              td class="col-idx"
+                | 16
+              td
+                a class="inv-no cell-strong" href="/Invoices/Details/ffffffff-0000-4000-8000-000000000030"
+                  | INV-20260224-0001
+              td
+                | Walk-in customer
+              td class="num"
+                | 2026-02-24 16:35
+              td class="num cell-strong"
+                | 149.82
+              td
+                span class="badge badge-confirmed"
+                  i aria-hidden="true" class="ph-duotone ph-check-circle"
+                  | Confirmed
+              td class="col-actions"
+                a aria-label="View" class="btn btn-ghost btn-icon btn-sm act" href="/Invoices/Details/ffffffff-0000-4000-8000-000000000030" title="View"
+                  i aria-hidden="true" class="ph-duotone ph-eye"
+                a aria-label="Print" class="btn btn-ghost btn-icon btn-sm act" href="/Invoices/Print/ffffffff-0000-4000-8000-000000000030" target="_blank" title="Print"
+                  i aria-hidden="true" class="ph-duotone ph-printer"
+                button aria-label="Cancel invoice" class="btn btn-ghost btn-icon btn-sm act-danger" data-id="ffffffff-0000-4000-8000-000000000030" data-number="INV-20260224-0001" onclick="confirmCancel(this)" title="Cancel invoice" type="button"
+                  i aria-hidden="true" class="ph-duotone ph-receipt-x"
+            tr class="" id="row-ffffffff-0000-4000-8000-000000000029"
+              td class="col-idx"
+                | 17
+              td
+                a class="inv-no cell-strong" href="/Invoices/Details/ffffffff-0000-4000-8000-000000000029"
+                  | INV-20260222-0001
+              td
+                | Customer 07
+              td class="num"
+                | 2026-02-22 11:34
+              td class="num cell-strong"
+                | 211.95
+              td
+                span class="badge badge-confirmed"
+                  i aria-hidden="true" class="ph-duotone ph-check-circle"
+                  | Confirmed
+              td class="col-actions"
+                a aria-label="View" class="btn btn-ghost btn-icon btn-sm act" href="/Invoices/Details/ffffffff-0000-4000-8000-000000000029" title="View"
+                  i aria-hidden="true" class="ph-duotone ph-eye"
+                a aria-label="Print" class="btn btn-ghost btn-icon btn-sm act" href="/Invoices/Print/ffffffff-0000-4000-8000-000000000029" target="_blank" title="Print"
+                  i aria-hidden="true" class="ph-duotone ph-printer"
+                button aria-label="Cancel invoice" class="btn btn-ghost btn-icon btn-sm act-danger" data-id="ffffffff-0000-4000-8000-000000000029" data-number="INV-20260222-0001" onclick="confirmCancel(this)" title="Cancel invoice" type="button"
+                  i aria-hidden="true" class="ph-duotone ph-receipt-x"
+            tr class="" id="row-ffffffff-0000-4000-8000-000000000028"
+              td class="col-idx"
+                | 18
+              td
+                a class="inv-no cell-strong" href="/Invoices/Details/ffffffff-0000-4000-8000-000000000028"
+                  | INV-20260221-0001
+              td
+                | Customer 06
+              td class="num"
+                | 2026-02-21 19:33
+              td class="num cell-strong"
+                | 264.25
+              td
+                span class="badge badge-confirmed"
+                  i aria-hidden="true" class="ph-duotone ph-check-circle"
+                  | Confirmed
+              td class="col-actions"
+                a aria-label="View" class="btn btn-ghost btn-icon btn-sm act" href="/Invoices/Details/ffffffff-0000-4000-8000-000000000028" title="View"
+                  i aria-hidden="true" class="ph-duotone ph-eye"
+                a aria-label="Print" class="btn btn-ghost btn-icon btn-sm act" href="/Invoices/Print/ffffffff-0000-4000-8000-000000000028" target="_blank" title="Print"
+                  i aria-hidden="true" class="ph-duotone ph-printer"
+                button aria-label="Cancel invoice" class="btn btn-ghost btn-icon btn-sm act-danger" data-id="ffffffff-0000-4000-8000-000000000028" data-number="INV-20260221-0001" onclick="confirmCancel(this)" title="Cancel invoice" type="button"
+                  i aria-hidden="true" class="ph-duotone ph-receipt-x"
+            tr class="" id="row-ffffffff-0000-4000-8000-000000000027"
+              td class="col-idx"
+                | 19
+              td
+                a class="inv-no cell-strong" href="/Invoices/Details/ffffffff-0000-4000-8000-000000000027"
+                  | INV-20260219-0001
+              td
+                | Walk-in customer
+              td class="num"
+                | 2026-02-19 14:32
+              td class="num cell-strong"
+                | 305.55
+              td
+                span class="badge badge-confirmed"
+                  i aria-hidden="true" class="ph-duotone ph-check-circle"
+                  | Confirmed
+              td class="col-actions"
+                a aria-label="View" class="btn btn-ghost btn-icon btn-sm act" href="/Invoices/Details/ffffffff-0000-4000-8000-000000000027" title="View"
+                  i aria-hidden="true" class="ph-duotone ph-eye"
+                a aria-label="Print" class="btn btn-ghost btn-icon btn-sm act" href="/Invoices/Print/ffffffff-0000-4000-8000-000000000027" target="_blank" title="Print"
+                  i aria-hidden="true" class="ph-duotone ph-printer"
+                button aria-label="Cancel invoice" class="btn btn-ghost btn-icon btn-sm act-danger" data-id="ffffffff-0000-4000-8000-000000000027" data-number="INV-20260219-0001" onclick="confirmCancel(this)" title="Cancel invoice" type="button"
+                  i aria-hidden="true" class="ph-duotone ph-receipt-x"
+            tr class="" id="row-ffffffff-0000-4000-8000-000000000026"
+              td class="col-idx"
+                | 20
+              td
+                a class="inv-no cell-strong" href="/Invoices/Details/ffffffff-0000-4000-8000-000000000026"
+                  | INV-20260217-0001
+              td
+                | O'Brien & Sons <Ltd>
+              td class="num"
+                | 2026-02-17 09:31
+              td class="num cell-strong"
+                | 123.61
+              td
+                span class="badge badge-confirmed"
+                  i aria-hidden="true" class="ph-duotone ph-check-circle"
+                  | Confirmed
+              td class="col-actions"
+                a aria-label="View" class="btn btn-ghost btn-icon btn-sm act" href="/Invoices/Details/ffffffff-0000-4000-8000-000000000026" title="View"
+                  i aria-hidden="true" class="ph-duotone ph-eye"
+                a aria-label="Print" class="btn btn-ghost btn-icon btn-sm act" href="/Invoices/Print/ffffffff-0000-4000-8000-000000000026" target="_blank" title="Print"
+                  i aria-hidden="true" class="ph-duotone ph-printer"
+                button aria-label="Cancel invoice" class="btn btn-ghost btn-icon btn-sm act-danger" data-id="ffffffff-0000-4000-8000-000000000026" data-number="INV-20260217-0001" onclick="confirmCancel(this)" title="Cancel invoice" type="button"
+                  i aria-hidden="true" class="ph-duotone ph-receipt-x"
+      div class="table-foot"
+        span
+          | Showing 1–20 of 45
+        nav aria-label="Pagination"
+          ul class="pagination"
+            li class="page-item disabled"
+              a aria-label="Previous" class="page-link" href="/Invoices?page=0"
+                i aria-hidden="true" class="ph-duotone ph-caret-left flip-rtl"
+            li class="page-item active"
+              a class="page-link" href="/Invoices?page=1"
+                | 1
+            li class="page-item"
+              a class="page-link" href="/Invoices?page=2"
+                | 2
+            li class="page-item"
+              a class="page-link" href="/Invoices?page=3"
+                | 3
+            li class="page-item"
+              a aria-label="Next" class="page-link" href="/Invoices?page=2"
+                i aria-hidden="true" class="ph-duotone ph-caret-right flip-rtl"
+script src="https://cdn.jsdelivr.net/npm/jquery@3.7.1/dist/jquery.min.js"
+script src="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/js/bootstrap.bundle.min.js"
+script src="https://cdn.jsdelivr.net/npm/sweetalert2@11.10.8/dist/sweetalert2.min.js"
+script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"
+script src="https://cdn.jsdelivr.net/npm/jquery-validation@1.19.5/dist/jquery.validate.min.js"
+script src="https://cdn.jsdelivr.net/npm/jquery-validation-unobtrusive@3.2.12/dist/jquery.validate.unobtrusive.min.js"
+script src="/Scripts/vts/app.js"
+script
+  var isRtl = $('html').attr('dir') === 'rtl';
+  // Arabic: SweetAlert2 dialogs mirror
+  if (isRtl && window.Swal) {
+  Swal = Swal.mixin({ customClass: { container: 'swal2-rtl' } });
+  }
+  // A background request the user's role doesn't allow (HTTP 403)
+  $(document).ajaxError(function (e, xhr) {
+  if (xhr.status === 403)
+  VtsDialog.error((xhr.responseJSON && xhr.responseJSON.message) || 'You don&#39;t have permission to do this.');
+  });
+  // Idle timeout: warn after 2 idle minutes
+  var idleTime = 0, warningShown = false;
+  setInterval(function () {
+  if (warningShown) return;
+  if (++idleTime >= 2) { warningShown = true; $('#idleModal').modal('show'); }
+  }, 60000);
+  $(document).on('mousemove keydown click scroll', function () { if (!warningShown) idleTime = 0; });
+  $('#idleContinue').on('click', function () {
+  $.post('/Auth/KeepAlive');
+  idleTime = 0; warningShown = false;
+  $('#idleModal').modal('hide');
+  });
+script
+  $(function () {
+  $('#customerFilter').select2({
+  placeholder: 'All',
+  allowClear: true,
+  dir: $('html').attr('dir'),
+  ajax: {
+  url: '/Customers/Search',
+  dataType: 'json',
+  delay: 250,
+  data: function (params) { return { term: params.term || '' }; },
+  processResults: function (data) { return { results: data }; }
+  }
+  });
+  // Show the selected customer when the filter is active
+  var selectedCustomerId = '';
+  if (selectedCustomerId) {
+  $.get('/Customers/Search?term=', function (data) {
+  $.each(data, function (i, customer) {
+  if (customer.id == selectedCustomerId) {
+  $('#customerFilter').append(new Option(customer.text, customer.id, true, true)).trigger('change');
+  }
+  });
+  });
+  }
+  });
+  function confirmCancel(btn) {
+  var id = $(btn).data('id'), number = $(btn).data('number');
+  VtsDialog.confirm({
+  danger: true,
+  title: 'Cancel invoice ' + number + '?',
+  text: 'The invoice will be marked as cancelled and its items returned to stock.',
+  confirmButtonText: 'Cancel invoice',
+  cancelButtonText: 'Keep invoice'
+  }).then(function (result) {
+  if (!result.isConfirmed) return;
+  $.post('/Invoices/Cancel/' + id, { __RequestVerificationToken: $('input[name="__RequestVerificationToken"]').val() }, function (response) {
+  if (response.success) {
+  Swal.fire({ title: response.message, icon: 'success', timer: 1500, showConfirmButton: false }).then(function () { location.reload(); });
+  } else {
+  VtsDialog.error(response.message);
+  }
+  });
+  });
+  }
