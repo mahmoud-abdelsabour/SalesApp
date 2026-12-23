@@ -191,7 +191,7 @@ namespace WebApplication2.Auditing
             {
                 case "LowStockThreshold": return T("Low-stock level", "حد المخزون المنخفض");
                 case "ShopOpensAt": return T("Shop opens at", "ساعة الفتح");
-                case "ActivityMonths": return T("Delete activity older than (months, 0 = never)", "حذف النشاط الأقدم من (بالأشهر، 0 = أبداً)");
+                case "ActivityMonths": return T("Delete activity older than (months, 0 = never)", "حذف سجل النشاط الأقدم من (بالأشهر، 0 = أبداً)");
                 case "ShopClosesAt": return T("Shop closes at", "ساعة الإغلاق");
                 case "ShowLowStockAlerts": return T("Low-stock alerts on the dashboard", "تنبيهات المخزون المنخفض في الرئيسية");
                 default: return key;

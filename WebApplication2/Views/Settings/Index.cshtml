@@ -74,7 +74,7 @@
             </small>
             <div class="settings-row">
                 <div class="form-group">
-                    <label for="ActivityMonths">@L("Delete activity older than", "حذف النشاط الأقدم من")</label>
+                    <label for="ActivityMonths">@L("Delete activity older than", "حذف سجل النشاط الأقدم من")</label>
                     <div class="input-group">
                         @Html.TextBoxFor(m => m.ActivityMonths, new { @class = "form-control num", type = "number", min = SettingsService.MinActivityMonths, max = SettingsService.MaxActivityMonths, placeholder = L("Never", "أبداً"), data_saved = ViewData.ModelState.IsValid ? Model.ActivityMonths : null })
                         <div class="input-group-append"><span class="input-group-text">@L("months", "شهر")</span></div>
@@ -136,8 +136,8 @@
                 e.preventDefault();
                 VtsDialog.confirm({
                     danger: true,
-                    title: '@L("Delete old activity?", "حذف النشاط القديم؟")',
-                    text: '@L("From tomorrow, activity older than {0} months is deleted for good.", "ابتداءً من الغد، يُحذف نهائياً النشاط الأقدم من {0} شهر.")'.replace('{0}', months.value),
+                    title: '@L("Delete old activity?", "حذف سجل النشاط القديم؟")',
+                    text: '@L("From tomorrow, activity older than {0} months is deleted for good.", "ابتداءً من الغد، يُحذف نهائياً سجل النشاط الأقدم من {0} شهر.")'.replace('{0}', months.value),
                     confirmButtonText: '@L("Save", "حفظ")',
                     cancelButtonText: '@WebApplication2.Resources.Labels.Cancel'
                 }).then(function (r) { if (r.isConfirmed) form.submit(); });
