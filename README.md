@@ -1,5 +1,7 @@
 ﻿# Dukkan | دكان
 
+[![Tests](https://github.com/mahmoud-abdelsabour/SalesApp/actions/workflows/tests.yml/badge.svg)](https://github.com/mahmoud-abdelsabour/SalesApp/actions/workflows/tests.yml)
+
 > A bilingual (Arabic / English) point-of-sale and sales management system for retail shops, built with ASP.NET Core MVC (.NET 10), Entity Framework Core 10 and SQL Server.
 
 ---
@@ -254,7 +256,9 @@ Dukkan.Data/                The database
 └── Migrations/             EF Core migrations
 
 tests/
-└── Dukkan.Tests/           Tests that use the app from the outside (xUnit, Playwright)
+└── Dukkan.Tests/           Tests of the running app and of its rules (xUnit, Playwright)
+
+.github/workflows/          Runs the tests on every push
 ```
 
 ---
@@ -372,14 +376,14 @@ Business records are never removed from the database: a deleted record is hidden
 
 ## Tests
 
-Over 400 automated tests use the app from the outside, on temporary databases: every page, report and export in both languages, sales and stock rules, permissions, sign-in, the activity log, and the main screens in a real browser.
+Over 500 automated tests run on temporary databases. Most use the app from the outside: every page, report and export in both languages, sales and stock, permissions, sign-in, the activity log, and the main screens in a real browser. The rest check the business rules directly: amounts and rounding, profit, periods, opening hours and how long activity is kept.
 
 ```
 cd tests
 dotnet test --project Dukkan.Tests
 ```
 
-See [tests/README.md](tests/README.md).
+GitHub runs them on every push to `main` and on every pull request. See [tests/README.md](tests/README.md).
 
 ---
 

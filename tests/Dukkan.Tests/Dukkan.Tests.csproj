@@ -17,7 +17,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\..\Dukkan.Data\Dukkan.Data.csproj" /> <!-- for the Database tests, and SqlClient in the version the app uses -->
+    <ProjectReference Include="..\..\Dukkan.Services\Dukkan.Services.csproj" /> <!-- for the Rules and Database tests, and SqlClient in the version the app uses -->
   </ItemGroup>
 
   <ItemGroup>

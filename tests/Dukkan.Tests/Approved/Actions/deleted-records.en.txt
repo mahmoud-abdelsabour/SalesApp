@@ -817,7 +817,7 @@ main class="content" id="main"
             span class="cur"
               | EGP
             span class="amt"
-              | 120.00
+              | 60.00
       div class="kpi"
         div class="k-label"
           i aria-hidden="true" class="ph-duotone ph-calculator"
@@ -827,7 +827,7 @@ main class="content" id="main"
             span class="cur"
               | EGP
             span class="amt"
-              | 120.00
+              | 60.00
       div class="kpi"
         div class="k-label"
           i aria-hidden="true" class="ph-duotone ph-trophy"
@@ -840,7 +840,7 @@ main class="content" id="main"
             span class="cur"
               | EGP
             span class="amt"
-              | 120.00
+              | 60.00
       div class="kpi"
         div class="k-label"
           i aria-hidden="true" class="ph-duotone ph-trend-up"
@@ -880,9 +880,9 @@ main class="content" id="main"
               td class="cell-strong"
                 | 2019-05
               td class="num"
-                | 2
+                | 1
               td class="num"
-                | 120.00
+                | 60.00
               td class="num"
                 | 60.00
               td class=""
@@ -924,7 +924,7 @@ script src="https://cdn.jsdelivr.net/npm/chart.js@3.9.1/dist/chart.min.js"
 script src="/Scripts/vts/vts-charts.js"
 script
   var labels = ["2019-05"];
-  var values = [120.00];
+  var values = [60.00];
   var el = document.getElementById('periodChart');
   if (!labels.length) {
   $(el).closest('.chart-box').replaceWith('<p class="text-center text-muted my-4">No data in this period</p>');

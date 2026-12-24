@@ -22,8 +22,8 @@ public sealed class DeletedRecordTests(ActionsSite site)
         });
         var invoice = reply.Json.GetProperty("id").GetGuid();
 
-        // a day of its own, so that the reports hold this sale only
-        var day = language == "en" ? "2019-05-10" : "2019-05-11";
+        // a month of its own, so that the reports hold this sale only
+        var day = language == "en" ? "2019-05-10" : "2019-06-11";
         site.Db.Execute($"UPDATE Invoices SET InvoiceDate = '{day}T10:30:00', InvoiceNumber = 'INV-{day.Replace("-", "")}-0001' WHERE Id = '{invoice}'");
 
         var range = $"from={day}&to={day}";
@@ -41,6 +41,7 @@ public sealed class DeletedRecordTests(ActionsSite site)
             return texts.ToArray();
         }
 
+        await admin.Get("/Customers/Index");   // shows (and so uses up) a "saved" message another test may have left
         var before = await Read();
         Assert.True((await admin.Post($"/Products/Delete/{product}")).Success);
         Assert.True((await admin.Post($"/Categories/Delete/{category}")).Success);

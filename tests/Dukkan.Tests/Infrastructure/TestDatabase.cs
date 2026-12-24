@@ -7,7 +7,8 @@ namespace Dukkan.Tests.Infrastructure;
 /// <summary>A temporary database. It can only be named DukkanTests_..., so a real one is never touched.</summary>
 public sealed class TestDatabase
 {
-    public const string Server = ".";
+    /// <summary>The SQL Server to use: the one on this computer, or the one named in DUKKAN_SQL.</summary>
+    private static readonly string Server = Environment.GetEnvironmentVariable("DUKKAN_SQL") ?? ".";
     private const string Prefix = "DukkanTests_";
 
     public string Name { get; }

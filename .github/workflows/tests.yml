@@ -1,0 +1,59 @@
+# Builds the app and runs every test on each push and pull request (except the ones that need the shop's real-size backup).
+name: Tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:   # a button on the Actions page
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  tests:
+    runs-on: windows-latest   # the app needs Windows; Edge and LocalDB (a small SQL Server) are already on it
+    timeout-minutes: 40
+    env:
+      DOTNET_INSTALL_DIR: ${{ github.workspace }}\.dotnet   # .NET 10 only, not the newer versions on this machine
+      DOTNET_NOLOGO: true
+      DUKKAN_SQL: (localdb)\MSSQLLocalDB
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Build the app
+        run: dotnet build Dukkan.sln
+
+      - name: Build the tests
+        run: dotnet build tests/Dukkan.Tests
+
+      - name: Use the shop's time zone
+        run: tzutil /s "Egypt Standard Time"
+
+      - name: Start SQL Server
+        run: |
+          sqllocaldb start MSSQLLocalDB
+          sqllocaldb info MSSQLLocalDB
+          dotnet --info
+
+      - name: Test
+        working-directory: tests   # its global.json chooses how the tests are run
+        run: dotnet test --project Dukkan.Tests --no-build
+
+      - name: Keep the pages that changed
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: received
+          path: tests/Dukkan.Tests/Received
+          if-no-files-found: ignore
+          retention-days: 14

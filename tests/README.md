@@ -1,8 +1,8 @@
 # Dukkan tests
 
-These tests use the app **from the outside**, the way a person does: they open pages, press buttons, download files and compare the result with what was approved. They don't call the app's own classes (only the `Database` group does), so the same tests checked the app before and after it moved to .NET 10 and Entity Framework Core.
+Most of these tests use the app **from the outside**, the way a person does: they open pages, press buttons, download files and compare the result with what was approved. They don't call the app's own classes, so the same tests checked the app before and after it moved to .NET 10 and Entity Framework Core. The `Rules` and `Database` groups do call them, to check many cases quickly.
 
-They never touch the real database. Each group of tests starts its own copy of the app on its own temporary database (named `DukkanTests_...`) and deletes the database at the end.
+They never touch the real database. Each group of tests uses its own temporary database (named `DukkanTests_...`), with its own copy of the app where it needs one, and deletes the database at the end.
 
 | Group | What it checks |
 |---|---|
@@ -10,6 +10,7 @@ They never touch the real database. Each group of tests starts its own copy of t
 | `Pages/YearTests` | Totals, paging and exports on a real-size backup (skipped when the backup isn't on the computer) |
 | `Actions` | Sales, stock, records, recycle bin, sign-in, users, roles, settings, the activity log, and every address against every permission |
 | `Browser` | The cashier screen, the invoice form, dialogs, shortcuts, printing, dark mode and script errors, in Microsoft Edge |
+| `Rules` | The rules with exact numbers: amounts and rounding, profit, weeks and months, opening hours, how long activity is kept, passwords, Egypt time |
 | `Database` | The tables and the starting data are as approved, and every change to the tables has a migration |
 
 ## Running them
@@ -23,7 +24,11 @@ Needed: SQL Server on this computer (`.`), Microsoft Edge, the .NET 10 SDK, an i
    dotnet test --project Dukkan.Tests
    ```
 
-It takes 4 to 6 minutes. One group only: add `--filter-namespace Dukkan.Tests.Actions` (or `.Pages`, `.Browser`).
+It takes 4 to 6 minutes. One group only: add `--filter-namespace Dukkan.Tests.Actions` (or `.Pages`, `.Browser`, `.Rules`, `.Database`).
+
+## On GitHub
+
+`.github/workflows/tests.yml` builds the app and runs everything except `YearTests` on every push to `main` and every pull request, with LocalDB as the SQL Server. When a page differs, the new texts are attached to the run as `received`.
 
 ## When a page changes
 
@@ -48,5 +53,6 @@ The other tests create their databases from `Approved/Database/tables.txt`. Buil
 
 - `Dukkan.Tests/testsettings.local.json` (not in Git): `{ "yearBackup": "D:\\...\\DukkanDB.bak" }`. SQL Server must be able to read the file. Its approved pages are kept beside it, in `approved-pages`.
 - `DUKKAN_APP`: the folder of a published copy of the app to test, instead of the Debug build.
+- `DUKKAN_SQL`: another SQL Server than the one on this computer (`.`), for example `(localdb)\MSSQLLocalDB`. It must run on this computer, because the databases are kept in this folder.
 - `DUKKAN_BROWSER`: `chrome` instead of `msedge`.
 - `Dukkan.Tests/xunit.runner.json`: `maxParallelThreads` is 1 because several copies at once can use up the memory of a busy computer.

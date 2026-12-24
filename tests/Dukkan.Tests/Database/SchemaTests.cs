@@ -7,8 +7,9 @@ using Microsoft.EntityFrameworkCore;
 namespace Dukkan.Tests.Database;
 
 /// <summary>
-/// The tables and the starting data. The only tests that use the app's own classes (Dukkan.Data), on a temporary database.
+/// The tables and the starting data. Like the rule tests, they use the app's own classes, on a temporary database.
 /// </summary>
+[Collection(nameof(Rules.Shop))]   // both set the database for the whole process
 public sealed partial class SchemaTests : IDisposable
 {
     private readonly TestDatabase database = new("Schema");
