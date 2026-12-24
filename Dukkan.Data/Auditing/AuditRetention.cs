@@ -1,11 +1,11 @@
 ﻿using System;
-using System.Data.Entity;
-using System.Data.SqlClient;
 using System.Diagnostics;
 using System.Globalization;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
+using Microsoft.Data.SqlClient;
+using Microsoft.EntityFrameworkCore;
 using Dukkan.Data.Entities;
 using Dukkan.Data.Helpers;
 using Dukkan.Data.Security;
@@ -90,7 +90,7 @@ namespace Dukkan.Data.Auditing
                     do
                     {
                         // oldest first, so an interrupted run leaves no gaps (the next one continues)
-                        batch = db.Database.ExecuteSqlCommand(
+                        batch = db.Database.ExecuteSqlRaw(
                             "WITH old AS (SELECT TOP (@size) * FROM dbo.AuditLogs WHERE OccurredOn < @cutoff ORDER BY OccurredOn) DELETE FROM old",
                             new SqlParameter("@size", BatchSize), new SqlParameter("@cutoff", cutoff.Value));
                         deleted += batch;

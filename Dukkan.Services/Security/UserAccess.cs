@@ -1,7 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
-using System.Data.Entity;
 using System.Linq;
+using Microsoft.EntityFrameworkCore;
 using Dukkan.Data;
 using Dukkan.Data.Security;
 
@@ -62,7 +62,7 @@ namespace Dukkan.Services.Security
         {
             var user = string.IsNullOrEmpty(username)
                 ? null
-                : db.Users.AsNoTracking().Include(u => u.Role.Permissions)
+                : db.Users.AsNoTracking().Include(u => u.Role).ThenInclude(r => r.Permissions)
                     .FirstOrDefault(u => u.Username == username && u.IsActive);
 
             if (user == null)

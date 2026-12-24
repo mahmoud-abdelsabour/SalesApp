@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
-using System.Data.Entity;
 using System.Linq;
+using Microsoft.EntityFrameworkCore;
 using Dukkan.Data;
 using Dukkan.Data.Helpers;
 
@@ -106,7 +106,7 @@ namespace Dukkan.Services
 
             var data = db.ConfirmedInvoices()
                 .Where(i => i.InvoiceDate >= thirtyDaysAgo)
-                .GroupBy(i => DbFunctions.TruncateTime(i.InvoiceDate))
+                .GroupBy(i => (DateTime?)i.InvoiceDate.Date)
                 .Select(g => new { date = g.Key, total = g.Sum(i => i.TotalAmount) })
                 .OrderBy(g => g.date)
                 .ToList();

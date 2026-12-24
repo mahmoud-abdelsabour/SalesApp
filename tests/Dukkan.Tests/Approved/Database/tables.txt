@@ -1,0 +1,296 @@
+CREATE TABLE [AppSettings] (
+    [Id] uniqueidentifier NOT NULL,
+    [Key] nvarchar(100) NOT NULL,
+    [Value] nvarchar(500) NULL,
+    [CreatedOn] datetime NOT NULL,
+    [CreatedBy] uniqueidentifier NOT NULL,
+    [ModifiedOn] datetime NULL,
+    [ModifiedBy] uniqueidentifier NULL,
+    [DeletedOn] datetime NULL,
+    [DeletedBy] uniqueidentifier NULL,
+    [IsDeleted] bit NOT NULL,
+    CONSTRAINT [PK_dbo.AppSettings] PRIMARY KEY ([Id])
+);
+GO
+
+
+CREATE TABLE [AuditLogs] (
+    [Id] uniqueidentifier NOT NULL,
+    [OccurredOn] datetime NOT NULL,
+    [RequestId] uniqueidentifier NOT NULL,
+    [UserId] uniqueidentifier NULL,
+    [UserName] nvarchar(200) NULL,
+    [Action] nvarchar(30) NOT NULL,
+    [EntityType] nvarchar(50) NULL,
+    [EntityId] uniqueidentifier NULL,
+    [ParentType] nvarchar(50) NULL,
+    [ParentId] uniqueidentifier NULL,
+    [Label] nvarchar(300) NULL,
+    [Changes] nvarchar(max) NULL,
+    [IpAddress] nvarchar(64) NULL,
+    [Browser] nvarchar(500) NULL,
+    [Url] nvarchar(1000) NULL,
+    CONSTRAINT [PK_dbo.AuditLogs] PRIMARY KEY ([Id])
+);
+GO
+
+
+CREATE TABLE [Categories] (
+    [Id] uniqueidentifier NOT NULL,
+    [NameEn] nvarchar(200) NOT NULL,
+    [NameAr] nvarchar(200) NOT NULL,
+    [Description] nvarchar(500) NULL,
+    [CreatedOn] datetime NOT NULL,
+    [CreatedBy] uniqueidentifier NOT NULL,
+    [ModifiedOn] datetime NULL,
+    [ModifiedBy] uniqueidentifier NULL,
+    [DeletedOn] datetime NULL,
+    [DeletedBy] uniqueidentifier NULL,
+    [IsDeleted] bit NOT NULL,
+    CONSTRAINT [PK_dbo.Categories] PRIMARY KEY ([Id])
+);
+GO
+
+
+CREATE TABLE [Customers] (
+    [Id] uniqueidentifier NOT NULL,
+    [FullName] nvarchar(200) NOT NULL,
+    [Phone] nvarchar(50) NOT NULL,
+    [Email] nvarchar(200) NULL,
+    [Address] nvarchar(500) NULL,
+    [CreatedOn] datetime NOT NULL,
+    [CreatedBy] uniqueidentifier NOT NULL,
+    [ModifiedOn] datetime NULL,
+    [ModifiedBy] uniqueidentifier NULL,
+    [DeletedOn] datetime NULL,
+    [DeletedBy] uniqueidentifier NULL,
+    [IsDeleted] bit NOT NULL,
+    CONSTRAINT [PK_dbo.Customers] PRIMARY KEY ([Id])
+);
+GO
+
+
+CREATE TABLE [Roles] (
+    [Id] uniqueidentifier NOT NULL,
+    [NameEn] nvarchar(100) NOT NULL,
+    [NameAr] nvarchar(100) NOT NULL,
+    [Description] nvarchar(300) NULL,
+    [IsSystem] bit NOT NULL,
+    [CreatedOn] datetime NOT NULL,
+    [CreatedBy] uniqueidentifier NOT NULL,
+    [ModifiedOn] datetime NULL,
+    [ModifiedBy] uniqueidentifier NULL,
+    [DeletedOn] datetime NULL,
+    [DeletedBy] uniqueidentifier NULL,
+    [IsDeleted] bit NOT NULL,
+    CONSTRAINT [PK_dbo.Roles] PRIMARY KEY ([Id])
+);
+GO
+
+
+CREATE TABLE [Products] (
+    [Id] uniqueidentifier NOT NULL,
+    [NameEn] nvarchar(200) NOT NULL,
+    [NameAr] nvarchar(200) NOT NULL,
+    [CategoryId] uniqueidentifier NOT NULL,
+    [Price] decimal(18,2) NOT NULL,
+    [CostPrice] decimal(18,2) NOT NULL,
+    [StockQuantity] int NOT NULL,
+    [Description] nvarchar(500) NULL,
+    [RowVersion] rowversion NOT NULL,
+    [CreatedOn] datetime NOT NULL,
+    [CreatedBy] uniqueidentifier NOT NULL,
+    [ModifiedOn] datetime NULL,
+    [ModifiedBy] uniqueidentifier NULL,
+    [DeletedOn] datetime NULL,
+    [DeletedBy] uniqueidentifier NULL,
+    [IsDeleted] bit NOT NULL,
+    CONSTRAINT [PK_dbo.Products] PRIMARY KEY ([Id]),
+    CONSTRAINT [FK_dbo.Products_dbo.Categories_CategoryId] FOREIGN KEY ([CategoryId]) REFERENCES [Categories] ([Id]) ON DELETE NO ACTION
+);
+GO
+
+
+CREATE TABLE [Invoices] (
+    [Id] uniqueidentifier NOT NULL,
+    [InvoiceNumber] nvarchar(50) NOT NULL,
+    [CustomerId] uniqueidentifier NOT NULL,
+    [InvoiceDate] datetime NOT NULL,
+    [SubTotal] decimal(18,2) NOT NULL,
+    [InvoiceDiscountPct] decimal(5,2) NOT NULL,
+    [InvoiceDiscountAmt] decimal(18,2) NOT NULL,
+    [TotalAmount] decimal(18,2) NOT NULL,
+    [AmountPaid] decimal(18,2) NULL,
+    [Notes] nvarchar(1000) NULL,
+    [Status] nvarchar(50) NULL,
+    [CreatedOn] datetime NOT NULL,
+    [CreatedBy] uniqueidentifier NOT NULL,
+    [ModifiedOn] datetime NULL,
+    [ModifiedBy] uniqueidentifier NULL,
+    [DeletedOn] datetime NULL,
+    [DeletedBy] uniqueidentifier NULL,
+    [IsDeleted] bit NOT NULL,
+    CONSTRAINT [PK_dbo.Invoices] PRIMARY KEY ([Id]),
+    CONSTRAINT [FK_dbo.Invoices_dbo.Customers_CustomerId] FOREIGN KEY ([CustomerId]) REFERENCES [Customers] ([Id]) ON DELETE NO ACTION
+);
+GO
+
+
+CREATE TABLE [RolePermissions] (
+    [Id] uniqueidentifier NOT NULL,
+    [RoleId] uniqueidentifier NOT NULL,
+    [Permission] nvarchar(100) NOT NULL,
+    [CreatedOn] datetime NOT NULL,
+    [CreatedBy] uniqueidentifier NOT NULL,
+    [ModifiedOn] datetime NULL,
+    [ModifiedBy] uniqueidentifier NULL,
+    [DeletedOn] datetime NULL,
+    [DeletedBy] uniqueidentifier NULL,
+    [IsDeleted] bit NOT NULL,
+    CONSTRAINT [PK_dbo.RolePermissions] PRIMARY KEY ([Id]),
+    CONSTRAINT [FK_dbo.RolePermissions_dbo.Roles_RoleId] FOREIGN KEY ([RoleId]) REFERENCES [Roles] ([Id]) ON DELETE NO ACTION
+);
+GO
+
+
+CREATE TABLE [Users] (
+    [Id] uniqueidentifier NOT NULL,
+    [Username] nvarchar(100) NOT NULL,
+    [PasswordEncrypted] nvarchar(500) NOT NULL,
+    [FullName] nvarchar(200) NOT NULL,
+    [Email] nvarchar(200) NULL,
+    [IsActive] bit NOT NULL,
+    [RoleId] uniqueidentifier NOT NULL,
+    [CreatedOn] datetime NOT NULL,
+    [CreatedBy] uniqueidentifier NOT NULL,
+    [ModifiedOn] datetime NULL,
+    [ModifiedBy] uniqueidentifier NULL,
+    [DeletedOn] datetime NULL,
+    [DeletedBy] uniqueidentifier NULL,
+    [IsDeleted] bit NOT NULL,
+    CONSTRAINT [PK_dbo.Users] PRIMARY KEY ([Id]),
+    CONSTRAINT [FK_dbo.Users_dbo.Roles_RoleId] FOREIGN KEY ([RoleId]) REFERENCES [Roles] ([Id]) ON DELETE NO ACTION
+);
+GO
+
+
+CREATE TABLE [InvoiceItems] (
+    [Id] uniqueidentifier NOT NULL,
+    [InvoiceId] uniqueidentifier NOT NULL,
+    [ProductId] uniqueidentifier NOT NULL,
+    [ProductName] nvarchar(200) NOT NULL,
+    [UnitPrice] decimal(18,2) NOT NULL,
+    [UnitCost] decimal(18,2) NOT NULL,
+    [Quantity] int NOT NULL,
+    [DiscountPct] decimal(5,2) NOT NULL,
+    [DiscountAmt] decimal(18,2) NOT NULL,
+    [LineTotal] decimal(18,2) NOT NULL,
+    [CreatedOn] datetime NOT NULL,
+    [CreatedBy] uniqueidentifier NOT NULL,
+    [ModifiedOn] datetime NULL,
+    [ModifiedBy] uniqueidentifier NULL,
+    [DeletedOn] datetime NULL,
+    [DeletedBy] uniqueidentifier NULL,
+    [IsDeleted] bit NOT NULL,
+    CONSTRAINT [PK_dbo.InvoiceItems] PRIMARY KEY ([Id]),
+    CONSTRAINT [FK_dbo.InvoiceItems_dbo.Invoices_InvoiceId] FOREIGN KEY ([InvoiceId]) REFERENCES [Invoices] ([Id]) ON DELETE NO ACTION,
+    CONSTRAINT [FK_dbo.InvoiceItems_dbo.Products_ProductId] FOREIGN KEY ([ProductId]) REFERENCES [Products] ([Id]) ON DELETE NO ACTION
+);
+GO
+
+
+CREATE TABLE [ConcurrentSessions] (
+    [Id] uniqueidentifier NOT NULL,
+    [UserId] uniqueidentifier NOT NULL,
+    [SessionToken] nvarchar(500) NOT NULL,
+    [LoginTime] datetime NOT NULL,
+    [LastActivity] datetime NOT NULL,
+    [DeviceInfo] nvarchar(500) NULL,
+    CONSTRAINT [PK_dbo.ConcurrentSessions] PRIMARY KEY ([Id]),
+    CONSTRAINT [FK_dbo.ConcurrentSessions_dbo.Users_UserId] FOREIGN KEY ([UserId]) REFERENCES [Users] ([Id]) ON DELETE CASCADE
+);
+GO
+
+
+CREATE UNIQUE INDEX [UX_AppSettings_Key] ON [AppSettings] ([Key]) WHERE [IsDeleted] = 0;
+GO
+
+
+CREATE INDEX [IX_AuditLogs_Action] ON [AuditLogs] ([Action]);
+GO
+
+
+CREATE INDEX [IX_AuditLogs_Entity] ON [AuditLogs] ([EntityType], [EntityId]);
+GO
+
+
+CREATE INDEX [IX_AuditLogs_OccurredOn] ON [AuditLogs] ([OccurredOn]);
+GO
+
+
+CREATE INDEX [IX_AuditLogs_Parent] ON [AuditLogs] ([ParentType], [ParentId]);
+GO
+
+
+CREATE INDEX [IX_AuditLogs_RequestId] ON [AuditLogs] ([RequestId]);
+GO
+
+
+CREATE INDEX [IX_AuditLogs_UserId_OccurredOn] ON [AuditLogs] ([UserId], [OccurredOn]);
+GO
+
+
+CREATE UNIQUE INDEX [UX_Categories_NameEn] ON [Categories] ([NameEn]) WHERE [IsDeleted] = 0;
+GO
+
+
+CREATE INDEX [IX_UserId] ON [ConcurrentSessions] ([UserId]);
+GO
+
+
+CREATE UNIQUE INDEX [UX_Customers_Phone] ON [Customers] ([Phone]) WHERE [IsDeleted] = 0;
+GO
+
+
+CREATE INDEX [IX_InvoiceId] ON [InvoiceItems] ([InvoiceId]);
+GO
+
+
+CREATE INDEX [IX_ProductId] ON [InvoiceItems] ([ProductId]);
+GO
+
+
+CREATE INDEX [IX_CustomerId] ON [Invoices] ([CustomerId]);
+GO
+
+
+CREATE UNIQUE INDEX [IX_Invoices_InvoiceNumber] ON [Invoices] ([InvoiceNumber]);
+GO
+
+
+CREATE INDEX [IX_CategoryId] ON [Products] ([CategoryId]);
+GO
+
+
+CREATE INDEX [IX_RoleId] ON [RolePermissions] ([RoleId]);
+GO
+
+
+CREATE UNIQUE INDEX [UX_RolePermissions_RoleId_Permission] ON [RolePermissions] ([RoleId], [Permission]) WHERE [IsDeleted] = 0;
+GO
+
+
+CREATE UNIQUE INDEX [UX_Roles_NameAr] ON [Roles] ([NameAr]) WHERE [IsDeleted] = 0;
+GO
+
+
+CREATE UNIQUE INDEX [UX_Roles_NameEn] ON [Roles] ([NameEn]) WHERE [IsDeleted] = 0;
+GO
+
+
+CREATE INDEX [IX_RoleId] ON [Users] ([RoleId]);
+GO
+
+
+CREATE UNIQUE INDEX [UX_Users_Username] ON [Users] ([Username]) WHERE [IsDeleted] = 0;
+GO

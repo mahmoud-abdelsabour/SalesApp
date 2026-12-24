@@ -1,6 +1,6 @@
 ﻿# Dukkan | دكان
 
-> A bilingual (Arabic / English) point-of-sale and sales management system for retail shops, built with ASP.NET Core MVC (.NET 10), Entity Framework 6 and SQL Server.
+> A bilingual (Arabic / English) point-of-sale and sales management system for retail shops, built with ASP.NET Core MVC (.NET 10), Entity Framework Core 10 and SQL Server.
 
 ---
 
@@ -57,7 +57,7 @@ Dukkan ("shop" in Arabic) covers the full sales cycle of a small retail business
 |-------|-----------|
 | Framework | ASP.NET Core MVC (.NET 10) |
 | Language | C# |
-| ORM | Entity Framework 6.5 (Code First), EntityFramework.DynamicFilters (soft-delete filter) |
+| ORM | Entity Framework Core 10 (Code First), with a query filter for soft delete |
 | Database | SQL Server / LocalDB |
 | Frontend | Bootstrap 4.6, jQuery, Razor, custom CSS design tokens |
 | UI Libraries | Select2 (searchable drop-downs), SweetAlert2 11 (dialogs) |
@@ -150,7 +150,7 @@ Store Manager and Cashier can be edited, and new roles can be added.
 
 ## Database Schema
 
-Eleven tables managed by Entity Framework Code First migrations. Every key is a **GUID**, generated in time order (`Dukkan.Data/Helpers/SequentialGuid.cs`) so indexes stay compact.
+Eleven tables managed by Entity Framework Core migrations. Every key is a **GUID**, generated in time order (`Dukkan.Data/Helpers/SequentialGuid.cs`) so indexes stay compact.
 
 ### Base model
 
@@ -245,12 +245,13 @@ Dukkan.Services/            The shop's rules
 
 Dukkan.Data/                The database
 ├── AppDbContext, ModelStamper
+├── StartingData            Roles, admin user and demo catalogue for an empty database
 ├── AppHost                 What the website hands over: connection string, current request
 ├── Entities/               Entity classes and BaseModel (id, who / when stamps, soft delete)
 ├── Auditing/               Recording of every change, and deleting old activity
 ├── Security/               Permissions (the list), CurrentUser, password hashing
 ├── Helpers/                Sequential GUIDs, Egypt time
-└── Migrations/             EF Code First migrations and starting data
+└── Migrations/             EF Core migrations
 
 tests/
 └── Dukkan.Tests/           Tests that use the app from the outside (xUnit, Playwright)
@@ -348,15 +349,20 @@ Business records are never removed from the database: a deleted record is hidden
 
 3. **Check the connection string** in `Dukkan.Web/appsettings.json`:
    ```json
-   "DefaultConnection": "Data Source=.;Initial Catalog=DukkanDB;Integrated Security=True;MultipleActiveResultSets=True"
+   "DefaultConnection": "Data Source=.;Initial Catalog=DukkanDB;Integrated Security=True;MultipleActiveResultSets=True;TrustServerCertificate=True"
    ```
-   `.` is the default SQL Server instance on this machine; use `.\SQLEXPRESS` for Express or `(localdb)\MSSQLLocalDB` for LocalDB.
+   `.` is the default SQL Server instance on this machine; use `.\SQLEXPRESS` for Express or `(localdb)\MSSQLLocalDB` for LocalDB. `TrustServerCertificate=True` is needed because a local SQL Server has no certificate that Windows trusts.
 
 4. **Create the database** from the Package Manager Console, with `Dukkan.Web` as the startup project and `Dukkan.Data` as the console's default project:
    ```
    Update-Database
    ```
    This creates the schema, the admin user, the three ready-made roles and a small demo catalogue.
+
+   A database made before the app moved to Entity Framework Core (it has a `__MigrationHistory` table) already has these tables. Run this once before `Update-Database`; it only notes the first migration as applied:
+   ```
+   powershell -ExecutionPolicy Bypass -File tools\mark-baseline.ps1
+   ```
 
 5. **Run** with `F5`
 
@@ -390,7 +396,9 @@ The app needs a Windows server with the **ASP.NET Core 10** hosting bundle (made
    }
    ```
    `KeysFolder` keeps the keys that protect the login cookie. Without it, some hosts lose them and everyone is signed out whenever the site restarts.
-3. Apply any new migrations to the production database (generate a script with `Update-Database -Script`)
+3. Apply any new migrations to the production database (generate a script with `Script-Migration -Idempotent`). For a new, empty database use `Update-Database -Connection "..."` instead, which also adds the admin user and the roles; a script doesn't
+
+If the server's certificate isn't trusted, its connection string also needs `TrustServerCertificate=True`. A production database made before the move to Entity Framework Core needs `tools\mark-baseline.ps1 -ConnectionString "..."` once, before its first script; otherwise the script tries to create tables that are already there.
 
 A database from the app's first versions may still hold passwords in the old format. It also needs the `EncryptionKey` setting it was created with, until those users have signed in once.
 

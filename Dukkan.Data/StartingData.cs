@@ -1,30 +1,18 @@
-﻿namespace Dukkan.Data.Migrations
+using System.Linq;
+using Dukkan.Data.Entities;
+using Dukkan.Data.Security;
+
+namespace Dukkan.Data
 {
-    using System.Data.Entity.Migrations;
-    using System.Linq;
-    using EntityFramework.DynamicFilters;
-    using Dukkan.Data.Entities;
-    using Dukkan.Data.Security;
-
-    internal sealed class Configuration : DbMigrationsConfiguration<AppDbContext>
+    /// <summary>
+    /// Starting data for an empty database: the ready-made roles, the first administrator, the settings
+    /// and a small demo catalogue. Runs after every Update-Database, and does nothing once roles exist.
+    /// Ids and audit stamps are filled in when saving (the "System" user, as nobody is signed in).
+    /// </summary>
+    internal static class StartingData
     {
-        public Configuration()
+        public static void Add(AppDbContext context)
         {
-            AutomaticMigrationsEnabled = false;
-
-            // the name existing databases recorded their migrations under: it must never change
-            ContextKey = "WebApplication2.Migrations.Configuration";
-        }
-
-        /// <summary>
-        /// Starting data for an empty database: the ready-made roles, the first administrator, the settings
-        /// and a small demo catalogue. Runs after every Update-Database, and does nothing once roles exist.
-        /// Ids and audit stamps are filled in when saving (the "System" user, as nobody is signed in).
-        /// </summary>
-        protected override void Seed(AppDbContext context)
-        {
-            context.InitializeDynamicFilters();
-
             if (context.Roles.Any())
                 return;
 
@@ -63,15 +51,15 @@
             foreach (var key in permissions)
                 role.Permissions.Add(new RolePermission { Permission = key });
 
-            return context.Roles.Add(role);
+            return context.Roles.Add(role).Entity;
         }
 
         private static void AddDemoCatalogue(AppDbContext context)
         {
-            var electronics = context.Categories.Add(new Category { NameEn = "Electronics", NameAr = "إلكترونيات" });
-            var groceries = context.Categories.Add(new Category { NameEn = "Groceries", NameAr = "بقالة" });
-            var stationery = context.Categories.Add(new Category { NameEn = "Stationery", NameAr = "أدوات مكتبية" });
-            var home = context.Categories.Add(new Category { NameEn = "Home", NameAr = "مستلزمات المنزل" });
+            var electronics = context.Categories.Add(new Category { NameEn = "Electronics", NameAr = "إلكترونيات" }).Entity;
+            var groceries = context.Categories.Add(new Category { NameEn = "Groceries", NameAr = "بقالة" }).Entity;
+            var stationery = context.Categories.Add(new Category { NameEn = "Stationery", NameAr = "أدوات مكتبية" }).Entity;
+            var home = context.Categories.Add(new Category { NameEn = "Home", NameAr = "مستلزمات المنزل" }).Entity;
 
             AddProduct(context, electronics, "USB-C Charger", "شاحن USB-C", 250m, 170m, 40);
             AddProduct(context, electronics, "Wireless Mouse", "فأرة لاسلكية", 320m, 220m, 25);

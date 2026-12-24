@@ -1,7 +1,7 @@
 ﻿using System;
-using System.Data.Entity;
-using System.Data.Entity.Infrastructure;
 using System.Linq;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.ChangeTracking;
 using Dukkan.Data.Entities;
 using Dukkan.Data.Helpers;
 
@@ -13,7 +13,7 @@ namespace Dukkan.Data
     /// </summary>
     public static class ModelStamper
     {
-        public static void Apply(DbChangeTracker tracker, Guid userId)
+        public static void Apply(ChangeTracker tracker, Guid userId)
         {
             var now = AppTime.UtcNow;
 
@@ -56,7 +56,7 @@ namespace Dukkan.Data
             model.IsDeleted = false;
         }
 
-        private static void Modified(DbEntityEntry<BaseModel> entry, Guid userId, DateTime now)
+        private static void Modified(EntityEntry<BaseModel> entry, Guid userId, DateTime now)
         {
             // who created a row never changes
             entry.Property(e => e.CreatedOn).IsModified = false;

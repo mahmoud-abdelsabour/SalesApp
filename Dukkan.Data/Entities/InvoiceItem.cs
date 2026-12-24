@@ -15,22 +15,17 @@ namespace Dukkan.Data.Entities
         [MaxLength(200)]
         public string ProductName { get; set; }
 
-        [Column(TypeName = "decimal")]
         public decimal UnitPrice { get; set; }
 
         /// <summary>The product's cost per unit when it was sold (kept so later cost changes don't rewrite old profit).</summary>
-        [Column(TypeName = "decimal")]
         public decimal UnitCost { get; set; } = 0;
 
         public int Quantity { get; set; }
 
-        [Column(TypeName = "decimal")]
         public decimal DiscountPct { get; set; } = 0;
 
-        [Column(TypeName = "decimal")]
         public decimal DiscountAmt { get; set; } = 0;
 
-        [Column(TypeName = "decimal")]
         public decimal LineTotal { get; set; }
 
         [ForeignKey("InvoiceId")]

@@ -1,0 +1,99 @@
+Roles
+  Administrator | مدير النظام | Full access to everything, including users, roles and settings. | True | {id} | False | 0
+  Store Manager | مدير المتجر | Sales, catalog and all reports. No users, roles or settings. | False | {id} | False | 19
+  Cashier | كاشير | Sell at the POS, create and look up invoices. | False | {id} | False | 3
+Permissions
+  Store Manager | dashboard.view
+  Store Manager | pos.use
+  Store Manager | invoices.create
+  Store Manager | invoices.view
+  Store Manager | invoices.cancel
+  Store Manager | customers.view
+  Store Manager | customers.manage
+  Store Manager | products.view
+  Store Manager | products.manage
+  Store Manager | categories.view
+  Store Manager | categories.manage
+  Store Manager | reports.overview
+  Store Manager | reports.bydate
+  Store Manager | reports.byperiod
+  Store Manager | reports.bycustomer
+  Store Manager | reports.byproduct
+  Store Manager | reports.bycategory
+  Store Manager | reports.profit
+  Store Manager | reports.inventory
+  Cashier | pos.use
+  Cashier | invoices.create
+  Cashier | invoices.view
+Users
+  admin | System Administrator | admin@dukkan.local | True | PBKDF2$100000$ | Administrator
+Settings
+  LowStockThreshold | 10
+  ShowLowStockAlerts | True
+Categories
+  Electronics | إلكترونيات | -
+  Groceries | بقالة | -
+  Stationery | أدوات مكتبية | -
+  Home | مستلزمات المنزل | -
+Products
+  USB-C Charger | شاحن USB-C | Electronics | 250.00 | 170.00 | 40 | -
+  Wireless Mouse | فأرة لاسلكية | Electronics | 320.00 | 220.00 | 25 | -
+  Earphones | سماعات أذن | Electronics | 180.00 | 110.00 | 6 | -
+  Rice 1 kg | أرز 1 كجم | Groceries | 38.00 | 31.00 | 120 | -
+  Sugar 1 kg | سكر 1 كجم | Groceries | 34.00 | 28.00 | 90 | -
+  Black Tea 250 g | شاي أسود 250 جم | Groceries | 75.00 | 58.00 | 8 | -
+  Notebook A4 | دفتر A4 | Stationery | 45.00 | 28.00 | 60 | -
+  Blue Pens (10) | أقلام زرقاء (10) | Stationery | 55.00 | 34.00 | 35 | -
+  Dish Soap | سائل غسيل الأطباق | Home | 42.00 | 30.00 | 50 | -
+  LED Bulb | لمبة ليد | Home | 65.00 | 44.00 | 0 | -
+Customers
+  Ahmed Hassan | 01000000001 | - | Cairo
+  Mona Ali | 01000000002 | - | Giza
+  Omar Khaled | 01000000003 | - | Alexandria
+Log
+  Create | Role | - | Administrator | System | [{"field":"NameEn","old":null,"new":"Administrator"},{"field":"NameAr","old":null,"new":"مدير النظام"},{"field":"Description","old":null,"new":"Full access to everything, including users, roles and settings."},{"field":"IsSystem","old":null,"new":"True"}] | - | -
+  Create | Role | - | Store Manager | System | [{"field":"NameEn","old":null,"new":"Store Manager"},{"field":"NameAr","old":null,"new":"مدير المتجر"},{"field":"Description","old":null,"new":"Sales, catalog and all reports. No users, roles or settings."},{"field":"IsSystem","old":null,"new":"False"}] | - | -
+  Create | RolePermission | Role | Store Manager · dashboard.view | System | [{"field":"Permission","old":null,"new":"dashboard.view"}] | - | -
+  Create | RolePermission | Role | Store Manager · pos.use | System | [{"field":"Permission","old":null,"new":"pos.use"}] | - | -
+  Create | RolePermission | Role | Store Manager · invoices.create | System | [{"field":"Permission","old":null,"new":"invoices.create"}] | - | -
+  Create | RolePermission | Role | Store Manager · invoices.view | System | [{"field":"Permission","old":null,"new":"invoices.view"}] | - | -
+  Create | RolePermission | Role | Store Manager · invoices.cancel | System | [{"field":"Permission","old":null,"new":"invoices.cancel"}] | - | -
+  Create | RolePermission | Role | Store Manager · customers.view | System | [{"field":"Permission","old":null,"new":"customers.view"}] | - | -
+  Create | RolePermission | Role | Store Manager · customers.manage | System | [{"field":"Permission","old":null,"new":"customers.manage"}] | - | -
+  Create | RolePermission | Role | Store Manager · products.view | System | [{"field":"Permission","old":null,"new":"products.view"}] | - | -
+  Create | RolePermission | Role | Store Manager · products.manage | System | [{"field":"Permission","old":null,"new":"products.manage"}] | - | -
+  Create | RolePermission | Role | Store Manager · categories.view | System | [{"field":"Permission","old":null,"new":"categories.view"}] | - | -
+  Create | RolePermission | Role | Store Manager · categories.manage | System | [{"field":"Permission","old":null,"new":"categories.manage"}] | - | -
+  Create | RolePermission | Role | Store Manager · reports.overview | System | [{"field":"Permission","old":null,"new":"reports.overview"}] | - | -
+  Create | RolePermission | Role | Store Manager · reports.bydate | System | [{"field":"Permission","old":null,"new":"reports.bydate"}] | - | -
+  Create | RolePermission | Role | Store Manager · reports.byperiod | System | [{"field":"Permission","old":null,"new":"reports.byperiod"}] | - | -
+  Create | RolePermission | Role | Store Manager · reports.bycustomer | System | [{"field":"Permission","old":null,"new":"reports.bycustomer"}] | - | -
+  Create | RolePermission | Role | Store Manager · reports.byproduct | System | [{"field":"Permission","old":null,"new":"reports.byproduct"}] | - | -
+  Create | RolePermission | Role | Store Manager · reports.bycategory | System | [{"field":"Permission","old":null,"new":"reports.bycategory"}] | - | -
+  Create | RolePermission | Role | Store Manager · reports.profit | System | [{"field":"Permission","old":null,"new":"reports.profit"}] | - | -
+  Create | RolePermission | Role | Store Manager · reports.inventory | System | [{"field":"Permission","old":null,"new":"reports.inventory"}] | - | -
+  Create | Role | - | Cashier | System | [{"field":"NameEn","old":null,"new":"Cashier"},{"field":"NameAr","old":null,"new":"كاشير"},{"field":"Description","old":null,"new":"Sell at the POS, create and look up invoices."},{"field":"IsSystem","old":null,"new":"False"}] | - | -
+  Create | RolePermission | Role | Cashier · pos.use | System | [{"field":"Permission","old":null,"new":"pos.use"}] | - | -
+  Create | RolePermission | Role | Cashier · invoices.create | System | [{"field":"Permission","old":null,"new":"invoices.create"}] | - | -
+  Create | RolePermission | Role | Cashier · invoices.view | System | [{"field":"Permission","old":null,"new":"invoices.view"}] | - | -
+  Create | User | - | admin | System | [{"field":"Username","old":null,"new":"admin"},{"field":"Password","old":null,"new":"••••"},{"field":"FullName","old":null,"new":"System Administrator"},{"field":"Email","old":null,"new":"admin@dukkan.local"},{"field":"IsActive","old":null,"new":"True"},{"field":"Role","old":null,"new":"Administrator"}] | - | -
+  Create | AppSetting | - | LowStockThreshold | System | [{"field":"Key","old":null,"new":"LowStockThreshold"},{"field":"Value","old":null,"new":"10"}] | - | -
+  Create | AppSetting | - | ShowLowStockAlerts | System | [{"field":"Key","old":null,"new":"ShowLowStockAlerts"},{"field":"Value","old":null,"new":"True"}] | - | -
+  Create | Category | - | Electronics | System | [{"field":"NameEn","old":null,"new":"Electronics"},{"field":"NameAr","old":null,"new":"إلكترونيات"}] | - | -
+  Create | Category | - | Groceries | System | [{"field":"NameEn","old":null,"new":"Groceries"},{"field":"NameAr","old":null,"new":"بقالة"}] | - | -
+  Create | Category | - | Stationery | System | [{"field":"NameEn","old":null,"new":"Stationery"},{"field":"NameAr","old":null,"new":"أدوات مكتبية"}] | - | -
+  Create | Category | - | Home | System | [{"field":"NameEn","old":null,"new":"Home"},{"field":"NameAr","old":null,"new":"مستلزمات المنزل"}] | - | -
+  Create | Product | - | USB-C Charger | System | [{"field":"NameEn","old":null,"new":"USB-C Charger"},{"field":"NameAr","old":null,"new":"شاحن USB-C"},{"field":"Category","old":null,"new":"Electronics"},{"field":"Price","old":null,"new":"250"},{"field":"CostPrice","old":null,"new":"170"},{"field":"StockQuantity","old":null,"new":"40"}] | - | -
+  Create | Product | - | Wireless Mouse | System | [{"field":"NameEn","old":null,"new":"Wireless Mouse"},{"field":"NameAr","old":null,"new":"فأرة لاسلكية"},{"field":"Category","old":null,"new":"Electronics"},{"field":"Price","old":null,"new":"320"},{"field":"CostPrice","old":null,"new":"220"},{"field":"StockQuantity","old":null,"new":"25"}] | - | -
+  Create | Product | - | Earphones | System | [{"field":"NameEn","old":null,"new":"Earphones"},{"field":"NameAr","old":null,"new":"سماعات أذن"},{"field":"Category","old":null,"new":"Electronics"},{"field":"Price","old":null,"new":"180"},{"field":"CostPrice","old":null,"new":"110"},{"field":"StockQuantity","old":null,"new":"6"}] | - | -
+  Create | Product | - | Rice 1 kg | System | [{"field":"NameEn","old":null,"new":"Rice 1 kg"},{"field":"NameAr","old":null,"new":"أرز 1 كجم"},{"field":"Category","old":null,"new":"Groceries"},{"field":"Price","old":null,"new":"38"},{"field":"CostPrice","old":null,"new":"31"},{"field":"StockQuantity","old":null,"new":"120"}] | - | -
+  Create | Product | - | Sugar 1 kg | System | [{"field":"NameEn","old":null,"new":"Sugar 1 kg"},{"field":"NameAr","old":null,"new":"سكر 1 كجم"},{"field":"Category","old":null,"new":"Groceries"},{"field":"Price","old":null,"new":"34"},{"field":"CostPrice","old":null,"new":"28"},{"field":"StockQuantity","old":null,"new":"90"}] | - | -
+  Create | Product | - | Black Tea 250 g | System | [{"field":"NameEn","old":null,"new":"Black Tea 250 g"},{"field":"NameAr","old":null,"new":"شاي أسود 250 جم"},{"field":"Category","old":null,"new":"Groceries"},{"field":"Price","old":null,"new":"75"},{"field":"CostPrice","old":null,"new":"58"},{"field":"StockQuantity","old":null,"new":"8"}] | - | -
+  Create | Product | - | Notebook A4 | System | [{"field":"NameEn","old":null,"new":"Notebook A4"},{"field":"NameAr","old":null,"new":"دفتر A4"},{"field":"Category","old":null,"new":"Stationery"},{"field":"Price","old":null,"new":"45"},{"field":"CostPrice","old":null,"new":"28"},{"field":"StockQuantity","old":null,"new":"60"}] | - | -
+  Create | Product | - | Blue Pens (10) | System | [{"field":"NameEn","old":null,"new":"Blue Pens (10)"},{"field":"NameAr","old":null,"new":"أقلام زرقاء (10)"},{"field":"Category","old":null,"new":"Stationery"},{"field":"Price","old":null,"new":"55"},{"field":"CostPrice","old":null,"new":"34"},{"field":"StockQuantity","old":null,"new":"35"}] | - | -
+  Create | Product | - | Dish Soap | System | [{"field":"NameEn","old":null,"new":"Dish Soap"},{"field":"NameAr","old":null,"new":"سائل غسيل الأطباق"},{"field":"Category","old":null,"new":"Home"},{"field":"Price","old":null,"new":"42"},{"field":"CostPrice","old":null,"new":"30"},{"field":"StockQuantity","old":null,"new":"50"}] | - | -
+  Create | Product | - | LED Bulb | System | [{"field":"NameEn","old":null,"new":"LED Bulb"},{"field":"NameAr","old":null,"new":"لمبة ليد"},{"field":"Category","old":null,"new":"Home"},{"field":"Price","old":null,"new":"65"},{"field":"CostPrice","old":null,"new":"44"},{"field":"StockQuantity","old":null,"new":"0"}] | - | -
+  Create | Customer | - | Ahmed Hassan | System | [{"field":"FullName","old":null,"new":"Ahmed Hassan"},{"field":"Phone","old":null,"new":"01000000001"},{"field":"Address","old":null,"new":"Cairo"}] | - | -
+  Create | Customer | - | Mona Ali | System | [{"field":"FullName","old":null,"new":"Mona Ali"},{"field":"Phone","old":null,"new":"01000000002"},{"field":"Address","old":null,"new":"Giza"}] | - | -
+  Create | Customer | - | Omar Khaled | System | [{"field":"FullName","old":null,"new":"Omar Khaled"},{"field":"Phone","old":null,"new":"01000000003"},{"field":"Address","old":null,"new":"Alexandria"}] | - | -
+Not stamped by the system

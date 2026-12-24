@@ -1,0 +1,8 @@
+sale notes: 200 تعذّر حفظ الفاتورة: Validation failed for one or more entities. See 'EntityValidationErrors' property for more details.
+invoice notes: 200 يجب أن يحتوي الحقل Notes على نوع سلسلة أو صفيف بطول '1000' كحد أقصى.
+category description: 200 يجب أن يحتوي الحقل Description على نوع سلسلة أو صفيف بطول '500' كحد أقصى.
+product description: 200 يجب أن يحتوي الحقل Description على نوع سلسلة أو صفيف بطول '500' كحد أقصى.
+customer address: 200 يجب أن يحتوي الحقل Address على نوع سلسلة أو صفيف بطول '500' كحد أقصى.
+role name: 200 يجب أن يكون الحقل NameEn سلسلة يبلغ الحد الأقصى لطولها 100.
+role description: 200 يجب أن يكون الحقل Description سلسلة يبلغ الحد الأقصى لطولها 300.
+username: 200 يجب أن يحتوي الحقل Username على نوع سلسلة أو صفيف بطول '100' كحد أقصى.

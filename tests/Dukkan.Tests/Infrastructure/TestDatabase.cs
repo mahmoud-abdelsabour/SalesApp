@@ -1,4 +1,5 @@
 using System.Reflection;
+using System.Text.RegularExpressions;
 using Microsoft.Data.SqlClient;
 
 namespace Dukkan.Tests.Infrastructure;
@@ -17,7 +18,7 @@ public sealed class TestDatabase
         Name = Prefix + name;
     }
 
-    public string ConnectionString => $"Data Source={Server};Initial Catalog={Name};Integrated Security=True;MultipleActiveResultSets=True";
+    public string ConnectionString => $"Data Source={Server};Initial Catalog={Name};Integrated Security=True;MultipleActiveResultSets=True;TrustServerCertificate=True";
 
     // Beside the tests, not on SQL Server's own drive
     private static string Folder => Directory.CreateDirectory(Path.Combine(Paths.Temp, "databases")).FullName;
@@ -28,10 +29,17 @@ public sealed class TestDatabase
 
     public void Create()
     {
+        CreateEmpty();
+        foreach (var batch in Regex.Split(File.ReadAllText(Path.Combine(Paths.Tests, "Approved", "Database", "tables.txt")), @"^GO\s*$", RegexOptions.Multiline).Where(b => b.Trim() != ""))
+            Execute(batch);
+    }
+
+    /// <summary>A database without tables.</summary>
+    public void CreateEmpty()
+    {
         Drop();
         Master($"CREATE DATABASE [{Name}] ON (NAME = data, FILENAME = '{DataFile}') LOG ON (NAME = log, FILENAME = '{LogFile}') COLLATE SQL_Latin1_General_CP1_CI_AS; ALTER DATABASE [{Name}] SET READ_COMMITTED_SNAPSHOT ON");
         SaveDiskWork();
-        Execute(File.ReadAllText(Path.Combine(Paths.Tests, "Database", "schema.sql")));
     }
 
     public void Restore(string backup)
@@ -87,6 +95,42 @@ public sealed class TestDatabase
     {
         var columns = row.GetType().GetProperties().Select(p => p.Name).ToList();
         Execute($"INSERT INTO [{table}] ([{string.Join("], [", columns)}]) VALUES (@{string.Join(", @", columns)})", row);
+    }
+
+    /// <summary>Someone else's change that isn't finished yet, to test two people saving at the same moment.</summary>
+    public OpenChange Begin(string sql, object values = null)
+    {
+        var connection = Open(Name);
+        var transaction = connection.BeginTransaction();
+        var command = Command(connection, sql, values);
+        command.Transaction = transaction;
+        command.ExecuteNonQuery();
+        return new OpenChange(connection, transaction);
+    }
+
+    public sealed class OpenChange(SqlConnection connection, SqlTransaction transaction) : IDisposable
+    {
+        /// <summary>Finishes the change once the app is waiting for it.</summary>
+        public async Task CommitWhenAwaited()
+        {
+            using var waiting = new SqlCommand("SELECT COUNT(*) FROM sys.dm_exec_requests WHERE blocking_session_id = @@SPID", connection, transaction);
+            for (int i = 0; i < 200; i++)
+            {
+                if ((int)waiting.ExecuteScalar() > 0)
+                {
+                    transaction.Commit();
+                    return;
+                }
+                await Task.Delay(50);
+            }
+            throw new TimeoutException("The app never waited for this change, so the two didn't meet.");
+        }
+
+        public void Dispose()
+        {
+            transaction.Dispose();   // undone unless it was finished
+            connection.Dispose();
+        }
     }
 
     private static void Master(string sql)

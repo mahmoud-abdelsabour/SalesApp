@@ -1,6 +1,6 @@
 # Dukkan tests
 
-These tests use the app **from the outside**, the way a person does: they open pages, press buttons, download files and compare the result with what was approved. They don't call the app's own classes, so the same tests checked the app before and after it moved to .NET 10.
+These tests use the app **from the outside**, the way a person does: they open pages, press buttons, download files and compare the result with what was approved. They don't call the app's own classes (only the `Database` group does), so the same tests checked the app before and after it moved to .NET 10 and Entity Framework Core.
 
 They never touch the real database. Each group of tests starts its own copy of the app on its own temporary database (named `DukkanTests_...`) and deletes the database at the end.
 
@@ -10,7 +10,7 @@ They never touch the real database. Each group of tests starts its own copy of t
 | `Pages/YearTests` | Totals, paging and exports on a real-size backup (skipped when the backup isn't on the computer) |
 | `Actions` | Sales, stock, records, recycle bin, sign-in, users, roles, settings, the activity log, and every address against every permission |
 | `Browser` | The cashier screen, the invoice form, dialogs, shortcuts, printing, dark mode and script errors, in Microsoft Edge |
-| `Database` | The test tables match the app's migrations |
+| `Database` | The tables and the starting data are as approved, and every change to the tables has a migration |
 
 ## Running them
 
@@ -42,7 +42,7 @@ The computer is probably short of memory, not the app broken: SQL Server gives u
 
 ## After adding a migration
 
-Build the solution, then run `update-schema.ps1`. It rewrites `Dukkan.Tests/Database/schema.sql`; no database is changed.
+The other tests create their databases from `Approved/Database/tables.txt`. Build the solution, then approve the new text as described above, for this test only (`--filter-namespace Dukkan.Tests.Database`), before running the rest.
 
 ## Settings
 

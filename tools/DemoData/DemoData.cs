@@ -4,7 +4,7 @@
 // Update-Database on an empty database; it refuses to run when invoices already exist.
 //
 // Run (from the repository root; --dry only shows what it would add):
-//   dotnet run tools/DemoData/DemoData.cs -- "Data Source=.;Initial Catalog=DukkanDB;Integrated Security=True" --dry
+//   dotnet run tools/DemoData/DemoData.cs -- "Data Source=.;Initial Catalog=DukkanDB;Integrated Security=True;TrustServerCertificate=True" --dry
 //
 // Demo staff sign in with the same password as the seeded admin account.
 
@@ -13,9 +13,9 @@
 using System;
 using System.Collections.Generic;
 using System.Data;
-using System.Data.SqlClient;
 using System.Globalization;
 using System.Linq;
+using Microsoft.Data.SqlClient;
 using Newtonsoft.Json;
 using Dukkan.Data.Helpers;
 using Dukkan.Data.Security;
@@ -108,7 +108,7 @@ namespace DemoData
 
         static int Main(string[] args)
         {
-            string conn = args.Length > 0 ? args[0] : "Data Source=.;Initial Catalog=DukkanDB;Integrated Security=True";
+            string conn = args.Length > 0 ? args[0] : "Data Source=.;Initial Catalog=DukkanDB;Integrated Security=True;TrustServerCertificate=True";
             bool dry = args.Contains("--dry");
             now = AppTime.Now.AddMinutes(-20);
             end = now.Date;

@@ -1,0 +1,8 @@
+SubTotal: 10.71
+InvoiceDiscountPct: 1.99
+InvoiceDiscountAmt: 0.21
+TotalAmount: 10.50
+AmountPaid: 101.00
+DiscountPct: 2.55
+DiscountAmt: 0.28
+LineTotal: 10.71

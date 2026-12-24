@@ -1,8 +1,8 @@
 ﻿using System;
 using System.Collections.Generic;
-using System.Data.Entity;
 using System.Globalization;
 using System.Linq;
+using Microsoft.EntityFrameworkCore;
 using Dukkan.Data;
 using Dukkan.Data.Entities;
 using Dukkan.Data.Helpers;
@@ -449,7 +449,7 @@ namespace Dukkan.Services
                     UncostedLines = items.Count(x => x.UnitCost == 0),
                     Table = BuildProfitTable(g, f, t, page),
                     Chart = ProfitGroups(g, f, t).Take(10).ToList()
-                        .Select(r => new ChartPoint { Label = r.Name, Value = r.Revenue - r.Cost }).ToList()
+                        .Select(r => new ChartPoint { Label = r.Name, Value = Math.Round(r.Revenue - r.Cost, 6) }).ToList()   // 6 = every decimal there can be
                 };
             }
         }
@@ -751,7 +751,7 @@ namespace Dukkan.Services
         private IQueryable<DateRow> DateGroups(DateTime f, DateTime t)
         {
             return db.ConfirmedInvoices(f, t)
-                .GroupBy(i => DbFunctions.TruncateTime(i.InvoiceDate))
+                .GroupBy(i => (DateTime?)i.InvoiceDate.Date)
                 .Select(g => new DateRow { Day = g.Key, Count = g.Count(), Total = g.Sum(i => i.TotalAmount) })
                 .OrderBy(r => r.Day);
         }

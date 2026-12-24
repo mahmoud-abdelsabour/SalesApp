@@ -1,9 +1,10 @@
 ﻿using System;
-using System.Data.Entity;
 using System.Linq;
+using System.Reflection;
 using System.Threading;
 using System.Threading.Tasks;
-using EntityFramework.DynamicFilters;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Metadata;
 using Dukkan.Data.Auditing;
 using Dukkan.Data.Entities;
 using Dukkan.Data.Security;
@@ -12,11 +13,18 @@ namespace Dukkan.Data
 {
     public class AppDbContext : DbContext
     {
-        private const string SoftDeleteFilter = "SoftDelete";
         private int includingDeleted;
 
-        public AppDbContext() : base(AppHost.ConnectionString)
+        static AppDbContext()
         {
+            // a price typed as 12.345 is saved as 12.34: extra decimals are cut off, not rounded
+            AppContext.SetSwitch("Switch.Microsoft.Data.SqlClient.TruncateScaledDecimal", true);
+        }
+
+        protected override void OnConfiguring(DbContextOptionsBuilder options)
+        {
+            options.UseSqlServer(AppHost.ConnectionString)
+                .UseSeeding((db, _) => StartingData.Add((AppDbContext)db));   // after every Update-Database
         }
 
         public DbSet<User> Users { get; set; }
@@ -38,14 +46,14 @@ namespace Dukkan.Data
         /// </summary>
         public IDisposable IncludeDeleted()
         {
-            if (includingDeleted++ == 0)
-                this.DisableFilter(SoftDeleteFilter);
+            includingDeleted++;
+            return new Restore(() => includingDeleted--);
+        }
 
-            return new Restore(() =>
-            {
-                if (--includingDeleted == 0)
-                    this.EnableFilter(SoftDeleteFilter);
-            });
+        // read again by every query (see OnModelCreating)
+        private bool ShowsDeleted
+        {
+            get { return includingDeleted > 0; }
         }
 
         private sealed class Restore : IDisposable
@@ -69,22 +77,22 @@ namespace Dukkan.Data
         /// Every save stamps who and when, keeps "deleted" rows (see ModelStamper) and writes the audit
         /// log (see AuditTrail) in the same transaction: a change is never saved without its record.
         /// </summary>
-        public override int SaveChanges()
+        public override int SaveChanges(bool acceptAllChangesOnSuccess)
         {
             DiscardUnsavedAudit();
             ModelStamper.Apply(ChangeTracker, CurrentUser.Id);
             var changes = AuditTrail.Capture(this);
 
             if (changes.Count == 0)
-                return base.SaveChanges();
+                return Save(acceptAllChangesOnSuccess);
 
             // join the caller's transaction when there is one
             using (var own = Database.CurrentTransaction == null ? Database.BeginTransaction() : null)
             {
-                int saved = base.SaveChanges();
+                int saved = Save(true);   // or the second save would add the same records again
 
                 AuditLogs.AddRange(AuditTrail.Build(this, changes));
-                base.SaveChanges();
+                Save(acceptAllChangesOnSuccess);
 
                 if (own != null)
                     own.Commit();
@@ -94,16 +102,29 @@ namespace Dukkan.Data
             }
         }
 
-        public override Task<int> SaveChangesAsync(CancellationToken cancellationToken)
+        public override Task<int> SaveChangesAsync(bool acceptAllChangesOnSuccess, CancellationToken cancellationToken = default(CancellationToken))
         {
-            return Task.FromResult(SaveChanges());
+            return Task.FromResult(SaveChanges(acceptAllChangesOnSuccess));
+        }
+
+        // Nothing breaks the rules written on the entities ([Required], [MaxLength]), whichever page or tool it came from
+        private int Save(bool acceptAllChangesOnSuccess)
+        {
+            var errors = ChangeTracker.Entries()
+                .Where(e => e.State == EntityState.Added || e.State == EntityState.Modified)
+                .SelectMany(e => EntityValidationException.Check(e.Entity))
+                .ToList();
+            if (errors.Count > 0)
+                throw new EntityValidationException(errors);
+
+            return base.SaveChanges(acceptAllChangesOnSuccess);
         }
 
         /// <summary>Stores one event row (see Audit).</summary>
         internal void WriteEvent(AuditLog entry)
         {
             AuditLogs.Add(entry);
-            base.SaveChanges();
+            Save(true);
             AuditRetention.Check();
         }
 
@@ -120,102 +141,116 @@ namespace Dukkan.Data
             }
         }
 
-        protected override void OnModelCreating(DbModelBuilder modelBuilder)
-        {
-            // Soft delete: queries skip deleted rows (see IncludeDeleted)
-            modelBuilder.Filter(SoftDeleteFilter, (BaseModel m) => m.IsDeleted, false);
+        // ---------- the tables ----------
 
-            // Nothing is ever removed from the database, so no relationship cascades
+        protected override void ConfigureConventions(ModelConfigurationBuilder conventions)
+        {
+            conventions.Properties<DateTime>().HaveColumnType("datetime");
+            conventions.Properties<decimal>().HavePrecision(18, 2);   // money; percentages are set below
+        }
+
+        protected override void OnModelCreating(ModelBuilder modelBuilder)
+        {
+            // Nothing is ever removed from the database, so no relationship cascades (only a user's sessions are really deleted)
             // Category -> Products
             modelBuilder.Entity<Product>()
-                .HasRequired(p => p.Category)
+                .HasOne(p => p.Category)
                 .WithMany(c => c.Products)
                 .HasForeignKey(p => p.CategoryId)
-                .WillCascadeOnDelete(false);
+                .OnDelete(DeleteBehavior.Restrict);
 
             // Invoice -> InvoiceItems
             modelBuilder.Entity<InvoiceItem>()
-                .HasRequired(i => i.Invoice)
+                .HasOne(i => i.Invoice)
                 .WithMany(inv => inv.Items)
                 .HasForeignKey(i => i.InvoiceId)
-                .WillCascadeOnDelete(false);
+                .OnDelete(DeleteBehavior.Restrict);
 
             // InvoiceItem -> Product: NO cascade (preserve history)
             modelBuilder.Entity<InvoiceItem>()
-                .HasRequired(i => i.Product)
+                .HasOne(i => i.Product)
                 .WithMany(p => p.InvoiceItems)
                 .HasForeignKey(i => i.ProductId)
-                .WillCascadeOnDelete(false);
+                .OnDelete(DeleteBehavior.Restrict);
 
             // Invoice -> Customer: no cascade (preserve history)
             modelBuilder.Entity<Invoice>()
-                .HasRequired(i => i.Customer)
+                .HasOne(i => i.Customer)
                 .WithMany(c => c.Invoices)
                 .HasForeignKey(i => i.CustomerId)
-                .WillCascadeOnDelete(false);
+                .OnDelete(DeleteBehavior.Restrict);
 
             // User -> Role: a role in use can't be deleted
             modelBuilder.Entity<User>()
-                .HasRequired(u => u.Role)
+                .HasOne(u => u.Role)
                 .WithMany()
                 .HasForeignKey(u => u.RoleId)
-                .WillCascadeOnDelete(false);
+                .OnDelete(DeleteBehavior.Restrict);
 
             // Role -> RolePermissions
             modelBuilder.Entity<RolePermission>()
-                .HasRequired(rp => rp.Role)
+                .HasOne(rp => rp.Role)
                 .WithMany(r => r.Permissions)
                 .HasForeignKey(rp => rp.RoleId)
-                .WillCascadeOnDelete(false);
+                .OnDelete(DeleteBehavior.Restrict);
 
-            // Decimal precision for all decimal columns
-            modelBuilder.Entity<Product>()
-                .Property(p => p.Price)
-                .HasPrecision(18, 2);
+            // User -> ConcurrentSessions
+            modelBuilder.Entity<ConcurrentSession>()
+                .HasOne(s => s.User)
+                .WithMany()
+                .HasForeignKey(s => s.UserId)
+                .OnDelete(DeleteBehavior.Cascade);
 
-            modelBuilder.Entity<Invoice>()
-                .Property(i => i.SubTotal)
-                .HasPrecision(18, 2);
+            // Percentages
+            modelBuilder.Entity<Invoice>().Property(i => i.InvoiceDiscountPct).HasPrecision(5, 2);
+            modelBuilder.Entity<InvoiceItem>().Property(i => i.DiscountPct).HasPrecision(5, 2);
 
-            modelBuilder.Entity<Invoice>()
-                .Property(i => i.InvoiceDiscountPct)
-                .HasPrecision(5, 2);
+            // Rejects two people changing the same product at once
+            modelBuilder.Entity<Product>().Property(p => p.RowVersion).IsRequired();
 
-            modelBuilder.Entity<Invoice>()
-                .Property(i => i.InvoiceDiscountAmt)
-                .HasPrecision(18, 2);
+            // No two live records may share these; a deleted record's name or phone is free again
+            const string live = "[IsDeleted] = 0";
+            modelBuilder.Entity<User>().HasIndex(u => u.Username, "UX_Users_Username").IsUnique().HasFilter(live);
+            modelBuilder.Entity<Role>().HasIndex(r => r.NameEn, "UX_Roles_NameEn").IsUnique().HasFilter(live);
+            modelBuilder.Entity<Role>().HasIndex(r => r.NameAr, "UX_Roles_NameAr").IsUnique().HasFilter(live);
+            modelBuilder.Entity<RolePermission>().HasIndex(p => new { p.RoleId, p.Permission }, "UX_RolePermissions_RoleId_Permission").IsUnique().HasFilter(live);
+            modelBuilder.Entity<Category>().HasIndex(c => c.NameEn, "UX_Categories_NameEn").IsUnique().HasFilter(live);
+            modelBuilder.Entity<Customer>().HasIndex(c => c.Phone, "UX_Customers_Phone").IsUnique().HasFilter(live);
+            modelBuilder.Entity<AppSetting>().HasIndex(s => s.Key, "UX_AppSettings_Key").IsUnique().HasFilter(live);
 
-            modelBuilder.Entity<Invoice>()
-                .Property(i => i.TotalAmount)
-                .HasPrecision(18, 2);
+            var hideDeleted = GetType().GetMethod(nameof(HideDeleted), BindingFlags.NonPublic | BindingFlags.Instance);
+            foreach (var table in modelBuilder.Model.GetEntityTypes().ToList())
+            {
+                // the app gives every record its id, so a new one isn't mistaken for an existing one
+                var key = table.FindPrimaryKey();
+                key.Properties.Single().ValueGenerated = ValueGenerated.Never;
 
-            modelBuilder.Entity<Invoice>()
-                .Property(i => i.AmountPaid)
-                .HasPrecision(18, 2);
+                NameKeysAndLinks(table, key);
 
-            modelBuilder.Entity<InvoiceItem>()
-                .Property(i => i.UnitPrice)
-                .HasPrecision(18, 2);
+                if (typeof(BaseModel).IsAssignableFrom(table.ClrType))
+                    hideDeleted.MakeGenericMethod(table.ClrType).Invoke(this, new object[] { modelBuilder });
+            }
+        }
 
-            modelBuilder.Entity<InvoiceItem>()
-                .Property(i => i.UnitCost)
-                .HasPrecision(18, 2);
+        // Soft delete: queries skip deleted rows (see IncludeDeleted)
+        private void HideDeleted<T>(ModelBuilder modelBuilder) where T : BaseModel
+        {
+            modelBuilder.Entity<T>().HasQueryFilter(e => ShowsDeleted || !e.IsDeleted);
+        }
 
-            modelBuilder.Entity<Product>()
-                .Property(p => p.CostPrice)
-                .HasPrecision(18, 2);
+        // The names existing databases have (they come from Entity Framework 6), so a later migration can find and change them
+        private static void NameKeysAndLinks(IMutableEntityType table, IMutableKey key)
+        {
+            key.SetName("PK_dbo." + table.GetTableName());
 
-            modelBuilder.Entity<InvoiceItem>()
-                .Property(i => i.DiscountPct)
-                .HasPrecision(5, 2);
+            foreach (var link in table.GetForeignKeys())
+            {
+                string column = link.Properties.Single().Name;
+                link.SetConstraintName("FK_dbo." + table.GetTableName() + "_dbo." + link.PrincipalEntityType.GetTableName() + "_" + column);
 
-            modelBuilder.Entity<InvoiceItem>()
-                .Property(i => i.DiscountAmt)
-                .HasPrecision(18, 2);
-
-            modelBuilder.Entity<InvoiceItem>()
-                .Property(i => i.LineTotal)
-                .HasPrecision(18, 2);
+                var index = table.FindIndex(link.Properties) ?? table.AddIndex(link.Properties);
+                index.SetDatabaseName("IX_" + column);
+            }
         }
     }
 }

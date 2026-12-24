@@ -1,6 +1,7 @@
 ﻿using System;
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
+using Microsoft.EntityFrameworkCore;
 using Dukkan.Data.Helpers;
 
 namespace Dukkan.Data.Entities
@@ -11,6 +12,12 @@ namespace Dukkan.Data.Entities
     /// why this table doesn't inherit BaseModel.
     /// </summary>
     [Table("AuditLogs")]
+    [Index(nameof(OccurredOn), Name = "IX_AuditLogs_OccurredOn")]
+    [Index(nameof(UserId), nameof(OccurredOn), Name = "IX_AuditLogs_UserId_OccurredOn")]
+    [Index(nameof(RequestId), Name = "IX_AuditLogs_RequestId")]
+    [Index(nameof(Action), Name = "IX_AuditLogs_Action")]
+    [Index(nameof(EntityType), nameof(EntityId), Name = "IX_AuditLogs_Entity")]
+    [Index(nameof(ParentType), nameof(ParentId), Name = "IX_AuditLogs_Parent")]
     public class AuditLog
     {
         public const int NameLength = 200;
@@ -22,16 +29,12 @@ namespace Dukkan.Data.Entities
         public Guid Id { get; set; } = SequentialGuid.NewGuid();
 
         /// <summary>UTC.</summary>
-        [Index("IX_AuditLogs_OccurredOn")]
-        [Index("IX_AuditLogs_UserId_OccurredOn", 2)]
         public DateTime OccurredOn { get; set; }
 
         /// <summary>Rows written while handling the same request share it (one sale writes several rows).</summary>
-        [Index("IX_AuditLogs_RequestId")]
         public Guid RequestId { get; set; }
 
         /// <summary>Empty when nobody is known (a failed sign-in with an unknown name).</summary>
-        [Index("IX_AuditLogs_UserId_OccurredOn", 1)]
         public Guid? UserId { get; set; }
 
         /// <summary>The username at that moment, so the log reads the same after a rename.</summary>
@@ -41,22 +44,17 @@ namespace Dukkan.Data.Entities
         /// <summary>One of <see cref="Auditing.AuditActions"/>.</summary>
         [Required]
         [MaxLength(30)]
-        [Index("IX_AuditLogs_Action")]
         public string Action { get; set; }
 
         [MaxLength(50)]
-        [Index("IX_AuditLogs_Entity", 1)]
         public string EntityType { get; set; }
 
-        [Index("IX_AuditLogs_Entity", 2)]
         public Guid? EntityId { get; set; }
 
         /// <summary>The record this one belongs to (an invoice line's invoice, a permission's role).</summary>
         [MaxLength(50)]
-        [Index("IX_AuditLogs_Parent", 1)]
         public string ParentType { get; set; }
 
-        [Index("IX_AuditLogs_Parent", 2)]
         public Guid? ParentId { get; set; }
 
         /// <summary>A readable name for the record or event.</summary>

@@ -1,0 +1,1931 @@
+===== /Invoices/Details/{invoice}
+200 text/html
+title: رقم الفاتورة INV-20190511-0001 · دكان
+html: lang=ar dir=rtl body=
+main class="content" id="main"
+  div class="content-inner"
+    div class="page-head"
+      div class="ph-title"
+        a class="crumb" href="/Invoices/Index"
+          i aria-hidden="true" class="ph-duotone ph-arrow-left flip-rtl"
+          | الفواتير
+        h1
+          i aria-hidden="true" class="ph-duotone ph-receipt"
+          span class="inv-head-no"
+            | INV-20190511-0001
+          span class="badge badge-confirmed"
+            i aria-hidden="true" class="ph-duotone ph-check-circle"
+            | مؤكد
+      div class="ph-actions"
+        a class="btn btn-light" href="/Invoices/Print/{invoice}" target="_blank"
+          i aria-hidden="true" class="ph-duotone ph-printer"
+          span
+            | طباعة
+        a class="btn btn-success" href="/Invoices/ExportDetails/{invoice}"
+          i aria-hidden="true" class="ph-duotone ph-file-xls"
+          span
+            | Excel
+        button class="btn btn-outline-danger" id="cancelInvoice" type="button"
+          i aria-hidden="true" class="ph-duotone ph-receipt-x"
+          span
+            | إلغاء الفاتورة
+        a class="btn btn-light" href="/Activity/Record/{invoice}?type=Invoice"
+          i aria-hidden="true" class="ph-duotone ph-clock-counter-clockwise"
+          span
+            | السجل
+        a class="btn btn-ghost" href="/Invoices/Index"
+          i aria-hidden="true" class="ph-duotone ph-arrow-left flip-rtl"
+          span
+            | رجوع
+        a class="btn btn-primary" href="/Invoices/Create"
+          i aria-hidden="true" class="ph-duotone ph-note-pencil"
+          span
+            | إنشاء فاتورة
+    section class="card mb-4"
+      dl class="inv-meta m-0"
+        div
+          dt
+            | تاريخ الفاتورة
+          dd class="num"
+            | 2019-05-11 10:30
+        div
+          dt
+            | العميل
+          dd
+            | Gone customer ar
+            small class="d-block text-muted num" style="font-weight:400"
+              | 0155ar
+        div
+          dt
+            | الحالة
+          dd
+            span class="badge badge-confirmed"
+              i aria-hidden="true" class="ph-duotone ph-check-circle"
+              | مؤكد
+        div
+          dt
+            | أنشأها
+          dd class="num"
+            | Admin Test
+    section class="card table-card mb-4"
+      div class="card-header"
+        h2 class="card-title"
+          i aria-hidden="true" class="ph-duotone ph-list"
+          | المنتجات
+        div class="card-tools"
+          span class="badge badge-count"
+            | 1
+      div class="table-wrap"
+        table class="table"
+          thead
+            tr
+              th class="col-idx"
+                | #
+              th
+                | المنتجات
+              th class="num"
+                | الكمية
+              th class="num"
+                | سعر الوحدة
+              th class="num"
+                | الخصم %
+              th class="num"
+                | إجمالي السطر
+          tbody
+            tr
+              td class="col-idx"
+                | 1
+              td class="cell-strong"
+                | Gone product ar
+              td class="num"
+                | 3
+              td class="num"
+                | 20.00
+              td class="num"
+                span dir="ltr"
+                  | 0%
+              td class="num cell-strong"
+                | 60.00
+    div class="receipt-shadow" style="max-width:380px;margin-inline-start:auto"
+      div class="inv-summary receipt-edge" style="position:static"
+        div class="rline"
+          span class="rl-label"
+            | المجموع الفرعي
+          span class="rl-dots"
+          span class="rl-value"
+            | 60.00
+        div class="rline"
+          span class="rl-label"
+            | خصم الفاتورة
+            span dir="ltr"
+              | (0%)
+          span class="rl-dots"
+          span class="rl-value"
+            | 0.00
+        hr class="perf"
+        div class="rline rl-total"
+          span class="rl-label"
+            | الإجمالي
+          span class="rl-dots"
+          span class="rl-value"
+            span class="money"
+              span class="amt"
+                | 60.00
+              span class="cur"
+                | ج.م
+        div class="rline"
+          span class="rl-label"
+            | المدفوع
+          span class="rl-dots"
+          span class="rl-value"
+            | 60.00
+        div class="rline"
+          span class="rl-label"
+            | الباقي
+          span class="rl-dots"
+          span class="rl-value"
+            | 0.00
+script src="https://cdn.jsdelivr.net/npm/jquery@3.7.1/dist/jquery.min.js"
+script src="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/js/bootstrap.bundle.min.js"
+script src="https://cdn.jsdelivr.net/npm/sweetalert2@11.10.8/dist/sweetalert2.min.js"
+script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"
+script src="https://cdn.jsdelivr.net/npm/jquery-validation@1.19.5/dist/jquery.validate.min.js"
+script src="https://cdn.jsdelivr.net/npm/jquery-validation-unobtrusive@3.2.12/dist/jquery.validate.unobtrusive.min.js"
+script src="/Scripts/vts/app.js"
+script
+  var isRtl = $('html').attr('dir') === 'rtl';
+  // Arabic: SweetAlert2 dialogs mirror
+  if (isRtl && window.Swal) {
+  Swal = Swal.mixin({ customClass: { container: 'swal2-rtl' } });
+  }
+  // A background request the user's role doesn't allow (HTTP 403)
+  $(document).ajaxError(function (e, xhr) {
+  if (xhr.status === 403)
+  VtsDialog.error((xhr.responseJSON && xhr.responseJSON.message) || 'ليس لديك صلاحية لتنفيذ هذا الإجراء.');
+  });
+  // Idle timeout: warn after 2 idle minutes
+  var idleTime = 0, warningShown = false;
+  setInterval(function () {
+  if (warningShown) return;
+  if (++idleTime >= 2) { warningShown = true; $('#idleModal').modal('show'); }
+  }, 60000);
+  $(document).on('mousemove keydown click scroll', function () { if (!warningShown) idleTime = 0; });
+  $('#idleContinue').on('click', function () {
+  $.post('/Auth/KeepAlive');
+  idleTime = 0; warningShown = false;
+  $('#idleModal').modal('hide');
+  });
+script
+  $('#cancelInvoice').on('click', function () {
+  VtsDialog.confirm({
+  danger: true,
+  title: 'إلغاء الفاتورة INV-20190511-0001?',
+  text: 'سيتم إلغاء الفاتورة وإرجاع أصنافها إلى المخزون.',
+  confirmButtonText: 'إلغاء الفاتورة',
+  cancelButtonText: 'الإبقاء على الفاتورة'
+  }).then(function (result) {
+  if (!result.isConfirmed) return;
+  $.post('/Invoices/Cancel/{invoice}', { __RequestVerificationToken: $('input[name="__RequestVerificationToken"]').val() }, function (response) {
+  if (response.success) {
+  Swal.fire({ title: response.message, icon: 'success', timer: 1500, showConfirmButton: false }).then(function () { location.reload(); });
+  } else {
+  VtsDialog.error(response.message);
+  }
+  });
+  });
+  });
+
+===== /Invoices/Print/{invoice}
+200 text/html
+title: رقم الفاتورة INV-20190511-0001
+html: lang=ar dir=rtl body=
+body
+  div class="print-page"
+    div class="print-toolbar no-print"
+      div aria-label="حجم الورق" class="seg" role="group"
+        button class="btn active" data-paper="a4" type="button"
+          | A4
+        button class="btn" data-paper="thermal" type="button"
+          | إيصال 80 مم
+      a class="btn btn-light" href="/Invoices/Details/{invoice}"
+        i aria-hidden="true" class="ph-duotone ph-arrow-left flip-rtl"
+        span
+          | رجوع
+      button class="btn btn-primary" onclick="window.print()" type="button"
+        i aria-hidden="true" class="ph-duotone ph-printer"
+        span
+          | طباعة / حفظ PDF
+    article class="print-doc"
+      header class="pd-head"
+        div class="pd-shop"
+          span aria-hidden="true" class="brand-logo"
+            svg viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg"
+              rect class="lg-tile" height="48" rx="12" width="48"
+              path class="lg-ink" d="M9 13a3 3 0 0 1 3-3h24a3 3 0 0 1 3 3v4a3.75 3.75 0 0 1-7.5 0a3.75 3.75 0 0 1-7.5 0a3.75 3.75 0 0 1-7.5 0a3.75 3.75 0 0 1-7.5 0z"
+              path class="lg-ink" d="M17 22h5.5a8.5 8.5 0 0 1 0 17H17z"
+              path class="lg-cut" d="M21 26h1.5a4.5 4.5 0 0 1 0 9H21z"
+              circle class="lg-knob" cx="24.6" cy="30.5" r="1.6"
+          div
+            div class="pd-shop-name"
+              | دكان
+        div class="pd-title"
+          h1
+            | فاتورة
+          div class="inv-no"
+            | INV-20190511-0001
+      dl class="pd-meta m-0"
+        div
+          dt
+            | تاريخ الفاتورة
+          dd class="num"
+            | 2019-05-11 10:30
+        div
+          dt
+            | الحالة
+          dd
+            span class="pstatus"
+              | مؤكد
+        div
+          dt
+            | العميل
+          dd
+            | Gone customer ar
+            small class="d-block num"
+              | 0155ar
+        div
+          dt
+            | أنشأها
+          dd
+            | Admin Test
+      table
+        thead
+          tr
+            th class="col-idx"
+              | #
+            th
+              | المنتجات
+            th class="num"
+              | الكمية
+            th class="num"
+              | سعر الوحدة
+            th class="num col-disc"
+              | الخصم %
+            th class="num"
+              | إجمالي السطر
+        tbody
+          tr
+            td class="col-idx"
+              | 1
+            td
+              | Gone product ar
+            td class="num"
+              | 3
+            td class="num"
+              | 20.00
+            td class="num col-disc"
+              span dir="ltr"
+                | 0%
+            td class="num"
+              | 60.00
+      div class="pd-bottom"
+        div class="pd-notes"
+        div class="pd-totals"
+          div class="rline"
+            span class="rl-label"
+              | المجموع الفرعي
+            span class="rl-dots"
+            span class="rl-value"
+              | 60.00
+          div class="rline"
+            span class="rl-label"
+              | خصم الفاتورة
+              span dir="ltr"
+                | (0%)
+            span class="rl-dots"
+            span class="rl-value"
+              | 0.00
+          div class="rline rl-total"
+            span class="rl-label"
+              | الإجمالي (ج.م)
+            span class="rl-dots"
+            span class="rl-value"
+              | 60.00
+          div class="rline"
+            span class="rl-label"
+              | المدفوع
+            span class="rl-dots"
+            span class="rl-value"
+              | 60.00
+          div class="rline"
+            span class="rl-label"
+              | الباقي
+            span class="rl-dots"
+            span class="rl-value"
+              | 0.00
+      footer class="pd-foot"
+        span class="thanks"
+          | شكراً لتسوقكم معنا!
+  script
+    // A4 or 80 mm receipt; the choice is remembered on this computer (also used when the POS prints)
+    (function () {
+    var doc = document.querySelector('.print-doc'), btns = document.querySelectorAll('[data-paper]');
+    function set(p) {
+    doc.classList.toggle('is-thermal', p === 'thermal');
+    btns.forEach(function (b) { b.classList.toggle('active', b.getAttribute('data-paper') === p); });
+    try { localStorage.setItem('vts.paper', p); } catch (e) { }
+    }
+    var saved = 'a4';
+    try { saved = localStorage.getItem('vts.paper') || 'a4'; } catch (e) { }
+    set(saved);
+    btns.forEach(function (b) { b.addEventListener('click', function () { set(b.getAttribute('data-paper')); }); });
+    })();
+
+===== /Invoices/Index?dateFrom=2019-05-11&dateTo=2019-05-11
+200 text/html
+title: الفواتير · دكان
+html: lang=ar dir=rtl body=
+main class="content" id="main"
+  div class="content-inner"
+    div class="page-head"
+      div class="ph-title"
+        h1
+          i aria-hidden="true" class="ph-duotone ph-receipt"
+          | الفواتير
+        p class="ph-sub"
+          | 1 فاتورة
+      div class="ph-actions"
+        a class="btn btn-primary" href="/Invoices/Create"
+          i aria-hidden="true" class="ph-duotone ph-note-pencil"
+          span
+            | إنشاء فاتورة
+        a class="btn btn-success" href="/Invoices/Export?dateFrom=2019-05-11&dateTo=2019-05-11"
+          i aria-hidden="true" class="ph-duotone ph-file-xls"
+          span
+            | تصدير Excel
+        a class="btn btn-pdf" href="/Invoices/ExportPdf?dateFrom=2019-05-11&dateTo=2019-05-11" target="_blank"
+          i aria-hidden="true" class="ph-duotone ph-file-pdf"
+          span
+            | تصدير PDF
+    form action="/Invoices" class="filter-bar" method="get" role="search"
+      div class="form-group"
+        label for="customerFilter"
+          | العميل
+        select class="custom-select" id="customerFilter" name="customerId"
+          option value=""
+            | الكل
+      div class="form-group"
+        label for="statusFilter"
+          | الحالة
+        select class="custom-select" id="statusFilter" name="status"
+          option value=""
+            | الكل
+          option value="Confirmed"
+            | مؤكد
+          option value="Cancelled"
+            | ملغي
+      div class="form-group"
+        label for="dateFrom"
+          | من تاريخ
+        input class="form-control" id="dateFrom" name="dateFrom" type="date" value="2019-05-11"
+      div class="form-group"
+        label for="dateTo"
+          | إلى تاريخ
+        input class="form-control" id="dateTo" name="dateTo" type="date" value="2019-05-11"
+      div class="fb-actions"
+        button class="btn btn-primary" type="submit"
+          i aria-hidden="true" class="ph-duotone ph-funnel"
+          span
+            | بحث
+        a class="btn btn-light" href="/Invoices/Index"
+          i aria-hidden="true" class="ph-duotone ph-funnel-x"
+          span
+            | مسح
+    section class="card table-card"
+      div class="table-wrap"
+        table class="table table-hover"
+          thead
+            tr
+              th class="col-idx"
+                | #
+              th
+                | رقم الفاتورة
+              th
+                | العميل
+              th class="num"
+                | تاريخ الفاتورة
+              th class="num"
+                | الإجمالي
+              th
+                | الحالة
+              th class="col-actions"
+                | الإجراءات
+          tbody
+            tr class="" id="row-{invoice}"
+              td class="col-idx"
+                | 1
+              td
+                a class="inv-no cell-strong" href="/Invoices/Details/{invoice}"
+                  | INV-20190511-0001
+              td
+                | Gone customer ar
+              td class="num"
+                | 2019-05-11 10:30
+              td class="num cell-strong"
+                | 60.00
+              td
+                span class="badge badge-confirmed"
+                  i aria-hidden="true" class="ph-duotone ph-check-circle"
+                  | مؤكد
+              td class="col-actions"
+                a aria-label="عرض" class="btn btn-ghost btn-icon btn-sm act" href="/Invoices/Details/{invoice}" title="عرض"
+                  i aria-hidden="true" class="ph-duotone ph-eye"
+                a aria-label="طباعة" class="btn btn-ghost btn-icon btn-sm act" href="/Invoices/Print/{invoice}" target="_blank" title="طباعة"
+                  i aria-hidden="true" class="ph-duotone ph-printer"
+                button aria-label="إلغاء الفاتورة" class="btn btn-ghost btn-icon btn-sm act-danger" data-id="{invoice}" data-number="INV-20190511-0001" onclick="confirmCancel(this)" title="إلغاء الفاتورة" type="button"
+                  i aria-hidden="true" class="ph-duotone ph-receipt-x"
+      div class="table-foot"
+        span
+          | عرض 1–1 من 1
+script src="https://cdn.jsdelivr.net/npm/jquery@3.7.1/dist/jquery.min.js"
+script src="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/js/bootstrap.bundle.min.js"
+script src="https://cdn.jsdelivr.net/npm/sweetalert2@11.10.8/dist/sweetalert2.min.js"
+script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"
+script src="https://cdn.jsdelivr.net/npm/jquery-validation@1.19.5/dist/jquery.validate.min.js"
+script src="https://cdn.jsdelivr.net/npm/jquery-validation-unobtrusive@3.2.12/dist/jquery.validate.unobtrusive.min.js"
+script src="/Scripts/vts/app.js"
+script
+  var isRtl = $('html').attr('dir') === 'rtl';
+  // Arabic: SweetAlert2 dialogs mirror
+  if (isRtl && window.Swal) {
+  Swal = Swal.mixin({ customClass: { container: 'swal2-rtl' } });
+  }
+  // A background request the user's role doesn't allow (HTTP 403)
+  $(document).ajaxError(function (e, xhr) {
+  if (xhr.status === 403)
+  VtsDialog.error((xhr.responseJSON && xhr.responseJSON.message) || 'ليس لديك صلاحية لتنفيذ هذا الإجراء.');
+  });
+  // Idle timeout: warn after 2 idle minutes
+  var idleTime = 0, warningShown = false;
+  setInterval(function () {
+  if (warningShown) return;
+  if (++idleTime >= 2) { warningShown = true; $('#idleModal').modal('show'); }
+  }, 60000);
+  $(document).on('mousemove keydown click scroll', function () { if (!warningShown) idleTime = 0; });
+  $('#idleContinue').on('click', function () {
+  $.post('/Auth/KeepAlive');
+  idleTime = 0; warningShown = false;
+  $('#idleModal').modal('hide');
+  });
+script
+  $(function () {
+  $('#customerFilter').select2({
+  placeholder: 'الكل',
+  allowClear: true,
+  dir: $('html').attr('dir'),
+  ajax: {
+  url: '/Customers/Search',
+  dataType: 'json',
+  delay: 250,
+  data: function (params) { return { term: params.term || '' }; },
+  processResults: function (data) { return { results: data }; }
+  }
+  });
+  // Show the selected customer when the filter is active
+  var selectedCustomerId = '';
+  if (selectedCustomerId) {
+  $.get('/Customers/Search?term=', function (data) {
+  $.each(data, function (i, customer) {
+  if (customer.id == selectedCustomerId) {
+  $('#customerFilter').append(new Option(customer.text, customer.id, true, true)).trigger('change');
+  }
+  });
+  });
+  }
+  });
+  function confirmCancel(btn) {
+  var id = $(btn).data('id'), number = $(btn).data('number');
+  VtsDialog.confirm({
+  danger: true,
+  title: 'إلغاء الفاتورة ' + number + '?',
+  text: 'سيتم إلغاء الفاتورة وإرجاع أصنافها إلى المخزون.',
+  confirmButtonText: 'إلغاء الفاتورة',
+  cancelButtonText: 'الإبقاء على الفاتورة'
+  }).then(function (result) {
+  if (!result.isConfirmed) return;
+  $.post('/Invoices/Cancel/' + id, { __RequestVerificationToken: $('input[name="__RequestVerificationToken"]').val() }, function (response) {
+  if (response.success) {
+  Swal.fire({ title: response.message, icon: 'success', timer: 1500, showConfirmButton: false }).then(function () { location.reload(); });
+  } else {
+  VtsDialog.error(response.message);
+  }
+  });
+  });
+  }
+
+===== /Invoices/Export?dateFrom=2019-05-11&dateTo=2019-05-11
+200 application/vnd.openxmlformats-officedocument.spreadsheetml.sheet
+Invoices_{now}.xlsx
+sheet: الفواتير (right to left), frozen rows: 1, filter: A1:I2
+1: A='رقم الفاتورة [bold] | B='العميل [bold] | C='تاريخ الفاتورة [bold] | D='المجموع الفرعي [bold] | E='الخصم % [bold] | F='خصم الفاتورة [bold] | G='الإجمالي [bold] | H='الحالة [bold] | I='أنشأها [bold]
+2: A='INV-20190511-0001 | B='Gone customer ar | C=2019-05-11 10:30:00 [yyyy-mm-dd hh:mm] | D=60 | E=0 | F=0 | G=60 | H='مؤكد | I='Admin Test
+
+===== /Reports/ByDate?from=2019-05-11&to=2019-05-11
+200 text/html
+title: المبيعات حسب التاريخ · دكان
+html: lang=ar dir=rtl body=
+main class="content" id="main"
+  div class="content-inner"
+    div class="page-head"
+      div class="ph-title"
+        a class="crumb" href="/Reports?from=2019-05-11&to=2019-05-11"
+          i aria-hidden="true" class="ph-duotone ph-arrow-left flip-rtl"
+          | نظرة عامة على التقارير
+        h1
+          i aria-hidden="true" class="ph-duotone ph-calendar-dots"
+          | المبيعات حسب التاريخ
+      div class="ph-actions"
+        a class="btn btn-success" href="/Reports/Export?type=date&from=2019-05-11&to=2019-05-11"
+          i aria-hidden="true" class="ph-duotone ph-file-xls"
+          span
+            | تصدير Excel
+        a class="btn btn-pdf" href="/Reports/ExportPdf?type=date&from=2019-05-11&to=2019-05-11" target="_blank"
+          i aria-hidden="true" class="ph-duotone ph-file-pdf"
+          span
+            | تصدير PDF
+    form action="/Reports/ByDate" aria-label="الفترة" class="range" id="rangeForm" method="get" role="search"
+      div class="range-row"
+        div aria-label="فترات سريعة" class="chips" role="group"
+          button class="chip quick-range" data-days="0" type="button"
+            | اليوم
+          button class="chip quick-range" data-days="6" type="button"
+            | ٧ أيام
+          button class="chip quick-range" data-days="29" type="button"
+            | ٣٠ يوم
+          button class="chip quick-range" data-month="1" type="button"
+            | هذا الشهر
+          button class="chip quick-range" data-months="6" type="button"
+            | ٦ أشهر
+          button class="chip quick-range" data-years="1" type="button"
+            | هذه السنة
+          button class="chip quick-range" data-months="12" type="button"
+            | ١٢ شهراً
+          button class="chip quick-range" data-years="5" type="button"
+            | ٥ سنوات
+        div class="range-dates"
+          div class="form-group"
+            label for="fromDate"
+              | من
+            input class="form-control" id="fromDate" name="from" type="date" value="2019-05-11"
+          div class="form-group"
+            label for="toDate"
+              | إلى
+            input class="form-control" id="toDate" name="to" type="date" value="2019-05-11"
+          button class="btn btn-primary" type="submit"
+            i aria-hidden="true" class="ph-duotone ph-funnel"
+            span
+              | تطبيق
+      p class="note mb-0"
+        i aria-hidden="true" class="ph-duotone ph-info"
+        span
+          | تُحتسب الفواتير المؤكدة فقط؛ الفواتير الملغاة مستبعدة.
+    script
+      // Plain JS on purpose: jQuery is loaded at the end of the layout
+      (function () {
+      function fmt(d) {
+      var m = ('0' + (d.getMonth() + 1)).slice(-2), day = ('0' + d.getDate()).slice(-2);
+      return d.getFullYear() + '-' + m + '-' + day;
+      }
+      function startOf(btn, today) {
+      var start = new Date(today.getFullYear(), today.getMonth(), today.getDate());
+      if (btn.getAttribute('data-month')) return new Date(today.getFullYear(), today.getMonth(), 1);
+      if (btn.getAttribute('data-months')) return new Date(today.getFullYear(), today.getMonth() - (parseInt(btn.getAttribute('data-months'), 10) - 1), 1);
+      if (btn.getAttribute('data-years')) return new Date(today.getFullYear() - (parseInt(btn.getAttribute('data-years'), 10) - 1), 0, 1);
+      start.setDate(today.getDate() - parseInt(btn.getAttribute('data-days'), 10));
+      return start;
+      }
+      var buttons = document.querySelectorAll('.quick-range'), today = new Date();
+      var from = document.getElementById('fromDate').value, to = document.getElementById('toDate').value;
+      var marked = false;
+      for (var i = 0; i < buttons.length; i++) {
+      // highlight the preset that matches the current range
+      var on = !marked && to === fmt(today) && from === fmt(startOf(buttons[i], today));
+      if (on) marked = true;
+      buttons[i].classList.toggle('active', on);
+      buttons[i].setAttribute('aria-pressed', on ? 'true' : 'false');
+      buttons[i].addEventListener('click', function () {
+      document.getElementById('fromDate').value = fmt(startOf(this, new Date()));
+      document.getElementById('toDate').value = fmt(new Date());
+      document.getElementById('rangeForm').submit();
+      });
+      }
+      })();
+    section class="card chart-card mb-4"
+      div class="card-header"
+        h2 class="card-title"
+          i aria-hidden="true" class="ph-duotone ph-chart-line-up"
+          | المبيعات حسب التاريخ
+      div class="card-body"
+        div class="chart-box" style="height:280px"
+          canvas aria-label="المبيعات حسب التاريخ" id="reportChart" role="img"
+    section class="card table-card"
+      div class="table-wrap"
+        table class="table table-hover"
+          thead
+            tr
+              th class="num"
+                | التاريخ
+              th class="num"
+                | الفواتير
+              th class="num"
+                | إجمالي المبيعات
+              th class="num"
+                | متوسط الفاتورة
+          tbody
+            tr
+              td class="num cell-strong"
+                | 2019-05-11
+              td class="num"
+                | 1
+              td class="num"
+                | 60.00
+              td class="num"
+                | 60.00
+      div class="table-foot"
+        span
+          | عرض 1–1 من 1
+script src="https://cdn.jsdelivr.net/npm/jquery@3.7.1/dist/jquery.min.js"
+script src="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/js/bootstrap.bundle.min.js"
+script src="https://cdn.jsdelivr.net/npm/sweetalert2@11.10.8/dist/sweetalert2.min.js"
+script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"
+script src="https://cdn.jsdelivr.net/npm/jquery-validation@1.19.5/dist/jquery.validate.min.js"
+script src="https://cdn.jsdelivr.net/npm/jquery-validation-unobtrusive@3.2.12/dist/jquery.validate.unobtrusive.min.js"
+script src="/Scripts/vts/app.js"
+script
+  var isRtl = $('html').attr('dir') === 'rtl';
+  // Arabic: SweetAlert2 dialogs mirror
+  if (isRtl && window.Swal) {
+  Swal = Swal.mixin({ customClass: { container: 'swal2-rtl' } });
+  }
+  // A background request the user's role doesn't allow (HTTP 403)
+  $(document).ajaxError(function (e, xhr) {
+  if (xhr.status === 403)
+  VtsDialog.error((xhr.responseJSON && xhr.responseJSON.message) || 'ليس لديك صلاحية لتنفيذ هذا الإجراء.');
+  });
+  // Idle timeout: warn after 2 idle minutes
+  var idleTime = 0, warningShown = false;
+  setInterval(function () {
+  if (warningShown) return;
+  if (++idleTime >= 2) { warningShown = true; $('#idleModal').modal('show'); }
+  }, 60000);
+  $(document).on('mousemove keydown click scroll', function () { if (!warningShown) idleTime = 0; });
+  $('#idleContinue').on('click', function () {
+  $.post('/Auth/KeepAlive');
+  idleTime = 0; warningShown = false;
+  $('#idleModal').modal('hide');
+  });
+script src="https://cdn.jsdelivr.net/npm/chart.js@3.9.1/dist/chart.min.js"
+script src="/Scripts/vts/vts-charts.js"
+script
+  var labels = ["05/11"];
+  var values = [60.00];
+  var salesLabel = 'المبيعات';
+  var el = document.getElementById('reportChart');
+  if (!labels.length) {
+  $(el).closest('.chart-box').replaceWith('<p class="text-center text-muted my-4">لا توجد بيانات في هذه الفترة</p>');
+  } else if ('line' === 'line') {
+  // a line needs several points; with only a few days a bar chart reads better
+  if (labels.length < 4) VtsCharts.bar(el, labels, values, salesLabel);
+  else VtsCharts.line(el, labels, values, salesLabel);
+  } else {
+  VtsCharts.bar(el, labels, values, salesLabel, { horizontal: true });
+  }
+
+===== /Reports/ByPeriod?granularity=day&from=2019-05-11&to=2019-05-11
+200 text/html
+title: المبيعات حسب الفترة · دكان
+html: lang=ar dir=rtl body=
+main class="content" id="main"
+  div class="content-inner"
+    div class="page-head"
+      div class="ph-title"
+        a class="crumb" href="/Reports?from=2019-05-01&to=2019-05-31"
+          i aria-hidden="true" class="ph-duotone ph-arrow-left flip-rtl"
+          | نظرة عامة على التقارير
+        h1
+          i aria-hidden="true" class="ph-duotone ph-clock-counter-clockwise"
+          | المبيعات حسب الفترة
+        p class="ph-sub"
+          | من ‎2019-05-01‎ إلى ‎2019-05-31‎ | شهري
+      div class="ph-actions"
+        a class="btn btn-success" href="/Reports/ExportPeriod?granularity=month&from=2019-05-01&to=2019-05-31"
+          i aria-hidden="true" class="ph-duotone ph-file-xls"
+          span
+            | تصدير Excel
+        a class="btn btn-pdf" href="/Reports/ExportPeriodPdf?granularity=month&from=2019-05-01&to=2019-05-31" target="_blank"
+          i aria-hidden="true" class="ph-duotone ph-file-pdf"
+          span
+            | تصدير PDF
+    form action="/Reports/ByPeriod" aria-label="الفترة" class="range" id="rangeForm" method="get" role="search"
+      input name="granularity" type="hidden" value="month"
+      div class="range-row"
+        div aria-label="فترات سريعة" class="chips" role="group"
+          button class="chip quick-range" data-days="0" type="button"
+            | اليوم
+          button class="chip quick-range" data-days="6" type="button"
+            | ٧ أيام
+          button class="chip quick-range" data-days="29" type="button"
+            | ٣٠ يوم
+          button class="chip quick-range" data-month="1" type="button"
+            | هذا الشهر
+          button class="chip quick-range" data-months="6" type="button"
+            | ٦ أشهر
+          button class="chip quick-range" data-years="1" type="button"
+            | هذه السنة
+          button class="chip quick-range" data-months="12" type="button"
+            | ١٢ شهراً
+          button class="chip quick-range" data-years="5" type="button"
+            | ٥ سنوات
+        div class="range-dates"
+          div class="form-group"
+            label for="fromDate"
+              | من
+            input class="form-control" id="fromDate" name="from" type="date" value="2019-05-01"
+          div class="form-group"
+            label for="toDate"
+              | إلى
+            input class="form-control" id="toDate" name="to" type="date" value="2019-05-31"
+          button class="btn btn-primary" type="submit"
+            i aria-hidden="true" class="ph-duotone ph-funnel"
+            span
+              | تطبيق
+      p class="note mb-0"
+        i aria-hidden="true" class="ph-duotone ph-info"
+        span
+          | تُحتسب الفواتير المؤكدة فقط؛ الفواتير الملغاة مستبعدة.
+    script
+      // Plain JS on purpose: jQuery is loaded at the end of the layout
+      (function () {
+      function fmt(d) {
+      var m = ('0' + (d.getMonth() + 1)).slice(-2), day = ('0' + d.getDate()).slice(-2);
+      return d.getFullYear() + '-' + m + '-' + day;
+      }
+      function startOf(btn, today) {
+      var start = new Date(today.getFullYear(), today.getMonth(), today.getDate());
+      if (btn.getAttribute('data-month')) return new Date(today.getFullYear(), today.getMonth(), 1);
+      if (btn.getAttribute('data-months')) return new Date(today.getFullYear(), today.getMonth() - (parseInt(btn.getAttribute('data-months'), 10) - 1), 1);
+      if (btn.getAttribute('data-years')) return new Date(today.getFullYear() - (parseInt(btn.getAttribute('data-years'), 10) - 1), 0, 1);
+      start.setDate(today.getDate() - parseInt(btn.getAttribute('data-days'), 10));
+      return start;
+      }
+      var buttons = document.querySelectorAll('.quick-range'), today = new Date();
+      var from = document.getElementById('fromDate').value, to = document.getElementById('toDate').value;
+      var marked = false;
+      for (var i = 0; i < buttons.length; i++) {
+      // highlight the preset that matches the current range
+      var on = !marked && to === fmt(today) && from === fmt(startOf(buttons[i], today));
+      if (on) marked = true;
+      buttons[i].classList.toggle('active', on);
+      buttons[i].setAttribute('aria-pressed', on ? 'true' : 'false');
+      buttons[i].addEventListener('click', function () {
+      document.getElementById('fromDate').value = fmt(startOf(this, new Date()));
+      document.getElementById('toDate').value = fmt(new Date());
+      document.getElementById('rangeForm').submit();
+      });
+      }
+      })();
+    div class="d-flex flex-wrap align-items-center mb-4" style="gap:16px"
+      div aria-label="التجميع حسب" class="seg" role="group"
+        a class="btn" href="/Reports/ByPeriod?granularity=week&from=2019-05-11&to=2019-05-11"
+          | أسبوعي
+        a class="btn active" href="/Reports/ByPeriod?granularity=month&from=2019-05-11&to=2019-05-11"
+          | شهري
+        a class="btn" href="/Reports/ByPeriod?granularity=year&from=2019-05-11&to=2019-05-11"
+          | سنوي
+      div class="alert alert-info alert-sm mb-0" role="note" style="flex:1 1 360px"
+        i aria-hidden="true" class="ph-duotone ph-info"
+        div class="alert-body"
+          | تُعرض الفترات كاملة، لذلك يُوسَّع النطاق إلى أسابيع / أشهر / سنوات كاملة.
+          b class="num" dir="ltr"
+            | 2019-05-01 – 2019-05-31
+    div class="kpis"
+      div class="kpi is-hero"
+        div class="k-label"
+          i aria-hidden="true" class="ph-duotone ph-money"
+          | إجمالي المبيعات
+        div class="k-value"
+          span class="money"
+            span class="amt"
+              | 60.00
+            span class="cur"
+              | ج.م
+      div class="kpi"
+        div class="k-label"
+          i aria-hidden="true" class="ph-duotone ph-calculator"
+          | المتوسط لكل فترة
+        div class="k-value"
+          span class="money"
+            span class="amt"
+              | 60.00
+            span class="cur"
+              | ج.م
+      div class="kpi"
+        div class="k-label"
+          i aria-hidden="true" class="ph-duotone ph-trophy"
+          | أفضل فترة
+        div class="k-value"
+          span style="font-family:var(--font-body);font-size:1.3rem"
+            | 2019-05
+        div class="k-meta"
+          span class="num"
+            span class="amt"
+              | 60.00
+            span class="cur"
+              | ج.م
+      div class="kpi"
+        div class="k-label"
+          i aria-hidden="true" class="ph-duotone ph-trend-up"
+          | آخر تغيير
+        div class="k-value"
+          span class="" dir="ltr"
+            | —
+        div class="k-meta"
+          | مقارنة بالفترة السابقة
+    section class="card chart-card mb-4"
+      div class="card-header"
+        h2 class="card-title"
+          i aria-hidden="true" class="ph-duotone ph-chart-bar"
+          | المبيعات حسب الفترة
+      div class="card-body"
+        div class="chart-box" style="height:280px"
+          canvas aria-label="المبيعات حسب الفترة" id="periodChart" role="img"
+    section class="card table-card"
+      div class="table-wrap"
+        table class="table table-hover"
+          thead
+            tr
+              th class=""
+                | الفترة
+              th class="num"
+                | الفواتير
+              th class="num"
+                | إجمالي المبيعات
+              th class="num"
+                | متوسط الفاتورة
+              th class=""
+                | التغيير
+              th class=""
+                | التغيير %
+          tbody
+            tr
+              td class="cell-strong"
+                | 2019-05
+              td class="num"
+                | 1
+              td class="num"
+                | 60.00
+              td class="num"
+                | 60.00
+              td class=""
+              td class=""
+      div class="table-foot"
+        span
+          | عرض 1–1 من 1
+script src="https://cdn.jsdelivr.net/npm/jquery@3.7.1/dist/jquery.min.js"
+script src="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/js/bootstrap.bundle.min.js"
+script src="https://cdn.jsdelivr.net/npm/sweetalert2@11.10.8/dist/sweetalert2.min.js"
+script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"
+script src="https://cdn.jsdelivr.net/npm/jquery-validation@1.19.5/dist/jquery.validate.min.js"
+script src="https://cdn.jsdelivr.net/npm/jquery-validation-unobtrusive@3.2.12/dist/jquery.validate.unobtrusive.min.js"
+script src="/Scripts/vts/app.js"
+script
+  var isRtl = $('html').attr('dir') === 'rtl';
+  // Arabic: SweetAlert2 dialogs mirror
+  if (isRtl && window.Swal) {
+  Swal = Swal.mixin({ customClass: { container: 'swal2-rtl' } });
+  }
+  // A background request the user's role doesn't allow (HTTP 403)
+  $(document).ajaxError(function (e, xhr) {
+  if (xhr.status === 403)
+  VtsDialog.error((xhr.responseJSON && xhr.responseJSON.message) || 'ليس لديك صلاحية لتنفيذ هذا الإجراء.');
+  });
+  // Idle timeout: warn after 2 idle minutes
+  var idleTime = 0, warningShown = false;
+  setInterval(function () {
+  if (warningShown) return;
+  if (++idleTime >= 2) { warningShown = true; $('#idleModal').modal('show'); }
+  }, 60000);
+  $(document).on('mousemove keydown click scroll', function () { if (!warningShown) idleTime = 0; });
+  $('#idleContinue').on('click', function () {
+  $.post('/Auth/KeepAlive');
+  idleTime = 0; warningShown = false;
+  $('#idleModal').modal('hide');
+  });
+script src="https://cdn.jsdelivr.net/npm/chart.js@3.9.1/dist/chart.min.js"
+script src="/Scripts/vts/vts-charts.js"
+script
+  var labels = ["2019-05"];
+  var values = [60.00];
+  var el = document.getElementById('periodChart');
+  if (!labels.length) {
+  $(el).closest('.chart-box').replaceWith('<p class="text-center text-muted my-4">لا توجد بيانات في هذه الفترة</p>');
+  } else {
+  VtsCharts.bar(el, labels, values, 'المبيعات');
+  }
+
+===== /Reports/ByCustomer?from=2019-05-11&to=2019-05-11
+200 text/html
+title: المبيعات حسب العميل · دكان
+html: lang=ar dir=rtl body=
+main class="content" id="main"
+  div class="content-inner"
+    div class="page-head"
+      div class="ph-title"
+        a class="crumb" href="/Reports?from=2019-05-11&to=2019-05-11"
+          i aria-hidden="true" class="ph-duotone ph-arrow-left flip-rtl"
+          | نظرة عامة على التقارير
+        h1
+          i aria-hidden="true" class="ph-duotone ph-user-focus"
+          | المبيعات حسب العميل
+      div class="ph-actions"
+        a class="btn btn-success" href="/Reports/Export?type=customer&from=2019-05-11&to=2019-05-11"
+          i aria-hidden="true" class="ph-duotone ph-file-xls"
+          span
+            | تصدير Excel
+        a class="btn btn-pdf" href="/Reports/ExportPdf?type=customer&from=2019-05-11&to=2019-05-11" target="_blank"
+          i aria-hidden="true" class="ph-duotone ph-file-pdf"
+          span
+            | تصدير PDF
+    form action="/Reports/ByCustomer" aria-label="الفترة" class="range" id="rangeForm" method="get" role="search"
+      div class="range-row"
+        div aria-label="فترات سريعة" class="chips" role="group"
+          button class="chip quick-range" data-days="0" type="button"
+            | اليوم
+          button class="chip quick-range" data-days="6" type="button"
+            | ٧ أيام
+          button class="chip quick-range" data-days="29" type="button"
+            | ٣٠ يوم
+          button class="chip quick-range" data-month="1" type="button"
+            | هذا الشهر
+          button class="chip quick-range" data-months="6" type="button"
+            | ٦ أشهر
+          button class="chip quick-range" data-years="1" type="button"
+            | هذه السنة
+          button class="chip quick-range" data-months="12" type="button"
+            | ١٢ شهراً
+          button class="chip quick-range" data-years="5" type="button"
+            | ٥ سنوات
+        div class="range-dates"
+          div class="form-group"
+            label for="fromDate"
+              | من
+            input class="form-control" id="fromDate" name="from" type="date" value="2019-05-11"
+          div class="form-group"
+            label for="toDate"
+              | إلى
+            input class="form-control" id="toDate" name="to" type="date" value="2019-05-11"
+          button class="btn btn-primary" type="submit"
+            i aria-hidden="true" class="ph-duotone ph-funnel"
+            span
+              | تطبيق
+      p class="note mb-0"
+        i aria-hidden="true" class="ph-duotone ph-info"
+        span
+          | تُحتسب الفواتير المؤكدة فقط؛ الفواتير الملغاة مستبعدة.
+    script
+      // Plain JS on purpose: jQuery is loaded at the end of the layout
+      (function () {
+      function fmt(d) {
+      var m = ('0' + (d.getMonth() + 1)).slice(-2), day = ('0' + d.getDate()).slice(-2);
+      return d.getFullYear() + '-' + m + '-' + day;
+      }
+      function startOf(btn, today) {
+      var start = new Date(today.getFullYear(), today.getMonth(), today.getDate());
+      if (btn.getAttribute('data-month')) return new Date(today.getFullYear(), today.getMonth(), 1);
+      if (btn.getAttribute('data-months')) return new Date(today.getFullYear(), today.getMonth() - (parseInt(btn.getAttribute('data-months'), 10) - 1), 1);
+      if (btn.getAttribute('data-years')) return new Date(today.getFullYear() - (parseInt(btn.getAttribute('data-years'), 10) - 1), 0, 1);
+      start.setDate(today.getDate() - parseInt(btn.getAttribute('data-days'), 10));
+      return start;
+      }
+      var buttons = document.querySelectorAll('.quick-range'), today = new Date();
+      var from = document.getElementById('fromDate').value, to = document.getElementById('toDate').value;
+      var marked = false;
+      for (var i = 0; i < buttons.length; i++) {
+      // highlight the preset that matches the current range
+      var on = !marked && to === fmt(today) && from === fmt(startOf(buttons[i], today));
+      if (on) marked = true;
+      buttons[i].classList.toggle('active', on);
+      buttons[i].setAttribute('aria-pressed', on ? 'true' : 'false');
+      buttons[i].addEventListener('click', function () {
+      document.getElementById('fromDate').value = fmt(startOf(this, new Date()));
+      document.getElementById('toDate').value = fmt(new Date());
+      document.getElementById('rangeForm').submit();
+      });
+      }
+      })();
+    section class="card chart-card mb-4"
+      div class="card-header"
+        h2 class="card-title"
+          i aria-hidden="true" class="ph-duotone ph-chart-bar"
+          | المبيعات حسب العميل
+      div class="card-body"
+        div class="chart-box" style="height:320px"
+          canvas aria-label="المبيعات حسب العميل" id="reportChart" role="img"
+    section class="card table-card"
+      div class="table-wrap"
+        table class="table table-hover"
+          thead
+            tr
+              th class=""
+                | العميل
+              th class="num"
+                | الفواتير
+              th class="num"
+                | إجمالي المبيعات
+              th class=""
+                | النسبة %
+          tbody
+            tr
+              td class="cell-strong"
+                | Gone customer ar
+              td class="num"
+                | 1
+              td class="num"
+                | 60.00
+              td
+                div class="share-bar"
+                  div class="sb-track"
+                    div class="sb-fill" style="width:100%"
+                  span class="num"
+                    | 100.0%
+      div class="table-foot"
+        span
+          | عرض 1–1 من 1
+script src="https://cdn.jsdelivr.net/npm/jquery@3.7.1/dist/jquery.min.js"
+script src="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/js/bootstrap.bundle.min.js"
+script src="https://cdn.jsdelivr.net/npm/sweetalert2@11.10.8/dist/sweetalert2.min.js"
+script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"
+script src="https://cdn.jsdelivr.net/npm/jquery-validation@1.19.5/dist/jquery.validate.min.js"
+script src="https://cdn.jsdelivr.net/npm/jquery-validation-unobtrusive@3.2.12/dist/jquery.validate.unobtrusive.min.js"
+script src="/Scripts/vts/app.js"
+script
+  var isRtl = $('html').attr('dir') === 'rtl';
+  // Arabic: SweetAlert2 dialogs mirror
+  if (isRtl && window.Swal) {
+  Swal = Swal.mixin({ customClass: { container: 'swal2-rtl' } });
+  }
+  // A background request the user's role doesn't allow (HTTP 403)
+  $(document).ajaxError(function (e, xhr) {
+  if (xhr.status === 403)
+  VtsDialog.error((xhr.responseJSON && xhr.responseJSON.message) || 'ليس لديك صلاحية لتنفيذ هذا الإجراء.');
+  });
+  // Idle timeout: warn after 2 idle minutes
+  var idleTime = 0, warningShown = false;
+  setInterval(function () {
+  if (warningShown) return;
+  if (++idleTime >= 2) { warningShown = true; $('#idleModal').modal('show'); }
+  }, 60000);
+  $(document).on('mousemove keydown click scroll', function () { if (!warningShown) idleTime = 0; });
+  $('#idleContinue').on('click', function () {
+  $.post('/Auth/KeepAlive');
+  idleTime = 0; warningShown = false;
+  $('#idleModal').modal('hide');
+  });
+script src="https://cdn.jsdelivr.net/npm/chart.js@3.9.1/dist/chart.min.js"
+script src="/Scripts/vts/vts-charts.js"
+script
+  var labels = ["Gone customer ar"];
+  var values = [60.00];
+  var salesLabel = 'المبيعات';
+  var el = document.getElementById('reportChart');
+  if (!labels.length) {
+  $(el).closest('.chart-box').replaceWith('<p class="text-center text-muted my-4">لا توجد بيانات في هذه الفترة</p>');
+  } else if ('bar' === 'line') {
+  // a line needs several points; with only a few days a bar chart reads better
+  if (labels.length < 4) VtsCharts.bar(el, labels, values, salesLabel);
+  else VtsCharts.line(el, labels, values, salesLabel);
+  } else {
+  VtsCharts.bar(el, labels, values, salesLabel, { horizontal: true });
+  }
+
+===== /Reports/ByProduct?from=2019-05-11&to=2019-05-11
+200 text/html
+title: المبيعات حسب المنتج · دكان
+html: lang=ar dir=rtl body=
+main class="content" id="main"
+  div class="content-inner"
+    div class="page-head"
+      div class="ph-title"
+        a class="crumb" href="/Reports?from=2019-05-11&to=2019-05-11"
+          i aria-hidden="true" class="ph-duotone ph-arrow-left flip-rtl"
+          | نظرة عامة على التقارير
+        h1
+          i aria-hidden="true" class="ph-duotone ph-barcode"
+          | المبيعات حسب المنتج
+        p class="ph-sub"
+          | الإيراد قبل خصم الفاتورة.
+      div class="ph-actions"
+        a class="btn btn-success" href="/Reports/Export?type=product&from=2019-05-11&to=2019-05-11"
+          i aria-hidden="true" class="ph-duotone ph-file-xls"
+          span
+            | تصدير Excel
+        a class="btn btn-pdf" href="/Reports/ExportPdf?type=product&from=2019-05-11&to=2019-05-11" target="_blank"
+          i aria-hidden="true" class="ph-duotone ph-file-pdf"
+          span
+            | تصدير PDF
+    form action="/Reports/ByProduct" aria-label="الفترة" class="range" id="rangeForm" method="get" role="search"
+      div class="range-row"
+        div aria-label="فترات سريعة" class="chips" role="group"
+          button class="chip quick-range" data-days="0" type="button"
+            | اليوم
+          button class="chip quick-range" data-days="6" type="button"
+            | ٧ أيام
+          button class="chip quick-range" data-days="29" type="button"
+            | ٣٠ يوم
+          button class="chip quick-range" data-month="1" type="button"
+            | هذا الشهر
+          button class="chip quick-range" data-months="6" type="button"
+            | ٦ أشهر
+          button class="chip quick-range" data-years="1" type="button"
+            | هذه السنة
+          button class="chip quick-range" data-months="12" type="button"
+            | ١٢ شهراً
+          button class="chip quick-range" data-years="5" type="button"
+            | ٥ سنوات
+        div class="range-dates"
+          div class="form-group"
+            label for="fromDate"
+              | من
+            input class="form-control" id="fromDate" name="from" type="date" value="2019-05-11"
+          div class="form-group"
+            label for="toDate"
+              | إلى
+            input class="form-control" id="toDate" name="to" type="date" value="2019-05-11"
+          button class="btn btn-primary" type="submit"
+            i aria-hidden="true" class="ph-duotone ph-funnel"
+            span
+              | تطبيق
+      p class="note mb-0"
+        i aria-hidden="true" class="ph-duotone ph-info"
+        span
+          | تُحتسب الفواتير المؤكدة فقط؛ الفواتير الملغاة مستبعدة.
+    script
+      // Plain JS on purpose: jQuery is loaded at the end of the layout
+      (function () {
+      function fmt(d) {
+      var m = ('0' + (d.getMonth() + 1)).slice(-2), day = ('0' + d.getDate()).slice(-2);
+      return d.getFullYear() + '-' + m + '-' + day;
+      }
+      function startOf(btn, today) {
+      var start = new Date(today.getFullYear(), today.getMonth(), today.getDate());
+      if (btn.getAttribute('data-month')) return new Date(today.getFullYear(), today.getMonth(), 1);
+      if (btn.getAttribute('data-months')) return new Date(today.getFullYear(), today.getMonth() - (parseInt(btn.getAttribute('data-months'), 10) - 1), 1);
+      if (btn.getAttribute('data-years')) return new Date(today.getFullYear() - (parseInt(btn.getAttribute('data-years'), 10) - 1), 0, 1);
+      start.setDate(today.getDate() - parseInt(btn.getAttribute('data-days'), 10));
+      return start;
+      }
+      var buttons = document.querySelectorAll('.quick-range'), today = new Date();
+      var from = document.getElementById('fromDate').value, to = document.getElementById('toDate').value;
+      var marked = false;
+      for (var i = 0; i < buttons.length; i++) {
+      // highlight the preset that matches the current range
+      var on = !marked && to === fmt(today) && from === fmt(startOf(buttons[i], today));
+      if (on) marked = true;
+      buttons[i].classList.toggle('active', on);
+      buttons[i].setAttribute('aria-pressed', on ? 'true' : 'false');
+      buttons[i].addEventListener('click', function () {
+      document.getElementById('fromDate').value = fmt(startOf(this, new Date()));
+      document.getElementById('toDate').value = fmt(new Date());
+      document.getElementById('rangeForm').submit();
+      });
+      }
+      })();
+    section class="card chart-card mb-4"
+      div class="card-header"
+        h2 class="card-title"
+          i aria-hidden="true" class="ph-duotone ph-chart-bar"
+          | المبيعات حسب المنتج
+      div class="card-body"
+        div class="chart-box" style="height:320px"
+          canvas aria-label="المبيعات حسب المنتج" id="reportChart" role="img"
+    section class="card table-card"
+      div class="table-wrap"
+        table class="table table-hover"
+          thead
+            tr
+              th class=""
+                | المنتج
+              th class="num"
+                | الكمية المباعة
+              th class="num"
+                | الإيراد
+              th class=""
+                | النسبة %
+          tbody
+            tr
+              td class="cell-strong"
+                | Gone product ar
+              td class="num"
+                | 3
+              td class="num"
+                | 60.00
+              td
+                div class="share-bar"
+                  div class="sb-track"
+                    div class="sb-fill" style="width:100%"
+                  span class="num"
+                    | 100.0%
+      div class="table-foot"
+        span
+          | عرض 1–1 من 1
+script src="https://cdn.jsdelivr.net/npm/jquery@3.7.1/dist/jquery.min.js"
+script src="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/js/bootstrap.bundle.min.js"
+script src="https://cdn.jsdelivr.net/npm/sweetalert2@11.10.8/dist/sweetalert2.min.js"
+script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"
+script src="https://cdn.jsdelivr.net/npm/jquery-validation@1.19.5/dist/jquery.validate.min.js"
+script src="https://cdn.jsdelivr.net/npm/jquery-validation-unobtrusive@3.2.12/dist/jquery.validate.unobtrusive.min.js"
+script src="/Scripts/vts/app.js"
+script
+  var isRtl = $('html').attr('dir') === 'rtl';
+  // Arabic: SweetAlert2 dialogs mirror
+  if (isRtl && window.Swal) {
+  Swal = Swal.mixin({ customClass: { container: 'swal2-rtl' } });
+  }
+  // A background request the user's role doesn't allow (HTTP 403)
+  $(document).ajaxError(function (e, xhr) {
+  if (xhr.status === 403)
+  VtsDialog.error((xhr.responseJSON && xhr.responseJSON.message) || 'ليس لديك صلاحية لتنفيذ هذا الإجراء.');
+  });
+  // Idle timeout: warn after 2 idle minutes
+  var idleTime = 0, warningShown = false;
+  setInterval(function () {
+  if (warningShown) return;
+  if (++idleTime >= 2) { warningShown = true; $('#idleModal').modal('show'); }
+  }, 60000);
+  $(document).on('mousemove keydown click scroll', function () { if (!warningShown) idleTime = 0; });
+  $('#idleContinue').on('click', function () {
+  $.post('/Auth/KeepAlive');
+  idleTime = 0; warningShown = false;
+  $('#idleModal').modal('hide');
+  });
+script src="https://cdn.jsdelivr.net/npm/chart.js@3.9.1/dist/chart.min.js"
+script src="/Scripts/vts/vts-charts.js"
+script
+  var labels = ["Gone product ar"];
+  var values = [60.00];
+  var salesLabel = 'المبيعات';
+  var el = document.getElementById('reportChart');
+  if (!labels.length) {
+  $(el).closest('.chart-box').replaceWith('<p class="text-center text-muted my-4">لا توجد بيانات في هذه الفترة</p>');
+  } else if ('bar' === 'line') {
+  // a line needs several points; with only a few days a bar chart reads better
+  if (labels.length < 4) VtsCharts.bar(el, labels, values, salesLabel);
+  else VtsCharts.line(el, labels, values, salesLabel);
+  } else {
+  VtsCharts.bar(el, labels, values, salesLabel, { horizontal: true });
+  }
+
+===== /Reports/ByCategory?from=2019-05-11&to=2019-05-11
+200 text/html
+title: المبيعات حسب الفئة · دكان
+html: lang=ar dir=rtl body=
+main class="content" id="main"
+  div class="content-inner"
+    div class="page-head"
+      div class="ph-title"
+        a class="crumb" href="/Reports?from=2019-05-11&to=2019-05-11"
+          i aria-hidden="true" class="ph-duotone ph-arrow-left flip-rtl"
+          | نظرة عامة على التقارير
+        h1
+          i aria-hidden="true" class="ph-duotone ph-chart-donut"
+          | المبيعات حسب الفئة
+        p class="ph-sub"
+          | الإيراد قبل خصم الفاتورة.
+      div class="ph-actions"
+        a class="btn btn-success" href="/Reports/Export?type=category&from=2019-05-11&to=2019-05-11"
+          i aria-hidden="true" class="ph-duotone ph-file-xls"
+          span
+            | تصدير Excel
+        a class="btn btn-pdf" href="/Reports/ExportPdf?type=category&from=2019-05-11&to=2019-05-11" target="_blank"
+          i aria-hidden="true" class="ph-duotone ph-file-pdf"
+          span
+            | تصدير PDF
+    form action="/Reports/ByCategory" aria-label="الفترة" class="range" id="rangeForm" method="get" role="search"
+      div class="range-row"
+        div aria-label="فترات سريعة" class="chips" role="group"
+          button class="chip quick-range" data-days="0" type="button"
+            | اليوم
+          button class="chip quick-range" data-days="6" type="button"
+            | ٧ أيام
+          button class="chip quick-range" data-days="29" type="button"
+            | ٣٠ يوم
+          button class="chip quick-range" data-month="1" type="button"
+            | هذا الشهر
+          button class="chip quick-range" data-months="6" type="button"
+            | ٦ أشهر
+          button class="chip quick-range" data-years="1" type="button"
+            | هذه السنة
+          button class="chip quick-range" data-months="12" type="button"
+            | ١٢ شهراً
+          button class="chip quick-range" data-years="5" type="button"
+            | ٥ سنوات
+        div class="range-dates"
+          div class="form-group"
+            label for="fromDate"
+              | من
+            input class="form-control" id="fromDate" name="from" type="date" value="2019-05-11"
+          div class="form-group"
+            label for="toDate"
+              | إلى
+            input class="form-control" id="toDate" name="to" type="date" value="2019-05-11"
+          button class="btn btn-primary" type="submit"
+            i aria-hidden="true" class="ph-duotone ph-funnel"
+            span
+              | تطبيق
+      p class="note mb-0"
+        i aria-hidden="true" class="ph-duotone ph-info"
+        span
+          | تُحتسب الفواتير المؤكدة فقط؛ الفواتير الملغاة مستبعدة.
+    script
+      // Plain JS on purpose: jQuery is loaded at the end of the layout
+      (function () {
+      function fmt(d) {
+      var m = ('0' + (d.getMonth() + 1)).slice(-2), day = ('0' + d.getDate()).slice(-2);
+      return d.getFullYear() + '-' + m + '-' + day;
+      }
+      function startOf(btn, today) {
+      var start = new Date(today.getFullYear(), today.getMonth(), today.getDate());
+      if (btn.getAttribute('data-month')) return new Date(today.getFullYear(), today.getMonth(), 1);
+      if (btn.getAttribute('data-months')) return new Date(today.getFullYear(), today.getMonth() - (parseInt(btn.getAttribute('data-months'), 10) - 1), 1);
+      if (btn.getAttribute('data-years')) return new Date(today.getFullYear() - (parseInt(btn.getAttribute('data-years'), 10) - 1), 0, 1);
+      start.setDate(today.getDate() - parseInt(btn.getAttribute('data-days'), 10));
+      return start;
+      }
+      var buttons = document.querySelectorAll('.quick-range'), today = new Date();
+      var from = document.getElementById('fromDate').value, to = document.getElementById('toDate').value;
+      var marked = false;
+      for (var i = 0; i < buttons.length; i++) {
+      // highlight the preset that matches the current range
+      var on = !marked && to === fmt(today) && from === fmt(startOf(buttons[i], today));
+      if (on) marked = true;
+      buttons[i].classList.toggle('active', on);
+      buttons[i].setAttribute('aria-pressed', on ? 'true' : 'false');
+      buttons[i].addEventListener('click', function () {
+      document.getElementById('fromDate').value = fmt(startOf(this, new Date()));
+      document.getElementById('toDate').value = fmt(new Date());
+      document.getElementById('rangeForm').submit();
+      });
+      }
+      })();
+    section class="card chart-card mb-4"
+      div class="card-header"
+        h2 class="card-title"
+          i aria-hidden="true" class="ph-duotone ph-chart-bar"
+          | المبيعات حسب الفئة
+      div class="card-body"
+        div class="chart-box" style="height:320px"
+          canvas aria-label="المبيعات حسب الفئة" id="reportChart" role="img"
+    section class="card table-card"
+      div class="table-wrap"
+        table class="table table-hover"
+          thead
+            tr
+              th class=""
+                | الفئة
+              th class="num"
+                | الفواتير
+              th class="num"
+                | الكمية المباعة
+              th class="num"
+                | الإيراد
+              th class=""
+                | النسبة %
+          tbody
+            tr
+              td class="cell-strong"
+                | Gone category ar
+              td class="num"
+                | 1
+              td class="num"
+                | 3
+              td class="num"
+                | 60.00
+              td
+                div class="share-bar"
+                  div class="sb-track"
+                    div class="sb-fill" style="width:100%"
+                  span class="num"
+                    | 100.0%
+      div class="table-foot"
+        span
+          | عرض 1–1 من 1
+script src="https://cdn.jsdelivr.net/npm/jquery@3.7.1/dist/jquery.min.js"
+script src="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/js/bootstrap.bundle.min.js"
+script src="https://cdn.jsdelivr.net/npm/sweetalert2@11.10.8/dist/sweetalert2.min.js"
+script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"
+script src="https://cdn.jsdelivr.net/npm/jquery-validation@1.19.5/dist/jquery.validate.min.js"
+script src="https://cdn.jsdelivr.net/npm/jquery-validation-unobtrusive@3.2.12/dist/jquery.validate.unobtrusive.min.js"
+script src="/Scripts/vts/app.js"
+script
+  var isRtl = $('html').attr('dir') === 'rtl';
+  // Arabic: SweetAlert2 dialogs mirror
+  if (isRtl && window.Swal) {
+  Swal = Swal.mixin({ customClass: { container: 'swal2-rtl' } });
+  }
+  // A background request the user's role doesn't allow (HTTP 403)
+  $(document).ajaxError(function (e, xhr) {
+  if (xhr.status === 403)
+  VtsDialog.error((xhr.responseJSON && xhr.responseJSON.message) || 'ليس لديك صلاحية لتنفيذ هذا الإجراء.');
+  });
+  // Idle timeout: warn after 2 idle minutes
+  var idleTime = 0, warningShown = false;
+  setInterval(function () {
+  if (warningShown) return;
+  if (++idleTime >= 2) { warningShown = true; $('#idleModal').modal('show'); }
+  }, 60000);
+  $(document).on('mousemove keydown click scroll', function () { if (!warningShown) idleTime = 0; });
+  $('#idleContinue').on('click', function () {
+  $.post('/Auth/KeepAlive');
+  idleTime = 0; warningShown = false;
+  $('#idleModal').modal('hide');
+  });
+script src="https://cdn.jsdelivr.net/npm/chart.js@3.9.1/dist/chart.min.js"
+script src="/Scripts/vts/vts-charts.js"
+script
+  var labels = ["Gone category ar"];
+  var values = [60.00];
+  var salesLabel = 'المبيعات';
+  var el = document.getElementById('reportChart');
+  if (!labels.length) {
+  $(el).closest('.chart-box').replaceWith('<p class="text-center text-muted my-4">لا توجد بيانات في هذه الفترة</p>');
+  } else if ('bar' === 'line') {
+  // a line needs several points; with only a few days a bar chart reads better
+  if (labels.length < 4) VtsCharts.bar(el, labels, values, salesLabel);
+  else VtsCharts.line(el, labels, values, salesLabel);
+  } else {
+  VtsCharts.bar(el, labels, values, salesLabel, { horizontal: true });
+  }
+
+===== /Reports/Profit?from=2019-05-11&to=2019-05-11
+200 text/html
+title: الربح والهامش · دكان
+html: lang=ar dir=rtl body=
+main class="content" id="main"
+  div class="content-inner"
+    div class="page-head"
+      div class="ph-title"
+        a class="crumb" href="/Reports?from=2019-05-11&to=2019-05-11"
+          i aria-hidden="true" class="ph-duotone ph-arrow-left flip-rtl"
+          | نظرة عامة على التقارير
+        h1
+          i aria-hidden="true" class="ph-duotone ph-hand-coins"
+          | الربح والهامش
+        p class="ph-sub"
+          | من ‎2019-05-11‎ إلى ‎2019-05-11‎ | حسب المنتج
+      div class="ph-actions"
+        a class="btn btn-success" href="/Reports/ExportProfit?groupBy=product&from=2019-05-11&to=2019-05-11"
+          i aria-hidden="true" class="ph-duotone ph-file-xls"
+          span
+            | تصدير Excel
+        a class="btn btn-pdf" href="/Reports/ExportProfitPdf?groupBy=product&from=2019-05-11&to=2019-05-11" target="_blank"
+          i aria-hidden="true" class="ph-duotone ph-file-pdf"
+          span
+            | تصدير PDF
+    form action="/Reports/Profit" aria-label="الفترة" class="range" id="rangeForm" method="get" role="search"
+      input name="groupBy" type="hidden" value="product"
+      div class="range-row"
+        div aria-label="فترات سريعة" class="chips" role="group"
+          button class="chip quick-range" data-days="0" type="button"
+            | اليوم
+          button class="chip quick-range" data-days="6" type="button"
+            | ٧ أيام
+          button class="chip quick-range" data-days="29" type="button"
+            | ٣٠ يوم
+          button class="chip quick-range" data-month="1" type="button"
+            | هذا الشهر
+          button class="chip quick-range" data-months="6" type="button"
+            | ٦ أشهر
+          button class="chip quick-range" data-years="1" type="button"
+            | هذه السنة
+          button class="chip quick-range" data-months="12" type="button"
+            | ١٢ شهراً
+          button class="chip quick-range" data-years="5" type="button"
+            | ٥ سنوات
+        div class="range-dates"
+          div class="form-group"
+            label for="fromDate"
+              | من
+            input class="form-control" id="fromDate" name="from" type="date" value="2019-05-11"
+          div class="form-group"
+            label for="toDate"
+              | إلى
+            input class="form-control" id="toDate" name="to" type="date" value="2019-05-11"
+          button class="btn btn-primary" type="submit"
+            i aria-hidden="true" class="ph-duotone ph-funnel"
+            span
+              | تطبيق
+      p class="note mb-0"
+        i aria-hidden="true" class="ph-duotone ph-info"
+        span
+          | تُحتسب الفواتير المؤكدة فقط؛ الفواتير الملغاة مستبعدة.
+    script
+      // Plain JS on purpose: jQuery is loaded at the end of the layout
+      (function () {
+      function fmt(d) {
+      var m = ('0' + (d.getMonth() + 1)).slice(-2), day = ('0' + d.getDate()).slice(-2);
+      return d.getFullYear() + '-' + m + '-' + day;
+      }
+      function startOf(btn, today) {
+      var start = new Date(today.getFullYear(), today.getMonth(), today.getDate());
+      if (btn.getAttribute('data-month')) return new Date(today.getFullYear(), today.getMonth(), 1);
+      if (btn.getAttribute('data-months')) return new Date(today.getFullYear(), today.getMonth() - (parseInt(btn.getAttribute('data-months'), 10) - 1), 1);
+      if (btn.getAttribute('data-years')) return new Date(today.getFullYear() - (parseInt(btn.getAttribute('data-years'), 10) - 1), 0, 1);
+      start.setDate(today.getDate() - parseInt(btn.getAttribute('data-days'), 10));
+      return start;
+      }
+      var buttons = document.querySelectorAll('.quick-range'), today = new Date();
+      var from = document.getElementById('fromDate').value, to = document.getElementById('toDate').value;
+      var marked = false;
+      for (var i = 0; i < buttons.length; i++) {
+      // highlight the preset that matches the current range
+      var on = !marked && to === fmt(today) && from === fmt(startOf(buttons[i], today));
+      if (on) marked = true;
+      buttons[i].classList.toggle('active', on);
+      buttons[i].setAttribute('aria-pressed', on ? 'true' : 'false');
+      buttons[i].addEventListener('click', function () {
+      document.getElementById('fromDate').value = fmt(startOf(this, new Date()));
+      document.getElementById('toDate').value = fmt(new Date());
+      document.getElementById('rangeForm').submit();
+      });
+      }
+      })();
+    div class="d-flex flex-wrap align-items-center mb-4" style="gap:16px"
+      div aria-label="التجميع حسب" class="seg" role="group"
+        a class="btn active" href="/Reports/Profit?groupBy=product&from=2019-05-11&to=2019-05-11"
+          | حسب المنتج
+        a class="btn" href="/Reports/Profit?groupBy=category&from=2019-05-11&to=2019-05-11"
+          | حسب الفئة
+      div class="alert alert-info alert-sm mb-0" role="note" style="flex:1 1 360px"
+        i aria-hidden="true" class="ph-duotone ph-info"
+        div class="alert-body"
+          | الإيراد بعد خصم الصنف والفاتورة؛ والتكلفة هي سعر تكلفة المنتج وقت البيع.
+    div class="kpis"
+      div class="kpi is-hero"
+        div class="k-label"
+          i aria-hidden="true" class="ph-duotone ph-money"
+          | الإيراد
+        div class="k-value"
+          span class="money"
+            span class="amt"
+              | 60.00
+            span class="cur"
+              | ج.م
+      div class="kpi"
+        div class="k-label"
+          i aria-hidden="true" class="ph-duotone ph-shopping-cart"
+          | التكلفة
+        div class="k-value"
+          span class="money"
+            span class="amt"
+              | 36.00
+            span class="cur"
+              | ج.م
+      div class="kpi is-ok"
+        div class="k-label"
+          i aria-hidden="true" class="ph-duotone ph-hand-coins"
+          | الربح
+        div class="k-value"
+          span class="pos-num" dir="ltr"
+            span class="money"
+              span class="amt"
+                | 24.00
+              span class="cur"
+                | ج.م
+      div class="kpi"
+        div class="k-label"
+          i aria-hidden="true" class="ph-duotone ph-percent"
+          | الهامش
+        div class="k-value"
+          span dir="ltr"
+            | 40.00%
+    section class="card chart-card mb-4"
+      div class="card-header"
+        h2 class="card-title"
+          i aria-hidden="true" class="ph-duotone ph-chart-bar"
+          | الربح
+      div class="card-body"
+        div class="chart-box" style="height:320px"
+          canvas aria-label="الربح" id="profitChart" role="img"
+    section class="card table-card"
+      div class="table-wrap"
+        table class="table table-hover"
+          thead
+            tr
+              th class=""
+                | المنتج
+              th class="num"
+                | الكمية المباعة
+              th class="num"
+                | الإيراد
+              th class="num"
+                | التكلفة
+              th class="num"
+                | الربح
+              th class="num"
+                | الهامش %
+          tbody
+            tr
+              td class="cell-strong"
+                | Gone product ar
+              td class="num"
+                | 3
+              td class="num"
+                | 60.00
+              td class="num"
+                | 36.00
+              td class="num cell-strong pos-num"
+                span dir="ltr"
+                  | +24.00
+              td class="num cell-strong pos-num"
+                span dir="ltr"
+                  | +40.00
+      div class="table-foot"
+        span
+          | عرض 1–1 من 1
+script src="https://cdn.jsdelivr.net/npm/jquery@3.7.1/dist/jquery.min.js"
+script src="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/js/bootstrap.bundle.min.js"
+script src="https://cdn.jsdelivr.net/npm/sweetalert2@11.10.8/dist/sweetalert2.min.js"
+script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"
+script src="https://cdn.jsdelivr.net/npm/jquery-validation@1.19.5/dist/jquery.validate.min.js"
+script src="https://cdn.jsdelivr.net/npm/jquery-validation-unobtrusive@3.2.12/dist/jquery.validate.unobtrusive.min.js"
+script src="/Scripts/vts/app.js"
+script
+  var isRtl = $('html').attr('dir') === 'rtl';
+  // Arabic: SweetAlert2 dialogs mirror
+  if (isRtl && window.Swal) {
+  Swal = Swal.mixin({ customClass: { container: 'swal2-rtl' } });
+  }
+  // A background request the user's role doesn't allow (HTTP 403)
+  $(document).ajaxError(function (e, xhr) {
+  if (xhr.status === 403)
+  VtsDialog.error((xhr.responseJSON && xhr.responseJSON.message) || 'ليس لديك صلاحية لتنفيذ هذا الإجراء.');
+  });
+  // Idle timeout: warn after 2 idle minutes
+  var idleTime = 0, warningShown = false;
+  setInterval(function () {
+  if (warningShown) return;
+  if (++idleTime >= 2) { warningShown = true; $('#idleModal').modal('show'); }
+  }, 60000);
+  $(document).on('mousemove keydown click scroll', function () { if (!warningShown) idleTime = 0; });
+  $('#idleContinue').on('click', function () {
+  $.post('/Auth/KeepAlive');
+  idleTime = 0; warningShown = false;
+  $('#idleModal').modal('hide');
+  });
+script src="https://cdn.jsdelivr.net/npm/chart.js@3.9.1/dist/chart.min.js"
+script src="/Scripts/vts/vts-charts.js"
+script
+  var labels = ["Gone product ar"];
+  var values = [24.000000];
+  var el = document.getElementById('profitChart');
+  if (!labels.length) {
+  $(el).closest('.chart-box').replaceWith('<p class="text-center text-muted my-4">لا توجد مبيعات في هذه الفترة</p>');
+  } else {
+  // losses in red
+  VtsCharts.bar(el, labels, values, 'الربح', { color: function (v, i, tok) { return v < 0 ? tok('--color-danger') : null; } });
+  }
+
+===== /Reports/Profit?groupBy=category&from=2019-05-11&to=2019-05-11
+200 text/html
+title: الربح والهامش · دكان
+html: lang=ar dir=rtl body=
+main class="content" id="main"
+  div class="content-inner"
+    div class="page-head"
+      div class="ph-title"
+        a class="crumb" href="/Reports?from=2019-05-11&to=2019-05-11"
+          i aria-hidden="true" class="ph-duotone ph-arrow-left flip-rtl"
+          | نظرة عامة على التقارير
+        h1
+          i aria-hidden="true" class="ph-duotone ph-hand-coins"
+          | الربح والهامش
+        p class="ph-sub"
+          | من ‎2019-05-11‎ إلى ‎2019-05-11‎ | حسب الفئة
+      div class="ph-actions"
+        a class="btn btn-success" href="/Reports/ExportProfit?groupBy=category&from=2019-05-11&to=2019-05-11"
+          i aria-hidden="true" class="ph-duotone ph-file-xls"
+          span
+            | تصدير Excel
+        a class="btn btn-pdf" href="/Reports/ExportProfitPdf?groupBy=category&from=2019-05-11&to=2019-05-11" target="_blank"
+          i aria-hidden="true" class="ph-duotone ph-file-pdf"
+          span
+            | تصدير PDF
+    form action="/Reports/Profit" aria-label="الفترة" class="range" id="rangeForm" method="get" role="search"
+      input name="groupBy" type="hidden" value="category"
+      div class="range-row"
+        div aria-label="فترات سريعة" class="chips" role="group"
+          button class="chip quick-range" data-days="0" type="button"
+            | اليوم
+          button class="chip quick-range" data-days="6" type="button"
+            | ٧ أيام
+          button class="chip quick-range" data-days="29" type="button"
+            | ٣٠ يوم
+          button class="chip quick-range" data-month="1" type="button"
+            | هذا الشهر
+          button class="chip quick-range" data-months="6" type="button"
+            | ٦ أشهر
+          button class="chip quick-range" data-years="1" type="button"
+            | هذه السنة
+          button class="chip quick-range" data-months="12" type="button"
+            | ١٢ شهراً
+          button class="chip quick-range" data-years="5" type="button"
+            | ٥ سنوات
+        div class="range-dates"
+          div class="form-group"
+            label for="fromDate"
+              | من
+            input class="form-control" id="fromDate" name="from" type="date" value="2019-05-11"
+          div class="form-group"
+            label for="toDate"
+              | إلى
+            input class="form-control" id="toDate" name="to" type="date" value="2019-05-11"
+          button class="btn btn-primary" type="submit"
+            i aria-hidden="true" class="ph-duotone ph-funnel"
+            span
+              | تطبيق
+      p class="note mb-0"
+        i aria-hidden="true" class="ph-duotone ph-info"
+        span
+          | تُحتسب الفواتير المؤكدة فقط؛ الفواتير الملغاة مستبعدة.
+    script
+      // Plain JS on purpose: jQuery is loaded at the end of the layout
+      (function () {
+      function fmt(d) {
+      var m = ('0' + (d.getMonth() + 1)).slice(-2), day = ('0' + d.getDate()).slice(-2);
+      return d.getFullYear() + '-' + m + '-' + day;
+      }
+      function startOf(btn, today) {
+      var start = new Date(today.getFullYear(), today.getMonth(), today.getDate());
+      if (btn.getAttribute('data-month')) return new Date(today.getFullYear(), today.getMonth(), 1);
+      if (btn.getAttribute('data-months')) return new Date(today.getFullYear(), today.getMonth() - (parseInt(btn.getAttribute('data-months'), 10) - 1), 1);
+      if (btn.getAttribute('data-years')) return new Date(today.getFullYear() - (parseInt(btn.getAttribute('data-years'), 10) - 1), 0, 1);
+      start.setDate(today.getDate() - parseInt(btn.getAttribute('data-days'), 10));
+      return start;
+      }
+      var buttons = document.querySelectorAll('.quick-range'), today = new Date();
+      var from = document.getElementById('fromDate').value, to = document.getElementById('toDate').value;
+      var marked = false;
+      for (var i = 0; i < buttons.length; i++) {
+      // highlight the preset that matches the current range
+      var on = !marked && to === fmt(today) && from === fmt(startOf(buttons[i], today));
+      if (on) marked = true;
+      buttons[i].classList.toggle('active', on);
+      buttons[i].setAttribute('aria-pressed', on ? 'true' : 'false');
+      buttons[i].addEventListener('click', function () {
+      document.getElementById('fromDate').value = fmt(startOf(this, new Date()));
+      document.getElementById('toDate').value = fmt(new Date());
+      document.getElementById('rangeForm').submit();
+      });
+      }
+      })();
+    div class="d-flex flex-wrap align-items-center mb-4" style="gap:16px"
+      div aria-label="التجميع حسب" class="seg" role="group"
+        a class="btn" href="/Reports/Profit?groupBy=product&from=2019-05-11&to=2019-05-11"
+          | حسب المنتج
+        a class="btn active" href="/Reports/Profit?groupBy=category&from=2019-05-11&to=2019-05-11"
+          | حسب الفئة
+      div class="alert alert-info alert-sm mb-0" role="note" style="flex:1 1 360px"
+        i aria-hidden="true" class="ph-duotone ph-info"
+        div class="alert-body"
+          | الإيراد بعد خصم الصنف والفاتورة؛ والتكلفة هي سعر تكلفة المنتج وقت البيع.
+    div class="kpis"
+      div class="kpi is-hero"
+        div class="k-label"
+          i aria-hidden="true" class="ph-duotone ph-money"
+          | الإيراد
+        div class="k-value"
+          span class="money"
+            span class="amt"
+              | 60.00
+            span class="cur"
+              | ج.م
+      div class="kpi"
+        div class="k-label"
+          i aria-hidden="true" class="ph-duotone ph-shopping-cart"
+          | التكلفة
+        div class="k-value"
+          span class="money"
+            span class="amt"
+              | 36.00
+            span class="cur"
+              | ج.م
+      div class="kpi is-ok"
+        div class="k-label"
+          i aria-hidden="true" class="ph-duotone ph-hand-coins"
+          | الربح
+        div class="k-value"
+          span class="pos-num" dir="ltr"
+            span class="money"
+              span class="amt"
+                | 24.00
+              span class="cur"
+                | ج.م
+      div class="kpi"
+        div class="k-label"
+          i aria-hidden="true" class="ph-duotone ph-percent"
+          | الهامش
+        div class="k-value"
+          span dir="ltr"
+            | 40.00%
+    section class="card chart-card mb-4"
+      div class="card-header"
+        h2 class="card-title"
+          i aria-hidden="true" class="ph-duotone ph-chart-bar"
+          | الربح
+      div class="card-body"
+        div class="chart-box" style="height:320px"
+          canvas aria-label="الربح" id="profitChart" role="img"
+    section class="card table-card"
+      div class="table-wrap"
+        table class="table table-hover"
+          thead
+            tr
+              th class=""
+                | الفئة
+              th class="num"
+                | الكمية المباعة
+              th class="num"
+                | الإيراد
+              th class="num"
+                | التكلفة
+              th class="num"
+                | الربح
+              th class="num"
+                | الهامش %
+          tbody
+            tr
+              td class="cell-strong"
+                | Gone category ar
+              td class="num"
+                | 3
+              td class="num"
+                | 60.00
+              td class="num"
+                | 36.00
+              td class="num cell-strong pos-num"
+                span dir="ltr"
+                  | +24.00
+              td class="num cell-strong pos-num"
+                span dir="ltr"
+                  | +40.00
+      div class="table-foot"
+        span
+          | عرض 1–1 من 1
+script src="https://cdn.jsdelivr.net/npm/jquery@3.7.1/dist/jquery.min.js"
+script src="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/js/bootstrap.bundle.min.js"
+script src="https://cdn.jsdelivr.net/npm/sweetalert2@11.10.8/dist/sweetalert2.min.js"
+script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"
+script src="https://cdn.jsdelivr.net/npm/jquery-validation@1.19.5/dist/jquery.validate.min.js"
+script src="https://cdn.jsdelivr.net/npm/jquery-validation-unobtrusive@3.2.12/dist/jquery.validate.unobtrusive.min.js"
+script src="/Scripts/vts/app.js"
+script
+  var isRtl = $('html').attr('dir') === 'rtl';
+  // Arabic: SweetAlert2 dialogs mirror
+  if (isRtl && window.Swal) {
+  Swal = Swal.mixin({ customClass: { container: 'swal2-rtl' } });
+  }
+  // A background request the user's role doesn't allow (HTTP 403)
+  $(document).ajaxError(function (e, xhr) {
+  if (xhr.status === 403)
+  VtsDialog.error((xhr.responseJSON && xhr.responseJSON.message) || 'ليس لديك صلاحية لتنفيذ هذا الإجراء.');
+  });
+  // Idle timeout: warn after 2 idle minutes
+  var idleTime = 0, warningShown = false;
+  setInterval(function () {
+  if (warningShown) return;
+  if (++idleTime >= 2) { warningShown = true; $('#idleModal').modal('show'); }
+  }, 60000);
+  $(document).on('mousemove keydown click scroll', function () { if (!warningShown) idleTime = 0; });
+  $('#idleContinue').on('click', function () {
+  $.post('/Auth/KeepAlive');
+  idleTime = 0; warningShown = false;
+  $('#idleModal').modal('hide');
+  });
+script src="https://cdn.jsdelivr.net/npm/chart.js@3.9.1/dist/chart.min.js"
+script src="/Scripts/vts/vts-charts.js"
+script
+  var labels = ["Gone category ar"];
+  var values = [24.000000];
+  var el = document.getElementById('profitChart');
+  if (!labels.length) {
+  $(el).closest('.chart-box').replaceWith('<p class="text-center text-muted my-4">لا توجد مبيعات في هذه الفترة</p>');
+  } else {
+  // losses in red
+  VtsCharts.bar(el, labels, values, 'الربح', { color: function (v, i, tok) { return v < 0 ? tok('--color-danger') : null; } });
+  }
+
+===== /Reports/Export?type=category&from=2019-05-11&to=2019-05-11
+200 application/vnd.openxmlformats-officedocument.spreadsheetml.sheet
+Report_category_{now}.xlsx
+sheet: المبيعات حسب الفئة (right to left), frozen rows: 1, filter: A1:E2
+1: A='الفئة [bold] | B='الفواتير [bold] | C='الكمية المباعة [bold] | D='الإيراد [bold] | E='النسبة % [bold]
+2: A='Gone category ar | B=1 | C=3 | D=60 | E=100

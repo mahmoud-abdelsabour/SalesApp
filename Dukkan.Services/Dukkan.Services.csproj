@@ -11,6 +11,7 @@
 
   <ItemGroup>
     <PackageReference Include="EPPlus" Version="4.5.3.3" />
+    <PackageReference Include="System.Drawing.Common" Version="6.0.0" /> <!-- newer than EPPlus asks for: fixes GHSA-rxg9-xrhp-64gj -->
   </ItemGroup>
 
   <ItemGroup>

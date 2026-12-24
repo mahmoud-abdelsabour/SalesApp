@@ -1,10 +1,9 @@
 ﻿using System;
 using System.Collections.Generic;
-using System.Data.Entity;
-using System.Data.Entity.Core.Objects;
-using System.Data.Entity.Infrastructure;
 using System.Globalization;
 using System.Linq;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.ChangeTracking;
 using Newtonsoft.Json;
 using Dukkan.Data.Entities;
 using Dukkan.Data.Security;
@@ -110,30 +109,37 @@ namespace Dukkan.Data.Auditing
             return AuditActions.Update;
         }
 
-        private static List<Change> Differences(AppDbContext db, DbEntityEntry<BaseModel> entry)
+        private static List<Change> Differences(AppDbContext db, EntityEntry<BaseModel> entry)
         {
             var changes = new List<Change>();
 
-            foreach (var name in entry.CurrentValues.PropertyNames.Where(n => !Ignored.Contains(n)))
+            foreach (var property in Recorded(entry))
             {
-                var property = entry.Property(name);
                 if (!property.IsModified || Equals(property.OriginalValue, property.CurrentValue))
                     continue;
 
-                changes.Add(Describe(db, name, property.OriginalValue, property.CurrentValue));
+                changes.Add(Describe(db, property.Metadata.Name, property.OriginalValue, property.CurrentValue));
             }
 
             return changes;
         }
 
-        private static List<Change> NewValues(AppDbContext db, DbEntityEntry entry)
+        private static List<Change> NewValues(AppDbContext db, EntityEntry entry)
         {
             var entity = (BaseModel)entry.Entity;
 
-            return entry.CurrentValues.PropertyNames
-                .Where(n => !Ignored.Contains(n) && !IsImplied(entity, n) && entry.Property(n).CurrentValue != null)
-                .Select(n => Describe(db, n, null, entry.Property(n).CurrentValue))
+            return Recorded(entry)
+                .Where(p => !IsImplied(entity, p.Metadata.Name) && p.CurrentValue != null)
+                .Select(p => Describe(db, p.Metadata.Name, null, p.CurrentValue))
                 .ToList();
+        }
+
+        // in the order they are written in the class, which is how people read them (names first)
+        private static IEnumerable<PropertyEntry> Recorded(EntityEntry entry)
+        {
+            return entry.Properties
+                .Where(p => !Ignored.Contains(p.Metadata.Name))
+                .OrderBy(p => p.Metadata.PropertyInfo.MetadataToken);
         }
 
         // already told by the row's parent or label
@@ -168,7 +174,7 @@ namespace Dukkan.Data.Auditing
 
         private static string TypeName(BaseModel entity)
         {
-            return ObjectContext.GetObjectType(entity.GetType()).Name;
+            return entity.GetType().Name;
         }
 
         private static void SetParent(AuditLog row, BaseModel entity)

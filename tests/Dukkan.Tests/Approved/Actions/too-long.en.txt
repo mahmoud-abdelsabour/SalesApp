@@ -1,0 +1,8 @@
+sale notes: 200 Error saving invoice: Validation failed for one or more entities. See 'EntityValidationErrors' property for more details.
+invoice notes: 200 The field Notes must be a string or array type with a maximum length of '1000'.
+category description: 200 The field Description must be a string or array type with a maximum length of '500'.
+product description: 200 The field Description must be a string or array type with a maximum length of '500'.
+customer address: 200 The field Address must be a string or array type with a maximum length of '500'.
+role name: 200 The field NameEn must be a string with a maximum length of 100.
+role description: 200 The field Description must be a string with a maximum length of 300.
+username: 200 The field Username must be a string or array type with a maximum length of '100'.

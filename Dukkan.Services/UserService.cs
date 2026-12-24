@@ -1,7 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
-using System.Data.Entity;
 using System.Linq;
+using Microsoft.EntityFrameworkCore;
 using Dukkan.Data;
 using Dukkan.Data.Entities;
 using Dukkan.Data.Security;
@@ -44,7 +44,7 @@ namespace Dukkan.Services
             bool ar = LanguageHelper.IsArabic();
 
             return db.Users.AsNoTracking()
-                .Include(u => u.Role.Permissions)
+                .Include(u => u.Role).ThenInclude(r => r.Permissions)
                 .OrderBy(u => u.Username)
                 .ToList()
                 .Select(u => ToModel(u, currentUsername, ar))
@@ -238,7 +238,7 @@ namespace Dukkan.Services
 
         private User Load(Guid id)
         {
-            return db.Users.Include(u => u.Role.Permissions).FirstOrDefault(u => u.Id == id);
+            return db.Users.Include(u => u.Role).ThenInclude(r => r.Permissions).FirstOrDefault(u => u.Id == id);
         }
 
         private Role LoadRole(Guid id)
