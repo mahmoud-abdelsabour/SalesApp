@@ -18,6 +18,7 @@
     {
       "Id": "dddddddd-0000-4000-8000-000000000003",
       "Name": "Baladi bread",
+      "Barcode": null,
       "Price": 5.00,
       "Stock": 0,
       "CategoryId": "cccccccc-0000-4000-8000-000000000002"
@@ -25,6 +26,7 @@
     {
       "Id": "dddddddd-0000-4000-8000-000000000007",
       "Name": "Item 07",
+      "Barcode": "6220000000007",
       "Price": 18.05,
       "Stock": 27,
       "CategoryId": "cccccccc-0000-4000-8000-000000000001"
@@ -32,6 +34,7 @@
     {
       "Id": "dddddddd-0000-4000-8000-000000000008",
       "Name": "Item 08",
+      "Barcode": "6220000000008",
       "Price": 19.20,
       "Stock": 28,
       "CategoryId": "cccccccc-0000-4000-8000-000000000001"
@@ -39,6 +42,7 @@
     {
       "Id": "dddddddd-0000-4000-8000-000000000009",
       "Name": "Item 09",
+      "Barcode": "6220000000009",
       "Price": 20.35,
       "Stock": 29,
       "CategoryId": "cccccccc-0000-4000-8000-000000000002"
@@ -46,6 +50,7 @@
     {
       "Id": "dddddddd-0000-4000-8000-000000000010",
       "Name": "Item 10",
+      "Barcode": "6220000000010",
       "Price": 21.50,
       "Stock": 30,
       "CategoryId": "cccccccc-0000-4000-8000-000000000001"
@@ -53,6 +58,7 @@
     {
       "Id": "dddddddd-0000-4000-8000-000000000011",
       "Name": "Item 11",
+      "Barcode": "6220000000011",
       "Price": 22.65,
       "Stock": 31,
       "CategoryId": "cccccccc-0000-4000-8000-000000000001"
@@ -60,6 +66,7 @@
     {
       "Id": "dddddddd-0000-4000-8000-000000000012",
       "Name": "Item 12",
+      "Barcode": "6220000000012",
       "Price": 23.80,
       "Stock": 32,
       "CategoryId": "cccccccc-0000-4000-8000-000000000002"
@@ -67,6 +74,7 @@
     {
       "Id": "dddddddd-0000-4000-8000-000000000013",
       "Name": "Item 13",
+      "Barcode": "6220000000013",
       "Price": 24.95,
       "Stock": 33,
       "CategoryId": "cccccccc-0000-4000-8000-000000000001"
@@ -74,6 +82,7 @@
     {
       "Id": "dddddddd-0000-4000-8000-000000000014",
       "Name": "Item 14",
+      "Barcode": "6220000000014",
       "Price": 26.10,
       "Stock": 34,
       "CategoryId": "cccccccc-0000-4000-8000-000000000001"
@@ -81,6 +90,7 @@
     {
       "Id": "dddddddd-0000-4000-8000-000000000015",
       "Name": "Item 15",
+      "Barcode": "6220000000015",
       "Price": 27.25,
       "Stock": 35,
       "CategoryId": "cccccccc-0000-4000-8000-000000000002"
@@ -88,6 +98,7 @@
     {
       "Id": "dddddddd-0000-4000-8000-000000000016",
       "Name": "Item 16",
+      "Barcode": "6220000000016",
       "Price": 28.40,
       "Stock": 36,
       "CategoryId": "cccccccc-0000-4000-8000-000000000001"
@@ -95,6 +106,7 @@
     {
       "Id": "dddddddd-0000-4000-8000-000000000017",
       "Name": "Item 17",
+      "Barcode": "6220000000017",
       "Price": 29.55,
       "Stock": 37,
       "CategoryId": "cccccccc-0000-4000-8000-000000000001"
@@ -102,6 +114,7 @@
     {
       "Id": "dddddddd-0000-4000-8000-000000000018",
       "Name": "Item 18",
+      "Barcode": "6220000000018",
       "Price": 30.70,
       "Stock": 38,
       "CategoryId": "cccccccc-0000-4000-8000-000000000002"
@@ -109,6 +122,7 @@
     {
       "Id": "dddddddd-0000-4000-8000-000000000019",
       "Name": "Item 19",
+      "Barcode": "6220000000019",
       "Price": 31.85,
       "Stock": 39,
       "CategoryId": "cccccccc-0000-4000-8000-000000000001"
@@ -116,6 +130,7 @@
     {
       "Id": "dddddddd-0000-4000-8000-000000000020",
       "Name": "Item 20",
+      "Barcode": "6220000000020",
       "Price": 33.00,
       "Stock": 40,
       "CategoryId": "cccccccc-0000-4000-8000-000000000001"
@@ -123,6 +138,7 @@
     {
       "Id": "dddddddd-0000-4000-8000-000000000005",
       "Name": "Mineral water",
+      "Barcode": "6220000000005",
       "Price": 8.00,
       "Stock": 10,
       "CategoryId": "cccccccc-0000-4000-8000-000000000001"
@@ -130,6 +146,7 @@
     {
       "Id": "dddddddd-0000-4000-8000-000000000004",
       "Name": "Orange juice",
+      "Barcode": "6220000000004",
       "Price": 33.33,
       "Stock": 7,
       "CategoryId": "cccccccc-0000-4000-8000-000000000001"
@@ -137,6 +154,7 @@
     {
       "Id": "dddddddd-0000-4000-8000-000000000006",
       "Name": "Rice 1 kg",
+      "Barcode": "6220000000006",
       "Price": 38.00,
       "Stock": 120,
       "CategoryId": "cccccccc-0000-4000-8000-000000000002"
@@ -144,6 +162,7 @@
     {
       "Id": "dddddddd-0000-4000-8000-000000000001",
       "Name": "Tea 250 g",
+      "Barcode": "6220000000001",
       "Price": 75.50,
       "Stock": 80,
       "CategoryId": "cccccccc-0000-4000-8000-000000000001"
@@ -151,6 +170,7 @@
     {
       "Id": "dddddddd-0000-4000-8000-000000000002",
       "Name": "Tom & Jerry's \"Best\" <b>Cola</b>",
+      "Barcode": "6220000000002",
       "Price": 12.25,
       "Stock": 60,
       "CategoryId": "cccccccc-0000-4000-8000-000000000001"

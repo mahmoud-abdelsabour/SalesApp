@@ -36,16 +36,16 @@ Categories
   Stationery | أدوات مكتبية | -
   Home | مستلزمات المنزل | -
 Products
-  USB-C Charger | شاحن USB-C | Electronics | 250.00 | 170.00 | 40 | -
-  Wireless Mouse | فأرة لاسلكية | Electronics | 320.00 | 220.00 | 25 | -
-  Earphones | سماعات أذن | Electronics | 180.00 | 110.00 | 6 | -
-  Rice 1 kg | أرز 1 كجم | Groceries | 38.00 | 31.00 | 120 | -
-  Sugar 1 kg | سكر 1 كجم | Groceries | 34.00 | 28.00 | 90 | -
-  Black Tea 250 g | شاي أسود 250 جم | Groceries | 75.00 | 58.00 | 8 | -
-  Notebook A4 | دفتر A4 | Stationery | 45.00 | 28.00 | 60 | -
-  Blue Pens (10) | أقلام زرقاء (10) | Stationery | 55.00 | 34.00 | 35 | -
-  Dish Soap | سائل غسيل الأطباق | Home | 42.00 | 30.00 | 50 | -
-  LED Bulb | لمبة ليد | Home | 65.00 | 44.00 | 0 | -
+  USB-C Charger | شاحن USB-C | 6220001010103 | Electronics | 250.00 | 170.00 | 40 | -
+  Wireless Mouse | فأرة لاسلكية | 6220001010233 | Electronics | 320.00 | 220.00 | 25 | -
+  Earphones | سماعات أذن | 6220001010363 | Electronics | 180.00 | 110.00 | 6 | -
+  Rice 1 kg | أرز 1 كجم | 6220001010493 | Groceries | 38.00 | 31.00 | 120 | -
+  Sugar 1 kg | سكر 1 كجم | 6220001010622 | Groceries | 34.00 | 28.00 | 90 | -
+  Black Tea 250 g | شاي أسود 250 جم | 6220001010752 | Groceries | 75.00 | 58.00 | 8 | -
+  Notebook A4 | دفتر A4 | 6220001010882 | Stationery | 45.00 | 28.00 | 60 | -
+  Blue Pens (10) | أقلام زرقاء (10) | 6220001011018 | Stationery | 55.00 | 34.00 | 35 | -
+  Dish Soap | سائل غسيل الأطباق | 6220001011148 | Home | 42.00 | 30.00 | 50 | -
+  LED Bulb | لمبة ليد | 6220001011278 | Home | 65.00 | 44.00 | 0 | -
 Customers
   Ahmed Hassan | 01000000001 | - | Cairo
   Mona Ali | 01000000002 | - | Giza
@@ -83,16 +83,16 @@ Log
   Create | Category | - | Groceries | System | [{"field":"NameEn","old":null,"new":"Groceries"},{"field":"NameAr","old":null,"new":"بقالة"}] | - | -
   Create | Category | - | Stationery | System | [{"field":"NameEn","old":null,"new":"Stationery"},{"field":"NameAr","old":null,"new":"أدوات مكتبية"}] | - | -
   Create | Category | - | Home | System | [{"field":"NameEn","old":null,"new":"Home"},{"field":"NameAr","old":null,"new":"مستلزمات المنزل"}] | - | -
-  Create | Product | - | USB-C Charger | System | [{"field":"NameEn","old":null,"new":"USB-C Charger"},{"field":"NameAr","old":null,"new":"شاحن USB-C"},{"field":"Category","old":null,"new":"Electronics"},{"field":"Price","old":null,"new":"250"},{"field":"CostPrice","old":null,"new":"170"},{"field":"StockQuantity","old":null,"new":"40"}] | - | -
-  Create | Product | - | Wireless Mouse | System | [{"field":"NameEn","old":null,"new":"Wireless Mouse"},{"field":"NameAr","old":null,"new":"فأرة لاسلكية"},{"field":"Category","old":null,"new":"Electronics"},{"field":"Price","old":null,"new":"320"},{"field":"CostPrice","old":null,"new":"220"},{"field":"StockQuantity","old":null,"new":"25"}] | - | -
-  Create | Product | - | Earphones | System | [{"field":"NameEn","old":null,"new":"Earphones"},{"field":"NameAr","old":null,"new":"سماعات أذن"},{"field":"Category","old":null,"new":"Electronics"},{"field":"Price","old":null,"new":"180"},{"field":"CostPrice","old":null,"new":"110"},{"field":"StockQuantity","old":null,"new":"6"}] | - | -
-  Create | Product | - | Rice 1 kg | System | [{"field":"NameEn","old":null,"new":"Rice 1 kg"},{"field":"NameAr","old":null,"new":"أرز 1 كجم"},{"field":"Category","old":null,"new":"Groceries"},{"field":"Price","old":null,"new":"38"},{"field":"CostPrice","old":null,"new":"31"},{"field":"StockQuantity","old":null,"new":"120"}] | - | -
-  Create | Product | - | Sugar 1 kg | System | [{"field":"NameEn","old":null,"new":"Sugar 1 kg"},{"field":"NameAr","old":null,"new":"سكر 1 كجم"},{"field":"Category","old":null,"new":"Groceries"},{"field":"Price","old":null,"new":"34"},{"field":"CostPrice","old":null,"new":"28"},{"field":"StockQuantity","old":null,"new":"90"}] | - | -
-  Create | Product | - | Black Tea 250 g | System | [{"field":"NameEn","old":null,"new":"Black Tea 250 g"},{"field":"NameAr","old":null,"new":"شاي أسود 250 جم"},{"field":"Category","old":null,"new":"Groceries"},{"field":"Price","old":null,"new":"75"},{"field":"CostPrice","old":null,"new":"58"},{"field":"StockQuantity","old":null,"new":"8"}] | - | -
-  Create | Product | - | Notebook A4 | System | [{"field":"NameEn","old":null,"new":"Notebook A4"},{"field":"NameAr","old":null,"new":"دفتر A4"},{"field":"Category","old":null,"new":"Stationery"},{"field":"Price","old":null,"new":"45"},{"field":"CostPrice","old":null,"new":"28"},{"field":"StockQuantity","old":null,"new":"60"}] | - | -
-  Create | Product | - | Blue Pens (10) | System | [{"field":"NameEn","old":null,"new":"Blue Pens (10)"},{"field":"NameAr","old":null,"new":"أقلام زرقاء (10)"},{"field":"Category","old":null,"new":"Stationery"},{"field":"Price","old":null,"new":"55"},{"field":"CostPrice","old":null,"new":"34"},{"field":"StockQuantity","old":null,"new":"35"}] | - | -
-  Create | Product | - | Dish Soap | System | [{"field":"NameEn","old":null,"new":"Dish Soap"},{"field":"NameAr","old":null,"new":"سائل غسيل الأطباق"},{"field":"Category","old":null,"new":"Home"},{"field":"Price","old":null,"new":"42"},{"field":"CostPrice","old":null,"new":"30"},{"field":"StockQuantity","old":null,"new":"50"}] | - | -
-  Create | Product | - | LED Bulb | System | [{"field":"NameEn","old":null,"new":"LED Bulb"},{"field":"NameAr","old":null,"new":"لمبة ليد"},{"field":"Category","old":null,"new":"Home"},{"field":"Price","old":null,"new":"65"},{"field":"CostPrice","old":null,"new":"44"},{"field":"StockQuantity","old":null,"new":"0"}] | - | -
+  Create | Product | - | USB-C Charger | System | [{"field":"NameEn","old":null,"new":"USB-C Charger"},{"field":"NameAr","old":null,"new":"شاحن USB-C"},{"field":"Barcode","old":null,"new":"6220001010103"},{"field":"Category","old":null,"new":"Electronics"},{"field":"Price","old":null,"new":"250"},{"field":"CostPrice","old":null,"new":"170"},{"field":"StockQuantity","old":null,"new":"40"}] | - | -
+  Create | Product | - | Wireless Mouse | System | [{"field":"NameEn","old":null,"new":"Wireless Mouse"},{"field":"NameAr","old":null,"new":"فأرة لاسلكية"},{"field":"Barcode","old":null,"new":"6220001010233"},{"field":"Category","old":null,"new":"Electronics"},{"field":"Price","old":null,"new":"320"},{"field":"CostPrice","old":null,"new":"220"},{"field":"StockQuantity","old":null,"new":"25"}] | - | -
+  Create | Product | - | Earphones | System | [{"field":"NameEn","old":null,"new":"Earphones"},{"field":"NameAr","old":null,"new":"سماعات أذن"},{"field":"Barcode","old":null,"new":"6220001010363"},{"field":"Category","old":null,"new":"Electronics"},{"field":"Price","old":null,"new":"180"},{"field":"CostPrice","old":null,"new":"110"},{"field":"StockQuantity","old":null,"new":"6"}] | - | -
+  Create | Product | - | Rice 1 kg | System | [{"field":"NameEn","old":null,"new":"Rice 1 kg"},{"field":"NameAr","old":null,"new":"أرز 1 كجم"},{"field":"Barcode","old":null,"new":"6220001010493"},{"field":"Category","old":null,"new":"Groceries"},{"field":"Price","old":null,"new":"38"},{"field":"CostPrice","old":null,"new":"31"},{"field":"StockQuantity","old":null,"new":"120"}] | - | -
+  Create | Product | - | Sugar 1 kg | System | [{"field":"NameEn","old":null,"new":"Sugar 1 kg"},{"field":"NameAr","old":null,"new":"سكر 1 كجم"},{"field":"Barcode","old":null,"new":"6220001010622"},{"field":"Category","old":null,"new":"Groceries"},{"field":"Price","old":null,"new":"34"},{"field":"CostPrice","old":null,"new":"28"},{"field":"StockQuantity","old":null,"new":"90"}] | - | -
+  Create | Product | - | Black Tea 250 g | System | [{"field":"NameEn","old":null,"new":"Black Tea 250 g"},{"field":"NameAr","old":null,"new":"شاي أسود 250 جم"},{"field":"Barcode","old":null,"new":"6220001010752"},{"field":"Category","old":null,"new":"Groceries"},{"field":"Price","old":null,"new":"75"},{"field":"CostPrice","old":null,"new":"58"},{"field":"StockQuantity","old":null,"new":"8"}] | - | -
+  Create | Product | - | Notebook A4 | System | [{"field":"NameEn","old":null,"new":"Notebook A4"},{"field":"NameAr","old":null,"new":"دفتر A4"},{"field":"Barcode","old":null,"new":"6220001010882"},{"field":"Category","old":null,"new":"Stationery"},{"field":"Price","old":null,"new":"45"},{"field":"CostPrice","old":null,"new":"28"},{"field":"StockQuantity","old":null,"new":"60"}] | - | -
+  Create | Product | - | Blue Pens (10) | System | [{"field":"NameEn","old":null,"new":"Blue Pens (10)"},{"field":"NameAr","old":null,"new":"أقلام زرقاء (10)"},{"field":"Barcode","old":null,"new":"6220001011018"},{"field":"Category","old":null,"new":"Stationery"},{"field":"Price","old":null,"new":"55"},{"field":"CostPrice","old":null,"new":"34"},{"field":"StockQuantity","old":null,"new":"35"}] | - | -
+  Create | Product | - | Dish Soap | System | [{"field":"NameEn","old":null,"new":"Dish Soap"},{"field":"NameAr","old":null,"new":"سائل غسيل الأطباق"},{"field":"Barcode","old":null,"new":"6220001011148"},{"field":"Category","old":null,"new":"Home"},{"field":"Price","old":null,"new":"42"},{"field":"CostPrice","old":null,"new":"30"},{"field":"StockQuantity","old":null,"new":"50"}] | - | -
+  Create | Product | - | LED Bulb | System | [{"field":"NameEn","old":null,"new":"LED Bulb"},{"field":"NameAr","old":null,"new":"لمبة ليد"},{"field":"Barcode","old":null,"new":"6220001011278"},{"field":"Category","old":null,"new":"Home"},{"field":"Price","old":null,"new":"65"},{"field":"CostPrice","old":null,"new":"44"},{"field":"StockQuantity","old":null,"new":"0"}] | - | -
   Create | Customer | - | Ahmed Hassan | System | [{"field":"FullName","old":null,"new":"Ahmed Hassan"},{"field":"Phone","old":null,"new":"01000000001"},{"field":"Address","old":null,"new":"Cairo"}] | - | -
   Create | Customer | - | Mona Ali | System | [{"field":"FullName","old":null,"new":"Mona Ali"},{"field":"Phone","old":null,"new":"01000000002"},{"field":"Address","old":null,"new":"Giza"}] | - | -
   Create | Customer | - | Omar Khaled | System | [{"field":"FullName","old":null,"new":"Omar Khaled"},{"field":"Phone","old":null,"new":"01000000003"},{"field":"Address","old":null,"new":"Alexandria"}] | - | -

@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Linq;
+using Microsoft.EntityFrameworkCore;
 using Dukkan.Data;
 using Dukkan.Data.Entities;
 using Dukkan.Data.Helpers;
@@ -24,6 +25,7 @@ namespace Dukkan.Services
     {
         public Guid Id { get; set; }
         public string Name { get; set; }
+        public string Barcode { get; set; }
         public decimal Price { get; set; }
         public int Stock { get; set; }
         public Guid CategoryId { get; set; }
@@ -54,6 +56,7 @@ namespace Dukkan.Services
                     Id = p.Id,
                     NameEn = p.NameEn,
                     NameAr = p.NameAr,
+                    Barcode = p.Barcode,
                     CategoryId = p.CategoryId,
                     CategoryName = p.Category.NameEn,
                     Price = p.Price,
@@ -93,12 +96,13 @@ namespace Dukkan.Services
 
             return Matching(null)
                 .OrderBy(p => p.NameEn)
-                .Select(p => new { p.Id, p.NameEn, p.NameAr, p.Price, p.StockQuantity, p.CategoryId })
+                .Select(p => new { p.Id, p.NameEn, p.NameAr, p.Barcode, p.Price, p.StockQuantity, p.CategoryId })
                 .ToList()
                 .Select(p => new PosProduct
                 {
                     Id = p.Id,
                     Name = ar ? p.NameAr : p.NameEn,
+                    Barcode = p.Barcode,
                     Price = p.Price,
                     Stock = p.StockQuantity,
                     CategoryId = p.CategoryId
@@ -126,6 +130,7 @@ namespace Dukkan.Services
                 Id = product.Id,
                 NameEn = product.NameEn,
                 NameAr = product.NameAr,
+                Barcode = product.Barcode,
                 CategoryId = product.CategoryId,
                 Price = product.Price,
                 CostPrice = product.CostPrice,
@@ -149,19 +154,23 @@ namespace Dukkan.Services
             if (NameExistsInCategory(model, null))
                 return ServiceResult.Fail(DuplicateNameError, "NameEn");
 
+            string barcode = BarcodeHelper.Clean(model.Barcode) ?? NewBarcode();
+            var refused = CheckBarcode(barcode, null);
+            if (refused != null)
+                return refused;
+
             db.Products.Add(new Product
             {
                 NameEn = model.NameEn,
                 NameAr = model.NameAr,
+                Barcode = barcode,
                 CategoryId = model.CategoryId.Value,
                 Price = model.Price,
                 CostPrice = model.CostPrice,
                 StockQuantity = model.StockQuantity,
                 Description = model.Description
             });
-            db.SaveChanges();
-
-            return ServiceResult.Ok();
+            return Save();
         }
 
         public ServiceResult Update(Guid id, ProductViewModel model)
@@ -175,16 +184,20 @@ namespace Dukkan.Services
             if (product == null)
                 return ServiceResult.NotFound();
 
+            string barcode = BarcodeHelper.Clean(model.Barcode) ?? NewBarcode();
+            var refused = CheckBarcode(barcode, id);
+            if (refused != null)
+                return refused;
+
             product.NameEn = model.NameEn;
             product.NameAr = model.NameAr;
+            product.Barcode = barcode;
             product.CategoryId = model.CategoryId.Value;
             product.Price = model.Price;
             product.CostPrice = model.CostPrice;
             product.StockQuantity = model.StockQuantity;
             product.Description = model.Description;
-            db.SaveChanges();
-
-            return ServiceResult.Ok();
+            return Save();
         }
 
         /// <summary>Soft delete: past invoices and reports keep the product.</summary>
@@ -208,6 +221,7 @@ namespace Dukkan.Services
                 {
                     p.NameEn,
                     p.NameAr,
+                    p.Barcode,
                     Category = p.Category.NameEn,
                     p.Price,
                     p.StockQuantity,
@@ -223,6 +237,7 @@ namespace Dukkan.Services
                 {
                     new ExcelColumn(Resources.Labels.ProductNameEn),
                     new ExcelColumn(Resources.Labels.ProductNameAr),
+                    new ExcelColumn(LanguageHelper.T("Barcode", "الباركود")),
                     new ExcelColumn(Resources.Labels.ProductCategory),
                     new ExcelColumn(Resources.Labels.ProductPrice, ExcelExportHelper.MoneyFormat),
                     new ExcelColumn(Resources.Labels.ProductStock),
@@ -231,7 +246,7 @@ namespace Dukkan.Services
                 },
                 Rows = rows.Select(r => new object[]
                 {
-                    r.NameEn, r.NameAr, r.Category, r.Price, r.StockQuantity, r.Description, AppTime.ToLocal(r.CreatedOn)
+                    r.NameEn, r.NameAr, r.Barcode, r.Category, r.Price, r.StockQuantity, r.Description, AppTime.ToLocal(r.CreatedOn)
                 }).ToList()
             };
         }
@@ -245,6 +260,47 @@ namespace Dukkan.Services
                 query = query.Where(p => p.CategoryId == categoryId.Value);
 
             return query;
+        }
+
+        // a code no product has had, not even a deleted one: its label may still be on a shelf
+        private string NewBarcode()
+        {
+            using (db.IncludeDeleted())
+            {
+                string code;
+                do code = BarcodeHelper.NewStoreCode();
+                while (db.Products.Any(p => p.Barcode == code));
+                return code;
+            }
+        }
+
+        // null when this product may have the barcode
+        private ServiceResult CheckBarcode(string barcode, Guid? excludeId)
+        {
+            if (!BarcodeHelper.IsValid(barcode))
+                return ServiceResult.Fail(LanguageHelper.T(
+                    "A barcode has 4 to 50 English letters, digits or the signs - . _ / + $ % :",
+                    "يتكون الباركود من 4 إلى 50 حرفاً إنجليزياً أو رقماً أو العلامات - . _ / + $ % :"), "Barcode");
+
+            string otherForm = BarcodeHelper.OtherForm(barcode) ?? barcode;
+            var other = db.Products.FirstOrDefault(p => (p.Barcode == barcode || p.Barcode == otherForm) && (!excludeId.HasValue || p.Id != excludeId.Value));
+            return other == null ? null : ServiceResult.Fail(LanguageHelper.T(
+                "Another product has this barcode: " + other.NameEn + ".",
+                "منتج آخر له هذا الباركود: " + other.NameAr + "."), "Barcode");
+        }
+
+        private ServiceResult Save()
+        {
+            try
+            {
+                db.SaveChanges();
+                return ServiceResult.Ok();
+            }
+            catch (DbUpdateException ex) when (DatabaseErrors.IsDuplicateKey(ex))
+            {
+                // somebody gave it to another product a moment ago
+                return ServiceResult.Fail(LanguageHelper.T("Another product has this barcode.", "منتج آخر له هذا الباركود."), "Barcode");
+            }
         }
 
         private bool CategoryExists(Guid? categoryId)

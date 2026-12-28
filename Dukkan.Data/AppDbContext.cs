@@ -208,7 +208,7 @@ namespace Dukkan.Data
             // Rejects two people changing the same product at once
             modelBuilder.Entity<Product>().Property(p => p.RowVersion).IsRequired();
 
-            // No two live records may share these; a deleted record's name or phone is free again
+            // No two live records may share these; a deleted record's name, phone or barcode is free again
             const string live = "[IsDeleted] = 0";
             modelBuilder.Entity<User>().HasIndex(u => u.Username, "UX_Users_Username").IsUnique().HasFilter(live);
             modelBuilder.Entity<Role>().HasIndex(r => r.NameEn, "UX_Roles_NameEn").IsUnique().HasFilter(live);
@@ -216,6 +216,7 @@ namespace Dukkan.Data
             modelBuilder.Entity<RolePermission>().HasIndex(p => new { p.RoleId, p.Permission }, "UX_RolePermissions_RoleId_Permission").IsUnique().HasFilter(live);
             modelBuilder.Entity<Category>().HasIndex(c => c.NameEn, "UX_Categories_NameEn").IsUnique().HasFilter(live);
             modelBuilder.Entity<Customer>().HasIndex(c => c.Phone, "UX_Customers_Phone").IsUnique().HasFilter(live);
+            modelBuilder.Entity<Product>().HasIndex(p => p.Barcode, "UX_Products_Barcode").IsUnique().HasFilter(live + " AND [Barcode] IS NOT NULL");
             modelBuilder.Entity<AppSetting>().HasIndex(s => s.Key, "UX_AppSettings_Key").IsUnique().HasFilter(live);
 
             var hideDeleted = GetType().GetMethod(nameof(HideDeleted), BindingFlags.NonPublic | BindingFlags.Instance);

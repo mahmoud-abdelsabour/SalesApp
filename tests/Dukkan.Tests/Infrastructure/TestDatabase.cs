@@ -31,7 +31,13 @@ public sealed class TestDatabase
     public void Create()
     {
         CreateEmpty();
-        foreach (var batch in Regex.Split(File.ReadAllText(Path.Combine(Paths.Tests, "Approved", "Database", "tables.txt")), @"^GO\s*$", RegexOptions.Multiline).Where(b => b.Trim() != ""))
+        RunScript(File.ReadAllText(Path.Combine(Paths.Tests, "Approved", "Database", "tables.txt")));
+    }
+
+    /// <summary>A script in parts, separated by GO.</summary>
+    public void RunScript(string script)
+    {
+        foreach (var batch in Regex.Split(script, @"^GO\s*$", RegexOptions.Multiline).Where(b => b.Trim() != ""))
             Execute(batch);
     }
 

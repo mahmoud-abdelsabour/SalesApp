@@ -63,6 +63,7 @@
                         <th class="col-idx">#</th>
                         <th>@Labels.ProductNameEn</th>
                         <th>@Labels.ProductNameAr</th>
+                        <th>@L("Barcode", "الباركود")</th>
                         <th>@Labels.ProductCategory</th>
                         <th class="num">@Labels.ProductPrice</th>
                         <th>@Labels.ProductStock</th>
@@ -76,6 +77,7 @@
                             <td class="col-idx">@(idx++)</td>
                             <td class="cell-strong">@item.NameEn</td>
                             <td class="ar" dir="rtl" lang="ar">@item.NameAr</td>
+                            <td>@if (item.Barcode == null) { <span class="text-muted">@L("No barcode", "بدون باركود")</span> } else { <span class="num">@item.Barcode</span> }</td>
                             <td><span class="badge badge-count" style="font-family:var(--font-body)">@item.CategoryName</span></td>
                             <td class="num">@Ui.Amount(item.Price)</td>
                             <td>

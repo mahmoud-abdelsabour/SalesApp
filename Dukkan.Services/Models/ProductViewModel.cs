@@ -16,6 +16,9 @@ namespace Dukkan.Services.Models
         [MaxLength(200)]
         public string NameAr { get; set; }
 
+        /// <summary>Left empty, the app makes one (the rules are in BarcodeHelper).</summary>
+        public string Barcode { get; set; }
+
         [Required(ErrorMessageResourceType = typeof(Resources.Labels), ErrorMessageResourceName = "RequiredCategory")]
         public Guid? CategoryId { get; set; }
 

@@ -9,7 +9,7 @@ They never touch the real database. Each group of tests uses its own temporary d
 | `Pages/PageTests` | Every page, report, Excel file and PDF page on a small fixed shop, in English and Arabic |
 | `Pages/YearTests` | Totals, paging and exports on a real-size backup (skipped when the backup isn't on the computer) |
 | `Actions` | Sales, stock, records, recycle bin, sign-in, users, roles, settings, the activity log, and every address against every permission |
-| `Browser` | The cashier screen, the invoice form, dialogs, shortcuts, printing, dark mode and script errors, in Microsoft Edge |
+| `Browser` | The cashier screen, scanning barcodes, the invoice form, dialogs, shortcuts, printing, dark mode and script errors, in Microsoft Edge |
 | `Rules` | The rules with exact numbers: amounts and rounding, profit, weeks and months, opening hours, how long activity is kept, passwords, Egypt time |
 | `Database` | The tables and the starting data are as approved, and every change to the tables has a migration |
 
@@ -47,11 +47,11 @@ The computer is probably short of memory, not the app broken: SQL Server gives u
 
 ## After adding a migration
 
-The other tests create their databases from `Approved/Database/tables.txt`. Build the solution, then approve the new text as described above, for this test only (`--filter-namespace Dukkan.Tests.Database`), before running the rest.
+The other tests create their databases from `Approved/Database/tables.txt`. Build the solution, then approve the new text as described above, for this test only (`--filter-namespace Dukkan.Tests.Database`), before running the rest. The year tests add migrations newer than the backup to their copy of it by themselves.
 
 ## Settings
 
-- `Dukkan.Tests/testsettings.local.json` (not in Git): `{ "yearBackup": "D:\\...\\DukkanDB.bak" }`. SQL Server must be able to read the file. Its approved pages are kept beside it, in `approved-pages`.
+- `Dukkan.Tests/testsettings.local.json` (not in Git): `{ "yearBackup": "D:\\...\\DukkanDB.bak" }`. SQL Server must be able to read the file. Its approved pages are kept beside it, in `approved-pages`. After a feature that adds data, `DukkanDB` gets the new data too, and a new backup of it replaces this one.
 - `DUKKAN_APP`: the folder of a published copy of the app to test, instead of the Debug build.
 - `DUKKAN_SQL`: another SQL Server than the one on this computer (`.`), for example `(localdb)\MSSQLLocalDB`. It must run on this computer, because the databases are kept in this folder.
 - `DUKKAN_BROWSER`: `chrome` instead of `msedge`.

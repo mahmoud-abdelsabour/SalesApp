@@ -66,12 +66,12 @@ public static class TestData
         return role;
     }
 
-    public static Guid AddProduct(TestDatabase db, string name, decimal price, decimal cost = 0, int stock = 100, Guid? category = null, Guid? id = null, string arabic = null, string description = null, bool deleted = false)
+    public static Guid AddProduct(TestDatabase db, string name, decimal price, decimal cost = 0, int stock = 100, Guid? category = null, Guid? id = null, string arabic = null, string description = null, bool deleted = false, string barcode = null)
     {
         var product = id ?? Guid.NewGuid();
         db.Insert("Products", new
         {
-            Id = product, NameEn = name, NameAr = arabic ?? "منتج " + name, CategoryId = category ?? Drinks, Price = price, CostPrice = cost, StockQuantity = stock,
+            Id = product, NameEn = name, NameAr = arabic ?? "منتج " + name, Barcode = barcode, CategoryId = category ?? Drinks, Price = price, CostPrice = cost, StockQuantity = stock,
             Description = description, CreatedOn = Start, CreatedBy = Admin, IsDeleted = deleted,
             DeletedOn = deleted ? Start.AddDays(50) : (DateTime?)null, DeletedBy = deleted ? Manager : (Guid?)null
         });
@@ -140,7 +140,7 @@ public static class TestData
         void Add(int n, string en, string ar, decimal price, decimal cost, int stock, string description = null)
         {
             var id = Id('d', n);
-            AddProduct(db, en, price, cost, stock, n % 3 == 0 ? Food : Drinks, id, ar, description);
+            AddProduct(db, en, price, cost, stock, n % 3 == 0 ? Food : Drinks, id, ar, description, barcode: n == 3 ? null : $"622{n:D10}");   // the bread has none
             items.Add(new Item(id, en, price, cost));
         }
 

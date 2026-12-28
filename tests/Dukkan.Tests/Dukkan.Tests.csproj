@@ -24,4 +24,9 @@
     <Content Include="xunit.runner.json" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
+  <!-- Windows' own names for days and months, like the app (see Dukkan.Web.csproj): Arabic spells some of them differently -->
+  <ItemGroup>
+    <RuntimeHostConfigurationOption Include="System.Globalization.UseNls" Value="true" />
+  </ItemGroup>
+
 </Project>

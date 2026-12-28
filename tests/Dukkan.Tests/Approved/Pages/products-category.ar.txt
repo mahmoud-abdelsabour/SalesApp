@@ -64,6 +64,8 @@ main class="content" id="main"
               th
                 | الاسم (عربي)
               th
+                | الباركود
+              th
                 | الفئة
               th class="num"
                 | السعر
@@ -79,6 +81,9 @@ main class="content" id="main"
                 | Baladi bread
               td class="ar" dir="rtl" lang="ar"
                 | عيش بلدي
+              td
+                span class="text-muted"
+                  | بدون باركود
               td
                 span class="badge badge-count" style="font-family:var(--font-body)"
                   | Food
@@ -104,6 +109,9 @@ main class="content" id="main"
               td class="ar" dir="rtl" lang="ar"
                 | صنف 09
               td
+                span class="num"
+                  | 6220000000009
+              td
                 span class="badge badge-count" style="font-family:var(--font-body)"
                   | Food
               td class="num"
@@ -124,6 +132,9 @@ main class="content" id="main"
                 | Item 12
               td class="ar" dir="rtl" lang="ar"
                 | صنف 12
+              td
+                span class="num"
+                  | 6220000000012
               td
                 span class="badge badge-count" style="font-family:var(--font-body)"
                   | Food
@@ -146,6 +157,9 @@ main class="content" id="main"
               td class="ar" dir="rtl" lang="ar"
                 | صنف 15
               td
+                span class="num"
+                  | 6220000000015
+              td
                 span class="badge badge-count" style="font-family:var(--font-body)"
                   | Food
               td class="num"
@@ -167,6 +181,9 @@ main class="content" id="main"
               td class="ar" dir="rtl" lang="ar"
                 | صنف 18
               td
+                span class="num"
+                  | 6220000000018
+              td
                 span class="badge badge-count" style="font-family:var(--font-body)"
                   | Food
               td class="num"
@@ -187,6 +204,9 @@ main class="content" id="main"
                 | Rice 1 kg
               td class="ar" dir="rtl" lang="ar"
                 | أرز 1 كجم
+              td
+                span class="num"
+                  | 6220000000006
               td
                 span class="badge badge-count" style="font-family:var(--font-body)"
                   | Food
@@ -210,7 +230,7 @@ script src="https://cdn.jsdelivr.net/npm/sweetalert2@11.10.8/dist/sweetalert2.mi
 script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"
 script src="https://cdn.jsdelivr.net/npm/jquery-validation@1.19.5/dist/jquery.validate.min.js"
 script src="https://cdn.jsdelivr.net/npm/jquery-validation-unobtrusive@3.2.12/dist/jquery.validate.unobtrusive.min.js"
-script src="/Scripts/vts/app.js"
+script src="/Scripts/vts/app.js?v=*"
 script
   var isRtl = $('html').attr('dir') === 'rtl';
   // Arabic: SweetAlert2 dialogs mirror

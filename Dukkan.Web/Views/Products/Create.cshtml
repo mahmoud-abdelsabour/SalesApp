@@ -22,6 +22,15 @@
             <div class="alert alert-danger mb-4" role="alert">@Ui.Icon("warning-circle")<div class="alert-body">@Html.ValidationSummary(true)</div></div>
         }
         <div class="form-grid">
+            <div class="form-group span-2">
+                <label for="Barcode">@L("Barcode", "الباركود")</label>
+                <div class="input-icon">
+                    @Ui.Icon("barcode")
+                    @Html.TextBoxFor(m => m.Barcode, new { @class = "form-control num", dir = "ltr", autocomplete = "off", data_scan = "" })
+                </div>
+                @Html.ValidationMessageFor(m => m.Barcode)
+                <small class="form-text">@L("Scan the product or type the number under its barcode. If it has none, leave this empty and the app makes one.", "امسح المنتج أو اكتب الرقم الموجود أسفل الباركود. إذا لم يكن له باركود، اترك الحقل فارغاً وسينشئ التطبيق واحداً.")</small>
+            </div>
             <div class="form-group">
                 <label for="NameEn" class="req">@Labels.ProductNameEn</label>
                 @Html.TextBoxFor(m => m.NameEn, new { @class = "form-control" })

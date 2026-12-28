@@ -47,7 +47,7 @@ main class="content" id="main"
             i aria-hidden="true" class="ph-duotone ph-magnifying-glass"
             label class="sr-only" for="posSearch"
               | Search products
-            input autocomplete="off" class="form-control" id="posSearch" placeholder="Search product name or scan…" type="search"
+            input autocomplete="off" class="form-control" id="posSearch" placeholder="Scan, or type a name or barcode…" type="search"
             span class="input-kbd"
               kbd
                 | F2
@@ -143,7 +143,7 @@ main class="content" id="main"
           path d="M50 66h20" stroke-width="2"
         strong
           | Cart is empty
-        | Tap a product or search with F2 to start a sale.
+        | Scan or tap a product, or search with F2, to start a sale.
     template id="posToastIllo"
       svg aria-hidden="true" class="illo" viewBox="0 0 64 64" width="56" xmlns="http://www.w3.org/2000/svg"
         path class="f-paper" d="M14 6h36v48l-6-4-6 4-6-4-6 4-6-4-6 4z"
@@ -195,7 +195,7 @@ script src="https://cdn.jsdelivr.net/npm/sweetalert2@11.10.8/dist/sweetalert2.mi
 script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"
 script src="https://cdn.jsdelivr.net/npm/jquery-validation@1.19.5/dist/jquery.validate.min.js"
 script src="https://cdn.jsdelivr.net/npm/jquery-validation-unobtrusive@3.2.12/dist/jquery.validate.unobtrusive.min.js"
-script src="/Scripts/vts/app.js"
+script src="/Scripts/vts/app.js?v=*"
 script
   var isRtl = $('html').attr('dir') === 'rtl';
   // Arabic: SweetAlert2 dialogs mirror
@@ -221,7 +221,7 @@ script
   });
 script
   (function () {
-  var T = {"all":"All","inStock":"in stock","onlyLeft":"Only {0} left","out":"Out of stock","inCart":"in cart","noMatch":"No products match.","items":"{0} items","none":"None","custom":"Custom","walkIn":"Walk-in customer","walkInShort":"Walk-in","default":"default","clearCustomer":"Clear to walk-in customer","saved":"Sale completed","total":"Total","paid":"Paid","change":"Change","short":"Still owed","exact":"Exact","badPaid":"Enter the amount paid as a number.","shortPaid":"The amount paid is less than the amount due.","print":"Print again","view":"View","close":"Close","maxStock":"Only {0} in stock.","empty":"Add at least one product.","failed":"Couldn't save the invoice. Try again.","loadFailed":"Couldn't load the products. Refresh the page.","noCustomer":"No customers found.","itemDisc":"Item discount %","badDisc":"Discount must be between 0 and 100.","dec":"Decrease quantity","inc":"Increase quantity","qty":"Quantity","remove":"Remove line","cur":"EGP","fsOn":"Full screen","fsOff":"Exit full screen"};
+  var T = {"all":"All","inStock":"in stock","onlyLeft":"Only {0} left","out":"Out of stock","inCart":"in cart","outOf":"{0} is out of stock.","noCode":"No product has the barcode {0}.","noMatch":"No products match.","items":"{0} items","none":"None","custom":"Custom","walkIn":"Walk-in customer","walkInShort":"Walk-in","default":"default","clearCustomer":"Clear to walk-in customer","saved":"Sale completed","total":"Total","paid":"Paid","change":"Change","short":"Still owed","exact":"Exact","badPaid":"Enter the amount paid as a number.","shortPaid":"The amount paid is less than the amount due.","print":"Print again","view":"View","close":"Close","maxStock":"Only {0} in stock.","empty":"Add at least one product.","failed":"Couldn't save the invoice. Try again.","loadFailed":"Couldn't load the products. Refresh the page.","noCustomer":"No customers found.","itemDisc":"Item discount %","badDisc":"Discount must be between 0 and 100.","dec":"Decrease quantity","inc":"Increase quantity","qty":"Quantity","remove":"Remove line","cur":"EGP","fsOn":"Full screen","fsOff":"Exit full screen"};
   var catalog = { categories: [], products: [], lowStock: 10 };
   // ids are GUID strings; an empty one means "all categories" / "walk-in customer"
   var cat = '', cart = {}, discount = 0, customer = { id: '', name: T.walkIn }, busy = false;
@@ -262,11 +262,53 @@ script
   catalog.categories.forEach(function (c) { h += chip(c.id, c.name); });
   $('#posCats').html(h);
   }
+  // Arabic digits are the same number
+  function latinDigits(s) { return s.replace(/[٠-٩]/g, function (c) { return c.charCodeAt(0) - 0x660; }); }
+  function searchText() { return $.trim($('#posSearch').val()).toLowerCase(); }
+  // A name in the chosen category, or part of a barcode; a whole barcode is found in every category
   function matches() {
-  var q = $.trim($('#posSearch').val()).toLowerCase();
+  var q = searchText(), code = latinDigits(q), exact = byCode(code);
   return catalog.products.filter(function (p) {
-  return (!cat || p.CategoryId === cat) && (!q || p.Name.toLowerCase().indexOf(q) >= 0);
+  return p === exact || (!cat || p.CategoryId === cat) &&
+  (!q || p.Name.toLowerCase().indexOf(q) >= 0 || p.Barcode && p.Barcode.toLowerCase().indexOf(code) >= 0);
   });
+  }
+  // ---------- barcodes ----------
+  // The same code may be read with 12 digits (UPC) or with a zero in front (EAN), depending on the scanner
+  function codeKey(code) { return code.toLowerCase().replace(/^0(?=\d{12}$)/, ''); }
+  function byCode(code) {
+  if (!code) return null;
+  var key = codeKey(code);
+  return catalog.products.filter(function (p) { return p.Barcode && codeKey(p.Barcode) === key; })[0] || null;
+  }
+  // Adds the product with this barcode to the order
+  var waiting = [];
+  function sellCode(code, reloaded) {
+  if (busy) { waiting.push(code); return; } // the next customer's first product: after this sale is saved
+  var p = byCode(code);
+  if (p) sell(p);
+  else if (!reloaded) loadCatalog(function () { sellCode(code, true); }); // perhaps added since this screen was opened
+  else { showError(T.noCode.replace('{0}', code)); errorSound(); }
+  }
+  function sell(p) {
+  if (p.Stock <= 0) showError(T.outOf.replace('{0}', p.Name));
+  else if (add(p.Id)) {
+  var line = $('#posLines [data-t="' + p.Id + '"]').closest('li')[0];
+  if (line) line.scrollIntoView({ block: 'nearest' });
+  return;
+  }
+  errorSound();
+  }
+  // While scanning, the cashier looks at the products and not at the screen
+  var audio;
+  function errorSound() {
+  try {
+  audio = audio || new AudioContext();
+  var tone = audio.createOscillator(), volume = audio.createGain();
+  tone.type = 'square'; tone.frequency.value = 220; volume.gain.value = 0.15;
+  tone.connect(volume); volume.connect(audio.destination);
+  tone.start(); tone.stop(audio.currentTime + 0.35);
+  } catch (e) { } // no sound on this computer: the message is on the screen
   }
   function drawGrid() {
   var list = matches(), h = '';
@@ -282,12 +324,13 @@ script
   }
   // ---------- cart ----------
   function add(id) {
-  var p = byId(id); if (!p || p.Stock <= 0) return;
+  var p = byId(id); if (!p || p.Stock <= 0) return false;
   var n = cart[id] || 0;
-  if (n >= p.Stock) { showError(T.maxStock.replace('{0}', p.Stock)); return; }
+  if (n >= p.Stock) { showError(T.maxStock.replace('{0}', p.Stock)); return false; }
   showError(null);
   cart[id] = n + 1;
   drawCart();
+  return true;
   }
   function setQty(id, n) {
   var p = byId(id); if (!p) return;
@@ -343,7 +386,7 @@ script
   // An empty box means the exact amount was paid; anything that isn't an amount is invalid (null).
   // The upper limit also refuses a barcode scanned into this box by mistake.
   function parsePaid() {
-  var s = $.trim(paidRaw).replace(/[٠-٩]/g, function (c) { return c.charCodeAt(0) - 0x660; }).replace('٫', '.');
+  var s = latinDigits($.trim(paidRaw)).replace('٫', '.');
   if (s === '') return due();
   return /^(\d+\.?\d{0,2}|\.\d{1,2})$/.test(s) && +s <= 9999999 ? +s : null;
   }
@@ -456,7 +499,9 @@ script
   if ($('#posAutoPrint').is(':checked')) printInvoice(r.id);
   loadCatalog();
   }).fail(function () { showError(T.failed); })
-  .always(function () { busy = false; $('#posCharge').removeClass('is-loading').prop('disabled', !!blockedBy()); $('#posSearch').focus(); });
+  .always(function () { busy = false; $('#posCharge').removeClass('is-loading').prop('disabled', !!blockedBy()); $('#posSearch').focus();
+  waiting.splice(0).forEach(function (code) { sellCode(code); });
+  });
   }
   function printInvoice(id) {
   var f = document.getElementById('posPrintFrame');
@@ -493,8 +538,18 @@ script
   // ---------- events ----------
   $('#posCats').on('click', '.chip', function () { cat = String($(this).attr('data-c') || ''); drawCats(); drawGrid(); });
   $('#posSearch').on('input', drawGrid).on('keydown', function (e) {
-  if (e.which === 13) { var m = matches(); if (m.length === 1) { add(m[0].Id); $(this).val('').select(); drawGrid(); } e.preventDefault(); }
+  if (e.which !== 13) return;
+  e.preventDefault();
+  var code = latinDigits(searchText()), m = matches(), found = byCode(code) || (m.length === 1 ? m[0] : null);
+  if (found) { $(this).val(''); sell(found); drawGrid(); }
+  else if (!m.length && /^\d{4,}$/.test(code)) { sellCode(code); $(this).select(); }
   });
+  window.VtsScanner(function (code) {
+  // leaving a half-typed quantity saves it, so this comes before the product is added
+  $('#posSearch').val('').focus();
+  drawGrid();
+  sellCode(code);
+  }, document.getElementById('posSearch'));
   $('#posGrid').on('click', '.pos-tile', function () { add($(this).attr('data-id')); });
   $('#posLines').on('click', '[data-m],[data-p]', function () {
   var m = $(this).data('m'), p = $(this).data('p');

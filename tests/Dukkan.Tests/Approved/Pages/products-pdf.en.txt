@@ -3,7 +3,7 @@ title: Products · Dukkan
 html: lang=en dir=ltr body=
 body
   div class="print-page"
-    div class="print-toolbar no-print"
+    div class="print-toolbar no-print is-wide"
       a class="btn btn-light" href="javascript:history.back()"
         i aria-hidden="true" class="ph-duotone ph-arrow-left flip-rtl"
         span
@@ -12,7 +12,7 @@ body
         i aria-hidden="true" class="ph-duotone ph-printer"
         span
           | Print / Save as PDF
-    article class="print-doc is-list"
+    article class="print-doc is-list is-wide"
       header class="pd-head"
         div class="pd-shop"
           span aria-hidden="true" class="brand-logo"
@@ -45,6 +45,8 @@ body
             th class=""
               | Name (Arabic)
             th class=""
+              | Barcode
+            th class=""
               | Category
             th class="num"
               | Price
@@ -62,6 +64,7 @@ body
               | Baladi bread
             td class=""
               | عيش بلدي
+            td class=""
             td class="nowrap"
               | Food
             td class="num"
@@ -79,6 +82,8 @@ body
             td class=""
               | صنف 09
             td class="nowrap"
+              | 6220000000009
+            td class="nowrap"
               | Food
             td class="num"
               | 20.35
@@ -94,6 +99,8 @@ body
               | Item 12
             td class=""
               | صنف 12
+            td class="nowrap"
+              | 6220000000012
             td class="nowrap"
               | Food
             td class="num"
@@ -111,6 +118,8 @@ body
             td class=""
               | صنف 15
             td class="nowrap"
+              | 6220000000015
+            td class="nowrap"
               | Food
             td class="num"
               | 27.25
@@ -127,6 +136,8 @@ body
             td class=""
               | صنف 18
             td class="nowrap"
+              | 6220000000018
+            td class="nowrap"
               | Food
             td class="num"
               | 30.70
@@ -142,6 +153,8 @@ body
               | Rice 1 kg
             td class=""
               | أرز 1 كجم
+            td class="nowrap"
+              | 6220000000006
             td class="nowrap"
               | Food
             td class="num"

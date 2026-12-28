@@ -20,6 +20,15 @@ main class="content" id="main"
       input data-val="true" data-val-required="The Id field is required." id="Id" name="Id" type="hidden" value="dddddddd-0000-4000-8000-000000000002"
       div class="card-body"
         div class="form-grid"
+          div class="form-group span-2"
+            label for="Barcode"
+              | Barcode
+            div class="input-icon"
+              i aria-hidden="true" class="ph-duotone ph-barcode"
+              input autocomplete="off" class="form-control num" data-scan="" dir="ltr" id="Barcode" name="Barcode" type="text" value="6220000000002"
+            span class="field-validation-valid" data-valmsg-for="Barcode" data-valmsg-replace="true"
+            small class="form-text"
+              | Scan the product or type the number under its barcode. If it has none, leave this empty and the app makes one.
           div class="form-group"
             label class="req" for="NameEn"
               | Name (English)
@@ -81,7 +90,7 @@ script src="https://cdn.jsdelivr.net/npm/sweetalert2@11.10.8/dist/sweetalert2.mi
 script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"
 script src="https://cdn.jsdelivr.net/npm/jquery-validation@1.19.5/dist/jquery.validate.min.js"
 script src="https://cdn.jsdelivr.net/npm/jquery-validation-unobtrusive@3.2.12/dist/jquery.validate.unobtrusive.min.js"
-script src="/Scripts/vts/app.js"
+script src="/Scripts/vts/app.js?v=*"
 script
   var isRtl = $('html').attr('dir') === 'rtl';
   // Arabic: SweetAlert2 dialogs mirror

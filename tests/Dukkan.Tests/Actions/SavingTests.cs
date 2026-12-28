@@ -130,8 +130,20 @@ public sealed class SavingTests(ActionsSite site)
         await other.CommitWhenAwaited();
 
         var reply = await restore;
-        Assert.Equal((false, "Another record now uses the same name or phone."), (reply.Success, reply.Message));
+        Assert.Equal((false, "Another record now uses the same name, phone or barcode."), (reply.Success, reply.Message));
         Assert.True(Db.Value<bool>("SELECT IsDeleted FROM Categories WHERE Id = @category", new { category }));
+    }
+
+    [Fact]
+    public async Task Barcode_is_refused_when_it_is_taken_at_that_moment()
+    {
+        var admin = await site.As("admin");
+        using var other = Db.Begin("INSERT Products (Id, NameEn, NameAr, Barcode, CategoryId, Price, CostPrice, StockQuantity, CreatedOn, CreatedBy, IsDeleted) VALUES (NEWID(), 'Race barcode', 'x', '7000000000001', @Drinks, 1, 1, 1, GETUTCDATE(), NEWID(), 0)", new { Drinks });
+        var save = admin.Post("/Products/Create", new { NameEn = "Second", NameAr = "ثان", Barcode = "7000000000001", CategoryId = Drinks, Price = "1", CostPrice = "1", StockQuantity = "1" });
+        await other.CommitWhenAwaited();
+
+        Assert.Contains("Another product has this barcode.", (await save).Errors);
+        Assert.Equal(1, Db.Value<int>("SELECT COUNT(*) FROM Products WHERE Barcode = '7000000000001'"));
     }
 
     [Fact]

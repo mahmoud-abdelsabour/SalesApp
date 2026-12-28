@@ -48,7 +48,7 @@ namespace DemoData
     class Perm : E { public Role Role; public string Key; }
     class Usr : E { public string Username, FullName, Email, Hash, Ip, Agent; public bool IsActive = true; public Role Role; }
     class Cat : E { public string NameEn, NameAr; }
-    class Prod : E { public string NameEn, NameAr; public Cat Category; public decimal Price, Cost; public int Stock; public double Weight; public bool RunsLow; }
+    class Prod : E { public string NameEn, NameAr, Barcode; public Cat Category; public decimal Price, Cost; public int Stock; public double Weight; public bool RunsLow; }
     class Cust : E { public string FullName, Phone, Email, Address; public double Weight; public bool WalkIn; }
     class Setting : E { public string Key, Value; }
     class Line : E { public Prod Product; public decimal Price, Cost, Pct, Amt, Total; public int Qty; }
@@ -254,9 +254,9 @@ namespace DemoData
                 at(day.AddHours(12), () =>
                 {
                     var t = day.AddHours(12);
-                    NewProduct(t, sara, "Energy Drink", "مشروب طاقة", "Beverages", 35, 25, 60);
-                    NewProduct(t.AddMinutes(3), sara, "Green Tea (25)", "شاي أخضر (25 كيس)", "Groceries", 50, 36, 40);
-                    NewProduct(t.AddMinutes(6), sara, "Popcorn", "فشار", "Snacks", 15, 10, 80);
+                    NewProduct(t, sara, "Energy Drink", "مشروب طاقة", "6220001015177", "Beverages", 35, 25, 60);
+                    NewProduct(t.AddMinutes(3), sara, "Green Tea (25)", "شاي أخضر (25 كيس)", "6220001015306", "Groceries", 50, 36, 40);
+                    NewProduct(t.AddMinutes(6), sara, "Popcorn", "فشار", "2007309148561", "Snacks", 15, 10, 80);
                 });
 
             if (day == new DateTime(2026, 4, 5))
@@ -272,9 +272,9 @@ namespace DemoData
                 {
                     var t = day.AddHours(12);
                     NewCategory(t, sara, "Baby Care", "مستلزمات الأطفال");
-                    NewProduct(t.AddMinutes(4), sara, "Baby Diapers (40)", "حفاضات أطفال (40)", "Baby Care", 320, 260, 30);
-                    NewProduct(t.AddMinutes(7), sara, "Baby Wipes", "مناديل مبللة للأطفال", "Baby Care", 55, 38, 50, runsLow: true);
-                    NewProduct(t.AddMinutes(10), sara, "Baby Shampoo", "شامبو أطفال", "Baby Care", 85, 60, 30);
+                    NewProduct(t.AddMinutes(4), sara, "Baby Diapers (40)", "حفاضات أطفال (40)", "6220001015566", "Baby Care", 320, 260, 30);
+                    NewProduct(t.AddMinutes(7), sara, "Baby Wipes", "مناديل مبللة للأطفال", "6220001015696", "Baby Care", 55, 38, 50, runsLow: true);
+                    NewProduct(t.AddMinutes(10), sara, "Baby Shampoo", "شامبو أطفال", "6220001015825", "Baby Care", 85, 60, 30);
                 });
 
             if (day == new DateTime(2026, 8, 10))
@@ -539,39 +539,39 @@ namespace DemoData
 
             var list = new object[][]
             {
-                new object[] { "Power Bank 10000mAh", "باور بانك 10000 مللي أمبير", "Electronics", 450, 330 },
-                new object[] { "HDMI Cable 2m", "كابل HDMI 2 متر", "Electronics", 120, 70 },
-                new object[] { "Phone Case", "جراب موبايل", "Electronics", 90, 45 },
-                new object[] { "AA Batteries (4)", "بطاريات AA (4)", "Electronics", 60, 40 },
-                new object[] { "Pasta 400 g", "مكرونة 400 جم", "Groceries", 22, 17 },
-                new object[] { "Cooking Oil 1 L", "زيت طعام 1 لتر", "Groceries", 85, 70 },
-                new object[] { "Lentils 1 kg", "عدس 1 كجم", "Groceries", 60, 48 },
-                new object[] { "Tomato Paste", "صلصة طماطم", "Groceries", 18, 13 },
-                new object[] { "Cheese 500 g", "جبنة 500 جم", "Groceries", 95, 78 },
-                new object[] { "Eggs (30)", "بيض (30)", "Groceries", 165, 140 },
-                new object[] { "Coffee 200 g", "بن 200 جم", "Groceries", 140, 105 },
-                new object[] { "Pencils (12)", "أقلام رصاص (12)", "Stationery", 40, 24 },
-                new object[] { "Stapler", "دباسة", "Stationery", 75, 48 },
-                new object[] { "Sticky Notes", "ورق لاصق", "Stationery", 30, 18 },
-                new object[] { "Laundry Detergent 3 kg", "مسحوق غسيل 3 كجم", "Home", 210, 170 },
-                new object[] { "Trash Bags (30)", "أكياس قمامة (30)", "Home", 45, 30 },
-                new object[] { "Kitchen Towels", "مناديل مطبخ", "Home", 35, 26 },
-                new object[] { "Mineral Water 1.5 L", "مياه معدنية 1.5 لتر", "Beverages", 10, 7 },
-                new object[] { "Cola 1 L", "كولا 1 لتر", "Beverages", 25, 19 },
-                new object[] { "Orange Juice 1 L", "عصير برتقال 1 لتر", "Beverages", 45, 34 },
-                new object[] { "Instant Coffee Sachets (10)", "قهوة سريعة (10 أكياس)", "Beverages", 55, 40 },
-                new object[] { "Shampoo 400 ml", "شامبو 400 مل", "Personal Care", 95, 70 },
-                new object[] { "Toothpaste", "معجون أسنان", "Personal Care", 40, 28 },
-                new object[] { "Soap Bar (3)", "صابون (3 قطع)", "Personal Care", 35, 24 },
-                new object[] { "Hand Sanitizer", "معقم يدين", "Personal Care", 50, 32 },
-                new object[] { "Potato Chips", "شيبسي", "Snacks", 12, 9 },
-                new object[] { "Chocolate Bar", "شوكولاتة", "Snacks", 20, 14 },
-                new object[] { "Biscuits", "بسكويت", "Snacks", 10, 7 },
-                new object[] { "Mixed Nuts 250 g", "مكسرات مشكلة 250 جم", "Snacks", 120, 90 }
+                new object[] { "Power Bank 10000mAh", "باور بانك 10000 مللي أمبير", "6220001011407", "Electronics", 450, 330 },
+                new object[] { "HDMI Cable 2m", "كابل HDMI 2 متر", "6220001011537", "Electronics", 120, 70 },
+                new object[] { "Phone Case", "جراب موبايل", "6220001011667", "Electronics", 90, 45 },
+                new object[] { "AA Batteries (4)", "بطاريات AA (4)", "6220001011797", "Electronics", 60, 40 },
+                new object[] { "Pasta 400 g", "مكرونة 400 جم", "6220001011926", "Groceries", 22, 17 },
+                new object[] { "Cooking Oil 1 L", "زيت طعام 1 لتر", "6220001012053", "Groceries", 85, 70 },
+                new object[] { "Lentils 1 kg", "عدس 1 كجم", "6220001012183", "Groceries", 60, 48 },
+                new object[] { "Tomato Paste", "صلصة طماطم", "6220001012312", "Groceries", 18, 13 },
+                new object[] { "Cheese 500 g", "جبنة 500 جم", "6220001012442", "Groceries", 95, 78 },
+                new object[] { "Eggs (30)", "بيض (30)", "2004815162319", "Groceries", 165, 140 },
+                new object[] { "Coffee 200 g", "بن 200 جم", "6220001012701", "Groceries", 140, 105 },
+                new object[] { "Pencils (12)", "أقلام رصاص (12)", "6220001012831", "Stationery", 40, 24 },
+                new object[] { "Stapler", "دباسة", "6220001012961", "Stationery", 75, 48 },
+                new object[] { "Sticky Notes", "ورق لاصق", "6220001013098", "Stationery", 30, 18 },
+                new object[] { "Laundry Detergent 3 kg", "مسحوق غسيل 3 كجم", "6220001013227", "Home", 210, 170 },
+                new object[] { "Trash Bags (30)", "أكياس قمامة (30)", "6220001013357", "Home", 45, 30 },
+                new object[] { "Kitchen Towels", "مناديل مطبخ", "6220001013487", "Home", 35, 26 },
+                new object[] { "Mineral Water 1.5 L", "مياه معدنية 1.5 لتر", "6220001013616", "Beverages", 10, 7 },
+                new object[] { "Cola 1 L", "كولا 1 لتر", "6220001013746", "Beverages", 25, 19 },
+                new object[] { "Orange Juice 1 L", "عصير برتقال 1 لتر", "6220001013876", "Beverages", 45, 34 },
+                new object[] { "Instant Coffee Sachets (10)", "قهوة سريعة (10 أكياس)", "6220001014002", "Beverages", 55, 40 },
+                new object[] { "Shampoo 400 ml", "شامبو 400 مل", "6220001014132", "Personal Care", 95, 70 },
+                new object[] { "Toothpaste", "معجون أسنان", "6220001014262", "Personal Care", 40, 28 },
+                new object[] { "Soap Bar (3)", "صابون (3 قطع)", "6220001014392", "Personal Care", 35, 24 },
+                new object[] { "Hand Sanitizer", "معقم يدين", "6220001014521", "Personal Care", 50, 32 },
+                new object[] { "Potato Chips", "شيبسي", "6220001014651", "Snacks", 12, 9 },
+                new object[] { "Chocolate Bar", "شوكولاتة", "6220001014781", "Snacks", 20, 14 },
+                new object[] { "Biscuits", "بسكويت", "6220001014910", "Snacks", 10, 7 },
+                new object[] { "Mixed Nuts 250 g", "مكسرات مشكلة 250 جم", "2002659031747", "Snacks", 120, 90 }
             };
             int i = 0;
             foreach (var x in list)
-                NewProduct(t.AddMinutes(3 + i++ / 3.0), sara, (string)x[0], (string)x[1], (string)x[2], Convert.ToDecimal(x[3]), Convert.ToDecimal(x[4]), 0, runsLow: (string)x[0] == "Coffee 200 g");
+                NewProduct(t.AddMinutes(3 + i++ / 3.0), sara, (string)x[0], (string)x[1], (string)x[2], (string)x[3], Convert.ToDecimal(x[4]), Convert.ToDecimal(x[5]), 0, runsLow: (string)x[0] == "Coffee 200 g");
 
             foreach (var p in products.Where(p => p.NameEn == "Earphones" || p.NameEn == "Black Tea 250 g"))
                 p.RunsLow = true;
@@ -585,15 +585,15 @@ namespace DemoData
             Log(t, Guid.NewGuid(), by, "Create", "/Categories/Create", "Category", c.Id, en, new List<Ch> { new Ch("NameEn", null, en), new Ch("NameAr", null, ar) });
         }
 
-        static void NewProduct(DateTime t, Usr by, string en, string ar, string category, decimal price, decimal cost, int stock, bool runsLow = false)
+        static void NewProduct(DateTime t, Usr by, string en, string ar, string barcode, string category, decimal price, decimal cost, int stock, bool runsLow = false)
         {
             var cat = cats.Single(c => c.NameEn == category);
-            var p = new Prod { NameEn = en, NameAr = ar, Category = cat, Price = price, Cost = cost, Stock = stock, Weight = Demand(category) * (0.5 + R.NextDouble()), RunsLow = runsLow };
+            var p = new Prod { NameEn = en, NameAr = ar, Barcode = barcode, Category = cat, Price = price, Cost = cost, Stock = stock, Weight = Demand(category) * (0.5 + R.NextDouble()), RunsLow = runsLow };
             Created(p, by, t);
             products.Add(p);
             Log(t, Guid.NewGuid(), by, "Create", "/Products/Create", "Product", p.Id, en, new List<Ch>
             {
-                new Ch("NameEn", null, en), new Ch("NameAr", null, ar), new Ch("Category", null, category),
+                new Ch("NameEn", null, en), new Ch("NameAr", null, ar), new Ch("Barcode", null, barcode), new Ch("Category", null, category),
                 new Ch("Price", null, price), new Ch("CostPrice", null, cost), new Ch("StockQuantity", null, stock)
             });
         }
@@ -857,8 +857,8 @@ namespace DemoData
 
             string[] s = E.StampColumns;
             Bulk(c, tx, "Categories", new[] { "Id", "NameEn", "NameAr" }.Concat(s), cats.Where(x => !x.Seeded).Select(x => x.With(x.Id, x.NameEn, x.NameAr)));
-            Bulk(c, tx, "Products", new[] { "Id", "NameEn", "NameAr", "CategoryId", "Price", "CostPrice", "StockQuantity" }.Concat(s),
-                products.Where(x => !x.Seeded).Select(x => x.With(x.Id, x.NameEn, x.NameAr, x.Category.Id, x.Price, x.Cost, x.Stock)));
+            Bulk(c, tx, "Products", new[] { "Id", "NameEn", "NameAr", "Barcode", "CategoryId", "Price", "CostPrice", "StockQuantity" }.Concat(s),
+                products.Where(x => !x.Seeded).Select(x => x.With(x.Id, x.NameEn, x.NameAr, x.Barcode, x.Category.Id, x.Price, x.Cost, x.Stock)));
             Bulk(c, tx, "Customers", new[] { "Id", "FullName", "Phone", "Email", "Address" }.Concat(s),
                 customers.Where(x => !x.Seeded).Select(x => x.With(x.Id, x.FullName, x.Phone, x.Email, x.Address)));
             Bulk(c, tx, "Roles", new[] { "Id", "NameEn", "NameAr", "Description", "IsSystem" }.Concat(s), roles.Where(x => !x.Seeded).Select(x => x.With(x.Id, x.NameEn, x.NameAr, x.Description, x.IsSystem)));

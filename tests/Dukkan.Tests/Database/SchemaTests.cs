@@ -59,7 +59,7 @@ public sealed partial class SchemaTests : IDisposable
         Add("Users", "SELECT Username, FullName, Email, IsActive, LEFT(PasswordEncrypted, 14) Password, r.NameEn FROM Users u JOIN Roles r ON r.Id = u.RoleId");
         Add("Settings", "SELECT [Key], Value FROM AppSettings ORDER BY Id");
         Add("Categories", "SELECT NameEn, NameAr, Description FROM Categories ORDER BY Id");
-        Add("Products", "SELECT p.NameEn, p.NameAr, c.NameEn Category, Price, CostPrice, StockQuantity, p.Description FROM Products p JOIN Categories c ON c.Id = p.CategoryId ORDER BY p.Id");
+        Add("Products", "SELECT p.NameEn, p.NameAr, p.Barcode, c.NameEn Category, Price, CostPrice, StockQuantity, p.Description FROM Products p JOIN Categories c ON c.Id = p.CategoryId ORDER BY p.Id");
         Add("Customers", "SELECT FullName, Phone, Email, Address FROM Customers ORDER BY Id");
         Add("Log", "SELECT Action, EntityType, ParentType, Label, UserName, Changes, IpAddress, Url FROM AuditLogs ORDER BY Id");
         Add("Not stamped by the system", "SELECT NameEn FROM Products WHERE CreatedBy <> '00000000-0000-0000-0000-000000000001' OR ModifiedOn IS NOT NULL OR ABS(DATEDIFF(minute, CreatedOn, GETUTCDATE())) > 5");

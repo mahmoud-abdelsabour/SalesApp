@@ -1,7 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Linq;
-using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
 using Dukkan.Data;
 using Dukkan.Data.Entities;
@@ -95,10 +94,10 @@ namespace Dukkan.Services
             {
                 db.SaveChanges();
             }
-            catch (DbUpdateException ex) when (IsDuplicateKey(ex))
+            catch (DbUpdateException ex) when (DatabaseErrors.IsDuplicateKey(ex))
             {
-                // somebody took the name or phone a moment ago
-                return ServiceResult.Fail(LanguageHelper.T("Another record now uses the same name or phone.", "يوجد سجل آخر يستخدم الاسم أو الهاتف نفسه الآن."));
+                // somebody took the name, phone or barcode a moment ago
+                return ServiceResult.Fail(LanguageHelper.T("Another record now uses the same name, phone or barcode.", "يوجد سجل آخر يستخدم الاسم أو الهاتف أو الباركود نفسه الآن."));
             }
 
             return ServiceResult.Ok(LanguageHelper.T("Restored.", "تمت الاستعادة."));
@@ -121,6 +120,11 @@ namespace Dukkan.Services
             }
             if (db.Products.Any(p => p.CategoryId == product.CategoryId && p.NameEn == product.NameEn))
                 return Clash("A product with this name already exists in its category.", "يوجد منتج بنفس الاسم في فئته.");
+
+            string otherForm = BarcodeHelper.OtherForm(product.Barcode) ?? product.Barcode;
+            var other = product.Barcode == null ? null : db.Products.FirstOrDefault(p => p.Barcode == product.Barcode || p.Barcode == otherForm);
+            if (other != null)
+                return Clash("Another product has the same barcode: " + other.NameEn + ".", "منتج آخر له الباركود نفسه: " + other.NameAr + ".");
 
             return Back(product);
         }
@@ -189,17 +193,6 @@ namespace Dukkan.Services
         private static ServiceResult Clash(string en, string ar)
         {
             return ServiceResult.Fail(LanguageHelper.T(en, ar));
-        }
-
-        private static bool IsDuplicateKey(Exception ex)
-        {
-            for (var e = ex; e != null; e = e.InnerException)
-            {
-                var sql = e as SqlException;
-                if (sql != null && (sql.Number == 2601 || sql.Number == 2627))
-                    return true;
-            }
-            return false;
         }
     }
 }

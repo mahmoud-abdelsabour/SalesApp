@@ -212,6 +212,7 @@ namespace Dukkan.Services.Auditing
             { "NameEn", new[] { "Name (English)", "الاسم (إنجليزي)" } },
             { "NameAr", new[] { "Name (Arabic)", "الاسم (عربي)" } },
             { "Description", new[] { "Description", "الوصف" } },
+            { "Barcode", new[] { "Barcode", "الباركود" } },
             { "Price", new[] { "Price", "السعر" } },
             { "CostPrice", new[] { "Cost price", "سعر التكلفة" } },
             { "StockQuantity", new[] { "Stock", "المخزون" } },

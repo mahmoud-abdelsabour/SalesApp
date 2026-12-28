@@ -1,7 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Linq;
-using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
 using Dukkan.Data;
 using Dukkan.Data.Entities;
@@ -414,22 +413,11 @@ namespace Dukkan.Services
                     db.SaveChanges();
                     return;
                 }
-                catch (DbUpdateException ex) when (attempt < maxAttempts && IsDuplicateKey(ex))
+                catch (DbUpdateException ex) when (attempt < maxAttempts && DatabaseErrors.IsDuplicateKey(ex))
                 {
                     invoice.InvoiceNumber = GenerateNumber();
                 }
             }
-        }
-
-        private static bool IsDuplicateKey(Exception ex)
-        {
-            for (var e = ex; e != null; e = e.InnerException)
-            {
-                var sql = e as SqlException;
-                if (sql != null && (sql.Number == 2601 || sql.Number == 2627))
-                    return true;
-            }
-            return false;
         }
     }
 }

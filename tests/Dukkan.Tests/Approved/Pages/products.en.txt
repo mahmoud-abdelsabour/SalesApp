@@ -64,6 +64,8 @@ main class="content" id="main"
               th
                 | Name (Arabic)
               th
+                | Barcode
+              th
                 | Category
               th class="num"
                 | Price
@@ -79,6 +81,9 @@ main class="content" id="main"
                 | Baladi bread
               td class="ar" dir="rtl" lang="ar"
                 | عيش بلدي
+              td
+                span class="text-muted"
+                  | No barcode
               td
                 span class="badge badge-count" style="font-family:var(--font-body)"
                   | Food
@@ -104,6 +109,9 @@ main class="content" id="main"
               td class="ar" dir="rtl" lang="ar"
                 | صنف 07
               td
+                span class="num"
+                  | 6220000000007
+              td
                 span class="badge badge-count" style="font-family:var(--font-body)"
                   | Drinks
               td class="num"
@@ -124,6 +132,9 @@ main class="content" id="main"
                 | Item 08
               td class="ar" dir="rtl" lang="ar"
                 | صنف 08
+              td
+                span class="num"
+                  | 6220000000008
               td
                 span class="badge badge-count" style="font-family:var(--font-body)"
                   | Drinks
@@ -146,6 +157,9 @@ main class="content" id="main"
               td class="ar" dir="rtl" lang="ar"
                 | صنف 09
               td
+                span class="num"
+                  | 6220000000009
+              td
                 span class="badge badge-count" style="font-family:var(--font-body)"
                   | Food
               td class="num"
@@ -166,6 +180,9 @@ main class="content" id="main"
                 | Item 10
               td class="ar" dir="rtl" lang="ar"
                 | صنف 10
+              td
+                span class="num"
+                  | 6220000000010
               td
                 span class="badge badge-count" style="font-family:var(--font-body)"
                   | Drinks
@@ -188,6 +205,9 @@ main class="content" id="main"
               td class="ar" dir="rtl" lang="ar"
                 | صنف 11
               td
+                span class="num"
+                  | 6220000000011
+              td
                 span class="badge badge-count" style="font-family:var(--font-body)"
                   | Drinks
               td class="num"
@@ -208,6 +228,9 @@ main class="content" id="main"
                 | Item 12
               td class="ar" dir="rtl" lang="ar"
                 | صنف 12
+              td
+                span class="num"
+                  | 6220000000012
               td
                 span class="badge badge-count" style="font-family:var(--font-body)"
                   | Food
@@ -230,6 +253,9 @@ main class="content" id="main"
               td class="ar" dir="rtl" lang="ar"
                 | صنف 13
               td
+                span class="num"
+                  | 6220000000013
+              td
                 span class="badge badge-count" style="font-family:var(--font-body)"
                   | Drinks
               td class="num"
@@ -250,6 +276,9 @@ main class="content" id="main"
                 | Item 14
               td class="ar" dir="rtl" lang="ar"
                 | صنف 14
+              td
+                span class="num"
+                  | 6220000000014
               td
                 span class="badge badge-count" style="font-family:var(--font-body)"
                   | Drinks
@@ -272,6 +301,9 @@ main class="content" id="main"
               td class="ar" dir="rtl" lang="ar"
                 | صنف 15
               td
+                span class="num"
+                  | 6220000000015
+              td
                 span class="badge badge-count" style="font-family:var(--font-body)"
                   | Food
               td class="num"
@@ -292,6 +324,9 @@ main class="content" id="main"
                 | Item 16
               td class="ar" dir="rtl" lang="ar"
                 | صنف 16
+              td
+                span class="num"
+                  | 6220000000016
               td
                 span class="badge badge-count" style="font-family:var(--font-body)"
                   | Drinks
@@ -314,6 +349,9 @@ main class="content" id="main"
               td class="ar" dir="rtl" lang="ar"
                 | صنف 17
               td
+                span class="num"
+                  | 6220000000017
+              td
                 span class="badge badge-count" style="font-family:var(--font-body)"
                   | Drinks
               td class="num"
@@ -334,6 +372,9 @@ main class="content" id="main"
                 | Item 18
               td class="ar" dir="rtl" lang="ar"
                 | صنف 18
+              td
+                span class="num"
+                  | 6220000000018
               td
                 span class="badge badge-count" style="font-family:var(--font-body)"
                   | Food
@@ -356,6 +397,9 @@ main class="content" id="main"
               td class="ar" dir="rtl" lang="ar"
                 | صنف 19
               td
+                span class="num"
+                  | 6220000000019
+              td
                 span class="badge badge-count" style="font-family:var(--font-body)"
                   | Drinks
               td class="num"
@@ -376,6 +420,9 @@ main class="content" id="main"
                 | Item 20
               td class="ar" dir="rtl" lang="ar"
                 | صنف 20
+              td
+                span class="num"
+                  | 6220000000020
               td
                 span class="badge badge-count" style="font-family:var(--font-body)"
                   | Drinks
@@ -413,7 +460,7 @@ script src="https://cdn.jsdelivr.net/npm/sweetalert2@11.10.8/dist/sweetalert2.mi
 script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"
 script src="https://cdn.jsdelivr.net/npm/jquery-validation@1.19.5/dist/jquery.validate.min.js"
 script src="https://cdn.jsdelivr.net/npm/jquery-validation-unobtrusive@3.2.12/dist/jquery.validate.unobtrusive.min.js"
-script src="/Scripts/vts/app.js"
+script src="/Scripts/vts/app.js?v=*"
 script
   var isRtl = $('html').attr('dir') === 'rtl';
   // Arabic: SweetAlert2 dialogs mirror

@@ -16,6 +16,10 @@ namespace Dukkan.Data.Entities
         [MaxLength(200)]
         public string NameAr { get; set; }
 
+        /// <summary>The code printed on the product, or one the app made; empty for products from before barcodes.</summary>
+        [MaxLength(50)]
+        public string Barcode { get; set; }
+
         public Guid CategoryId { get; set; }
 
         [Required]

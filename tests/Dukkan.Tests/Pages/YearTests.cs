@@ -1,5 +1,9 @@
 using System.Text.RegularExpressions;
+using Dukkan.Data;
 using Dukkan.Tests.Infrastructure;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Infrastructure;
+using Microsoft.EntityFrameworkCore.Migrations;
 
 namespace Dukkan.Tests.Pages;
 
@@ -13,8 +17,20 @@ public sealed class YearSite() : Site("Year")
     protected override void Fill(TestDatabase db)
     {
         db.Restore(Backup);
+        AddNewerTables(db);
         // a user of our own, so nobody's real password is needed
         TestData.AddUser(db, "tester", db.Value<Guid>("SELECT Id FROM Roles WHERE IsSystem = 1"), TestData.Id('b', 99));
+    }
+
+    // Changes made to the tables since the backup are added, as Update-Database would.
+    // A backup from before .NET 10 has no list of migrations: it matches the first one.
+    // The app's class only writes the script here, it doesn't open a database.
+    private static void AddNewerTables(TestDatabase db)
+    {
+        db.Execute("IF OBJECT_ID('__EFMigrationsHistory') IS NULL CREATE TABLE __EFMigrationsHistory (MigrationId nvarchar(150) NOT NULL PRIMARY KEY, ProductVersion nvarchar(32) NOT NULL)");
+        using var app = new AppDbContext();
+        var last = db.Value<string>("SELECT MAX(MigrationId) FROM __EFMigrationsHistory") ?? app.Database.GetMigrations().First();
+        db.RunScript(app.GetService<IMigrator>().GenerateScript(last, options: MigrationsSqlGenerationOptions.NoTransactions));   // each part has its own connection
     }
 
     public Guid Find(string sql) => Db.Value<Guid>(sql);

@@ -43,7 +43,7 @@ Dukkan ("shop" in Arabic) covers the full sales cycle of a small retail business
 
 ## Highlights
 
-- **Cashier (POS) screen** with keyboard shortcuts, item and invoice discounts, automatic receipt printing and a full-screen mode
+- **Cashier (POS) screen** with barcode scanning, keyboard shortcuts, item and invoice discounts, automatic receipt printing and a full-screen mode
 - **Roles and permissions**: ready-made and custom roles, enforced on the server and reflected in the interface
 - **Audit trail**: every change, sale, sign-in, export and refusal is recorded with who, when and old → new values, with its own reports
 - **Nothing is lost**: deleted records go to a recycle bin and can be restored, with conflict checks
@@ -78,6 +78,7 @@ Dukkan ("shop" in Arabic) covers the full sales cycle of a small retail business
 ## Features
 
 ### Sales
+- **Barcode scanning**: scan a product anywhere on the cashier screen and it is added to the order; if a code can't be read, type its number instead. An unknown code or a product out of stock gives a message and a sound
 - **Cashier (POS)**: product search and category filters, stock-aware product tiles, customer search with a walk-in default, per-item and invoice discounts, amount paid with the change to give back (saved and printed on the receipt), automatic printing
   - Shortcuts: `F2` search, `Enter` add the only match, `F4` amount paid, `F9` charge, `F8` full screen
 - **Create Invoice**: multi-line back-office invoice with per-line and invoice-level discounts and stock warnings
@@ -86,6 +87,7 @@ Dukkan ("shop" in Arabic) covers the full sales cycle of a small retail business
 
 ### Catalog
 - **Products, Categories, Customers**: add, edit and delete, with bilingual names where relevant
+- **Barcodes**: one per product, unique, scanned or typed on the product form; a product without a printed barcode gets a store code (EAN-13)
 - **Cost price** per product, used for profit reporting
 - **Unique customer phone numbers**; a category can't be deleted while it has products
 
@@ -175,7 +177,7 @@ The columns are filled automatically when changes are saved. Times are stored in
 | **Roles** | NameEn, NameAr, Description, IsSystem |
 | **RolePermissions** | RoleId, Permission |
 | **Categories** | NameEn, NameAr, Description |
-| **Products** | NameEn, NameAr, CategoryId, Price, CostPrice, StockQuantity, Description, RowVersion |
+| **Products** | NameEn, NameAr, Barcode, CategoryId, Price, CostPrice, StockQuantity, Description, RowVersion |
 | **Customers** | FullName, Phone, Email, Address |
 | **Invoices** | InvoiceNumber (unique), CustomerId, InvoiceDate, SubTotal, InvoiceDiscountPct, InvoiceDiscountAmt, TotalAmount, AmountPaid (cashier sales; empty when not recorded), Notes, Status |
 | **InvoiceItems** | InvoiceId, ProductId, ProductName, UnitPrice, UnitCost, Quantity, DiscountPct, DiscountAmt, LineTotal |
@@ -213,7 +215,7 @@ erDiagram
 ```
 
 - No business relationship cascades, because those rows are never removed; only sign-in sessions are deleted
-- Unique values (username, customer phone, category and role names, setting keys) are checked among records that aren't deleted, so a deleted customer's phone number can be used again
+- Unique values (username, customer phone, product barcode, category and role names, setting keys) are checked among records that aren't deleted, so a deleted customer's phone number can be used again
 
 ---
 
@@ -317,6 +319,9 @@ Each discount is rounded to two decimals, so the printed amounts always add up t
 ### Snapshots
 Product name, unit price and unit cost are copied into each invoice line, so history and profit reports don't change when a product is edited later.
 
+### Barcode scanners
+Made for USB and Bluetooth scanners in **keyboard mode** (the usual factory setting): no driver and nothing to set up in the app. The scanner must send Enter or Tab after the code, which is also the usual setting; its manual has a code to scan for it. The app tells a scan from typing by its speed, so it works wherever the cursor is, and also with an Arabic keyboard layout. So far it was tested with simulated scans only, not with a real device.
+
 ### Stock
 Saving an invoice validates every line against available stock and deducts it in one transaction. Cancelling an invoice returns the stock. Only confirmed invoices count as sales in reports.
 
@@ -327,7 +332,7 @@ Business records are never removed from the database: a deleted record is hidden
 | Record | Deleting | Restoring is refused when |
 |--------|------|------|
 | Category | Blocked while it has products | another category has the same English name |
-| Product | Always allowed | its category is deleted, or already has a product with the same English name |
+| Product | Always allowed | its category is deleted, or already has a product with the same English name; or another product has its barcode |
 | Customer | Always allowed | another customer uses the same phone number |
 | Role | Blocked while assigned to users | another role has the same name, or it holds permissions you don't have |
 | Invoice | Never deleted, only cancelled | |

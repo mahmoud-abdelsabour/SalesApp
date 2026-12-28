@@ -64,6 +64,8 @@ main class="content" id="main"
               th
                 | الاسم (عربي)
               th
+                | الباركود
+              th
                 | الفئة
               th class="num"
                 | السعر
@@ -79,6 +81,9 @@ main class="content" id="main"
                 | Mineral water
               td class="ar" dir="rtl" lang="ar"
                 | مياه معدنية
+              td
+                span class="num"
+                  | 6220000000005
               td
                 span class="badge badge-count" style="font-family:var(--font-body)"
                   | Drinks
@@ -104,6 +109,9 @@ main class="content" id="main"
               td class="ar" dir="rtl" lang="ar"
                 | عصير برتقال
               td
+                span class="num"
+                  | 6220000000004
+              td
                 span class="badge badge-count" style="font-family:var(--font-body)"
                   | Drinks
               td class="num"
@@ -128,6 +136,9 @@ main class="content" id="main"
               td class="ar" dir="rtl" lang="ar"
                 | أرز 1 كجم
               td
+                span class="num"
+                  | 6220000000006
+              td
                 span class="badge badge-count" style="font-family:var(--font-body)"
                   | Food
               td class="num"
@@ -149,6 +160,9 @@ main class="content" id="main"
               td class="ar" dir="rtl" lang="ar"
                 | شاي 250 جم
               td
+                span class="num"
+                  | 6220000000001
+              td
                 span class="badge badge-count" style="font-family:var(--font-body)"
                   | Drinks
               td class="num"
@@ -169,6 +183,9 @@ main class="content" id="main"
                 | Tom & Jerry's "Best" <b>Cola</b>
               td class="ar" dir="rtl" lang="ar"
                 | كولا "توم" و<b>جيري</b>
+              td
+                span class="num"
+                  | 6220000000002
               td
                 span class="badge badge-count" style="font-family:var(--font-body)"
                   | Drinks
@@ -206,7 +223,7 @@ script src="https://cdn.jsdelivr.net/npm/sweetalert2@11.10.8/dist/sweetalert2.mi
 script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"
 script src="https://cdn.jsdelivr.net/npm/jquery-validation@1.19.5/dist/jquery.validate.min.js"
 script src="https://cdn.jsdelivr.net/npm/jquery-validation-unobtrusive@3.2.12/dist/jquery.validate.unobtrusive.min.js"
-script src="/Scripts/vts/app.js"
+script src="/Scripts/vts/app.js?v=*"
 script
   var isRtl = $('html').attr('dir') === 'rtl';
   // Arabic: SweetAlert2 dialogs mirror

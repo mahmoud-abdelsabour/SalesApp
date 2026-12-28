@@ -20,10 +20,10 @@ public sealed class AuditTests(ActionsSite site)
 
         await admin.Post("/Categories/Create", new { NameEn = "Logged", NameAr = "مسجل", Description = "x" });
         var category = Db.Value<Guid>("SELECT Id FROM Categories WHERE NameEn = 'Logged'");
-        await admin.Post("/Products/Create", new { NameEn = "Logged product", NameAr = "منتج", CategoryId = category, Price = "10", CostPrice = "5.5", StockQuantity = "3" });
+        await admin.Post("/Products/Create", new { NameEn = "Logged product", NameAr = "منتج", Barcode = "6220000009999", CategoryId = category, Price = "10", CostPrice = "5.5", StockQuantity = "3" });
         var product = Db.Value<Guid>("SELECT Id FROM Products WHERE NameEn = 'Logged product'");
-        await admin.Post($"/Products/Edit/{product}", new { NameEn = "Logged product", NameAr = "منتج", CategoryId = category, Price = "12.75", CostPrice = "5.5", StockQuantity = "3", Description = "new" });
-        await admin.Post($"/Products/Edit/{product}", new { NameEn = "Logged product", NameAr = "منتج", CategoryId = category, Price = "12.75", CostPrice = "5.5", StockQuantity = "3", Description = "new" });   // nothing changed
+        await admin.Post($"/Products/Edit/{product}", new { NameEn = "Logged product", NameAr = "منتج", Barcode = "6220000009999", CategoryId = category, Price = "12.75", CostPrice = "5.5", StockQuantity = "3", Description = "new" });
+        await admin.Post($"/Products/Edit/{product}", new { NameEn = "Logged product", NameAr = "منتج", Barcode = "6220000009999", CategoryId = category, Price = "12.75", CostPrice = "5.5", StockQuantity = "3", Description = "new" });   // nothing changed
         await admin.Post($"/Products/Delete/{product}");
         await admin.Post($"/RecycleBin/Restore/{product}", new { type = "Product" });
         await admin.Post("/Customers/Create", new { FullName = "Logged customer", Phone = "01777000001", Email = "l@example.com" });

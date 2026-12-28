@@ -3,7 +3,7 @@ Create Category 'Logged' by admin at /Categories/Create
 Create Customer 'Logged customer' by admin at /Customers/Create
     [{"field":"FullName","old":null,"new":"Logged customer"},{"field":"Phone","old":null,"new":"01777000001"},{"field":"Email","old":null,"new":"l@example.com"}]
 Create Product 'Logged product' by admin at /Products/Create
-    [{"field":"NameEn","old":null,"new":"Logged product"},{"field":"NameAr","old":null,"new":"منتج"},{"field":"Category","old":null,"new":"Logged"},{"field":"Price","old":null,"new":"10"},{"field":"CostPrice","old":null,"new":"5.5"},{"field":"StockQuantity","old":null,"new":"3"}]
+    [{"field":"NameEn","old":null,"new":"Logged product"},{"field":"NameAr","old":null,"new":"منتج"},{"field":"Barcode","old":null,"new":"6220000009999"},{"field":"Category","old":null,"new":"Logged"},{"field":"Price","old":null,"new":"10"},{"field":"CostPrice","old":null,"new":"5.5"},{"field":"StockQuantity","old":null,"new":"3"}]
 Delete Product 'Logged product' by admin at /Products/Delete/{id}
 Restore Product 'Logged product' by admin at /RecycleBin/Restore/{id}
 Update Product 'Logged product' by admin at /Products/Edit/{id}

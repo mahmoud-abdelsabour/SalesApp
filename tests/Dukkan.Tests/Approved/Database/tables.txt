@@ -92,6 +92,7 @@ CREATE TABLE [Products] (
     [Id] uniqueidentifier NOT NULL,
     [NameEn] nvarchar(200) NOT NULL,
     [NameAr] nvarchar(200) NOT NULL,
+    [Barcode] nvarchar(50) NULL,
     [CategoryId] uniqueidentifier NOT NULL,
     [Price] decimal(18,2) NOT NULL,
     [CostPrice] decimal(18,2) NOT NULL,
@@ -269,6 +270,10 @@ GO
 
 
 CREATE INDEX [IX_CategoryId] ON [Products] ([CategoryId]);
+GO
+
+
+CREATE UNIQUE INDEX [UX_Products_Barcode] ON [Products] ([Barcode]) WHERE [IsDeleted] = 0 AND [Barcode] IS NOT NULL;
 GO
 
 

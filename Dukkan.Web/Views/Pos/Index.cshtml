@@ -14,6 +14,8 @@
         { "onlyLeft", L("Only {0} left", "متبقي {0} فقط") },
         { "out", L("Out of stock", "نفد من المخزون") },
         { "inCart", L("in cart", "في السلة") },
+        { "outOf", L("{0} is out of stock.", "نفد {0} من المخزون.") },
+        { "noCode", L("No product has the barcode {0}.", "لا يوجد منتج بالباركود {0}.") },
         { "noMatch", L("No products match.", "لا توجد منتجات مطابقة.") },
         { "items", L("{0} items", "{0} صنف") },
         { "none", L("None", "بدون") },
@@ -69,7 +71,7 @@
             <div class="input-icon pos-search">
                 @Ui.Icon("magnifying-glass")
                 <label for="posSearch" class="sr-only">@L("Search products", "ابحث عن منتج")</label>
-                <input id="posSearch" type="search" autocomplete="off" class="form-control" placeholder="@L("Search product name or scan…", "ابحث باسم المنتج أو امسح الباركود…")" />
+                <input id="posSearch" type="search" autocomplete="off" class="form-control" placeholder="@L("Scan, or type a name or barcode…", "امسح الباركود، أو اكتب الاسم أو الرقم…")" />
                 <span class="input-kbd"><kbd>F2</kbd></span>
             </div>
             <div id="posCats" class="chips pos-cats" role="group" aria-label="@Labels.Categories"></div>
@@ -143,7 +145,7 @@
 
 <!-- Empty cart template (inline SVG takes its colours from the CSS) -->
 <template id="posEmptyTpl">
-    <li class="cart-empty">@Ui.Illustration("empty-cart")<strong>@L("Cart is empty", "السلة فارغة")</strong>@L("Tap a product or search with F2 to start a sale.", "اضغط على منتج أو ابحث بـ F2 لبدء البيع.")</li>
+    <li class="cart-empty">@Ui.Illustration("empty-cart")<strong>@L("Cart is empty", "السلة فارغة")</strong>@L("Scan or tap a product, or search with F2, to start a sale.", "امسح منتجاً أو اضغط عليه، أو ابحث بـ F2، لبدء البيع.")</li>
 </template>
 <template id="posToastIllo">@Ui.Illustration("success-toast")</template>
 
@@ -238,11 +240,58 @@
             $('#posCats').html(h);
         }
 
+        // Arabic digits are the same number
+        function latinDigits(s) { return s.replace(/[٠-٩]/g, function (c) { return c.charCodeAt(0) - 0x660; }); }
+        function searchText() { return $.trim($('#posSearch').val()).toLowerCase(); }
+
+        // A name in the chosen category, or part of a barcode; a whole barcode is found in every category
         function matches() {
-            var q = $.trim($('#posSearch').val()).toLowerCase();
+            var q = searchText(), code = latinDigits(q), exact = byCode(code);
             return catalog.products.filter(function (p) {
-                return (!cat || p.CategoryId === cat) && (!q || p.Name.toLowerCase().indexOf(q) >= 0);
+                return p === exact || (!cat || p.CategoryId === cat) &&
+                    (!q || p.Name.toLowerCase().indexOf(q) >= 0 || p.Barcode && p.Barcode.toLowerCase().indexOf(code) >= 0);
             });
+        }
+
+        // ---------- barcodes ----------
+        // The same code may be read with 12 digits (UPC) or with a zero in front (EAN), depending on the scanner
+        function codeKey(code) { return code.toLowerCase().replace(/^0(?=\d{12}$)/, ''); }
+        function byCode(code) {
+            if (!code) return null;
+            var key = codeKey(code);
+            return catalog.products.filter(function (p) { return p.Barcode && codeKey(p.Barcode) === key; })[0] || null;
+        }
+
+        // Adds the product with this barcode to the order
+        var waiting = [];
+        function sellCode(code, reloaded) {
+            if (busy) { waiting.push(code); return; }   // the next customer's first product: after this sale is saved
+            var p = byCode(code);
+            if (p) sell(p);
+            else if (!reloaded) loadCatalog(function () { sellCode(code, true); });   // perhaps added since this screen was opened
+            else { showError(T.noCode.replace('{0}', code)); errorSound(); }
+        }
+
+        function sell(p) {
+            if (p.Stock <= 0) showError(T.outOf.replace('{0}', p.Name));
+            else if (add(p.Id)) {
+                var line = $('#posLines [data-t="' + p.Id + '"]').closest('li')[0];
+                if (line) line.scrollIntoView({ block: 'nearest' });
+                return;
+            }
+            errorSound();
+        }
+
+        // While scanning, the cashier looks at the products and not at the screen
+        var audio;
+        function errorSound() {
+            try {
+                audio = audio || new AudioContext();
+                var tone = audio.createOscillator(), volume = audio.createGain();
+                tone.type = 'square'; tone.frequency.value = 220; volume.gain.value = 0.15;
+                tone.connect(volume); volume.connect(audio.destination);
+                tone.start(); tone.stop(audio.currentTime + 0.35);
+            } catch (e) { }   // no sound on this computer: the message is on the screen
         }
 
         function drawGrid() {
@@ -260,12 +309,13 @@
 
         // ---------- cart ----------
         function add(id) {
-            var p = byId(id); if (!p || p.Stock <= 0) return;
+            var p = byId(id); if (!p || p.Stock <= 0) return false;
             var n = cart[id] || 0;
-            if (n >= p.Stock) { showError(T.maxStock.replace('{0}', p.Stock)); return; }
+            if (n >= p.Stock) { showError(T.maxStock.replace('{0}', p.Stock)); return false; }
             showError(null);
             cart[id] = n + 1;
             drawCart();
+            return true;
         }
 
         function setQty(id, n) {
@@ -333,7 +383,7 @@
         // An empty box means the exact amount was paid; anything that isn't an amount is invalid (null).
         // The upper limit also refuses a barcode scanned into this box by mistake.
         function parsePaid() {
-            var s = $.trim(paidRaw).replace(/[٠-٩]/g, function (c) { return c.charCodeAt(0) - 0x660; }).replace('٫', '.');
+            var s = latinDigits($.trim(paidRaw)).replace('٫', '.');
             if (s === '') return due();
             return /^(\d+\.?\d{0,2}|\.\d{1,2})$/.test(s) && +s <= 9999999 ? +s : null;
         }
@@ -459,7 +509,9 @@
                 if ($('#posAutoPrint').is(':checked')) printInvoice(r.id);
                 loadCatalog();
             }).fail(function () { showError(T.failed); })
-              .always(function () { busy = false; $('#posCharge').removeClass('is-loading').prop('disabled', !!blockedBy()); $('#posSearch').focus(); });
+              .always(function () { busy = false; $('#posCharge').removeClass('is-loading').prop('disabled', !!blockedBy()); $('#posSearch').focus();
+                  waiting.splice(0).forEach(function (code) { sellCode(code); });
+              });
         }
 
         function printInvoice(id) {
@@ -499,8 +551,18 @@
         // ---------- events ----------
         $('#posCats').on('click', '.chip', function () { cat = String($(this).attr('data-c') || ''); drawCats(); drawGrid(); });
         $('#posSearch').on('input', drawGrid).on('keydown', function (e) {
-            if (e.which === 13) { var m = matches(); if (m.length === 1) { add(m[0].Id); $(this).val('').select(); drawGrid(); } e.preventDefault(); }
+            if (e.which !== 13) return;
+            e.preventDefault();
+            var code = latinDigits(searchText()), m = matches(), found = byCode(code) || (m.length === 1 ? m[0] : null);
+            if (found) { $(this).val(''); sell(found); drawGrid(); }
+            else if (!m.length && /^\d{4,}$/.test(code)) { sellCode(code); $(this).select(); }
         });
+        window.VtsScanner(function (code) {
+            // leaving a half-typed quantity saves it, so this comes before the product is added
+            $('#posSearch').val('').focus();
+            drawGrid();
+            sellCode(code);
+        }, document.getElementById('posSearch'));
         $('#posGrid').on('click', '.pos-tile', function () { add($(this).attr('data-id')); });
         $('#posLines').on('click', '[data-m],[data-p]', function () {
             var m = $(this).data('m'), p = $(this).data('p');

@@ -431,6 +431,10 @@ namespace Dukkan.Data.Migrations
                     b.Property<Guid>("Id")
                         .HasColumnType("uniqueidentifier");
 
+                    b.Property<string>("Barcode")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
                     b.Property<Guid>("CategoryId")
                         .HasColumnType("uniqueidentifier");
 
@@ -491,6 +495,10 @@ namespace Dukkan.Data.Migrations
 
                     b.HasIndex("CategoryId")
                         .HasDatabaseName("IX_CategoryId");
+
+                    b.HasIndex(new[] { "Barcode" }, "UX_Products_Barcode")
+                        .IsUnique()
+                        .HasFilter("[IsDeleted] = 0 AND [Barcode] IS NOT NULL");
 
                     b.ToTable("Products");
                 });
