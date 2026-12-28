@@ -34,6 +34,10 @@ GET  /Products/Export
     products.view, products.manage
 GET  /Products/ExportPdf
     products.view, products.manage
+GET  /Products/Labels
+    products.view, products.manage
+GET  /Products/LabelProducts
+    products.view, products.manage
 GET  /Products/Create
     products.manage
 GET  /Products/Edit/dddddddd-0000-4000-8000-000000000004
@@ -146,6 +150,8 @@ POST /Products/Edit/00000000-0000-4000-8000-000000000007
     products.manage
 POST /Products/Delete/00000000-0000-4000-8000-000000000007
     products.manage
+POST /Products/LabelsPrinted
+    products.view (404), products.manage (404)
 POST /Categories/Create
     categories.manage
 POST /Categories/Edit/00000000-0000-4000-8000-000000000007

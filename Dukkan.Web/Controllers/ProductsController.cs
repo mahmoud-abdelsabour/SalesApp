@@ -1,4 +1,5 @@
 ﻿using System;
+using Dukkan.Data.Auditing;
 using Dukkan.Data.Security;
 using Dukkan.Services;
 using Dukkan.Services.Models;
@@ -38,6 +39,41 @@ namespace Dukkan.Web.Controllers
         public ActionResult ExportPdf(Guid? categoryId)
         {
             return PrintableReport(products.BuildTable(categoryId));
+        }
+
+        // GET: Products/Labels  (barcode labels to print; ?id= starts with one product)
+        public ActionResult Labels(Guid? id = null)
+        {
+            ViewBag.ProductId = id;
+            ViewBag.Categories = products.GetCategoryList(null);
+            return View();
+        }
+
+        // GET: Products/LabelProducts  (every product with the bars of its barcode)
+        public JsonResult LabelProducts()
+        {
+            return Json(products.GetForLabels());
+        }
+
+        // POST: Products/LabelsPrinted  (for the activity log)
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public ActionResult LabelsPrinted(int labels, int products)
+        {
+            if (products < 1 || labels < products)
+                return BadRequest();
+
+            Audit.Log(AuditActions.Print, labels + "|" + products);
+            return Ok();
+        }
+
+        // POST: Products/GiveStoreCodes  (to every product without a barcode)
+        [Permission(Permissions.ProductsManage)]
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public JsonResult GiveStoreCodes()
+        {
+            return JsonOutcome(products.GiveStoreCodes());
         }
 
         // GET: Products/Create

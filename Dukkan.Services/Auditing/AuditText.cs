@@ -323,6 +323,9 @@ namespace Dukkan.Services.Auditing
                     return parts.Length == 2
                         ? T(parts[0] + " log entries from before " + parts[1], parts[0] + " سجل نشاط قبل " + parts[1])
                         : label;
+                case AuditActions.Print when (label ?? "").Contains('|'):   // barcode labels: "labels|products"
+                    var counts = label.Split('|');
+                    return T("Barcode labels: " + counts[0] + ", products: " + counts[1], "ملصقات باركود: " + counts[0] + "، منتجات: " + counts[1]);
                 case AuditActions.AccessDenied:
                 case AuditActions.ExportExcel:
                 case AuditActions.ExportPdf:

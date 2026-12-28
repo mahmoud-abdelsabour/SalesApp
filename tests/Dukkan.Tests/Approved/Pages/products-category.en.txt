@@ -15,6 +15,10 @@ main class="content" id="main"
           i aria-hidden="true" class="ph-duotone ph-plus-circle"
           span
             | Add Product
+        a class="btn btn-light" href="/Products/Labels"
+          i aria-hidden="true" class="ph-duotone ph-barcode"
+          span
+            | Print labels
         a class="btn btn-success" href="/Products/Export?categoryId=cccccccc-0000-4000-8000-000000000002"
           i aria-hidden="true" class="ph-duotone ph-file-xls"
           span
@@ -109,7 +113,7 @@ main class="content" id="main"
               td class="ar" dir="rtl" lang="ar"
                 | صنف 09
               td
-                span class="num"
+                a class="num" href="/Products/Labels?id=dddddddd-0000-4000-8000-000000000009" title="Print labels"
                   | 6220000000009
               td
                 span class="badge badge-count" style="font-family:var(--font-body)"
@@ -133,7 +137,7 @@ main class="content" id="main"
               td class="ar" dir="rtl" lang="ar"
                 | صنف 12
               td
-                span class="num"
+                a class="num" href="/Products/Labels?id=dddddddd-0000-4000-8000-000000000012" title="Print labels"
                   | 6220000000012
               td
                 span class="badge badge-count" style="font-family:var(--font-body)"
@@ -157,7 +161,7 @@ main class="content" id="main"
               td class="ar" dir="rtl" lang="ar"
                 | صنف 15
               td
-                span class="num"
+                a class="num" href="/Products/Labels?id=dddddddd-0000-4000-8000-000000000015" title="Print labels"
                   | 6220000000015
               td
                 span class="badge badge-count" style="font-family:var(--font-body)"
@@ -181,7 +185,7 @@ main class="content" id="main"
               td class="ar" dir="rtl" lang="ar"
                 | صنف 18
               td
-                span class="num"
+                a class="num" href="/Products/Labels?id=dddddddd-0000-4000-8000-000000000018" title="Print labels"
                   | 6220000000018
               td
                 span class="badge badge-count" style="font-family:var(--font-body)"
@@ -205,7 +209,7 @@ main class="content" id="main"
               td class="ar" dir="rtl" lang="ar"
                 | أرز 1 كجم
               td
-                span class="num"
+                a class="num" href="/Products/Labels?id=dddddddd-0000-4000-8000-000000000006" title="Print labels"
                   | 6220000000006
               td
                 span class="badge badge-count" style="font-family:var(--font-body)"

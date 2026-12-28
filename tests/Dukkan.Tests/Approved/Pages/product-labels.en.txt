@@ -1,0 +1,199 @@
+200 text/html
+title: Barcode labels · Dukkan
+html: lang=en dir=ltr body=labels-page
+main class="content" id="main"
+  div class="content-inner"
+    div class="page-head"
+      div class="ph-title"
+        h1
+          i aria-hidden="true" class="ph-duotone ph-barcode"
+          | Barcode labels
+        p class="ph-sub"
+          | Choose products, then print stickers the scanner can read.
+      div class="ph-actions"
+        a class="btn btn-light" href="/Products/Index"
+          i aria-hidden="true" class="ph-duotone ph-arrow-left flip-rtl"
+          span
+            | Products
+        button class="btn btn-primary" disabled="" id="lbPrint" type="button"
+          i aria-hidden="true" class="ph-duotone ph-printer"
+          span
+            | Print labels
+    div class="lb"
+      section aria-label="Products to label" class="card lb-pick"
+        div class="lb-find"
+          div class="input-icon"
+            i aria-hidden="true" class="ph-duotone ph-magnifying-glass"
+            label class="sr-only" for="lbSearch"
+              | Find a product
+            input autocomplete="off" class="form-control" id="lbSearch" placeholder="Scan, or type a name or barcode…" type="search"
+          ul class="ac-list" hidden="" id="lbFound"
+          label class="sr-only" for="lbCategory"
+            | Add a whole category
+          select class="custom-select" id="lbCategory" name="lbCategory"
+            option value=""
+              | Add a whole category…
+            option value="cccccccc-0000-4000-8000-000000000001"
+              | Drinks
+            option value="cccccccc-0000-4000-8000-000000000003"
+              | Empty shelf
+            option value="cccccccc-0000-4000-8000-000000000002"
+              | Food
+        div class="inline-error" hidden="" id="lbError" role="alert"
+          i aria-hidden="true" class="ph-duotone ph-warning"
+          span
+        div class="lb-missing" hidden="" id="lbMissing"
+          span
+          button class="btn btn-light btn-sm" id="lbGive" type="button"
+            i aria-hidden="true" class="ph-duotone ph-barcode"
+            span
+              | Give them store codes
+        ul class="lb-lines" id="lbLines"
+        div class="lb-tools" hidden="" id="lbTools"
+          span id="lbCount"
+          button class="btn btn-ghost btn-sm" id="lbStock" type="button"
+            i aria-hidden="true" class="ph-duotone ph-package"
+            span
+              | One for each in stock
+          button class="btn btn-ghost btn-sm" id="lbClear" type="button"
+            i aria-hidden="true" class="ph-duotone ph-broom"
+            span
+              | Clear
+      div class="lb-show"
+        section aria-label="Label preview" class="lb-rail"
+          div aria-label="Label preview" class="lb-rail-in" id="lbRail" role="group" tabindex="0"
+        section aria-label="Label options" class="card lb-options"
+          div class="form-group lb-wide"
+            label for="lbSize"
+              | Paper
+            select class="custom-select" id="lbSize"
+              optgroup label="Sticker sheets, A4 (any printer)"
+                option value="a21"
+                  | 21 on a sheet, 63.5 × 38.1 mm
+                option value="a24"
+                  | 24 on a sheet, 70 × 37 mm
+                option value="a40"
+                  | 40 on a sheet, 52.5 × 29.7 mm
+                option value="a65"
+                  | 65 on a sheet, 38.1 × 21.2 mm
+              optgroup label="Label printer (roll)"
+                option value="r60"
+                  | 60 × 40 mm
+                option value="r50"
+                  | 50 × 30 mm
+                option value="r5025"
+                  | 50 × 25 mm
+                option value="r40"
+                  | 40 × 30 mm
+          div class="form-group"
+            span class="lb-legend" id="lbStyleName"
+              | Design
+            div aria-labelledby="lbStyleName" class="seg" data-opt="style" role="group"
+              button class="btn" data-v="awning" type="button"
+                | Shop front
+              button class="btn" data-v="price" type="button"
+                | Big price
+              button class="btn" data-v="plain" type="button"
+                | Plain
+          div class="form-group"
+            span class="lb-legend" id="lbLangName"
+              | Language
+            div aria-labelledby="lbLangName" class="seg" data-opt="lang" role="group"
+              button class="btn" data-v="ar" type="button"
+                | العربية
+              button class="btn" data-v="en" type="button"
+                | English
+              button class="btn" data-v="both" type="button"
+                | Both
+          div class="form-group"
+            span class="lb-legend" id="lbInkName"
+              | Ink
+            div aria-labelledby="lbInkName" class="seg" data-opt="ink" role="group"
+              button class="btn" data-v="black" type="button"
+                | Black
+              button class="btn" data-v="colour" type="button"
+                | Colour
+          div class="lb-checks"
+            div class="custom-control custom-checkbox"
+              input class="custom-control-input" data-check="name" id="lbName" type="checkbox"
+              label class="custom-control-label" for="lbName"
+                | Show the product name
+            div class="custom-control custom-checkbox"
+              input class="custom-control-input" data-check="price" id="lbPrice" type="checkbox"
+              label class="custom-control-label" for="lbPrice"
+                | Show the price
+            div class="custom-control custom-checkbox"
+              input class="custom-control-input" data-check="shop" id="lbShop" type="checkbox"
+              label class="custom-control-label" for="lbShop"
+                | Show the shop name
+          details class="lb-fit"
+            summary
+              | Labels printing off-centre?
+            p
+              | Print at 100% scale ("Actual size"), without margins. If it is still off, move the printing by a few millimetres.
+            div class="lb-nudge"
+              label
+                | Right (mm)
+                input class="form-control form-control-sm" data-nudge="x" max="10" min="-10" step="0.5" type="number"
+              label
+                | Down (mm)
+                input class="form-control form-control-sm" data-nudge="y" max="10" min="-10" step="0.5" type="number"
+        section class="lb-sheets" hidden="" id="lbSheets"
+          div class="lb-sheets-head"
+            h2
+              | On paper
+            label
+              | First free sticker
+              input class="form-control form-control-sm" id="lbStart" min="1" type="number" value="1"
+            p
+              | Using a sheet with stickers missing? Click the first one that is left.
+          div class="lb-pages" id="lbPages"
+    template id="lbEmpty"
+      div class="empty"
+        svg aria-label="Empty shelf" class="illo" role="img" viewBox="0 0 200 150" width="168" xmlns="http://www.w3.org/2000/svg"
+          rect class="f-soft no-s" height="8" rx="4" width="172" x="14" y="128"
+          path d="M24 30h152M24 100h152"
+          path d="M30 30v74M170 30v74"
+          rect class="f-paper" height="8" rx="2" width="156" x="22" y="96"
+          rect class="f-paper" height="8" rx="2" width="156" x="22" y="26"
+          rect height="44" rx="3" stroke-dasharray="5 6" width="34" x="48" y="52"
+          rect height="34" rx="3" stroke-dasharray="5 6" width="28" x="96" y="62"
+          path d="M140 104l4 14"
+          path class="f-sign" d="M136 118l18-4 4 18-18 4-6-9z"
+          circle class="f-ink no-s" cx="140" cy="122" r="2"
+          path d="M146 47c4-3 9-3 12 0M150 40c1-3 4-5 7-5" stroke-width="2"
+        h3
+          | Scan or search for a product to make its label.
+script src="https://cdn.jsdelivr.net/npm/jquery@3.7.1/dist/jquery.min.js"
+script src="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/js/bootstrap.bundle.min.js"
+script src="https://cdn.jsdelivr.net/npm/sweetalert2@11.10.8/dist/sweetalert2.min.js"
+script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"
+script src="https://cdn.jsdelivr.net/npm/jquery-validation@1.19.5/dist/jquery.validate.min.js"
+script src="https://cdn.jsdelivr.net/npm/jquery-validation-unobtrusive@3.2.12/dist/jquery.validate.unobtrusive.min.js"
+script src="/Scripts/vts/app.js?v=*"
+script
+  var isRtl = $('html').attr('dir') === 'rtl';
+  // Arabic: SweetAlert2 dialogs mirror
+  if (isRtl && window.Swal) {
+  Swal = Swal.mixin({ customClass: { container: 'swal2-rtl' } });
+  }
+  // A background request the user's role doesn't allow (HTTP 403)
+  $(document).ajaxError(function (e, xhr) {
+  if (xhr.status === 403)
+  VtsDialog.error((xhr.responseJSON && xhr.responseJSON.message) || 'You don&#39;t have permission to do this.');
+  });
+  // Idle timeout: warn after 2 idle minutes
+  var idleTime = 0, warningShown = false;
+  setInterval(function () {
+  if (warningShown) return;
+  if (++idleTime >= 2) { warningShown = true; $('#idleModal').modal('show'); }
+  }, 60000);
+  $(document).on('mousemove keydown click scroll', function () { if (!warningShown) idleTime = 0; });
+  $('#idleContinue').on('click', function () {
+  $.post('/Auth/KeepAlive');
+  idleTime = 0; warningShown = false;
+  $('#idleModal').modal('hide');
+  });
+script src="/Scripts/vts/labels.js?v=*"
+script
+  VtsLabels({"shopAr":"دكان","shopEn":"Dukkan","print":"Print labels ({0})","printNone":"Print labels","chosen":"Products: {0}","noMatch":"No products match.","noCode":"No product has the barcode {0}.","without":"No barcode yet","missing":"Products without a barcode: {0}. They can't have a label yet.","giveTitle":"Give store codes?","giveText":"Every product without a barcode gets a code of the shop's own. If the package has a printed barcode, scan it on the product's page instead.","giveYes":"Give codes","cancel":"Cancel","tooLong":"This barcode is too long for the chosen label size. Choose a wider label.","tooMany":"Too many labels: the most at once is {0}.","loadFailed":"Couldn't load the products. Refresh the page.","stock":"in stock","dec":"One label less","inc":"One label more","qty":"Number of labels","remove":"Remove","sheet":"Sheet {0} of {1}","moreSheets":"More sheets: {0}","useFrom":"Start from sticker {0}"}, null);

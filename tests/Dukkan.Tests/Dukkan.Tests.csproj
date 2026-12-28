@@ -14,6 +14,7 @@
     <PackageReference Include="ClosedXML" Version="0.105.1" />
     <PackageReference Include="Microsoft.Playwright" Version="1.66.1" />
     <PackageReference Include="xunit.v3" Version="4.0.4" />
+    <PackageReference Include="ZXing.Net" Version="0.16.11" /> <!-- reads the printed barcodes back -->
   </ItemGroup>
 
   <ItemGroup>

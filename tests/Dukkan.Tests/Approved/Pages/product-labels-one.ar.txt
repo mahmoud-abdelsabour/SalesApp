@@ -1,0 +1,199 @@
+200 text/html
+title: ملصقات الباركود · دكان
+html: lang=ar dir=rtl body=labels-page
+main class="content" id="main"
+  div class="content-inner"
+    div class="page-head"
+      div class="ph-title"
+        h1
+          i aria-hidden="true" class="ph-duotone ph-barcode"
+          | ملصقات الباركود
+        p class="ph-sub"
+          | اختر المنتجات، ثم اطبع ملصقات يقرأها قارئ الباركود.
+      div class="ph-actions"
+        a class="btn btn-light" href="/Products/Index"
+          i aria-hidden="true" class="ph-duotone ph-arrow-left flip-rtl"
+          span
+            | المنتجات
+        button class="btn btn-primary" disabled="" id="lbPrint" type="button"
+          i aria-hidden="true" class="ph-duotone ph-printer"
+          span
+            | طباعة الملصقات
+    div class="lb"
+      section aria-label="المنتجات المطلوبة" class="card lb-pick"
+        div class="lb-find"
+          div class="input-icon"
+            i aria-hidden="true" class="ph-duotone ph-magnifying-glass"
+            label class="sr-only" for="lbSearch"
+              | ابحث عن منتج
+            input autocomplete="off" class="form-control" id="lbSearch" placeholder="امسح الباركود، أو اكتب الاسم أو الرقم…" type="search"
+          ul class="ac-list" hidden="" id="lbFound"
+          label class="sr-only" for="lbCategory"
+            | أضف فئة كاملة
+          select class="custom-select" id="lbCategory" name="lbCategory"
+            option value=""
+              | أضف فئة كاملة…
+            option value="cccccccc-0000-4000-8000-000000000001"
+              | Drinks
+            option value="cccccccc-0000-4000-8000-000000000003"
+              | Empty shelf
+            option value="cccccccc-0000-4000-8000-000000000002"
+              | Food
+        div class="inline-error" hidden="" id="lbError" role="alert"
+          i aria-hidden="true" class="ph-duotone ph-warning"
+          span
+        div class="lb-missing" hidden="" id="lbMissing"
+          span
+          button class="btn btn-light btn-sm" id="lbGive" type="button"
+            i aria-hidden="true" class="ph-duotone ph-barcode"
+            span
+              | أعطها أكواد المتجر
+        ul class="lb-lines" id="lbLines"
+        div class="lb-tools" hidden="" id="lbTools"
+          span id="lbCount"
+          button class="btn btn-ghost btn-sm" id="lbStock" type="button"
+            i aria-hidden="true" class="ph-duotone ph-package"
+            span
+              | بعدد المخزون
+          button class="btn btn-ghost btn-sm" id="lbClear" type="button"
+            i aria-hidden="true" class="ph-duotone ph-broom"
+            span
+              | مسح
+      div class="lb-show"
+        section aria-label="معاينة الملصق" class="lb-rail"
+          div aria-label="معاينة الملصق" class="lb-rail-in" id="lbRail" role="group" tabindex="0"
+        section aria-label="خيارات الملصق" class="card lb-options"
+          div class="form-group lb-wide"
+            label for="lbSize"
+              | الورق
+            select class="custom-select" id="lbSize"
+              optgroup label="ورق ملصقات A4 (أي طابعة)"
+                option value="a21"
+                  | 21 في الورقة، 63.5 × 38.1 مم
+                option value="a24"
+                  | 24 في الورقة، 70 × 37 مم
+                option value="a40"
+                  | 40 في الورقة، 52.5 × 29.7 مم
+                option value="a65"
+                  | 65 في الورقة، 38.1 × 21.2 مم
+              optgroup label="طابعة ملصقات (رول)"
+                option value="r60"
+                  | 60 × 40 مم
+                option value="r50"
+                  | 50 × 30 مم
+                option value="r5025"
+                  | 50 × 25 مم
+                option value="r40"
+                  | 40 × 30 مم
+          div class="form-group"
+            span class="lb-legend" id="lbStyleName"
+              | التصميم
+            div aria-labelledby="lbStyleName" class="seg" data-opt="style" role="group"
+              button class="btn" data-v="awning" type="button"
+                | واجهة المحل
+              button class="btn" data-v="price" type="button"
+                | سعر كبير
+              button class="btn" data-v="plain" type="button"
+                | بسيط
+          div class="form-group"
+            span class="lb-legend" id="lbLangName"
+              | اللغة
+            div aria-labelledby="lbLangName" class="seg" data-opt="lang" role="group"
+              button class="btn" data-v="ar" type="button"
+                | العربية
+              button class="btn" data-v="en" type="button"
+                | English
+              button class="btn" data-v="both" type="button"
+                | الاثنان
+          div class="form-group"
+            span class="lb-legend" id="lbInkName"
+              | الحبر
+            div aria-labelledby="lbInkName" class="seg" data-opt="ink" role="group"
+              button class="btn" data-v="black" type="button"
+                | أسود
+              button class="btn" data-v="colour" type="button"
+                | ألوان
+          div class="lb-checks"
+            div class="custom-control custom-checkbox"
+              input class="custom-control-input" data-check="name" id="lbName" type="checkbox"
+              label class="custom-control-label" for="lbName"
+                | إظهار اسم المنتج
+            div class="custom-control custom-checkbox"
+              input class="custom-control-input" data-check="price" id="lbPrice" type="checkbox"
+              label class="custom-control-label" for="lbPrice"
+                | إظهار السعر
+            div class="custom-control custom-checkbox"
+              input class="custom-control-input" data-check="shop" id="lbShop" type="checkbox"
+              label class="custom-control-label" for="lbShop"
+                | إظهار اسم المحل
+          details class="lb-fit"
+            summary
+              | الملصقات مطبوعة بعيداً عن المنتصف؟
+            p
+              | اطبع بمقياس 100% (الحجم الفعلي) وبدون هوامش. إذا بقي الفرق، حرّك الطباعة بضعة مليمترات.
+            div class="lb-nudge"
+              label
+                | يميناً (مم)
+                input class="form-control form-control-sm" data-nudge="x" max="10" min="-10" step="0.5" type="number"
+              label
+                | أسفل (مم)
+                input class="form-control form-control-sm" data-nudge="y" max="10" min="-10" step="0.5" type="number"
+        section class="lb-sheets" hidden="" id="lbSheets"
+          div class="lb-sheets-head"
+            h2
+              | على الورق
+            label
+              | أول ملصق فارغ
+              input class="form-control form-control-sm" id="lbStart" min="1" type="number" value="1"
+            p
+              | الورقة ناقصة ملصقات؟ اضغط على أول ملصق متبقٍ.
+          div class="lb-pages" id="lbPages"
+    template id="lbEmpty"
+      div class="empty"
+        svg aria-label="Empty shelf" class="illo" role="img" viewBox="0 0 200 150" width="168" xmlns="http://www.w3.org/2000/svg"
+          rect class="f-soft no-s" height="8" rx="4" width="172" x="14" y="128"
+          path d="M24 30h152M24 100h152"
+          path d="M30 30v74M170 30v74"
+          rect class="f-paper" height="8" rx="2" width="156" x="22" y="96"
+          rect class="f-paper" height="8" rx="2" width="156" x="22" y="26"
+          rect height="44" rx="3" stroke-dasharray="5 6" width="34" x="48" y="52"
+          rect height="34" rx="3" stroke-dasharray="5 6" width="28" x="96" y="62"
+          path d="M140 104l4 14"
+          path class="f-sign" d="M136 118l18-4 4 18-18 4-6-9z"
+          circle class="f-ink no-s" cx="140" cy="122" r="2"
+          path d="M146 47c4-3 9-3 12 0M150 40c1-3 4-5 7-5" stroke-width="2"
+        h3
+          | امسح منتجاً أو ابحث عنه لعمل ملصقه.
+script src="https://cdn.jsdelivr.net/npm/jquery@3.7.1/dist/jquery.min.js"
+script src="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/js/bootstrap.bundle.min.js"
+script src="https://cdn.jsdelivr.net/npm/sweetalert2@11.10.8/dist/sweetalert2.min.js"
+script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"
+script src="https://cdn.jsdelivr.net/npm/jquery-validation@1.19.5/dist/jquery.validate.min.js"
+script src="https://cdn.jsdelivr.net/npm/jquery-validation-unobtrusive@3.2.12/dist/jquery.validate.unobtrusive.min.js"
+script src="/Scripts/vts/app.js?v=*"
+script
+  var isRtl = $('html').attr('dir') === 'rtl';
+  // Arabic: SweetAlert2 dialogs mirror
+  if (isRtl && window.Swal) {
+  Swal = Swal.mixin({ customClass: { container: 'swal2-rtl' } });
+  }
+  // A background request the user's role doesn't allow (HTTP 403)
+  $(document).ajaxError(function (e, xhr) {
+  if (xhr.status === 403)
+  VtsDialog.error((xhr.responseJSON && xhr.responseJSON.message) || 'ليس لديك صلاحية لتنفيذ هذا الإجراء.');
+  });
+  // Idle timeout: warn after 2 idle minutes
+  var idleTime = 0, warningShown = false;
+  setInterval(function () {
+  if (warningShown) return;
+  if (++idleTime >= 2) { warningShown = true; $('#idleModal').modal('show'); }
+  }, 60000);
+  $(document).on('mousemove keydown click scroll', function () { if (!warningShown) idleTime = 0; });
+  $('#idleContinue').on('click', function () {
+  $.post('/Auth/KeepAlive');
+  idleTime = 0; warningShown = false;
+  $('#idleModal').modal('hide');
+  });
+script src="/Scripts/vts/labels.js?v=*"
+script
+  VtsLabels({"shopAr":"دكان","shopEn":"Dukkan","print":"طباعة الملصقات ({0})","printNone":"طباعة الملصقات","chosen":"المنتجات: {0}","noMatch":"لا توجد منتجات مطابقة.","noCode":"لا يوجد منتج بالباركود {0}.","without":"بدون باركود","missing":"منتجات بدون باركود: {0}. لا يمكن طباعة ملصقات لها بعد.","giveTitle":"إعطاء أكواد المتجر؟","giveText":"كل منتج بدون باركود سيحصل على كود خاص بالمتجر. إذا كان على العبوة باركود مطبوع، امسحه في صفحة المنتج بدلاً من ذلك.","giveYes":"إعطاء الأكواد","cancel":"إلغاء","tooLong":"هذا الباركود أطول من مقاس الملصق المختار. اختر ملصقاً أعرض.","tooMany":"عدد الملصقات كبير: الحد الأقصى في المرة الواحدة {0}.","loadFailed":"تعذر تحميل المنتجات. حدّث الصفحة.","stock":"في المخزون","dec":"ملصق أقل","inc":"ملصق إضافي","qty":"عدد الملصقات","remove":"إزالة","sheet":"ورقة {0} من {1}","moreSheets":"أوراق أخرى: {0}","useFrom":"ابدأ من الملصق {0}"}, "dddddddd-0000-4000-8000-000000000002");

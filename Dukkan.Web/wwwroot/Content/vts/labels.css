@@ -1,0 +1,110 @@
+/* Dukkan — barcode labels: the page, and the label itself (.bl), which is the same on screen and on paper. */
+
+/* The label: ink on white in both themes. Sizes come from labels.js, in millimetres times --mm. */
+.bl {
+  --bl-ink: #000; --bl-sign: #000; --bl-sign-text: #fff; --bl-cloth: #000; --bl-cloth-2: #fff;
+  display: flex; flex-direction: column; flex: none; box-sizing: border-box; overflow: hidden; background: #fff; color: var(--bl-ink);
+  font-family: var(--font-body); line-height: 1.2; text-align: left;
+  -webkit-print-color-adjust: exact; print-color-adjust: exact;
+}
+.bl.is-colour { --bl-ink: #1C1915; --bl-sign: #A8235A; --bl-sign-text: #FFE08A; --bl-cloth: #FFC21A; }
+.bl svg { display: block; flex: none; overflow: visible; }
+.bl-sign { fill: var(--bl-sign); }
+.bl-shop { fill: var(--bl-sign-text); font-family: var(--font-display); font-weight: 600; }
+.bl-dark { fill: var(--bl-cloth); stroke: var(--bl-sign); stroke-width: .16; }
+.bl-light { fill: var(--bl-cloth-2); stroke: var(--bl-sign); stroke-width: .16; }
+.bl-row { display: flex; align-items: center; justify-content: space-between; flex: none; }
+.bl-names { display: flex; flex-direction: column; justify-content: center; flex: none; overflow: hidden; }
+.bl-name { display: -webkit-box; -webkit-box-orient: vertical; overflow: hidden; font-weight: 700; line-height: 1.2; text-align: inherit; }
+.bl-names .bl-name + .bl-name { font-weight: 500; }
+.bl-tag { display: flex; flex: none; }
+.bl-price { display: inline-flex; align-items: center; font-family: var(--font-display); line-height: 1; white-space: nowrap; }
+.bl-price b { font-weight: 700; }
+.bl-price > span { display: flex; flex-direction: column; align-items: flex-start; margin-left: .06em; }
+.bl-price sup { position: static; top: auto; font-size: .42em; font-weight: 700; line-height: 1; vertical-align: baseline; }
+.bl-price small { font-family: var(--font-body); font-size: .25em; font-weight: 700; line-height: 1.2; }
+.bl-rule { flex: none; background: var(--bl-ink); }
+.bl-corner { font-family: var(--font-display); font-weight: 600; }
+.bl-top { display: flex; align-items: center; justify-content: center; flex: none; font-family: var(--font-display); font-weight: 600; }
+.bl-code { position: relative; flex: 1; min-height: 0; }
+.bl-bars { position: absolute; top: 0; fill: #000; }
+.bl-bars text { font-family: var(--font-mono); font-weight: 600; }
+.bl-under { display: flex; justify-content: center; flex: none; }
+
+/* The page */
+#lbPrint:disabled { background: var(--color-primary); border-color: var(--color-primary); color: var(--color-primary-text); opacity: .45; }
+.lb { display: grid; grid-template-columns: minmax(300px, 380px) minmax(0, 1fr); gap: var(--space-5); align-items: start; }
+.lb-pick { padding: var(--space-4); position: sticky; top: calc(var(--topbar-h) + 16px); display: flex; flex-direction: column; gap: var(--space-3); max-height: calc(100vh - var(--topbar-h) - 32px); }
+.lb-find { position: relative; display: grid; gap: var(--space-2); }
+.lb-find .ac-list { position: absolute; top: calc(var(--control-h) + 2px); inset-inline: 0; z-index: 20; }
+.lb-find .ac-list li { padding: 0; }
+.lb-find .ac-list li.lb-off { padding: 0; opacity: .6; cursor: default; }
+.lb-find .ac-list li.lb-off:not(:has(button)) { padding: 10px; }
+.lb-find .ac-list button { display: flex; align-items: center; gap: 10px; width: 100%; padding: 9px 10px; border: 0; background: none; color: inherit; font: inherit; text-align: start; }
+.lb-missing { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); padding: 10px 12px; border-radius: var(--radius-md); background: var(--color-warning-soft); color: var(--color-warning-text); font-size: var(--fs-sm); font-weight: 500; }
+.lb-missing[hidden], .lb-tools[hidden], #lbError[hidden], .lb-sheets[hidden] { display: none !important; }
+.lb-lines { list-style: none; margin: 0; padding: 0; overflow-y: auto; min-height: 0; }
+.lb-lines li { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 10px 0; border-bottom: 1px dashed var(--color-rule); }
+.lb-lines li:last-child { border-bottom: 0; }
+.lb-what { flex: 1 1 130px; min-width: 0; }
+.lb-what strong { display: block; font-weight: 600; line-height: 1.3; }
+.lb-what small { display: flex; flex-wrap: wrap; gap: 0 10px; color: var(--color-text-muted); }
+.lb-step { display: flex; align-items: center; gap: 4px; }
+.lb-step input { width: 52px; text-align: center; font-family: var(--font-mono); font-weight: 600; }
+.lb-lines .is-bad p { flex-basis: 100%; margin: 0; color: var(--color-warning-text); font-size: var(--fs-sm); }
+.lb-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; padding-top: var(--space-2); border-top: 1px solid var(--color-border); font-size: var(--fs-sm); font-weight: 600; }
+.lb-tools span:first-child { margin-inline-end: auto; }
+.lb-tools .btn span { margin: 0; }
+
+/* A supermarket shelf edge: the labels slide into its channel */
+.lb-show { display: grid; gap: var(--space-5); min-width: 0; }
+.lb-rail { border-radius: var(--radius-lg); overflow: hidden; background: linear-gradient(#D8CDB9 0 22px, #3D3830 22px 32px, #1C1915 32px calc(100% - 14px), #3D3830 calc(100% - 14px)); }
+.lb-rail-in { display: flex; gap: 14px; min-height: 290px; padding: 44px 24px 28px; overflow-x: auto; align-items: center; scrollbar-color: #6B6355 transparent; }
+.lb-rail-in:focus-visible { outline: 3px solid var(--color-focus); outline-offset: -3px; }
+.lb-rail .bl { border-radius: 3px; box-shadow: 0 1px 0 #fff inset, 0 6px 14px rgba(0, 0, 0, .55); }
+.lb-rail-in > .bl:first-child { margin-inline-start: auto; }
+.lb-rail-in > .bl:last-child { margin-inline-end: auto; }
+.lb-rail-in.is-sample .bl { opacity: .5; }
+
+.lb-options { padding: var(--space-4) var(--space-5); display: flex; flex-flow: row wrap; gap: var(--space-4) var(--space-6); align-items: flex-end; }
+.lb-options .form-group { margin: 0; }
+.lb-options .lb-wide { flex: 1 1 260px; max-width: 340px; }
+.lb-legend { display: block; margin-bottom: 6px; font-weight: 600; font-size: var(--fs-sm); }
+.lb-checks { display: flex; flex-wrap: wrap; gap: 6px var(--space-5); padding-bottom: 8px; }
+.lb-fit { flex-basis: 100%; font-size: var(--fs-sm); color: var(--color-text-muted); }
+.lb-fit summary { cursor: pointer; font-weight: 600; width: fit-content; }
+.lb-fit p { margin: 8px 0; max-width: 70ch; }
+.lb-nudge { display: flex; gap: var(--space-4); }
+.lb-nudge label, .lb-sheets-head label { display: flex; align-items: center; gap: 8px; margin: 0; font-size: var(--fs-sm); font-weight: 600; }
+.lb-nudge input, .lb-sheets-head input { width: 72px; }
+
+.lb-sheets-head { display: flex; flex-wrap: wrap; align-items: center; gap: 6px var(--space-5); margin-bottom: var(--space-4); }
+.lb-sheets-head h2 { font-size: var(--fs-lg); margin: 0; }
+.lb-sheets-head p { flex-basis: 100%; margin: 0; font-size: var(--fs-sm); color: var(--color-text-muted); }
+.lb-pages { --mm: 1.7px; display: flex; flex-wrap: wrap; gap: var(--space-5); }
+.lb-pages figure { margin: 0; }
+.lb-pages figcaption { margin-top: 8px; text-align: center; font-size: var(--fs-sm); color: var(--color-text-muted); }
+.lb-page { position: relative; width: calc(var(--mm)*210); height: calc(var(--mm)*297); background: #fff; box-shadow: var(--shadow-md); }
+.lb-cell { position: absolute; padding: 0; border: 0; background: none; outline: 1px dashed #D8CDB9; outline-offset: -1px; overflow: hidden; }
+button.lb-cell { cursor: pointer; }
+button.lb-cell:hover { outline: 2px solid var(--sign-600); outline-offset: -2px; z-index: 1; }
+button.lb-cell:focus-visible { outline: 2px solid var(--hibiscus-500); outline-offset: -2px; z-index: 1; }
+.lb-cell.is-used { background: repeating-linear-gradient(135deg, #EEE7DA 0 3px, #fff 3px 7px); }
+.lb-more { align-self: center; color: var(--color-text-muted); }
+
+@media (max-width: 1099.98px) {
+  .lb { grid-template-columns: minmax(0, 1fr); }
+  .lb-pick { position: static; max-height: none; }
+  .lb-lines { max-height: 320px; }
+}
+@media (max-width: 575.98px) { .lb-pages { --mm: 1.45px; } .lb-rail-in { padding-inline: 14px; } }
+
+/* Paper: only the labels, at their real size */
+#labelPaper { display: none; direction: ltr; }   /* from the left edge in Arabic too */
+@media print {
+  .labels-page > *:not(#labelPaper) { display: none !important; }
+  .labels-page, .labels-page #labelPaper { margin: 0 !important; padding: 0 !important; }
+  #labelPaper { display: block; --mm: 1mm; }
+  .lb-print { position: relative; overflow: hidden; break-after: page; break-inside: avoid; }
+  .lb-print:last-child { break-after: auto; }
+}

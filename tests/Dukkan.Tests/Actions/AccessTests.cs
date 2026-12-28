@@ -17,7 +17,7 @@ public sealed class AccessTests(ActionsSite site)
     {
         "/", "/Home/Index", "/Home/GetSalesChart", "/Home/GetTopProducts", "/Home/GetRevenueByCategory", "/Pos", "/Pos/Catalog",
         "/Invoices", "/Invoices/Export", "/Invoices/ExportPdf", $"/Invoices/ExportDetails/{Id('f', 1)}", "/Invoices/Create", $"/Invoices/Details/{Id('f', 1)}", $"/Invoices/Print/{Id('f', 1)}", "/Invoices/GetProducts",
-        "/Products", "/Products/Export", "/Products/ExportPdf", "/Products/Create", $"/Products/Edit/{Low}",
+        "/Products", "/Products/Export", "/Products/ExportPdf", "/Products/Labels", "/Products/LabelProducts", "/Products/Create", $"/Products/Edit/{Low}",
         "/Categories", "/Categories/Create", $"/Categories/Edit/{Food}",
         "/Customers", "/Customers/Export", "/Customers/ExportPdf", "/Customers/Create", $"/Customers/Edit/{Ahmed}", "/Customers/Search?term=a",
         "/Reports", "/Reports/ByDate", "/Reports/ByPeriod", "/Reports/ExportPeriod", "/Reports/ExportPeriodPdf", "/Reports/Profit", "/Reports/ExportProfit", "/Reports/ExportProfitPdf",
@@ -31,7 +31,7 @@ public sealed class AccessTests(ActionsSite site)
 
     private static readonly string[] Posts =
     {
-        "/Pos/Checkout", "/Invoices/Create", $"/Invoices/Cancel/{Nobody}", "/Products/Create", $"/Products/Edit/{Nobody}", $"/Products/Delete/{Nobody}",
+        "/Pos/Checkout", "/Invoices/Create", $"/Invoices/Cancel/{Nobody}", "/Products/Create", $"/Products/Edit/{Nobody}", $"/Products/Delete/{Nobody}", "/Products/LabelsPrinted",
         "/Categories/Create", $"/Categories/Edit/{Nobody}", $"/Categories/Delete/{Nobody}", "/Customers/Create", $"/Customers/Edit/{Nobody}", $"/Customers/Delete/{Nobody}",
         "/Users/Create", $"/Users/ToggleActive/{Nobody}", "/Roles/Create", $"/Roles/Edit/{Nobody}", $"/Roles/Delete/{Nobody}", $"/RecycleBin/Restore/{Nobody}", "/Settings"
     };

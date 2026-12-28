@@ -9,8 +9,8 @@ They never touch the real database. Each group of tests uses its own temporary d
 | `Pages/PageTests` | Every page, report, Excel file and PDF page on a small fixed shop, in English and Arabic |
 | `Pages/YearTests` | Totals, paging and exports on a real-size backup (skipped when the backup isn't on the computer) |
 | `Actions` | Sales, stock, records, recycle bin, sign-in, users, roles, settings, the activity log, and every address against every permission |
-| `Browser` | The cashier screen, scanning barcodes, the invoice form, dialogs, shortcuts, printing, dark mode and script errors, in Microsoft Edge |
-| `Rules` | The rules with exact numbers: amounts and rounding, profit, weeks and months, opening hours, how long activity is kept, passwords, Egypt time |
+| `Browser` | The cashier screen, scanning barcodes, printed labels (every barcode is read back from the picture of the label), the invoice form, dialogs, shortcuts, printing, dark mode and script errors, in Microsoft Edge |
+| `Rules` | The rules with exact numbers: amounts and rounding, the bars of barcodes, profit, weeks and months, opening hours, how long activity is kept, passwords, Egypt time |
 | `Database` | The tables and the starting data are as approved, and every change to the tables has a migration |
 
 ## Running them

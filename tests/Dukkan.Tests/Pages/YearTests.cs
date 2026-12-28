@@ -52,7 +52,7 @@ public sealed partial class YearTests(YearSite site)
         ["invoices-page-3"] = "/Invoices/Index?page=3&dateTo=2026-12-22", ["invoices-last-page"] = "/Invoices/Index?page=9999", ["invoices-cancelled"] = "/Invoices/Index?status=Cancelled",
         ["invoices-customer"] = "/Invoices/Index?customerId={customer}", ["invoice"] = "/Invoices/Details/{invoice}", ["invoice-print"] = "/Invoices/Print/{invoice}", ["invoice-excel"] = "/Invoices/ExportDetails/{invoice}",
         ["invoices-excel"] = "/Invoices/Export?dateTo=2026-12-22", ["invoices-pdf"] = "/Invoices/ExportPdf?dateFrom=2026-03-01&dateTo=2026-03-31",
-        ["products"] = "/Products/Index", ["products-page-3"] = "/Products/Index?page=3", ["products-excel"] = "/Products/Export", ["categories"] = "/Categories/Index",
+        ["products"] = "/Products/Index", ["products-page-3"] = "/Products/Index?page=3", ["products-excel"] = "/Products/Export", ["product-labels-data"] = "/Products/LabelProducts", ["categories"] = "/Categories/Index",
         ["customers"] = "/Customers/Index", ["customers-page-5"] = "/Customers/Index?page=5", ["customers-search"] = "/Customers/Index?search=ahmed", ["customers-excel"] = "/Customers/Export",
         ["overview"] = "/Reports/Index?" + Year, ["overview-busy"] = "/Reports/Index?" + Busy,
         ["date"] = "/Reports/ByDate?" + Busy, ["date-excel"] = "/Reports/Export?type=date&" + Year,
@@ -64,7 +64,7 @@ public sealed partial class YearTests(YearSite site)
         ["profit"] = "/Reports/Profit?" + Year, ["profit-category"] = "/Reports/Profit?groupBy=category&" + Year, ["profit-excel"] = "/Reports/ExportProfit?" + Year,
         ["inventory"] = "/Reports/Inventory", ["inventory-excel"] = "/Reports/ExportInventory?lowOnly=true",
         ["users"] = "/Users/Index", ["roles"] = "/Roles/Index", ["recycle-bin"] = "/RecycleBin",
-        ["activity"] = "/Activity?" + Week, ["activity-page-9"] = "/Activity?page=9&" + Week, ["activity-security"] = "/Activity?kind=@security&" + Busy, ["activity-user"] = "/Activity/ByUser/{cashier}?" + Week,
+        ["activity"] = "/Activity?" + Week, ["activity-page-9"] = "/Activity?page=9&" + Week, ["activity-labels"] = "/Activity?from=2026-03-05&to=2026-03-05&kind=Print", ["activity-labels-excel"] = "/Activity/Export?from=2026-03-05&to=2026-03-05&kind=Print", ["activity-labels-pdf"] = "/Activity/ExportPdf?from=2026-03-05&to=2026-03-05&kind=Print", ["activity-security"] = "/Activity?kind=@security&" + Busy, ["activity-user"] = "/Activity/ByUser/{cashier}?" + Week,
         ["activity-product"] = "/Activity/Record/{product}?type=Product", ["activity-insights"] = "/Activity/Insights?" + Year, ["activity-excel"] = "/Activity/Export?" + Week, ["activity-pdf"] = "/Activity/ExportPdf?" + Week,
         ["activity-insights-excel"] = "/Activity/ExportInsights?report=users&" + Year
     };

@@ -19,12 +19,12 @@ public sealed class BrowserSite() : Site("Browser")
         TestData.Fill(db);
     }
 
-    public async Task<IPage> Open(string username, string language = "en", string firstPage = null)
+    public async Task<IPage> Open(string username, string language = "en", string firstPage = null, float scale = 1)
     {
         playwright ??= await Playwright.CreateAsync();
         browser ??= await playwright.Chromium.LaunchAsync(new() { Channel = Environment.GetEnvironmentVariable("DUKKAN_BROWSER") ?? "msedge" });
 
-        var context = await browser.NewContextAsync(new() { BaseURL = Address.ToString(), ViewportSize = new() { Width = 1366, Height = 768 }, ColorScheme = ColorScheme.Light });
+        var context = await browser.NewContextAsync(new() { BaseURL = Address.ToString(), DeviceScaleFactor = scale, ViewportSize = new() { Width = 1366, Height = 768 }, ColorScheme = ColorScheme.Light });
         // generous: a page's first visit compiles it
         context.SetDefaultTimeout(30000);
         context.SetDefaultNavigationTimeout(60000);
@@ -101,7 +101,7 @@ public sealed class BrowserTests(BrowserSite site)
 
     private static readonly string[] AllPages =
     {
-        "/Home/Index", "/Pos", "/Invoices", "/Invoices/Create", $"/Invoices/Details/{Id('f', 6)}", $"/Invoices/Print/{Id('f', 6)}", "/Products", "/Products/Create", $"/Products/Edit/{Quotes}",
+        "/Home/Index", "/Pos", "/Invoices", "/Invoices/Create", $"/Invoices/Details/{Id('f', 6)}", $"/Invoices/Print/{Id('f', 6)}", "/Products", "/Products/Labels", "/Products/Create", $"/Products/Edit/{Quotes}",
         "/Categories", "/Categories/Create", "/Customers", "/Customers/Create", "/Reports?from=2026-01-01&to=2026-03-31", "/Reports/ByDate?from=2026-01-01&to=2026-03-31", "/Reports/ByPeriod?from=2026-01-01&to=2026-03-31",
         "/Reports/ByCustomer?from=2026-01-01&to=2026-03-31", "/Reports/ByProduct?from=2026-01-01&to=2026-03-31", "/Reports/ByCategory?from=2026-01-01&to=2026-03-31", "/Reports/Profit?from=2026-01-01&to=2026-03-31", "/Reports/Inventory",
         "/Reports/ExportPdf?type=date&from=2026-01-01&to=2026-03-31", "/Users", "/Users/Create", "/Users/MyPassword", "/Roles", "/Roles/Create", "/Settings", "/RecycleBin", "/Activity?from=2026-03-01&to=2026-03-31", "/Activity/Insights?from=2026-03-01&to=2026-03-31"

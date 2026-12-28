@@ -88,6 +88,7 @@ Dukkan ("shop" in Arabic) covers the full sales cycle of a small retail business
 ### Catalog
 - **Products, Categories, Customers**: add, edit and delete, with bilingual names where relevant
 - **Barcodes**: one per product, unique, scanned or typed on the product form; a product without a printed barcode gets a store code (EAN-13)
+- **Barcode labels**: choose products (scan, search or a whole category) and how many of each, see the labels as they will look, and print them on A4 sticker sheets or a label printer. Three designs, Arabic or English or both, black or colour, with or without product name, price and shop name; a half-used sheet can start from any sticker
 - **Cost price** per product, used for profit reporting
 - **Unique customer phone numbers**; a category can't be deleted while it has products
 
@@ -321,6 +322,11 @@ Product name, unit price and unit cost are copied into each invoice line, so his
 
 ### Barcode scanners
 Made for USB and Bluetooth scanners in **keyboard mode** (the usual factory setting): no driver and nothing to set up in the app. The scanner must send Enter or Tab after the code, which is also the usual setting; its manual has a code to scan for it. The app tells a scan from typing by its speed, so it works wherever the cursor is, and also with an Arabic keyboard layout. So far it was tested with simulated scans only, not with a real device.
+
+### Barcode labels
+Bought products keep their own bars (EAN-13, EAN-8, or 12 digits as EAN-13 with a zero in front); any other code is printed as Code 128. Bars are never thinner than 0.25 mm: a code that doesn't fit the chosen label gives a message instead of a label that can't be read. On label printers (203 dpi) every bar is a whole number of printer dots.
+
+Print at **100% scale** and without margins, and try one sheet on plain paper first: hold it against the stickers, and move the printing by a few millimetres on the page if it is off. The sheets are 21 (63.5 × 38.1 mm), 24 (70 × 37 mm), 40 (52.5 × 29.7 mm) and 65 (38.1 × 21.2 mm) to a page; the rolls 60 × 40, 50 × 30, 50 × 25 and 40 × 30 mm. The tests read every design on every paper back with a barcode library; no real printer or scanner was used so far.
 
 ### Stock
 Saving an invoice validates every line against available stock and deducts it in one transaction. Cancelling an invoice returns the stock. Only confirmed invoices count as sales in reports.

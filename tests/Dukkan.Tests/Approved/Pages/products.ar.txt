@@ -15,6 +15,10 @@ main class="content" id="main"
           i aria-hidden="true" class="ph-duotone ph-plus-circle"
           span
             | إضافة منتج
+        a class="btn btn-light" href="/Products/Labels"
+          i aria-hidden="true" class="ph-duotone ph-barcode"
+          span
+            | طباعة ملصقات
         a class="btn btn-success" href="/Products/Export"
           i aria-hidden="true" class="ph-duotone ph-file-xls"
           span
@@ -109,7 +113,7 @@ main class="content" id="main"
               td class="ar" dir="rtl" lang="ar"
                 | صنف 07
               td
-                span class="num"
+                a class="num" href="/Products/Labels?id=dddddddd-0000-4000-8000-000000000007" title="طباعة ملصقات"
                   | 6220000000007
               td
                 span class="badge badge-count" style="font-family:var(--font-body)"
@@ -133,7 +137,7 @@ main class="content" id="main"
               td class="ar" dir="rtl" lang="ar"
                 | صنف 08
               td
-                span class="num"
+                a class="num" href="/Products/Labels?id=dddddddd-0000-4000-8000-000000000008" title="طباعة ملصقات"
                   | 6220000000008
               td
                 span class="badge badge-count" style="font-family:var(--font-body)"
@@ -157,7 +161,7 @@ main class="content" id="main"
               td class="ar" dir="rtl" lang="ar"
                 | صنف 09
               td
-                span class="num"
+                a class="num" href="/Products/Labels?id=dddddddd-0000-4000-8000-000000000009" title="طباعة ملصقات"
                   | 6220000000009
               td
                 span class="badge badge-count" style="font-family:var(--font-body)"
@@ -181,7 +185,7 @@ main class="content" id="main"
               td class="ar" dir="rtl" lang="ar"
                 | صنف 10
               td
-                span class="num"
+                a class="num" href="/Products/Labels?id=dddddddd-0000-4000-8000-000000000010" title="طباعة ملصقات"
                   | 6220000000010
               td
                 span class="badge badge-count" style="font-family:var(--font-body)"
@@ -205,7 +209,7 @@ main class="content" id="main"
               td class="ar" dir="rtl" lang="ar"
                 | صنف 11
               td
-                span class="num"
+                a class="num" href="/Products/Labels?id=dddddddd-0000-4000-8000-000000000011" title="طباعة ملصقات"
                   | 6220000000011
               td
                 span class="badge badge-count" style="font-family:var(--font-body)"
@@ -229,7 +233,7 @@ main class="content" id="main"
               td class="ar" dir="rtl" lang="ar"
                 | صنف 12
               td
-                span class="num"
+                a class="num" href="/Products/Labels?id=dddddddd-0000-4000-8000-000000000012" title="طباعة ملصقات"
                   | 6220000000012
               td
                 span class="badge badge-count" style="font-family:var(--font-body)"
@@ -253,7 +257,7 @@ main class="content" id="main"
               td class="ar" dir="rtl" lang="ar"
                 | صنف 13
               td
-                span class="num"
+                a class="num" href="/Products/Labels?id=dddddddd-0000-4000-8000-000000000013" title="طباعة ملصقات"
                   | 6220000000013
               td
                 span class="badge badge-count" style="font-family:var(--font-body)"
@@ -277,7 +281,7 @@ main class="content" id="main"
               td class="ar" dir="rtl" lang="ar"
                 | صنف 14
               td
-                span class="num"
+                a class="num" href="/Products/Labels?id=dddddddd-0000-4000-8000-000000000014" title="طباعة ملصقات"
                   | 6220000000014
               td
                 span class="badge badge-count" style="font-family:var(--font-body)"
@@ -301,7 +305,7 @@ main class="content" id="main"
               td class="ar" dir="rtl" lang="ar"
                 | صنف 15
               td
-                span class="num"
+                a class="num" href="/Products/Labels?id=dddddddd-0000-4000-8000-000000000015" title="طباعة ملصقات"
                   | 6220000000015
               td
                 span class="badge badge-count" style="font-family:var(--font-body)"
@@ -325,7 +329,7 @@ main class="content" id="main"
               td class="ar" dir="rtl" lang="ar"
                 | صنف 16
               td
-                span class="num"
+                a class="num" href="/Products/Labels?id=dddddddd-0000-4000-8000-000000000016" title="طباعة ملصقات"
                   | 6220000000016
               td
                 span class="badge badge-count" style="font-family:var(--font-body)"
@@ -349,7 +353,7 @@ main class="content" id="main"
               td class="ar" dir="rtl" lang="ar"
                 | صنف 17
               td
-                span class="num"
+                a class="num" href="/Products/Labels?id=dddddddd-0000-4000-8000-000000000017" title="طباعة ملصقات"
                   | 6220000000017
               td
                 span class="badge badge-count" style="font-family:var(--font-body)"
@@ -373,7 +377,7 @@ main class="content" id="main"
               td class="ar" dir="rtl" lang="ar"
                 | صنف 18
               td
-                span class="num"
+                a class="num" href="/Products/Labels?id=dddddddd-0000-4000-8000-000000000018" title="طباعة ملصقات"
                   | 6220000000018
               td
                 span class="badge badge-count" style="font-family:var(--font-body)"
@@ -397,7 +401,7 @@ main class="content" id="main"
               td class="ar" dir="rtl" lang="ar"
                 | صنف 19
               td
-                span class="num"
+                a class="num" href="/Products/Labels?id=dddddddd-0000-4000-8000-000000000019" title="طباعة ملصقات"
                   | 6220000000019
               td
                 span class="badge badge-count" style="font-family:var(--font-body)"
@@ -421,7 +425,7 @@ main class="content" id="main"
               td class="ar" dir="rtl" lang="ar"
                 | صنف 20
               td
-                span class="num"
+                a class="num" href="/Products/Labels?id=dddddddd-0000-4000-8000-000000000020" title="طباعة ملصقات"
                   | 6220000000020
               td
                 span class="badge badge-count" style="font-family:var(--font-body)"

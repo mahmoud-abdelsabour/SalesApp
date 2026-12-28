@@ -50,10 +50,16 @@ namespace Dukkan.Services.Helpers
             return digits + CheckDigit(digits);
         }
 
-        // the last digit, by which a scanner notices a misread
+        /// <summary>True when the last digit is the check digit of the ones before it.</summary>
+        public static bool HasCheckDigit(string digits)
+        {
+            return digits[digits.Length - 1] - '0' == CheckDigit(digits.Substring(0, digits.Length - 1));
+        }
+
+        // the last digit, by which a scanner notices a misread; the digits count 3, 1, 3, 1... from the right
         private static int CheckDigit(string digits)
         {
-            int sum = digits.Select((c, i) => (c - '0') * (i % 2 == 0 ? 1 : 3)).Sum();
+            int sum = digits.Select((c, i) => (c - '0') * ((digits.Length - i) % 2 == 0 ? 1 : 3)).Sum();
             return (10 - sum % 10) % 10;
         }
     }

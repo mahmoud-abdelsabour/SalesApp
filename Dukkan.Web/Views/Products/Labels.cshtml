@@ -1,0 +1,161 @@
+@using Dukkan.Data.Security
+@using Dukkan.Services.Helpers
+@using Dukkan.Services.Security
+@using Dukkan.Web.Helpers
+@{
+    Func<string, string, string> L = LanguageHelper.T;
+    ViewBag.Title = L("Barcode labels", "ملصقات الباركود");
+    ViewBag.BodyClass = "labels-page";
+    bool canManage = UserAccess.Current.Has(Permissions.ProductsManage);
+
+    Func<string, string> ShopName = language => Labels.ResourceManager.GetString("AppName", new System.Globalization.CultureInfo(language));
+
+    // Texts used by the script
+    var T = new Dictionary<string, string>
+    {
+        { "shopAr", ShopName("ar") }, { "shopEn", ShopName("en") },   // a label has its own language
+        { "print", L("Print labels ({0})", "طباعة الملصقات ({0})") },
+        { "printNone", L("Print labels", "طباعة الملصقات") },
+        { "chosen", L("Products: {0}", "المنتجات: {0}") },
+        { "noMatch", L("No products match.", "لا توجد منتجات مطابقة.") },
+        { "noCode", L("No product has the barcode {0}.", "لا يوجد منتج بالباركود {0}.") },
+        { "without", L("No barcode yet", "بدون باركود") },
+        { "missing", L("Products without a barcode: {0}. They can't have a label yet.", "منتجات بدون باركود: {0}. لا يمكن طباعة ملصقات لها بعد.") },
+        { "giveTitle", L("Give store codes?", "إعطاء أكواد المتجر؟") },
+        { "giveText", L("Every product without a barcode gets a code of the shop's own. If the package has a printed barcode, scan it on the product's page instead.", "كل منتج بدون باركود سيحصل على كود خاص بالمتجر. إذا كان على العبوة باركود مطبوع، امسحه في صفحة المنتج بدلاً من ذلك.") },
+        { "giveYes", L("Give codes", "إعطاء الأكواد") },
+        { "cancel", L("Cancel", "إلغاء") },
+        { "tooLong", L("This barcode is too long for the chosen label size. Choose a wider label.", "هذا الباركود أطول من مقاس الملصق المختار. اختر ملصقاً أعرض.") },
+        { "tooMany", L("Too many labels: the most at once is {0}.", "عدد الملصقات كبير: الحد الأقصى في المرة الواحدة {0}.") },
+        { "loadFailed", L("Couldn't load the products. Refresh the page.", "تعذر تحميل المنتجات. حدّث الصفحة.") },
+        { "stock", L("in stock", "في المخزون") },
+        { "dec", L("One label less", "ملصق أقل") },
+        { "inc", L("One label more", "ملصق إضافي") },
+        { "qty", L("Number of labels", "عدد الملصقات") },
+        { "remove", L("Remove", "إزالة") },
+        { "sheet", L("Sheet {0} of {1}", "ورقة {0} من {1}") },
+        { "moreSheets", L("More sheets: {0}", "أوراق أخرى: {0}") },
+        { "useFrom", L("Start from sticker {0}", "ابدأ من الملصق {0}") }
+    };
+}
+@section Styles { <link rel="stylesheet" href="~/Content/vts/labels.css?v=1"> }
+
+@Html.AntiForgeryToken()
+
+<div class="page-head">
+    <div class="ph-title">
+        <h1>@Ui.Icon("barcode")@L("Barcode labels", "ملصقات الباركود")</h1>
+        <p class="ph-sub">@L("Choose products, then print stickers the scanner can read.", "اختر المنتجات، ثم اطبع ملصقات يقرأها قارئ الباركود.")</p>
+    </div>
+    <div class="ph-actions">
+        <a class="btn btn-light" href="/Products/Index">@Ui.Icon("arrow-left", "flip-rtl")<span>@Labels.Products</span></a>
+        <button type="button" class="btn btn-primary" id="lbPrint" disabled>@Ui.Icon("printer")<span>@T["printNone"]</span></button>
+    </div>
+</div>
+
+<div class="lb">
+    <!-- What to print -->
+    <section class="card lb-pick" aria-label="@L("Products to label", "المنتجات المطلوبة")">
+        <div class="lb-find">
+            <div class="input-icon">
+                @Ui.Icon("magnifying-glass")
+                <label for="lbSearch" class="sr-only">@L("Find a product", "ابحث عن منتج")</label>
+                <input id="lbSearch" type="search" autocomplete="off" class="form-control" placeholder="@L("Scan, or type a name or barcode…", "امسح الباركود، أو اكتب الاسم أو الرقم…")" />
+            </div>
+            <ul id="lbFound" class="ac-list" hidden></ul>
+            <label for="lbCategory" class="sr-only">@L("Add a whole category", "أضف فئة كاملة")</label>
+            @Html.DropDownList("lbCategory", new SelectList(ViewBag.Categories, "Value", "Text"), L("Add a whole category…", "أضف فئة كاملة…"), new { @class = "custom-select" })
+        </div>
+        <div id="lbError" class="inline-error" role="alert" hidden>@Ui.Icon("warning")<span></span></div>
+        <div id="lbMissing" class="lb-missing" hidden>
+            <span></span>
+            @if (canManage)
+            {
+                <button type="button" class="btn btn-light btn-sm" id="lbGive">@Ui.Icon("barcode")<span>@L("Give them store codes", "أعطها أكواد المتجر")</span></button>
+            }
+        </div>
+        <ul id="lbLines" class="lb-lines"></ul>
+        <div class="lb-tools" id="lbTools" hidden>
+            <span id="lbCount"></span>
+            <button type="button" class="btn btn-ghost btn-sm" id="lbStock">@Ui.Icon("package")<span>@L("One for each in stock", "بعدد المخزون")</span></button>
+            <button type="button" class="btn btn-ghost btn-sm" id="lbClear">@Ui.Icon("broom")<span>@L("Clear", "مسح")</span></button>
+        </div>
+    </section>
+
+    <div class="lb-show">
+        <!-- The chosen labels, large, as they look on the shelf -->
+        <section class="lb-rail" aria-label="@L("Label preview", "معاينة الملصق")"><div id="lbRail" class="lb-rail-in" tabindex="0" role="group" aria-label="@L("Label preview", "معاينة الملصق")"></div></section>
+
+        <section class="card lb-options" aria-label="@L("Label options", "خيارات الملصق")">
+            <div class="form-group lb-wide">
+                <label for="lbSize">@L("Paper", "الورق")</label>
+                <select id="lbSize" class="custom-select">
+                    <optgroup label="@L("Sticker sheets, A4 (any printer)", "ورق ملصقات A4 (أي طابعة)")">
+                        <option value="a21">@L("21 on a sheet, 63.5 × 38.1 mm", "21 في الورقة، 63.5 × 38.1 مم")</option>
+                        <option value="a24">@L("24 on a sheet, 70 × 37 mm", "24 في الورقة، 70 × 37 مم")</option>
+                        <option value="a40">@L("40 on a sheet, 52.5 × 29.7 mm", "40 في الورقة، 52.5 × 29.7 مم")</option>
+                        <option value="a65">@L("65 on a sheet, 38.1 × 21.2 mm", "65 في الورقة، 38.1 × 21.2 مم")</option>
+                    </optgroup>
+                    <optgroup label="@L("Label printer (roll)", "طابعة ملصقات (رول)")">
+                        <option value="r60">60 × 40 @L("mm", "مم")</option>
+                        <option value="r50">50 × 30 @L("mm", "مم")</option>
+                        <option value="r5025">50 × 25 @L("mm", "مم")</option>
+                        <option value="r40">40 × 30 @L("mm", "مم")</option>
+                    </optgroup>
+                </select>
+            </div>
+            <div class="form-group">
+                <span class="lb-legend" id="lbStyleName">@L("Design", "التصميم")</span>
+                <div class="seg" role="group" aria-labelledby="lbStyleName" data-opt="style">
+                    <button type="button" class="btn" data-v="awning">@L("Shop front", "واجهة المحل")</button>
+                    <button type="button" class="btn" data-v="price">@L("Big price", "سعر كبير")</button>
+                    <button type="button" class="btn" data-v="plain">@L("Plain", "بسيط")</button>
+                </div>
+            </div>
+            <div class="form-group">
+                <span class="lb-legend" id="lbLangName">@L("Language", "اللغة")</span>
+                <div class="seg" role="group" aria-labelledby="lbLangName" data-opt="lang">
+                    <button type="button" class="btn" data-v="ar">العربية</button>
+                    <button type="button" class="btn" data-v="en">English</button>
+                    <button type="button" class="btn" data-v="both">@L("Both", "الاثنان")</button>
+                </div>
+            </div>
+            <div class="form-group">
+                <span class="lb-legend" id="lbInkName">@L("Ink", "الحبر")</span>
+                <div class="seg" role="group" aria-labelledby="lbInkName" data-opt="ink">
+                    <button type="button" class="btn" data-v="black">@L("Black", "أسود")</button>
+                    <button type="button" class="btn" data-v="colour">@L("Colour", "ألوان")</button>
+                </div>
+            </div>
+            <div class="lb-checks">
+                <div class="custom-control custom-checkbox"><input type="checkbox" class="custom-control-input" id="lbName" data-check="name" /><label class="custom-control-label" for="lbName">@L("Show the product name", "إظهار اسم المنتج")</label></div>
+                <div class="custom-control custom-checkbox"><input type="checkbox" class="custom-control-input" id="lbPrice" data-check="price" /><label class="custom-control-label" for="lbPrice">@L("Show the price", "إظهار السعر")</label></div>
+                <div class="custom-control custom-checkbox"><input type="checkbox" class="custom-control-input" id="lbShop" data-check="shop" /><label class="custom-control-label" for="lbShop">@L("Show the shop name", "إظهار اسم المحل")</label></div>
+            </div>
+            <details class="lb-fit">
+                <summary>@L("Labels printing off-centre?", "الملصقات مطبوعة بعيداً عن المنتصف؟")</summary>
+                <p>@L("Print at 100% scale (\"Actual size\"), without margins. If it is still off, move the printing by a few millimetres.", "اطبع بمقياس 100% (الحجم الفعلي) وبدون هوامش. إذا بقي الفرق، حرّك الطباعة بضعة مليمترات.")</p>
+                <div class="lb-nudge">
+                    <label>@L("Right (mm)", "يميناً (مم)")<input type="number" step="0.5" min="-10" max="10" class="form-control form-control-sm" data-nudge="x" /></label>
+                    <label>@L("Down (mm)", "أسفل (مم)")<input type="number" step="0.5" min="-10" max="10" class="form-control form-control-sm" data-nudge="y" /></label>
+                </div>
+            </details>
+        </section>
+
+        <section id="lbSheets" class="lb-sheets" hidden>
+            <div class="lb-sheets-head">
+                <h2>@L("On paper", "على الورق")</h2>
+                <label>@L("First free sticker", "أول ملصق فارغ")<input type="number" id="lbStart" class="form-control form-control-sm" min="1" value="1" /></label>
+                <p>@L("Using a sheet with stickers missing? Click the first one that is left.", "الورقة ناقصة ملصقات؟ اضغط على أول ملصق متبقٍ.")</p>
+            </div>
+            <div id="lbPages" class="lb-pages"></div>
+        </section>
+    </div>
+</div>
+
+<template id="lbEmpty">@await Html.PartialAsync("_EmptyState", L("Scan or search for a product to make its label.", "امسح منتجاً أو ابحث عنه لعمل ملصقه."))</template>
+
+@section Scripts {
+    <script src="~/Scripts/vts/labels.js?v=2"></script>
+    <script>VtsLabels(@Json.Serialize(T), @Json.Serialize((Guid?)ViewBag.ProductId));</script>
+}

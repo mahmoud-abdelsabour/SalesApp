@@ -257,6 +257,7 @@ namespace DemoData
                     NewProduct(t, sara, "Energy Drink", "مشروب طاقة", "6220001015177", "Beverages", 35, 25, 60);
                     NewProduct(t.AddMinutes(3), sara, "Green Tea (25)", "شاي أخضر (25 كيس)", "6220001015306", "Groceries", 50, 36, 40);
                     NewProduct(t.AddMinutes(6), sara, "Popcorn", "فشار", "2007309148561", "Snacks", 15, 10, 80);
+                    PrintLabels(t.AddMinutes(8), 82, 3);   // one for each shelf, and every bag of popcorn
                 });
 
             if (day == new DateTime(2026, 4, 5))
@@ -275,6 +276,7 @@ namespace DemoData
                     NewProduct(t.AddMinutes(4), sara, "Baby Diapers (40)", "حفاضات أطفال (40)", "6220001015566", "Baby Care", 320, 260, 30);
                     NewProduct(t.AddMinutes(7), sara, "Baby Wipes", "مناديل مبللة للأطفال", "6220001015696", "Baby Care", 55, 38, 50, runsLow: true);
                     NewProduct(t.AddMinutes(10), sara, "Baby Shampoo", "شامبو أطفال", "6220001015825", "Baby Care", 85, 60, 30);
+                    PrintLabels(t.AddMinutes(12), 3, 3);
                 });
 
             if (day == new DateTime(2026, 8, 10))
@@ -529,6 +531,13 @@ namespace DemoData
                 p.Cost = cost;
                 Touched(p, sara, t);
             }
+            PrintLabels(t.AddMinutes(3), 8, 4);   // the new prices, for the shelf and the store room
+        }
+
+        static void PrintLabels(DateTime t, int labels, int products)
+        {
+            Event(t, sara, "Print", labels + "|" + products, "/Products/LabelsPrinted");
+            Active(sara, t);
         }
 
         static void Catalogue(DateTime t)

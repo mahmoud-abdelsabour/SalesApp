@@ -15,6 +15,10 @@ main class="content" id="main"
           i aria-hidden="true" class="ph-duotone ph-plus-circle"
           span
             | إضافة منتج
+        a class="btn btn-light" href="/Products/Labels"
+          i aria-hidden="true" class="ph-duotone ph-barcode"
+          span
+            | طباعة ملصقات
         a class="btn btn-success" href="/Products/Export?categoryId=cccccccc-0000-4000-8000-000000000003"
           i aria-hidden="true" class="ph-duotone ph-file-xls"
           span

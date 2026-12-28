@@ -31,6 +31,19 @@ namespace Dukkan.Services
         public Guid CategoryId { get; set; }
     }
 
+    /// <summary>A product on the labels page; one without a barcode has no symbol.</summary>
+    public class LabelProduct
+    {
+        public Guid Id { get; set; }
+        public string NameEn { get; set; }
+        public string NameAr { get; set; }
+        public Guid CategoryId { get; set; }
+        public decimal Price { get; set; }
+        public int Stock { get; set; }
+        public string Barcode { get; set; }
+        public BarcodeSymbol Symbol { get; set; }
+    }
+
     public class ProductService
     {
         private const int PageSize = 15;
@@ -260,6 +273,44 @@ namespace Dukkan.Services
                 query = query.Where(p => p.CategoryId == categoryId.Value);
 
             return query;
+        }
+
+        // ---------- labels ----------
+
+        public List<LabelProduct> GetForLabels()
+        {
+            var items = Matching(null).OrderBy(p => p.NameEn)
+                .Select(p => new LabelProduct
+                {
+                    Id = p.Id,
+                    NameEn = p.NameEn,
+                    NameAr = p.NameAr,
+                    CategoryId = p.CategoryId,
+                    Price = p.Price,
+                    Stock = p.StockQuantity,
+                    Barcode = p.Barcode
+                })
+                .ToList();
+
+            foreach (var item in items.Where(p => p.Barcode != null))
+                item.Symbol = BarcodeSymbol.For(item.Barcode);
+            return items;
+        }
+
+        /// <summary>Every product without a barcode gets one of the shop's own.</summary>
+        public ServiceResult GiveStoreCodes()
+        {
+            var without = db.Products.Where(p => p.Barcode == null).ToList();
+            var given = new HashSet<string>();
+            foreach (var product in without)
+            {
+                do product.Barcode = NewBarcode();
+                while (!given.Add(product.Barcode));
+            }
+
+            var result = Save();
+            return result.Success ? ServiceResult.Ok(LanguageHelper.T(
+                "Products given a store code: " + without.Count, "عدد المنتجات التي حصلت على كود المتجر: " + without.Count)) : result;
         }
 
         // a code no product has had, not even a deleted one: its label may still be on a shelf

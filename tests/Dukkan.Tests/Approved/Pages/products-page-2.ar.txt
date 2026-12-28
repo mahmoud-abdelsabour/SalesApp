@@ -15,6 +15,10 @@ main class="content" id="main"
           i aria-hidden="true" class="ph-duotone ph-plus-circle"
           span
             | إضافة منتج
+        a class="btn btn-light" href="/Products/Labels"
+          i aria-hidden="true" class="ph-duotone ph-barcode"
+          span
+            | طباعة ملصقات
         a class="btn btn-success" href="/Products/Export"
           i aria-hidden="true" class="ph-duotone ph-file-xls"
           span
@@ -82,7 +86,7 @@ main class="content" id="main"
               td class="ar" dir="rtl" lang="ar"
                 | مياه معدنية
               td
-                span class="num"
+                a class="num" href="/Products/Labels?id=dddddddd-0000-4000-8000-000000000005" title="طباعة ملصقات"
                   | 6220000000005
               td
                 span class="badge badge-count" style="font-family:var(--font-body)"
@@ -109,7 +113,7 @@ main class="content" id="main"
               td class="ar" dir="rtl" lang="ar"
                 | عصير برتقال
               td
-                span class="num"
+                a class="num" href="/Products/Labels?id=dddddddd-0000-4000-8000-000000000004" title="طباعة ملصقات"
                   | 6220000000004
               td
                 span class="badge badge-count" style="font-family:var(--font-body)"
@@ -136,7 +140,7 @@ main class="content" id="main"
               td class="ar" dir="rtl" lang="ar"
                 | أرز 1 كجم
               td
-                span class="num"
+                a class="num" href="/Products/Labels?id=dddddddd-0000-4000-8000-000000000006" title="طباعة ملصقات"
                   | 6220000000006
               td
                 span class="badge badge-count" style="font-family:var(--font-body)"
@@ -160,7 +164,7 @@ main class="content" id="main"
               td class="ar" dir="rtl" lang="ar"
                 | شاي 250 جم
               td
-                span class="num"
+                a class="num" href="/Products/Labels?id=dddddddd-0000-4000-8000-000000000001" title="طباعة ملصقات"
                   | 6220000000001
               td
                 span class="badge badge-count" style="font-family:var(--font-body)"
@@ -184,7 +188,7 @@ main class="content" id="main"
               td class="ar" dir="rtl" lang="ar"
                 | كولا "توم" و<b>جيري</b>
               td
-                span class="num"
+                a class="num" href="/Products/Labels?id=dddddddd-0000-4000-8000-000000000002" title="طباعة ملصقات"
                   | 6220000000002
               td
                 span class="badge badge-count" style="font-family:var(--font-body)"

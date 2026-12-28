@@ -388,7 +388,7 @@ namespace Dukkan.Services
                     e.UserName,
                     AuditText.ActionName(e.Action),
                     AuditText.TypeName(e.EntityType),
-                    e.DisplayLabel,
+                    e.EntityType == null && (e.Label ?? "").Contains('|') ? null : e.DisplayLabel,   // "a|b" is written out in the note
                     Details(e),
                     e.Ip,
                     e.Device,

@@ -109,6 +109,13 @@ html dir="rtl" lang="ar"
                       | إضافة منتج
                     span class="qs-alt" dir="auto"
                       | Add Product
+                li data-search="Print Barcode Labels طباعة ملصقات الباركود" id="qs--Products-Labels" role="option"
+                  a href="/Products/Labels" tabindex="-1"
+                    i aria-hidden="true" class="ph-duotone ph-barcode"
+                    span class="qs-title"
+                      | طباعة ملصقات الباركود
+                    span class="qs-alt" dir="auto"
+                      | Print Barcode Labels
                 li data-search="Categories الفئات" id="qs--Categories-Index" role="option"
                   a href="/Categories/Index" tabindex="-1"
                     i aria-hidden="true" class="ph-duotone ph-tag"
