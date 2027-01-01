@@ -17,6 +17,8 @@ using System.Globalization;
 using System.Linq;
 using Microsoft.Data.SqlClient;
 using Newtonsoft.Json;
+using Newtonsoft.Json.Linq;
+using Dukkan.Data.Entities;
 using Dukkan.Data.Helpers;
 using Dukkan.Data.Security;
 
@@ -52,7 +54,10 @@ namespace DemoData
     class Cust : E { public string FullName, Phone, Email, Address; public double Weight; public bool WalkIn; }
     class Setting : E { public string Key, Value; }
     class Line : E { public Prod Product; public decimal Price, Cost, Pct, Amt, Total; public int Qty; }
-    class Inv : E { public string Number; public Cust Customer; public DateTime Date; public decimal Sub, Pct, Amt, Total; public string Status = "Confirmed"; public List<Line> Lines = new List<Line>(); }
+    class Inv : E { public string Number; public Cust Customer; public DateTime Date; public decimal Sub, Pct, Amt, Total; public decimal? Paid; public string Payment; public Drawer Shift; public string Status = "Confirmed"; public List<Line> Lines = new List<Line>(); }
+
+    class Drawer : E { public string Number; public Usr User; public DateTime From, To; public decimal Opening, Cash; public decimal? Expected, Counted; public DateTime? ClosedOn; public Guid? ClosedBy; public string Note, Correction; }
+    class Move : E { public Drawer Shift; public string Type, Reason; public decimal Amount; public Inv Invoice; }
 
     class Ch
     {
@@ -95,6 +100,8 @@ namespace DemoData
         static readonly List<Cust> customers = new List<Cust>();
         static readonly List<Setting> settings = new List<Setting>();
         static readonly List<Inv> invoices = new List<Inv>();
+        static readonly List<Drawer> drawers = new List<Drawer>();
+        static readonly List<Move> moves = new List<Move>();
         static readonly List<Audit> audit = new List<Audit>();
         static readonly Dictionary<DateTime, List<Inv>> cancelsDue = new Dictionary<DateTime, List<Inv>>();
         static readonly Dictionary<Usr, List<DateTime>> active = new Dictionary<Usr, List<DateTime>>();
@@ -123,6 +130,7 @@ namespace DemoData
                 }
                 Load(c);
                 Simulate();
+                Shifts();
                 Report();
                 if (dry) return 0;
 
@@ -769,6 +777,180 @@ namespace DemoData
             Log(t, Guid.NewGuid(), u, action, url ?? "/" + label, label: label, ip: ip, agent: agent);
         }
 
+        // ---------- cashier shifts ----------
+        // Worked out from the finished sales, and from their numbers instead of R: the rest of the year stays the same.
+
+        static void Shifts()
+        {
+            var made = audit.Where(a => a.EntityType == "Invoice" && a.Action == "Create").ToDictionary(a => a.EntityId.Value);
+
+            foreach (var inv in invoices)
+            {
+                // the larger the sale, the more often it is paid by card
+                inv.Payment = Roll(inv.Number, 100) < (inv.Total >= 500 ? 55 : inv.Total >= 150 ? 32 : 12) ? PaymentMethod.Card : PaymentMethod.Cash;
+                if (made[inv.Id].Url == "/Pos/Checkout")
+                    inv.Paid = inv.Payment == PaymentMethod.Card ? inv.Total : Handed(inv);
+            }
+
+            // one drawer for each person and day
+            foreach (var day in invoices.GroupBy(i => i.Date.Date).OrderBy(g => g.Key))
+            {
+                var today = new List<Drawer>();
+                foreach (var mine in day.GroupBy(i => i.CreatedBy))
+                {
+                    var u = users.Single(x => x.Id == mine.Key);
+                    var times = mine.Select(i => i.Date).ToList();
+                    if (u.Username == "mona")   // she gives the money of a cancelled invoice back from her own drawer
+                        times.AddRange(audit.Where(a => a.Action == "Cancel" && a.UserId == u.Id).Select(a => AppTime.ToLocal(a.OccurredOn)).Where(t => t.Date == day.Key));
+
+                    var d = new Drawer { User = u, From = times.Min().AddSeconds(-60), To = times.Max().AddSeconds(90), Opening = u.Role == cashier || u.Role == senior ? 500 : 300 };
+                    var desk = day.Key.AddHours(day.Key.DayOfWeek == DayOfWeek.Saturday ? 9 : 11).AddMinutes(12);
+                    if (u.Username == "sara" && d.From > desk) d.From = desk;   // she counts her drawer when she arrives
+                    d.Cash = d.Opening;
+                    today.Add(d);
+                    foreach (var inv in mine) inv.Shift = d;
+                }
+
+                int n = 0;
+                foreach (var d in today.OrderBy(x => x.From))
+                {
+                    d.Number = "SH-" + day.Key.ToString("yyyyMMdd", Culture) + "-" + (++n).ToString("D4");
+                    d.CreatedOn = AppTime.ToUtc(d.From);
+                    d.CreatedBy = d.User.Id;
+                    drawers.Add(d);
+                    Log(d.From, Guid.NewGuid(), d.User, "Create", "/Shifts/Open", "Shift", d.Id, d.Number, new List<Ch>
+                    {
+                        new Ch("ShiftNumber", null, d.Number), new Ch("User", null, d.User.Username), new Ch("OpeningCash", null, d.Opening)
+                    });
+                }
+            }
+
+            foreach (var inv in invoices)
+            {
+                var row = made[inv.Id];
+                var changes = JArray.Parse(row.Changes);
+                var more = new List<Ch> { new Ch("PaymentMethod", null, inv.Payment), new Ch("Shift", null, inv.Shift.Number) };
+                if (inv.Paid.HasValue) more.Insert(0, new Ch("AmountPaid", null, inv.Paid));
+                var status = changes.Single(x => (string)x["field"] == "Status");
+                foreach (var change in more) status.AddBeforeSelf(JObject.FromObject(change));
+                row.Changes = changes.ToString(Formatting.None);
+            }
+
+            Cash();
+            foreach (var d in drawers) CloseDrawer(d);
+        }
+
+        // everything that enters and leaves the drawers, in order
+        static void Cash()
+        {
+            var events = invoices.Where(i => i.Payment == PaymentMethod.Cash).Select(i => Tuple.Create(i.Date, i, (Audit)null))
+                .Concat(audit.Where(a => a.EntityType == "Invoice" && a.Action == "Cancel").Select(a => Tuple.Create(AppTime.ToLocal(a.OccurredOn), invoices.Single(i => i.Id == a.EntityId), a)))
+                .OrderBy(e => e.Item1).ToList();
+
+            foreach (var e in events)
+            {
+                var t = e.Item1;
+                var inv = e.Item2;
+                if (e.Item3 != null)
+                {
+                    // from an open drawer with enough in it, one's own first, or the safe; a senior cashier only has their own
+                    if (inv.Payment == PaymentMethod.Card) continue;
+                    var by = users.Single(x => x.Id == e.Item3.UserId);
+                    var from = drawers.Where(d => d.From <= t && t < d.To && (by.Role == senior ? d.User == by : d.Cash >= inv.Total)).OrderByDescending(d => d.User == by).FirstOrDefault();
+                    if (from != null) AddMove(from, t, by, CashMovement.Refund, inv.Total, null, inv, e.Item3);
+                    continue;
+                }
+
+                var s = inv.Shift;
+                s.Cash += inv.Total;
+                var next = t.AddSeconds(30);
+                if (s.Cash > 2500)
+                    AddMove(s, next, s.User, CashMovement.Out, Math.Floor((s.Cash - 500) / 100) * 100, "Handed to the safe");
+                else
+                    switch (Roll("move " + inv.Number, 130))
+                    {
+                        case 0: AddMove(s, next, s.User, CashMovement.Out, 40, "Tea and sugar"); break;
+                        case 1: AddMove(s, next, s.User, CashMovement.Out, 85, "Cleaning supplies"); break;
+                        case 2: AddMove(s, next, s.User, CashMovement.Out, 60, "Paper rolls for the receipt printer"); break;
+                        case 3: AddMove(s, next, s.User, CashMovement.In, 200, "Small change from the safe"); break;
+                    }
+            }
+        }
+
+        static void AddMove(Drawer d, DateTime t, Usr by, string type, decimal amount, string reason, Inv inv = null, Audit cancel = null)
+        {
+            var m = new Move { Shift = d, Type = type, Amount = amount, Reason = reason, Invoice = inv, CreatedOn = AppTime.ToUtc(t), CreatedBy = by.Id };
+            moves.Add(m);
+            d.Cash += type == CashMovement.In ? amount : -amount;
+
+            var changes = new List<Ch> { new Ch("Type", null, type), new Ch("Amount", null, amount) };
+            if (reason != null) changes.Add(new Ch("Reason", null, reason));
+            Log(t, cancel != null ? cancel.RequestId : Guid.NewGuid(), by, "Create", cancel != null ? cancel.Url : "/Shifts/Move", "CashMovement", m.Id,
+                d.Number + " · " + (inv != null ? inv.Number : reason), changes, "Shift", d.Id);
+        }
+
+        static void CloseDrawer(Drawer d)
+        {
+            var sara = users.Single(u => u.Username == "sara");
+            var morning = d.From.Date.AddDays(1).AddHours(d.From.DayOfWeek == DayOfWeek.Friday ? 9 : 11).AddMinutes(35);
+            bool saraNext = d.From.DayOfWeek != DayOfWeek.Thursday && morning < now;   // she is off on Fridays
+            int roll = Roll("count " + d.Number, 1000);
+
+            // a few are forgotten at night, and closed by the manager in the morning
+            bool forgotten = roll < 6 && saraNext && d.User != sara && d.From.Hour >= 15;
+            if (!forgotten && d.To > now) return;   // still at work
+
+            decimal difference = 0;
+            string note = null;
+            if (forgotten) note = "Left open last night, counted it in the morning";
+            else if (d.User.Username == "admin") { }
+            else if (roll < 16) { difference = -50; note = "Gave the change of a 200 note twice, I think"; }
+            else if (roll < 26) { difference = -100; note = "Counted it three times"; }
+            else if (roll < 150) difference = -(1 + Roll("short " + d.Number, 20));
+            else if (roll < 230) difference = 1 + Roll("over " + d.Number, 15);
+
+            var by = forgotten ? sara : d.User;
+            var t = forgotten ? morning : d.To;
+            d.Expected = d.Cash;
+            decimal counted = Math.Max(0, d.Cash + difference);
+            bool mistyped = !forgotten && saraNext && d.User != sara && roll >= 994;
+            d.Counted = mistyped ? counted + 900 : counted;
+            d.Note = note;
+            d.ClosedOn = AppTime.ToUtc(t);
+            d.ClosedBy = by.Id;
+            d.ModifiedOn = d.ClosedOn;
+            d.ModifiedBy = by.Id;
+
+            var changes = new List<Ch> { new Ch("ClosedOn", null, d.ClosedOn), new Ch("ExpectedCash", null, d.Expected), new Ch("CountedCash", null, d.Counted) };
+            if (note != null) changes.Add(new Ch("ClosingNote", null, note));
+            Log(t, Guid.NewGuid(), by, "Close", "/Shifts/Close/" + d.Id, "Shift", d.Id, d.Number, changes);
+
+            if (!mistyped) return;
+            var later = morning.AddMinutes(10);
+            d.Correction = "Typed 900 too much, we counted it again together";
+            Log(later, Guid.NewGuid(), sara, "Update", "/Shifts/Correct/" + d.Id, "Shift", d.Id, d.Number, new List<Ch> { new Ch("CountedCash", d.Counted, counted), new Ch("CorrectionNote", null, d.Correction) });
+            d.Counted = counted;
+            d.ModifiedOn = AppTime.ToUtc(later);
+            d.ModifiedBy = sara.Id;
+        }
+
+        // the notes a customer hands over: often exact, otherwise the next 10, 50, 100 or 200
+        static decimal Handed(Inv inv)
+        {
+            int note = new[] { 0, 0, 10, 50, 100, 200 }[Roll("paid " + inv.Number, 6)];
+            return note == 0 ? inv.Total : Math.Ceiling(inv.Total / note) * note;
+        }
+
+        // the same number below "sides" for the same text, every time
+        static int Roll(string text, int sides)
+        {
+            uint hash = 2166136261;
+            foreach (char ch in text) hash = (hash ^ ch) * 16777619;
+            hash ^= hash >> 15;
+            hash *= 2246822519;
+            return (int)((hash ^ (hash >> 13)) % (uint)sides);
+        }
+
         // ---------- helpers ----------
 
         static void Created(E e, Usr by, DateTime t)
@@ -848,6 +1030,10 @@ namespace DemoData
         {
             Console.WriteLine("Invoices: " + invoices.Count + " (" + invoices.Count(i => i.Status == "Cancelled") + " cancelled), lines: " + invoices.Sum(i => i.Lines.Count));
             Console.WriteLine("Revenue: " + invoices.Where(i => i.Status == "Confirmed").Sum(i => i.Total).ToString("N2", Culture));
+            var closed = drawers.Where(d => d.Counted.HasValue).ToList();
+            Console.WriteLine("Shifts: " + drawers.Count + " (" + closed.Count(d => d.Counted < d.Expected) + " short, " + closed.Count(d => d.Counted > d.Expected) + " over, "
+                + closed.Count(d => d.ClosedBy != d.User.Id) + " closed by the manager, " + closed.Count(d => d.Correction != null) + " corrected), cash movements: " + string.Join(", ", moves.GroupBy(m => m.Type).Select(g => g.Key + " " + g.Count()))
+                + ", paid by card: " + invoices.Count(i => i.Payment == PaymentMethod.Card));
             Console.WriteLine("Customers: " + customers.Count + ", products: " + products.Count + ", users: " + users.Count + ", audit rows: " + audit.Count);
             Console.WriteLine("Low stock now (<=10): " + string.Join(", ", products.Where(p => !p.IsDeleted && p.Stock <= 10).Select(p => p.NameEn + " " + p.Stock)));
             foreach (var g in audit.GroupBy(a => a.Action).OrderByDescending(g => g.Count()))
@@ -874,8 +1060,10 @@ namespace DemoData
             Bulk(c, tx, "RolePermissions", new[] { "Id", "RoleId", "Permission" }.Concat(s), perms.Select(x => x.With(x.Id, x.Role.Id, x.Key)));
             Bulk(c, tx, "Users", new[] { "Id", "Username", "PasswordEncrypted", "FullName", "Email", "IsActive", "RoleId" }.Concat(s),
                 users.Where(x => !x.Seeded).Select(x => x.With(x.Id, x.Username, x.Hash, x.FullName, x.Email, x.IsActive, x.Role.Id)));
-            Bulk(c, tx, "Invoices", new[] { "Id", "InvoiceNumber", "CustomerId", "InvoiceDate", "SubTotal", "InvoiceDiscountPct", "InvoiceDiscountAmt", "TotalAmount", "Notes", "Status" }.Concat(s),
-                invoices.Select(x => x.With(x.Id, x.Number, x.Customer.Id, x.Date, x.Sub, x.Pct, x.Amt, x.Total, null, x.Status)));
+            SaveShifts(c, tx);
+            Bulk(c, tx, "Invoices", new[] { "Id", "InvoiceNumber", "CustomerId", "InvoiceDate", "SubTotal", "InvoiceDiscountPct", "InvoiceDiscountAmt", "TotalAmount", "AmountPaid", "PaymentMethod", "ShiftId", "Notes", "Status" }.Concat(s),
+                invoices.Select(x => x.With(x.Id, x.Number, x.Customer.Id, x.Date, x.Sub, x.Pct, x.Amt, x.Total, x.Paid, x.Payment, x.Shift.Id, null, x.Status)));
+            SaveMoves(c, tx);
             Bulk(c, tx, "InvoiceItems", new[] { "Id", "InvoiceId", "ProductId", "ProductName", "UnitPrice", "UnitCost", "Quantity", "DiscountPct", "DiscountAmt", "LineTotal" }.Concat(s),
                 invoices.SelectMany(i => i.Lines.Select(x => x.With(x.Id, i.Id, x.Product.Id, x.Product.NameEn, x.Price, x.Cost, x.Qty, x.Pct, x.Amt, x.Total))));
             Bulk(c, tx, "AuditLogs", new[] { "Id", "OccurredOn", "RequestId", "UserId", "UserName", "Action", "EntityType", "EntityId", "ParentType", "ParentId", "Label", "Changes", "IpAddress", "Browser", "Url" },
@@ -890,6 +1078,18 @@ namespace DemoData
                     x.Id, x.Address, x.ModifiedOn, x.ModifiedBy, x.IsDeleted, x.DeletedOn, x.DeletedBy);
             foreach (var x in settings.Where(x => x.ModifiedOn.HasValue))
                 Exec(c, tx, "UPDATE AppSettings SET Value = @p1, ModifiedOn = @p2, ModifiedBy = @p3 WHERE Id = @p0", x.Id, x.Value, x.ModifiedOn, x.ModifiedBy);
+        }
+
+        static void SaveShifts(SqlConnection c, SqlTransaction tx)
+        {
+            Bulk(c, tx, "Shifts", new[] { "Id", "ShiftNumber", "UserId", "OpeningCash", "ClosedOn", "ClosedBy", "ExpectedCash", "CountedCash", "ClosingNote", "CorrectionNote" }.Concat(E.StampColumns),
+                drawers.Select(x => x.With(x.Id, x.Number, x.User.Id, x.Opening, x.ClosedOn, x.ClosedBy, x.Expected, x.Counted, x.Note, x.Correction)));
+        }
+
+        static void SaveMoves(SqlConnection c, SqlTransaction tx)
+        {
+            Bulk(c, tx, "CashMovements", new[] { "Id", "ShiftId", "Type", "Amount", "Reason", "InvoiceId" }.Concat(E.StampColumns),
+                moves.Select(x => x.With(x.Id, x.Shift.Id, x.Type, x.Amount, x.Reason, x.Invoice?.Id)));
         }
 
         static void Bulk(SqlConnection c, SqlTransaction tx, string table, IEnumerable<string> columns, IEnumerable<object[]> rows)

@@ -59,6 +59,11 @@ body
             | أنشأها
           dd
             | Cashier Test
+        div
+          dt
+            | الدفع
+          dd
+            | نقدي
       table
         thead
           tr

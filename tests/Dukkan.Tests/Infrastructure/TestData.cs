@@ -18,11 +18,12 @@ public static class TestData
     public static readonly Guid Drinks = Id('c', 1), Food = Id('c', 2), Empty = Id('c', 3), DeletedCategory = Id('c', 4);
     public static readonly Guid Quotes = Id('d', 2), OutOfStock = Id('d', 3), Low = Id('d', 4), DeletedProduct = Id('d', 21), ProductOfDeletedCategory = Id('d', 22);
     public static readonly Guid WalkIn = Id('e', 1), Ahmed = Id('e', 2), DeletedCustomer = Id('e', 19);
+    public static readonly Guid ShortShift = Id('5', 1), OverShift = Id('5', 2), ForgottenShift = Id('5', 3);
     public const int InvoiceCount = 45;
 
     public static readonly string[] ManagerPermissions =
     {
-        "dashboard.view", "pos.use", "invoices.create", "invoices.view", "invoices.cancel", "customers.view", "customers.manage",
+        "dashboard.view", "pos.use", "invoices.create", "invoices.view", "invoices.cancel", "shifts.manage", "customers.view", "customers.manage",
         "products.view", "products.manage", "categories.view", "categories.manage", "reports.overview", "reports.bydate", "reports.byperiod",
         "reports.bycustomer", "reports.byproduct", "reports.bycategory", "reports.profit", "reports.inventory"
     };
@@ -40,7 +41,9 @@ public static class TestData
         Users(db);
         var products = Catalogue(db);
         Customers(db);
+        Shifts(db);
         Invoices(db, products);
+        CloseShifts(db);
         foreach (var (key, value, n) in new[] { ("LowStockThreshold", "10", 1), ("ShowLowStockAlerts", "True", 2), ("ShopOpensAt", "09:00", 3), ("ShopClosesAt", "23:00", 4) })
             db.Insert("AppSettings", new { Id = Id('1', n), Key = key, Value = value, CreatedOn = Start, CreatedBy = Admin, IsDeleted = false });
         Activity(db);
@@ -57,6 +60,13 @@ public static class TestData
             Email = username + "@dukkan.test", IsActive = active, RoleId = role, CreatedOn = Start, CreatedBy = Admin, IsDeleted = false
         });
         return user;
+    }
+
+    /// <summary>An open shift for everyone who can sign in and has none, as on a normal working day.</summary>
+    public static void OpenShifts(TestDatabase db)
+    {
+        foreach (var user in db.Rows("SELECT Id, Username FROM Users u WHERE IsActive = 1 AND NOT EXISTS (SELECT 1 FROM Shifts s WHERE s.UserId = u.Id AND s.ClosedOn IS NULL)"))
+            db.Insert("Shifts", new { Id = Guid.NewGuid(), ShiftNumber = "SH-TEST-" + user["Username"], UserId = user["Id"], OpeningCash = 100m, CreatedOn = DateTime.UtcNow, CreatedBy = user["Id"], IsDeleted = false });
     }
 
     public static Guid AddRole(TestDatabase db, string name, params string[] permissions)
@@ -170,6 +180,41 @@ public static class TestData
         AddCustomer(db, "Deleted customer", "01299999999", DeletedCustomer, deleted: true);
     }
 
+    // Three closed shifts (a shortage, a surplus, one a manager closed and corrected) and one that the administrator left open
+    private static void Shifts(TestDatabase db)
+    {
+        void Add(Guid id, string day, int hour, Guid user, decimal opening) => db.Insert("Shifts", new
+        {
+            Id = id, ShiftNumber = $"SH-{day.Replace("-", "")}-0001", UserId = user, OpeningCash = opening, CreatedOn = DateTime.Parse(day).AddHours(hour),
+            ClosedOn = user == Admin ? (DateTime?)null : DateTime.Parse(day).AddHours(hour), IsDeleted = false, CreatedBy = user   // the rest of the closing comes after the sales
+        });
+        Add(ShortShift, "2026-01-06", 7, Cashier, 300m);
+        Add(OverShift, "2026-01-20", 8, Manager, 250.50m);
+        Add(ForgottenShift, "2026-02-10", 7, Cashier, 200m);
+        Add(Id('5', 4), "2026-03-01", 7, Admin, 500m);
+    }
+
+    private static void CloseShifts(TestDatabase db)
+    {
+        void Move(int n, Guid shift, string type, decimal amount, string reason, DateTime on, Guid? invoice = null) => db.Insert("CashMovements", new
+        {
+            Id = Id('6', n), ShiftId = shift, Type = type, Amount = amount, Reason = reason, InvoiceId = invoice, CreatedOn = on, CreatedBy = Cashier, IsDeleted = false
+        });
+        Move(1, ShortShift, "In", 100m, "More change from the safe", new DateTime(2026, 1, 6, 8, 0, 0));
+        Move(2, ShortShift, "Out", 45.25m, "دفع للمورد & \"receipt\" <b>12</b>", new DateTime(2026, 1, 6, 10, 0, 0));
+        var cancelled = Id('f', 11);
+        Move(3, ForgottenShift, "Refund", db.Value<decimal>("SELECT TotalAmount FROM Invoices WHERE Id = @cancelled", new { cancelled }), null, new DateTime(2026, 2, 10, 9, 0, 0), cancelled);
+
+        void Close(Guid shift, int hours, decimal difference, Guid by, string note, string correction = null) => db.Execute("""
+            UPDATE s SET ClosedOn = DATEADD(hour, @hours, CreatedOn), ClosedBy = @by, ClosingNote = @note, CorrectionNote = @correction, ExpectedCash = e.Cash, CountedCash = e.Cash + @difference
+            FROM Shifts s CROSS APPLY (SELECT s.OpeningCash + (SELECT ISNULL(SUM(TotalAmount), 0) FROM Invoices WHERE ShiftId = s.Id AND PaymentMethod = 'Cash')
+                + (SELECT ISNULL(SUM(CASE Type WHEN 'In' THEN Amount ELSE -Amount END), 0) FROM CashMovements WHERE ShiftId = s.Id) Cash) e WHERE s.Id = @shift
+            """, new { shift, hours, difference, by, note, correction });
+        Close(ShortShift, 8, -20.25m, Cashier, null);
+        Close(OverShift, 9, 5m, Manager, "Five more than expected");
+        Close(ForgottenShift, 26, 0m, Manager, "Left open overnight", "The opening cash was typed twice");
+    }
+
     // Sales on 45 different times over three months; the amounts follow the app's own rounding rules
     private static void Invoices(TestDatabase db, List<Item> items)
     {
@@ -196,6 +241,8 @@ public static class TestData
                 Id = id, InvoiceNumber = $"INV-{date:yyyyMMdd}-{number:D4}", CustomerId = n % 3 == 0 ? WalkIn : n == 7 ? DeletedCustomer : Id('e', 2 + n % 12), InvoiceDate = date,
                 SubTotal = sub, InvoiceDiscountPct = pct, InvoiceDiscountAmt = amount, TotalAmount = total, Notes = n % 10 == 0 ? "Deliver before 5 & call \"first\"\nملاحظة" : null,
                 Status = n % 11 == 0 ? "Cancelled" : "Confirmed", AmountPaid = n % 4 == 0 ? null : n % 4 == 1 ? total : (decimal?)(Math.Ceiling(total / 50) * 50),
+                PaymentMethod = n % 4 == 0 ? null : n % 4 == 1 ? "Card" : "Cash",   // the first kind is from before payments were recorded
+                ShiftId = n is >= 2 and <= 7 ? ShortShift : n is >= 9 and <= 11 ? OverShift : n is >= 21 and <= 23 ? ForgottenShift : (Guid?)null,
                 CreatedOn = stamp, CreatedBy = by, IsDeleted = false
             });
             foreach (var l in lines)
@@ -245,6 +292,8 @@ public static class TestData
         Log(74, "Create", Cashier, "cashier", "InvoiceItem", Id('9', 90), "INV-20260314-0001 · Orange juice", new[] { Was("Quantity", null, "2") }, "Invoice", Id('f', 40), 1);
         Log(74, "Update", Cashier, "cashier", "Product", Low, "Orange juice", new[] { Was("StockQuantity", "9", "7") }, request: 1);
         Log(75, "Cancel", Manager, "manager", "Invoice", Id('f', 44), "INV-20260321-0001", new[] { Was("Status", "Confirmed", "Cancelled") });
+        Log(76, "Close", Cashier, "cashier", "Shift", ShortShift, "SH-20260106-0001", new[] { Was("ClosedOn", null, "2026-01-06 15:00:00"), Was("ExpectedCash", null, "820.25"), Was("CountedCash", null, "800.00") });
+        Log(76, "Create", Cashier, "cashier", "CashMovement", Id('6', 1), "SH-20260106-0001 · More change from the safe", new[] { Was("Type", null, "In"), Was("Amount", null, "100.00") }, "Shift", ShortShift);
         Log(76, "Print", Cashier, "cashier", "Invoice", Id('f', 40), "INV-20260314-0001");
         Log(77, "ExportExcel", Manager, "manager", label: "Reports/ExportProfit?groupBy=product");
         Log(78, "ExportPdf", Manager, "manager", label: "Invoices/ExportPdf");

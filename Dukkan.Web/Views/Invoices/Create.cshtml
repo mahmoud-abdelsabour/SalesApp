@@ -17,6 +17,12 @@
     </div>
 </div>
 
+@if (ViewBag.MustOpenShift == true)
+{
+    @await Html.PartialAsync("~/Views/Shifts/_OpenForm.cshtml", "invoice")
+    return;
+}
+
 @if (!ViewData.ModelState.IsValid)
 {
     <div class="flash-stack">
@@ -105,6 +111,15 @@
             <div class="rline"><span class="rl-label">@Labels.InvoiceDiscountAmt</span><span class="rl-dots"></span><span class="rl-value" id="invoiceDiscountDisplay">0.00</span></div>
             <hr class="perf">
             <div class="rline rl-total"><span class="rl-label">@Labels.InvoiceTotal</span><span class="rl-dots"></span><span class="rl-value" id="totalDisplay">@Ui.Money(0)</span></div>
+            <div class="form-group mt-3 mb-0">
+                <span class="settings-label">@L("Payment", "الدفع")</span>
+                <div class="chips" role="radiogroup" aria-label="@L("Payment", "الدفع")">
+                    @foreach (var method in new[] { PaymentMethod.Cash, PaymentMethod.Card })
+                    {
+                        <input type="radio" class="chip-input sr-only" id="pay@(method)" name="PaymentMethod" value="@method" @(method == Model.PaymentMethod ? "checked" : null) /><label class="chip chip-lg pay-choice" for="pay@(method)">@Ui.Icon(method == PaymentMethod.Card ? "credit-card" : "money")@ShiftText.Payment(method)</label>
+                    }
+                </div>
+            </div>
             <div class="mt-3">
                 <button type="submit" class="btn btn-primary btn-block btn-lg">@Ui.Icon("floppy-disk")<span>@Labels.Save</span></button>
                 <a class="btn btn-light btn-block" href="@(can(Permissions.InvoicesView) ? "/Invoices/Index" : "/")">@Ui.Icon("x")<span>@Labels.Cancel</span></a>

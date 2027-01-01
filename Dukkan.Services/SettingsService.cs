@@ -48,6 +48,15 @@ namespace Dukkan.Services
             return row == null || !bool.TryParse(row.Value, out value) || value;
         }
 
+        /// <summary>Whether selling needs an open shift (it does unless switched off).</summary>
+        public bool GetRequireShift()
+        {
+            var row = db.AppSettings.AsNoTracking().FirstOrDefault(s => s.Key == AppSetting.RequireShiftKey && !s.IsDeleted);
+
+            bool value;
+            return row == null || !bool.TryParse(row.Value, out value) || value;
+        }
+
         /// <summary>The hour the shop opens (0 to 23).</summary>
         public int GetOpeningHour()
         {
@@ -100,6 +109,7 @@ namespace Dukkan.Services
             {
                 LowStockThreshold = GetLowStockThreshold(),
                 ShowLowStockAlerts = GetShowLowStockAlerts(),
+                RequireShift = GetRequireShift(),
                 OpensAt = GetOpeningHour(),
                 ClosesAt = GetClosingHour(),
                 ActivityMonths = GetActivityMonths()
@@ -124,6 +134,7 @@ namespace Dukkan.Services
                 return result;
 
             SetValue(AppSetting.ShowLowStockKey, model.ShowLowStockAlerts.ToString());
+            SetValue(AppSetting.RequireShiftKey, model.RequireShift.ToString());
             SetValue(AppSetting.OpensAtKey, HourText(model.OpensAt.Value));
             SetValue(AppSetting.ClosesAtKey, HourText(model.ClosesAt.Value));
             if (model.ActivityMonths != GetActivityMonths())

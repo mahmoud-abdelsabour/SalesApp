@@ -112,31 +112,6 @@ CREATE TABLE [Products] (
 GO
 
 
-CREATE TABLE [Invoices] (
-    [Id] uniqueidentifier NOT NULL,
-    [InvoiceNumber] nvarchar(50) NOT NULL,
-    [CustomerId] uniqueidentifier NOT NULL,
-    [InvoiceDate] datetime NOT NULL,
-    [SubTotal] decimal(18,2) NOT NULL,
-    [InvoiceDiscountPct] decimal(5,2) NOT NULL,
-    [InvoiceDiscountAmt] decimal(18,2) NOT NULL,
-    [TotalAmount] decimal(18,2) NOT NULL,
-    [AmountPaid] decimal(18,2) NULL,
-    [Notes] nvarchar(1000) NULL,
-    [Status] nvarchar(50) NULL,
-    [CreatedOn] datetime NOT NULL,
-    [CreatedBy] uniqueidentifier NOT NULL,
-    [ModifiedOn] datetime NULL,
-    [ModifiedBy] uniqueidentifier NULL,
-    [DeletedOn] datetime NULL,
-    [DeletedBy] uniqueidentifier NULL,
-    [IsDeleted] bit NOT NULL,
-    CONSTRAINT [PK_dbo.Invoices] PRIMARY KEY ([Id]),
-    CONSTRAINT [FK_dbo.Invoices_dbo.Customers_CustomerId] FOREIGN KEY ([CustomerId]) REFERENCES [Customers] ([Id]) ON DELETE NO ACTION
-);
-GO
-
-
 CREATE TABLE [RolePermissions] (
     [Id] uniqueidentifier NOT NULL,
     [RoleId] uniqueidentifier NOT NULL,
@@ -175,6 +150,92 @@ CREATE TABLE [Users] (
 GO
 
 
+CREATE TABLE [ConcurrentSessions] (
+    [Id] uniqueidentifier NOT NULL,
+    [UserId] uniqueidentifier NOT NULL,
+    [SessionToken] nvarchar(500) NOT NULL,
+    [LoginTime] datetime NOT NULL,
+    [LastActivity] datetime NOT NULL,
+    [DeviceInfo] nvarchar(500) NULL,
+    CONSTRAINT [PK_dbo.ConcurrentSessions] PRIMARY KEY ([Id]),
+    CONSTRAINT [FK_dbo.ConcurrentSessions_dbo.Users_UserId] FOREIGN KEY ([UserId]) REFERENCES [Users] ([Id]) ON DELETE CASCADE
+);
+GO
+
+
+CREATE TABLE [Shifts] (
+    [Id] uniqueidentifier NOT NULL,
+    [ShiftNumber] nvarchar(50) NOT NULL,
+    [UserId] uniqueidentifier NOT NULL,
+    [OpeningCash] decimal(18,2) NOT NULL,
+    [ClosedOn] datetime NULL,
+    [ClosedBy] uniqueidentifier NULL,
+    [ExpectedCash] decimal(18,2) NULL,
+    [CountedCash] decimal(18,2) NULL,
+    [ClosingNote] nvarchar(500) NULL,
+    [CorrectionNote] nvarchar(500) NULL,
+    [CreatedOn] datetime NOT NULL,
+    [CreatedBy] uniqueidentifier NOT NULL,
+    [ModifiedOn] datetime NULL,
+    [ModifiedBy] uniqueidentifier NULL,
+    [DeletedOn] datetime NULL,
+    [DeletedBy] uniqueidentifier NULL,
+    [IsDeleted] bit NOT NULL,
+    CONSTRAINT [PK_dbo.Shifts] PRIMARY KEY ([Id]),
+    CONSTRAINT [FK_dbo.Shifts_dbo.Users_UserId] FOREIGN KEY ([UserId]) REFERENCES [Users] ([Id]) ON DELETE NO ACTION
+);
+GO
+
+
+CREATE TABLE [Invoices] (
+    [Id] uniqueidentifier NOT NULL,
+    [InvoiceNumber] nvarchar(50) NOT NULL,
+    [CustomerId] uniqueidentifier NOT NULL,
+    [InvoiceDate] datetime NOT NULL,
+    [SubTotal] decimal(18,2) NOT NULL,
+    [InvoiceDiscountPct] decimal(5,2) NOT NULL,
+    [InvoiceDiscountAmt] decimal(18,2) NOT NULL,
+    [TotalAmount] decimal(18,2) NOT NULL,
+    [AmountPaid] decimal(18,2) NULL,
+    [PaymentMethod] nvarchar(20) NULL,
+    [ShiftId] uniqueidentifier NULL,
+    [Notes] nvarchar(1000) NULL,
+    [Status] nvarchar(50) NULL,
+    [CreatedOn] datetime NOT NULL,
+    [CreatedBy] uniqueidentifier NOT NULL,
+    [ModifiedOn] datetime NULL,
+    [ModifiedBy] uniqueidentifier NULL,
+    [DeletedOn] datetime NULL,
+    [DeletedBy] uniqueidentifier NULL,
+    [IsDeleted] bit NOT NULL,
+    CONSTRAINT [PK_dbo.Invoices] PRIMARY KEY ([Id]),
+    CONSTRAINT [FK_dbo.Invoices_dbo.Customers_CustomerId] FOREIGN KEY ([CustomerId]) REFERENCES [Customers] ([Id]) ON DELETE NO ACTION,
+    CONSTRAINT [FK_dbo.Invoices_dbo.Shifts_ShiftId] FOREIGN KEY ([ShiftId]) REFERENCES [Shifts] ([Id]) ON DELETE NO ACTION
+);
+GO
+
+
+CREATE TABLE [CashMovements] (
+    [Id] uniqueidentifier NOT NULL,
+    [ShiftId] uniqueidentifier NOT NULL,
+    [Type] nvarchar(20) NOT NULL,
+    [Amount] decimal(18,2) NOT NULL,
+    [Reason] nvarchar(200) NULL,
+    [InvoiceId] uniqueidentifier NULL,
+    [CreatedOn] datetime NOT NULL,
+    [CreatedBy] uniqueidentifier NOT NULL,
+    [ModifiedOn] datetime NULL,
+    [ModifiedBy] uniqueidentifier NULL,
+    [DeletedOn] datetime NULL,
+    [DeletedBy] uniqueidentifier NULL,
+    [IsDeleted] bit NOT NULL,
+    CONSTRAINT [PK_dbo.CashMovements] PRIMARY KEY ([Id]),
+    CONSTRAINT [FK_dbo.CashMovements_dbo.Invoices_InvoiceId] FOREIGN KEY ([InvoiceId]) REFERENCES [Invoices] ([Id]) ON DELETE NO ACTION,
+    CONSTRAINT [FK_dbo.CashMovements_dbo.Shifts_ShiftId] FOREIGN KEY ([ShiftId]) REFERENCES [Shifts] ([Id]) ON DELETE NO ACTION
+);
+GO
+
+
 CREATE TABLE [InvoiceItems] (
     [Id] uniqueidentifier NOT NULL,
     [InvoiceId] uniqueidentifier NOT NULL,
@@ -196,19 +257,6 @@ CREATE TABLE [InvoiceItems] (
     CONSTRAINT [PK_dbo.InvoiceItems] PRIMARY KEY ([Id]),
     CONSTRAINT [FK_dbo.InvoiceItems_dbo.Invoices_InvoiceId] FOREIGN KEY ([InvoiceId]) REFERENCES [Invoices] ([Id]) ON DELETE NO ACTION,
     CONSTRAINT [FK_dbo.InvoiceItems_dbo.Products_ProductId] FOREIGN KEY ([ProductId]) REFERENCES [Products] ([Id]) ON DELETE NO ACTION
-);
-GO
-
-
-CREATE TABLE [ConcurrentSessions] (
-    [Id] uniqueidentifier NOT NULL,
-    [UserId] uniqueidentifier NOT NULL,
-    [SessionToken] nvarchar(500) NOT NULL,
-    [LoginTime] datetime NOT NULL,
-    [LastActivity] datetime NOT NULL,
-    [DeviceInfo] nvarchar(500) NULL,
-    CONSTRAINT [PK_dbo.ConcurrentSessions] PRIMARY KEY ([Id]),
-    CONSTRAINT [FK_dbo.ConcurrentSessions_dbo.Users_UserId] FOREIGN KEY ([UserId]) REFERENCES [Users] ([Id]) ON DELETE CASCADE
 );
 GO
 
@@ -241,6 +289,14 @@ CREATE INDEX [IX_AuditLogs_UserId_OccurredOn] ON [AuditLogs] ([UserId], [Occurre
 GO
 
 
+CREATE INDEX [IX_InvoiceId] ON [CashMovements] ([InvoiceId]);
+GO
+
+
+CREATE INDEX [IX_ShiftId] ON [CashMovements] ([ShiftId]);
+GO
+
+
 CREATE UNIQUE INDEX [UX_Categories_NameEn] ON [Categories] ([NameEn]) WHERE [IsDeleted] = 0;
 GO
 
@@ -269,6 +325,10 @@ CREATE UNIQUE INDEX [IX_Invoices_InvoiceNumber] ON [Invoices] ([InvoiceNumber]);
 GO
 
 
+CREATE INDEX [IX_ShiftId] ON [Invoices] ([ShiftId]);
+GO
+
+
 CREATE INDEX [IX_CategoryId] ON [Products] ([CategoryId]);
 GO
 
@@ -290,6 +350,18 @@ GO
 
 
 CREATE UNIQUE INDEX [UX_Roles_NameEn] ON [Roles] ([NameEn]) WHERE [IsDeleted] = 0;
+GO
+
+
+CREATE INDEX [IX_UserId] ON [Shifts] ([UserId]);
+GO
+
+
+CREATE UNIQUE INDEX [UX_Shifts_ShiftNumber] ON [Shifts] ([ShiftNumber]);
+GO
+
+
+CREATE UNIQUE INDEX [UX_Shifts_UserId_Open] ON [Shifts] ([UserId]) WHERE [IsDeleted] = 0 AND [ClosedOn] IS NULL;
 GO
 
 

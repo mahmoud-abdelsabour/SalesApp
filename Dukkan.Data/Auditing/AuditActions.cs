@@ -11,6 +11,7 @@
         public const string Cancel = "Cancel";
         public const string Activate = "Activate";
         public const string Deactivate = "Deactivate";
+        public const string Close = "Close";   // a shift
 
         // events (recorded with Audit.Log)
         public const string Login = "Login";

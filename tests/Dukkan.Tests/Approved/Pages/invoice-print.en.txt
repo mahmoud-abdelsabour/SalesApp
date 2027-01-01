@@ -59,6 +59,11 @@ body
             | Created by
           dd
             | Cashier Test
+        div
+          dt
+            | Payment
+          dd
+            | Cash
       table
         thead
           tr

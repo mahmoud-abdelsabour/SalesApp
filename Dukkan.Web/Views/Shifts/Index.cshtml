@@ -1,0 +1,132 @@
+﻿@model IEnumerable<Dukkan.Services.Models.ShiftRow>
+@using Dukkan.Data.Security
+@using Dukkan.Services.Helpers
+@using Dukkan.Services.Security
+@using Dukkan.Web.Helpers
+@using Dukkan.Services.Models
+@{
+    Func<string, string, string> L = LanguageHelper.T;
+    ViewBag.Title = L("Cashier shifts", "ورديات الكاشير");
+    var filter = (ShiftFilter)ViewBag.Filter;
+    var people = (List<ShiftPerson>)ViewBag.People;
+}
+
+<div class="page-head">
+    <div class="ph-title">
+        <h1>@Ui.Icon("vault")@L("Cashier shifts", "ورديات الكاشير")</h1>
+        <p class="ph-sub">@L(ViewBag.TotalRecords + " shifts", ViewBag.TotalRecords + " وردية")</p>
+    </div>
+    <div class="ph-actions">
+        <a class="btn btn-success" href="@Url.Action("Export", (object)ViewBag.RouteValues)">@Ui.Icon("file-xls")<span>@L("Export Excel", "تصدير Excel")</span></a>
+        <a class="btn btn-pdf" href="@Url.Action("ExportPdf", (object)ViewBag.RouteValues)" target="_blank">@Ui.Icon("file-pdf")<span>@L("Export PDF", "تصدير PDF")</span></a>
+    </div>
+</div>
+
+<form class="filter-bar" role="search" method="get" action="/Shifts">
+    <div class="form-group">
+        <label for="userId">@L("Cashier", "الكاشير")</label>
+        <select name="userId" id="userId" class="custom-select">
+            <option value="">@Labels.FilterAll</option>
+            @foreach (var c in (List<Option>)ViewBag.Cashiers) { <option value="@c.Value" selected="@(c.Value == filter.UserId?.ToString())">@c.Text</option> }
+        </select>
+    </div>
+    <div class="form-group">
+        <label for="state">@Labels.FilterStatus</label>
+        <select name="state" id="state" class="custom-select">
+            <option value="">@Labels.FilterAll</option>
+            @foreach (var s in new[] { ShiftFilter.Open, ShiftFilter.Closed, ShiftFilter.Short, ShiftFilter.Over }) { <option value="@s" selected="@(s == filter.State)">@ShiftText.State(s)</option> }
+        </select>
+    </div>
+    <div class="form-group">
+        <label for="from">@Labels.FilterDateFrom</label>
+        <input type="date" id="from" name="from" value="@filter.From?.ToString("yyyy-MM-dd")" class="form-control" />
+    </div>
+    <div class="form-group">
+        <label for="to">@Labels.FilterDateTo</label>
+        <input type="date" id="to" name="to" value="@filter.To?.ToString("yyyy-MM-dd")" class="form-control" />
+    </div>
+    <div class="fb-actions">
+        <button type="submit" class="btn btn-primary">@Ui.Icon("funnel")<span>@Labels.Filter</span></button>
+        <a href="/Shifts" class="btn btn-light">@Ui.Icon("funnel-x")<span>@Labels.ClearFilter</span></a>
+    </div>
+</form>
+
+@if (people.Any())
+{
+    <section class="card table-card mb-4">
+        <div class="card-header"><h2 class="card-title">@Ui.Icon("scales")@L("Shortages and surpluses by cashier", "العجز والزيادة لكل كاشير")</h2></div>
+        <div class="table-wrap">
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>@L("Cashier", "الكاشير")</th>
+                        <th class="num">@L("Closed shifts", "ورديات مغلقة")</th>
+                        <th class="num">@L("With a shortage", "بها عجز")</th>
+                        <th class="num">@L("Shortage", "عجز")</th>
+                        <th class="num">@L("Surplus", "زيادة")</th>
+                        <th class="num">@L("Net", "الصافي")</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var p in people)
+                    {
+                        <tr>
+                            <td class="cell-strong">@p.UserName</td>
+                            <td class="num">@p.Shifts</td>
+                            <td class="num">@p.ShortCount</td>
+                            <td class="num">@Ui.Amount(p.Shortage)</td>
+                            <td class="num">@Ui.Amount(p.Surplus)</td>
+                            <td class="num">@await Html.PartialAsync("_Difference", (decimal?)p.Net)</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </section>
+}
+
+<section class="card table-card">
+    @if (!Model.Any())
+    {
+        ViewData["Illo"] = filter.IsEmpty ? "empty-table" : "no-results";
+        @await Html.PartialAsync("_EmptyState", Labels.NoData, ViewData)
+    }
+    else
+    {
+        <div class="table-wrap">
+            <table class="table table-hover">
+                <thead>
+                    <tr>
+                        <th>@L("Shift", "الوردية")</th>
+                        <th>@L("Cashier", "الكاشير")</th>
+                        <th class="num">@L("Opened", "فُتحت")</th>
+                        <th class="num">@L("Closed", "أُغلقت")</th>
+                        <th class="num">@L("Cash sales", "مبيعات نقدية")</th>
+                        <th class="num">@L("Expected", "المتوقع")</th>
+                        <th class="num">@L("Counted", "المعدود")</th>
+                        <th class="num">@L("Difference", "الفرق")</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var s in Model)
+                    {
+                        <tr>
+                            <td><a class="inv-no cell-strong" href="/Shifts/Details/@s.Id">@s.Number</a></td>
+                            <td>@s.UserName</td>
+                            <td class="num">@s.OpenedAt.ToString("yyyy-MM-dd HH:mm")</td>
+                            <td class="num">
+                                @if (s.ClosedAt.HasValue) { @s.ClosedAt.Value.ToString(s.ClosedAt.Value.Date == s.OpenedAt.Date ? "HH:mm" : "yyyy-MM-dd HH:mm") }
+                                else { <span class="badge @(s.IsLeftOpen ? "badge-warning" : "badge-active")"><span class="dot"></span>@(s.IsLeftOpen ? L("Left open", "تُركت مفتوحة") : L("Open", "مفتوحة"))</span> }
+                            </td>
+                            <td class="num">@Ui.Amount(s.CashSales)</td>
+                            <td class="num">@Ui.Amount(s.Expected)</td>
+                            <td class="num">@(s.Counted.HasValue ? Ui.Amount(s.Counted.Value) : "—")</td>
+                            <td class="num">@await Html.PartialAsync("_Difference", s.Difference)</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+    @await Html.PartialAsync("_Pagination")
+</section>

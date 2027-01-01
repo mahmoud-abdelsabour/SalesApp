@@ -52,6 +52,9 @@ public sealed partial class YearTests(YearSite site)
         ["invoices-page-3"] = "/Invoices/Index?page=3&dateTo=2026-12-22", ["invoices-last-page"] = "/Invoices/Index?page=9999", ["invoices-cancelled"] = "/Invoices/Index?status=Cancelled",
         ["invoices-customer"] = "/Invoices/Index?customerId={customer}", ["invoice"] = "/Invoices/Details/{invoice}", ["invoice-print"] = "/Invoices/Print/{invoice}", ["invoice-excel"] = "/Invoices/ExportDetails/{invoice}",
         ["invoices-excel"] = "/Invoices/Export?dateTo=2026-12-22", ["invoices-pdf"] = "/Invoices/ExportPdf?dateFrom=2026-03-01&dateTo=2026-03-31",
+        ["invoices-card"] = "/Invoices/Index?payment=Card&dateTo=2026-12-22",
+        ["shifts"] = "/Shifts?to=2026-12-22", ["shifts-page-9"] = "/Shifts?page=9&to=2026-12-22", ["shifts-short"] = "/Shifts?state=short&" + Busy, ["shifts-excel"] = "/Shifts/Export?" + Year, ["shifts-pdf"] = "/Shifts/ExportPdf?" + Week,
+        ["shift"] = "/Shifts/Details/{shift}", ["shift-print"] = "/Shifts/Print/{shift}",
         ["products"] = "/Products/Index", ["products-page-3"] = "/Products/Index?page=3", ["products-excel"] = "/Products/Export", ["product-labels-data"] = "/Products/LabelProducts", ["categories"] = "/Categories/Index",
         ["customers"] = "/Customers/Index", ["customers-page-5"] = "/Customers/Index?page=5", ["customers-search"] = "/Customers/Index?search=ahmed", ["customers-excel"] = "/Customers/Export",
         ["overview"] = "/Reports/Index?" + Year, ["overview-busy"] = "/Reports/Index?" + Busy,
@@ -80,6 +83,7 @@ public sealed partial class YearTests(YearSite site)
             .Replace("{customer}", site.Find("SELECT TOP 1 CustomerId FROM Invoices i JOIN Customers c ON c.Id = i.CustomerId WHERE c.Phone <> '0000000000' GROUP BY CustomerId ORDER BY COUNT(*) DESC, CustomerId").ToString())
             .Replace("{invoice}", site.Find("SELECT TOP 1 i.Id FROM Invoices i JOIN InvoiceItems x ON x.InvoiceId = i.Id WHERE i.InvoiceDiscountPct > 0 GROUP BY i.Id, i.InvoiceDate ORDER BY COUNT(*) DESC, i.InvoiceDate").ToString())
             .Replace("{product}", site.Find("SELECT TOP 1 EntityId FROM AuditLogs WHERE EntityType = 'Product' GROUP BY EntityId ORDER BY COUNT(*) DESC, EntityId").ToString())
+            .Replace("{shift}", site.Find("SELECT TOP 1 s.Id FROM Shifts s JOIN CashMovements m ON m.ShiftId = s.Id GROUP BY s.Id, s.ShiftNumber ORDER BY COUNT(DISTINCT m.Type) DESC, COUNT(*) DESC, s.ShiftNumber").ToString())
             .Replace("{cashier}", site.Find("SELECT TOP 1 CreatedBy FROM Invoices GROUP BY CreatedBy ORDER BY COUNT(*) DESC, CreatedBy").ToString());
 
         var tester = await site.As("tester", language);

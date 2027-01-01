@@ -23,6 +23,7 @@
     @* the tabs sit on the card like browser tabs; without scripts every section simply shows *@
     <div class="settings-tabs" role="tablist" aria-label="@L("Settings sections", "أقسام الإعدادات")">
         <a class="settings-tab active" role="tab" id="tab-inventory" href="#inventory" aria-controls="inventory" aria-selected="true">@Ui.Icon("warehouse")<span>@L("Inventory", "المخزون")</span></a>
+        <a class="settings-tab" role="tab" id="tab-cashier" href="#cashier" aria-controls="cashier" aria-selected="false">@Ui.Icon("cash-register")<span>@L("Cashier", "الكاشير")</span></a>
         <a class="settings-tab" role="tab" id="tab-activity" href="#activity" aria-controls="activity" aria-selected="false">@Ui.Icon("footprints")<span>@L("Activity", "النشاط")</span></a>
     </div>
 
@@ -52,6 +53,22 @@
                 <small class="form-text">
                     @L("When off, the low-stock card is hidden from the home dashboard. The Inventory report still shows low stock.",
                        "عند الإيقاف، تُخفى بطاقة المخزون المنخفض من لوحة التحكم، ويظل تقرير المخزون يعرضها.")
+                </small>
+            </div>
+            </div>
+        </div>
+
+        <div class="card-body settings-panel" id="cashier" role="tabpanel" aria-labelledby="tab-cashier">
+            <div class="settings-row">
+            <div class="form-group">
+                <span class="settings-label">@L("Shifts", "الورديات")</span>
+                <div class="custom-control custom-switch">
+                    @Html.CheckBoxFor(m => m.RequireShift, new { @class = "custom-control-input" })
+                    <label class="custom-control-label" for="RequireShift">@L("Selling needs an open shift", "البيع يتطلب وردية مفتوحة")</label>
+                </div>
+                <small class="form-text">
+                    @L("Each cashier counts their drawer before the first sale and again when closing. When off, sales without a shift are not counted in any drawer.",
+                       "يعد كل كاشير درجه قبل أول عملية بيع ومرة أخرى عند الإغلاق. عند الإيقاف، لا تُحسب المبيعات بدون وردية في أي درج.")
                 </small>
             </div>
             </div>

@@ -1,0 +1,12 @@
+﻿@model string
+@using Dukkan.Services.Helpers
+@using Dukkan.Web.Helpers
+@* How an invoice was paid; nothing is known about the older ones *@
+@if (Model == null)
+{
+    <span class="text-muted">—</span>
+}
+else
+{
+    <span class="pay-method">@Ui.Icon(Model == PaymentMethod.Card ? "credit-card" : "money")@ShiftText.Payment(Model)</span>
+}

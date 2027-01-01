@@ -25,6 +25,7 @@ namespace Dukkan.Data.Security
         public const string InvoicesCreate = "invoices.create";
         public const string InvoicesView = "invoices.view";
         public const string InvoicesCancel = "invoices.cancel";
+        public const string ShiftsManage = "shifts.manage";   // one's own shift needs no permission: whoever may sell or cancel has a drawer
 
         // Catalog
         public const string CustomersView = "customers.view";
@@ -60,6 +61,7 @@ namespace Dukkan.Data.Security
             P(InvoicesCreate, GroupSales, "Create invoices", "إنشاء الفواتير"),
             P(InvoicesView, GroupSales, "View, print and export invoices", "عرض وطباعة وتصدير الفواتير"),
             P(InvoicesCancel, GroupSales, "Cancel invoices", "إلغاء الفواتير"),
+            P(ShiftsManage, GroupSales, "View, close and correct everyone's shifts", "عرض وإغلاق وتصحيح ورديات الجميع"),
 
             P(CustomersView, GroupCatalog, "View customers", "عرض العملاء"),
             P(CustomersManage, GroupCatalog, "Add, edit and delete customers", "إضافة وتعديل وحذف العملاء"),

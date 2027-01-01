@@ -59,6 +59,7 @@ public sealed class PageTests(PagesSite site)
 
     [Theory]
     [InlineData("manager", "/Home/Index", "dashboard"), InlineData("manager", "/Products/Index", "products"), InlineData("manager", "/Invoices/Index", "invoices")]
+    [InlineData("cashier", "/Shifts/Mine", "shift-mine"), InlineData("cashier", "/Pos", "pos-without-shift")]
     [InlineData("cashier", "/Invoices/Index", "invoices"), InlineData("cashier", "/Settings", "refused")]
     public async Task Page_shows_only_what_the_role_allows(string user, string path, string name)
     {

@@ -115,6 +115,18 @@ main class="content" id="main"
                   | 0.00
                 span class="cur"
                   | ج.م
+          div class="form-group mt-3 mb-0"
+            span class="settings-label"
+              | الدفع
+            div aria-label="الدفع" class="chips" role="radiogroup"
+              input checked="" class="chip-input sr-only" id="payCash" name="PaymentMethod" type="radio" value="Cash"
+              label class="chip chip-lg pay-choice" for="payCash"
+                i aria-hidden="true" class="ph-duotone ph-money"
+                | نقدي
+              input class="chip-input sr-only" id="payCard" name="PaymentMethod" type="radio" value="Card"
+              label class="chip chip-lg pay-choice" for="payCard"
+                i aria-hidden="true" class="ph-duotone ph-credit-card"
+                | بطاقة
           div class="mt-3"
             button class="btn btn-primary btn-block btn-lg" type="submit"
               i aria-hidden="true" class="ph-duotone ph-floppy-disk"

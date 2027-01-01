@@ -31,6 +31,13 @@ namespace Dukkan.Data.Entities
         /// <summary>What the customer handed over at the cashier; empty when it wasn't recorded. The change is this minus the total.</summary>
         public decimal? AmountPaid { get; set; }
 
+        /// <summary>See PaymentMethod; empty on invoices from before it was recorded.</summary>
+        [MaxLength(20)]
+        public string PaymentMethod { get; set; }
+
+        /// <summary>The shift whose drawer took the money; empty when it was sold without one.</summary>
+        public Guid? ShiftId { get; set; }
+
         [MaxLength(1000)]
         public string Notes { get; set; }
 
@@ -39,6 +46,9 @@ namespace Dukkan.Data.Entities
 
         [ForeignKey("CustomerId")]
         public virtual Customer Customer { get; set; }
+
+        [ForeignKey("ShiftId")]
+        public virtual Shift Shift { get; set; }
 
         public virtual ICollection<InvoiceItem> Items { get; set; }
     }

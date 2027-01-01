@@ -1,0 +1,82 @@
+﻿@model Dukkan.Services.Models.ShiftDetails
+@using Dukkan.Services.Helpers
+@using Dukkan.Web.Helpers
+@{
+    Layout = null;
+    var isArabic = LanguageHelper.IsArabic();
+    Func<string, string, string> L = LanguageHelper.T;
+}
+<!DOCTYPE html>
+<html lang="@(isArabic ? "ar" : "en")" dir="@(isArabic ? "rtl" : "ltr")">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@L("Shift", "وردية") @Model.Number</title>
+    @await Html.PartialAsync("_VtsHead", new ViewDataDictionary(ViewData) { { "LightOnly", true } })
+</head>
+<body>
+    <div class="print-page">
+        <div class="print-toolbar no-print">
+            <div class="seg" role="group" aria-label="@L("Paper size", "حجم الورق")">
+                <button type="button" class="btn active" data-paper="a4">A4</button>
+                <button type="button" class="btn" data-paper="thermal">@L("80 mm receipt", "إيصال 80 مم")</button>
+            </div>
+            <a class="btn btn-light" href="/Shifts/Details/@Model.Id">@Ui.Icon("arrow-left", "flip-rtl")<span>@L("Back", "رجوع")</span></a>
+            <button type="button" class="btn btn-primary" onclick="window.print()">@Ui.Icon("printer")<span>@L("Print / Save as PDF", "طباعة / حفظ PDF")</span></button>
+        </div>
+
+        <article class="print-doc">
+            <header class="pd-head">
+                <div class="pd-shop">
+                    @Ui.Logo()
+                    <div><div class="pd-shop-name">@Labels.AppName</div></div>
+                </div>
+                <div class="pd-title">
+                    <h1>@L("Shift report", "تقرير الوردية")</h1>
+                    <div class="inv-no">@Model.Number</div>
+                </div>
+            </header>
+
+            <dl class="pd-meta m-0">
+                <div><dt>@L("Cashier", "الكاشير")</dt><dd>@Model.UserName</dd></div>
+                <div><dt>@L("Opened", "فُتحت")</dt><dd class="num">@Model.OpenedAt.ToString("yyyy-MM-dd HH:mm")</dd></div>
+                <div><dt>@L("Closed", "أُغلقت")</dt><dd class="num">@(Model.ClosedAt?.ToString("yyyy-MM-dd HH:mm") ?? L("Still open", "ما زالت مفتوحة"))@if (Model.ClosedByName != null) { <small class="d-block">@L("by", "بواسطة") @Model.ClosedByName</small> }</dd></div>
+                <div><dt>@L("Sales", "المبيعات")</dt><dd class="num">@Ui.Amount(Model.CashSales + Model.CardSales)</dd></div>
+            </dl>
+
+            @if (Model.Movements.Any())
+            {
+                <table>
+                    <thead><tr><th class="num">@L("Time", "الوقت")</th><th>@L("Type", "النوع")</th><th>@L("Reason", "السبب")</th><th class="num">@L("Amount", "المبلغ")</th></tr></thead>
+                    <tbody>
+                        @foreach (var m in Model.Movements)
+                        {
+                            <tr>
+                                <td class="num">@m.At.ToString("HH:mm")</td>
+                                <td>@ShiftText.Movement(m.Type)</td>
+                                <td>@(m.InvoiceNumber ?? m.Reason)</td>
+                                <td class="num"><span dir="ltr">@(m.Type == CashMovement.In ? "+" : "−")@Ui.Amount(m.Amount)</span></td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            }
+
+            <div class="pd-bottom">
+                <div class="pd-notes">
+                    @if (Model.ClosingNote != null) { <b>@L("Closing note", "ملاحظة الإغلاق")</b> @Model.ClosingNote }
+                    @if (Model.CorrectionNote != null) { <b class="mt-2">@L("Corrected", "تم التصحيح")</b> @Model.CorrectionNote }
+                </div>
+                <div class="pd-totals">@await Html.PartialAsync("_Drawer", Model)</div>
+            </div>
+
+            <div class="pd-signs">
+                <div>@L("Cashier's signature", "توقيع الكاشير")</div>
+                <div>@L("Manager's signature", "توقيع المدير")</div>
+            </div>
+            <footer class="pd-foot">@Labels.AppName</footer>
+        </article>
+    </div>
+    @await Html.PartialAsync("_PaperSwitch")
+</body>
+</html>

@@ -34,6 +34,8 @@ namespace Dukkan.Data
         public DbSet<Customer> Customers { get; set; }
         public DbSet<Invoice> Invoices { get; set; }
         public DbSet<InvoiceItem> InvoiceItems { get; set; }
+        public DbSet<Shift> Shifts { get; set; }
+        public DbSet<CashMovement> CashMovements { get; set; }
         public DbSet<AppSetting> AppSettings { get; set; }
         public DbSet<Role> Roles { get; set; }
         public DbSet<RolePermission> RolePermissions { get; set; }
@@ -180,6 +182,28 @@ namespace Dukkan.Data
                 .HasForeignKey(i => i.CustomerId)
                 .OnDelete(DeleteBehavior.Restrict);
 
+            // Shift -> its person, sales and cash movements
+            modelBuilder.Entity<Shift>()
+                .HasOne(s => s.User)
+                .WithMany()
+                .HasForeignKey(s => s.UserId)
+                .OnDelete(DeleteBehavior.Restrict);
+            modelBuilder.Entity<Invoice>()
+                .HasOne(i => i.Shift)
+                .WithMany()
+                .HasForeignKey(i => i.ShiftId)
+                .OnDelete(DeleteBehavior.Restrict);
+            modelBuilder.Entity<CashMovement>()
+                .HasOne(m => m.Shift)
+                .WithMany(s => s.Movements)
+                .HasForeignKey(m => m.ShiftId)
+                .OnDelete(DeleteBehavior.Restrict);
+            modelBuilder.Entity<CashMovement>()
+                .HasOne(m => m.Invoice)
+                .WithMany()
+                .HasForeignKey(m => m.InvoiceId)
+                .OnDelete(DeleteBehavior.Restrict);
+
             // User -> Role: a role in use can't be deleted
             modelBuilder.Entity<User>()
                 .HasOne(u => u.Role)
@@ -217,6 +241,8 @@ namespace Dukkan.Data
             modelBuilder.Entity<Category>().HasIndex(c => c.NameEn, "UX_Categories_NameEn").IsUnique().HasFilter(live);
             modelBuilder.Entity<Customer>().HasIndex(c => c.Phone, "UX_Customers_Phone").IsUnique().HasFilter(live);
             modelBuilder.Entity<Product>().HasIndex(p => p.Barcode, "UX_Products_Barcode").IsUnique().HasFilter(live + " AND [Barcode] IS NOT NULL");
+            modelBuilder.Entity<Shift>().HasIndex(s => s.ShiftNumber, "UX_Shifts_ShiftNumber").IsUnique();   // a number is never reused
+            modelBuilder.Entity<Shift>().HasIndex(s => s.UserId, "UX_Shifts_UserId_Open").IsUnique().HasFilter(live + " AND [ClosedOn] IS NULL");   // one open shift each
             modelBuilder.Entity<AppSetting>().HasIndex(s => s.Key, "UX_AppSettings_Key").IsUnique().HasFilter(live);
 
             var hideDeleted = GetType().GetMethod(nameof(HideDeleted), BindingFlags.NonPublic | BindingFlags.Instance);

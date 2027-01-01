@@ -68,6 +68,10 @@ main class="content" id="main"
               input data-implies="invoices.view" name="Selected" type="checkbox" value="invoices.cancel"
               span
                 | إلغاء الفواتير
+            label class="check perm"
+              input data-implies="" name="Selected" type="checkbox" value="shifts.manage"
+              span
+                | عرض وإغلاق وتصحيح ورديات الجميع
         section class="card perm-card"
           div class="card-header"
             h3 class="card-title"

@@ -13,6 +13,7 @@ namespace Dukkan.Data.Entities
         public const string ShowLowStockKey = "ShowLowStockAlerts";
         public const string OpensAtKey = "ShopOpensAt";
         public const string ClosesAtKey = "ShopClosesAt";
+        public const string RequireShiftKey = "RequireShift";
         public const string ActivityMonthsKey = "ActivityMonths";
 
         public const int DefaultLowStockThreshold = 10;

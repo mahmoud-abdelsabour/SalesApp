@@ -1,5 +1,5 @@
 GET  /
-    dashboard.view, pos.use (302 /Pos), invoices.create (302 /Invoices/Create), invoices.view (302 /Invoices/Index), invoices.cancel (302 /Invoices/Index), customers.view (302 /Customers/Index), customers.manage (302 /Customers/Index), products.view (302 /Products/Index), products.manage (302 /Products/Index), categories.view (302 /Categories/Index), categories.manage (302 /Categories/Index), reports.overview (302 /Reports/Index), reports.bydate (302 /Reports/ByDate), reports.byperiod (302 /Reports/ByPeriod), reports.bycustomer (302 /Reports/ByCustomer), reports.byproduct (302 /Reports/ByProduct), reports.bycategory (302 /Reports/ByCategory), reports.profit (302 /Reports/Profit), reports.inventory (302 /Reports/Inventory), users.manage (302 /Users/Index), roles.manage (302 /Roles/Index), settings.manage (302 /Settings/Index), activity.view (302 /Activity), recyclebin.restore (302 /RecycleBin)
+    dashboard.view, pos.use (302 /Pos), invoices.create (302 /Invoices/Create), invoices.view (302 /Invoices/Index), invoices.cancel (302 /Invoices/Index), shifts.manage (302 /Shifts/Index), customers.view (302 /Customers/Index), customers.manage (302 /Customers/Index), products.view (302 /Products/Index), products.manage (302 /Products/Index), categories.view (302 /Categories/Index), categories.manage (302 /Categories/Index), reports.overview (302 /Reports/Index), reports.bydate (302 /Reports/ByDate), reports.byperiod (302 /Reports/ByPeriod), reports.bycustomer (302 /Reports/ByCustomer), reports.byproduct (302 /Reports/ByProduct), reports.bycategory (302 /Reports/ByCategory), reports.profit (302 /Reports/Profit), reports.inventory (302 /Reports/Inventory), users.manage (302 /Users/Index), roles.manage (302 /Roles/Index), settings.manage (302 /Settings/Index), activity.view (302 /Activity), recyclebin.restore (302 /RecycleBin)
 GET  /Home/Index
     dashboard.view
 GET  /Home/GetSalesChart
@@ -12,6 +12,20 @@ GET  /Pos
     pos.use
 GET  /Pos/Catalog
     pos.use
+GET  /Shifts
+    shifts.manage
+GET  /Shifts/Mine
+    pos.use, invoices.create, invoices.cancel, shifts.manage
+GET  /Shifts/Export
+    shifts.manage
+GET  /Shifts/ExportPdf
+    shifts.manage
+GET  /Shifts/Details/55555555-0000-4000-8000-000000000001
+    shifts.manage
+GET  /Shifts/Print/55555555-0000-4000-8000-000000000001
+    shifts.manage
+GET  /Invoices/CancelInfo/ffffffff-0000-4000-8000-000000000001
+    invoices.cancel
 GET  /Invoices
     invoices.view, invoices.cancel
 GET  /Invoices/Export
@@ -144,6 +158,14 @@ POST /Invoices/Create
     invoices.create
 POST /Invoices/Cancel/00000000-0000-4000-8000-000000000007
     invoices.cancel
+POST /Shifts/Open
+    pos.use (302 /Shifts/Mine), invoices.create (302 /Shifts/Mine), invoices.cancel (302 /Shifts/Mine), shifts.manage (302 /Shifts/Mine)
+POST /Shifts/Move
+    pos.use (302 /Shifts/Mine), invoices.create (302 /Shifts/Mine), invoices.cancel (302 /Shifts/Mine), shifts.manage (302 /Shifts/Mine)
+POST /Shifts/Close/00000000-0000-4000-8000-000000000007
+    pos.use (404), invoices.create (404), invoices.cancel (404), shifts.manage (404)
+POST /Shifts/Correct/00000000-0000-4000-8000-000000000007
+    shifts.manage (404)
 POST /Products/Create
     products.manage
 POST /Products/Edit/00000000-0000-4000-8000-000000000007

@@ -52,13 +52,15 @@
 
         <div class="shell">
             <nav class="sidebar" id="sidebar" aria-label="@L("Main navigation", "القائمة الرئيسية")">
-                @if (access.HasAny(Permissions.Dashboard, Permissions.InvoicesCreate, Permissions.Pos, Permissions.InvoicesView))
+                @if (access.HasAny(Permissions.Dashboard, Permissions.InvoicesCreate, Permissions.Pos, Permissions.InvoicesView, Permissions.InvoicesCancel, Permissions.ShiftsManage))
                 {
                     <ul class="nav-shelf">
                         <li><span class="nav-label">@L("Sell", "البيع")</span></li>
                         @if (can(Permissions.Dashboard)) { <li class="nav-item"><a class="nav-link-v @active(controller == "Home")" href="/Home/Index" data-title="@Labels.Dashboard">@Ui.Icon("storefront")<span class="nav-text">@Labels.Dashboard</span></a></li> }
                         @if (can(Permissions.InvoicesCreate)) { <li class="nav-item"><a class="nav-link-v @active(controller == "Invoices" && action == "Create")" href="/Invoices/Create" data-title="@Labels.CreateInvoice">@Ui.Icon("note-pencil")<span class="nav-text">@Labels.CreateInvoice</span></a></li> }
                         @if (can(Permissions.Pos)) { <li class="nav-item"><a class="nav-link-v @active(controller == "Pos")" href="/Pos" data-title="@L("Cashier (POS)", "الكاشير")">@Ui.Icon("cash-register")<span class="nav-text">@L("Cashier (POS)", "الكاشير")</span></a></li> }
+                        @if (access.HasAny(Permissions.Pos, Permissions.InvoicesCreate, Permissions.InvoicesCancel)) { <li class="nav-item"><a class="nav-link-v @active(controller == "Shifts" && action == "Mine")" href="/Shifts/Mine" data-title="@L("My shift", "ورديتي")">@Ui.Icon("clock-user")<span class="nav-text">@L("My shift", "ورديتي")</span></a></li> }
+                        @if (can(Permissions.ShiftsManage)) { <li class="nav-item"><a class="nav-link-v @active(controller == "Shifts" && action != "Mine")" href="/Shifts" data-title="@L("Cashier shifts", "ورديات الكاشير")">@Ui.Icon("vault")<span class="nav-text">@L("Cashier shifts", "ورديات الكاشير")</span></a></li> }
                         @if (can(Permissions.InvoicesView)) { <li class="nav-item"><a class="nav-link-v @active(controller == "Invoices" && action != "Create")" href="/Invoices/Index" data-title="@Labels.Invoices">@Ui.Icon("receipt")<span class="nav-text">@Labels.Invoices</span></a></li> }
                     </ul>
                 }

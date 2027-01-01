@@ -86,7 +86,7 @@ main class="content" id="main"
           i aria-hidden="true" class="ph-duotone ph-footprints"
           | الإجراءات
         div class="k-value"
-          | 43
+          | 45
         div class="k-meta"
           | المستخدمون النشطون: 3
       div class="kpi"
@@ -197,7 +197,7 @@ main class="content" id="main"
                   div class="sb-track"
                     div class="sb-fill" style="width:100%"
                   span class="num"
-                    | 30
+                    | 32
               td class="num"
                 | 1
               td class="num text-muted"
@@ -226,7 +226,7 @@ main class="content" id="main"
               td
                 div class="share-bar"
                   div class="sb-track"
-                    div class="sb-fill" style="width:23.33%"
+                    div class="sb-fill" style="width:21.88%"
                   span class="num"
                     | 7
               td class="num text-muted"
@@ -257,7 +257,7 @@ main class="content" id="main"
               td
                 div class="share-bar"
                   div class="sb-track"
-                    div class="sb-fill" style="width:16.67%"
+                    div class="sb-fill" style="width:15.63%"
                   span class="num"
                     | 5
               td class="num text-muted"
@@ -288,7 +288,7 @@ main class="content" id="main"
               td
                 div class="share-bar"
                   div class="sb-track"
-                    div class="sb-fill" style="width:3.33%"
+                    div class="sb-fill" style="width:3.13%"
                   span class="num"
                     | 1
               td class="num text-muted"
@@ -360,6 +360,19 @@ main class="content" id="main"
                   | 0
                 td class="num"
                   | 1
+                td class="num text-muted"
+                  | 0
+                td class="num text-muted"
+                  | 0
+              tr
+                td class="cell-strong"
+                  | وردية
+                td class="num text-muted"
+                  | 0
+                td class="num text-muted"
+                  | 0
+                td class="num text-muted"
+                  | 0
                 td class="num text-muted"
                   | 0
                 td class="num text-muted"
@@ -477,11 +490,11 @@ script
 script src="https://cdn.jsdelivr.net/npm/chart.js@3.9.1/dist/chart.min.js"
 script src="/Scripts/vts/vts-charts.js?v=*"
 script
-  VtsCharts.stacked(document.getElementById('trendChart'), ["03/01","03/02","03/03","03/04","03/05","03/06","03/07","03/08","03/09","03/10","03/11","03/12","03/13","03/14","03/15","03/16","03/17","03/18","03/19","03/20","03/21","03/22","03/23","03/24","03/25","03/26","03/27","03/28","03/29","03/30","03/31"], [{"Label":"cashier","Data":[6,2,2,4,2,2,2,2,2,2,2,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]},{"Label":"manager","Data":[1,2,1,3,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]},{"Label":"admin","Data":[0,0,5,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]},{"Label":"أسماء غير معروفة","Data":[1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]}]);
+  VtsCharts.stacked(document.getElementById('trendChart'), ["03/01","03/02","03/03","03/04","03/05","03/06","03/07","03/08","03/09","03/10","03/11","03/12","03/13","03/14","03/15","03/16","03/17","03/18","03/19","03/20","03/21","03/22","03/23","03/24","03/25","03/26","03/27","03/28","03/29","03/30","03/31"], [{"Label":"cashier","Data":[6,2,2,6,2,2,2,2,2,2,2,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]},{"Label":"manager","Data":[1,2,1,3,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]},{"Label":"admin","Data":[0,0,5,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]},{"Label":"أسماء غير معروفة","Data":[1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]}]);
   // hours outside the shop's working day stand out
   var open = [false,false,false,false,false,false,false,false,false,true,true,true,true,true,true,true,true,true,true,true,true,true,true,false];
   var hours = open.map(function (o, h) { return ('0' + h).slice(-2) + ':00'; });
-  VtsCharts.bar(document.getElementById('hoursChart'), hours, [0,0,0,0,0,0,0,0,0,12,1,5,5,3,2,2,1,0,12,0,0,0,0,0], 'الإجراءات', {
+  VtsCharts.bar(document.getElementById('hoursChart'), hours, [0,0,0,0,0,0,0,0,0,12,1,5,5,5,2,2,1,0,12,0,0,0,0,0], 'الإجراءات', {
   count: true,
   color: function (n, h, token) { return token(open[h] ? '--chart-1' : '--color-danger'); }
   });

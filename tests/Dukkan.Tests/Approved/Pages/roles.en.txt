@@ -64,7 +64,7 @@ main class="content" id="main"
               td class="text-muted" dir="auto"
               td
                 span class="badge badge-count" dir="ltr"
-                  | 19 / 24
+                  | 20 / 25
               td
                 span class="badge badge-count"
                   | 1
@@ -84,7 +84,7 @@ main class="content" id="main"
               td class="text-muted" dir="auto"
               td
                 span class="badge badge-count" dir="ltr"
-                  | 3 / 24
+                  | 3 / 25
               td
                 span class="badge badge-count"
                   | 3

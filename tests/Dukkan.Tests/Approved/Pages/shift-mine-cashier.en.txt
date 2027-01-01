@@ -1,0 +1,80 @@
+200 text/html
+title: My shift · Dukkan
+html: lang=en dir=ltr body=
+main class="content" id="main"
+  div class="content-inner"
+    div class="page-head"
+      div class="ph-title"
+        h1
+          i aria-hidden="true" class="ph-duotone ph-clock-user"
+          | My shift
+    div class="receipt-shadow shift-open"
+      div class="inv-summary receipt-edge"
+        h2
+          i aria-hidden="true" class="ph-duotone ph-lock-key-open"
+          | Open your shift
+        p class="text-muted mb-3"
+          | Count the cash in your drawer before the first sale.
+        form action="/Shifts/Open" method="post"
+          div class="form-group"
+            label class="req" for="openingCash"
+              | Cash in the drawer
+            div class="input-group"
+              input autofocus="" class="form-control form-control-lg num" id="openingCash" inputmode="decimal" max="9999999" min="0" name="openingCash" placeholder="0.00" required="" step="0.01" type="number"
+              div class="input-group-append"
+                span class="input-group-text"
+                  | EGP
+          button class="btn btn-primary btn-block btn-lg" type="submit"
+            i aria-hidden="true" class="ph-duotone ph-lock-key-open"
+            span
+              | Open shift
+    p class="text-muted text-center mt-4"
+      | Your last shift:
+      a class="inv-no" href="/Shifts/Details/55555555-0000-4000-8000-000000000003"
+        | SH-20260210-0001
+      span class="num"
+        | 2026-02-11 11:00
+      span class="badge badge-confirmed" title="No difference"
+        span class="num" dir="ltr"
+          | 0.00
+script src="https://cdn.jsdelivr.net/npm/jquery@3.7.1/dist/jquery.min.js"
+script src="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/js/bootstrap.bundle.min.js"
+script src="https://cdn.jsdelivr.net/npm/sweetalert2@11.10.8/dist/sweetalert2.min.js"
+script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"
+script src="https://cdn.jsdelivr.net/npm/jquery-validation@1.19.5/dist/jquery.validate.min.js"
+script src="https://cdn.jsdelivr.net/npm/jquery-validation-unobtrusive@3.2.12/dist/jquery.validate.unobtrusive.min.js"
+script src="/Scripts/vts/app.js?v=*"
+script
+  var isRtl = $('html').attr('dir') === 'rtl';
+  // Arabic: SweetAlert2 dialogs mirror
+  if (isRtl && window.Swal) {
+  Swal = Swal.mixin({ customClass: { container: 'swal2-rtl' } });
+  }
+  // A background request the user's role doesn't allow (HTTP 403)
+  $(document).ajaxError(function (e, xhr) {
+  if (xhr.status === 403)
+  VtsDialog.error((xhr.responseJSON && xhr.responseJSON.message) || 'You don&#39;t have permission to do this.');
+  });
+  // Idle timeout: warn after 2 idle minutes
+  var idleTime = 0, warningShown = false;
+  setInterval(function () {
+  if (warningShown) return;
+  if (++idleTime >= 2) { warningShown = true; $('#idleModal').modal('show'); }
+  }, 60000);
+  $(document).on('mousemove keydown click scroll', function () { if (!warningShown) idleTime = 0; });
+  $('#idleContinue').on('click', function () {
+  $.post('/Auth/KeepAlive');
+  idleTime = 0; warningShown = false;
+  $('#idleModal').modal('hide');
+  });
+script
+  $('#closeShift').on('submit', function (e) {
+  e.preventDefault();
+  var form = this, counted = (+$('#counted').val()).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  VtsDialog.confirm({
+  title: 'Close the shift with {0} EGP?'.replace('{0}', counted),
+  text: 'You cannot change the amount afterwards.',
+  confirmButtonText: 'Close shift',
+  cancelButtonText: 'Count again'
+  }).then(function (r) { if (r.isConfirmed) form.submit(); });
+  });

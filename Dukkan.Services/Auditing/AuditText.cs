@@ -5,6 +5,7 @@ using System.Linq;
 using Newtonsoft.Json;
 using Dukkan.Data.Auditing;
 using Dukkan.Data.Entities;
+using Dukkan.Data.Helpers;
 using Dukkan.Data.Security;
 using Dukkan.Services.Helpers;
 
@@ -35,7 +36,7 @@ namespace Dukkan.Services.Auditing
         public static readonly string[] ChangeActions =
         {
             AuditActions.Create, AuditActions.Update, AuditActions.Delete, AuditActions.Restore,
-            AuditActions.Cancel, AuditActions.Activate, AuditActions.Deactivate
+            AuditActions.Cancel, AuditActions.Activate, AuditActions.Deactivate, AuditActions.Close
         };
 
         public static readonly string[] SecurityActions =
@@ -49,8 +50,8 @@ namespace Dukkan.Services.Auditing
         /// <summary>The warning signs among the security events.</summary>
         public static readonly string[] WarningActions = { AuditActions.LoginFailed, AuditActions.LoginBlocked, AuditActions.AccessDenied };
 
-        /// <summary>Record types with a history page (invoice lines and role permissions belong to their invoice / role).</summary>
-        public static readonly string[] RecordTypes = { "Invoice", "Product", "Category", "Customer", "User", "Role", "AppSetting" };
+        /// <summary>Record types with a history page (invoice lines, role permissions and cash movements belong to their invoice / role / shift).</summary>
+        public static readonly string[] RecordTypes = { "Invoice", "Shift", "Product", "Category", "Customer", "User", "Role", "AppSetting" };
 
         /// <summary>The actions a filter value stands for: one action, a group, or null for every action.</summary>
         public static string[] Actions(string kind)
@@ -88,6 +89,7 @@ namespace Dukkan.Services.Auditing
             { AuditActions.Cancel, new[] { "Cancelled", "إلغاء", "x-circle", "bad" } },
             { AuditActions.Activate, new[] { "Activated", "تفعيل", "toggle-right", "ok" } },
             { AuditActions.Deactivate, new[] { "Deactivated", "إيقاف", "toggle-left", "bad" } },
+            { AuditActions.Close, new[] { "Closed", "إغلاق", "lock-key", "info" } },
             { AuditActions.Login, new[] { "Signed in", "تسجيل دخول", "sign-in", "muted" } },
             { AuditActions.Logout, new[] { "Signed out", "تسجيل خروج", "sign-out", "muted" } },
             { AuditActions.LoginFailed, new[] { "Failed sign-in", "محاولة دخول فاشلة", "warning-circle", "warn" } },
@@ -136,7 +138,7 @@ namespace Dukkan.Services.Auditing
         public static bool ShowsChanges(string action)
         {
             return action == AuditActions.Update || action == AuditActions.Cancel ||
-                   action == AuditActions.Activate || action == AuditActions.Deactivate;
+                   action == AuditActions.Activate || action == AuditActions.Deactivate || action == AuditActions.Close;
         }
 
         // ---------- record types ----------
@@ -146,6 +148,8 @@ namespace Dukkan.Services.Auditing
         {
             { "Invoice", new[] { "Invoice", "فاتورة", "receipt" } },
             { "InvoiceItem", new[] { "Invoice line", "سطر فاتورة", "list" } },
+            { "Shift", new[] { "Shift", "وردية", "clock-user" } },
+            { "CashMovement", new[] { "Cash movement", "حركة نقدية", "hand-coins" } },
             { "Product", new[] { "Product", "منتج", "package" } },
             { "Category", new[] { "Category", "فئة", "tag" } },
             { "Customer", new[] { "Customer", "عميل", "user" } },
@@ -191,6 +195,7 @@ namespace Dukkan.Services.Auditing
             switch (key)
             {
                 case "LowStockThreshold": return T("Low-stock level", "حد المخزون المنخفض");
+                case "RequireShift": return T("Selling needs an open shift", "البيع يتطلب وردية مفتوحة");
                 case "ShopOpensAt": return T("Shop opens at", "ساعة الفتح");
                 case "ActivityMonths": return T("Delete activity older than (months, 0 = never)", "حذف سجل النشاط الأقدم من (بالأشهر، 0 = أبداً)");
                 case "ShopClosesAt": return T("Shop closes at", "ساعة الإغلاق");
@@ -235,6 +240,19 @@ namespace Dukkan.Services.Auditing
             { "InvoiceDiscountAmt", new[] { "Invoice discount", "خصم الفاتورة" } },
             { "TotalAmount", new[] { "Total", "الإجمالي" } },
             { "AmountPaid", new[] { "Paid", "المدفوع" } },
+            { "PaymentMethod", new[] { "Payment", "الدفع" } },
+            { "Shift", new[] { "Shift", "الوردية" } },
+            { "ShiftNumber", new[] { "Shift number", "رقم الوردية" } },
+            { "User", new[] { "Cashier", "الكاشير" } },
+            { "OpeningCash", new[] { "Opening cash", "نقدية البداية" } },
+            { "ClosedOn", new[] { "Closed at", "أُغلقت في" } },
+            { "ExpectedCash", new[] { "Expected cash", "النقدية المتوقعة" } },
+            { "CountedCash", new[] { "Counted cash", "النقدية المعدودة" } },
+            { "ClosingNote", new[] { "Closing note", "ملاحظة الإغلاق" } },
+            { "CorrectionNote", new[] { "Reason for the correction", "سبب التصحيح" } },
+            { "Type", new[] { "Type", "النوع" } },
+            { "Amount", new[] { "Amount", "المبلغ" } },
+            { "Reason", new[] { "Reason", "السبب" } },
             { "Notes", new[] { "Notes", "ملاحظات" } },
             { "Status", new[] { "Status", "الحالة" } },
             { "ProductName", new[] { "Product", "المنتج" } },
@@ -265,12 +283,15 @@ namespace Dukkan.Services.Auditing
             switch (field)
             {
                 case "Status": return InvoiceStatusText.For(value);
+                case "PaymentMethod": return ShiftText.Payment(value);
+                case "Type": return ShiftText.Movement(value);
                 case "Permission": return PermissionName(value);
                 case "Key": return Setting(value);
                 case "InvoiceDate":
+                case "ClosedOn":   // stored in UTC, unlike the invoice's date
                     DateTime date;
                     if (DateTime.TryParseExact(value, "yyyy-MM-dd HH:mm:ss", CultureInfo.InvariantCulture, DateTimeStyles.None, out date))
-                        return date.ToString("yyyy-MM-dd HH:mm", CultureInfo.InvariantCulture);
+                        return (field == "ClosedOn" ? AppTime.ToLocal(date) : date).ToString("yyyy-MM-dd HH:mm", CultureInfo.InvariantCulture);
                     break;
             }
 

@@ -1,0 +1,253 @@
+200 text/html
+title: ورديات الكاشير · دكان
+html: lang=ar dir=rtl body=
+main class="content" id="main"
+  div class="content-inner"
+    div class="page-head"
+      div class="ph-title"
+        h1
+          i aria-hidden="true" class="ph-duotone ph-vault"
+          | ورديات الكاشير
+        p class="ph-sub"
+          | 4 وردية
+      div class="ph-actions"
+        a class="btn btn-success" href="/Shifts/Export"
+          i aria-hidden="true" class="ph-duotone ph-file-xls"
+          span
+            | تصدير Excel
+        a class="btn btn-pdf" href="/Shifts/ExportPdf" target="_blank"
+          i aria-hidden="true" class="ph-duotone ph-file-pdf"
+          span
+            | تصدير PDF
+    form action="/Shifts" class="filter-bar" method="get" role="search"
+      div class="form-group"
+        label for="userId"
+          | الكاشير
+        select class="custom-select" id="userId" name="userId"
+          option value=""
+            | الكل
+          option value="BBBBBBBB-0000-4000-8000-000000000001"
+            | Admin Test
+          option value="BBBBBBBB-0000-4000-8000-000000000003"
+            | Cashier Test
+          option value="BBBBBBBB-0000-4000-8000-000000000002"
+            | Manager Test
+      div class="form-group"
+        label for="state"
+          | الحالة
+        select class="custom-select" id="state" name="state"
+          option value=""
+            | الكل
+          option value="open"
+            | مفتوحة
+          option value="closed"
+            | مغلقة
+          option value="short"
+            | بها عجز
+          option value="over"
+            | بها زيادة
+      div class="form-group"
+        label for="from"
+          | من تاريخ
+        input class="form-control" id="from" name="from" type="date"
+      div class="form-group"
+        label for="to"
+          | إلى تاريخ
+        input class="form-control" id="to" name="to" type="date"
+      div class="fb-actions"
+        button class="btn btn-primary" type="submit"
+          i aria-hidden="true" class="ph-duotone ph-funnel"
+          span
+            | بحث
+        a class="btn btn-light" href="/Shifts"
+          i aria-hidden="true" class="ph-duotone ph-funnel-x"
+          span
+            | مسح
+    section class="card table-card mb-4"
+      div class="card-header"
+        h2 class="card-title"
+          i aria-hidden="true" class="ph-duotone ph-scales"
+          | العجز والزيادة لكل كاشير
+      div class="table-wrap"
+        table class="table"
+          thead
+            tr
+              th
+                | الكاشير
+              th class="num"
+                | ورديات مغلقة
+              th class="num"
+                | بها عجز
+              th class="num"
+                | عجز
+              th class="num"
+                | زيادة
+              th class="num"
+                | الصافي
+          tbody
+            tr
+              td class="cell-strong"
+                | Cashier Test
+              td class="num"
+                | 2
+              td class="num"
+                | 1
+              td class="num"
+                | 20.25
+              td class="num"
+                | 0.00
+              td class="num"
+                span class="badge badge-danger" title="عجز"
+                  span class="num" dir="ltr"
+                    | −20.25
+            tr
+              td class="cell-strong"
+                | Manager Test
+              td class="num"
+                | 1
+              td class="num"
+                | 0
+              td class="num"
+                | 0.00
+              td class="num"
+                | 5.00
+              td class="num"
+                span class="badge badge-warning" title="زيادة"
+                  span class="num" dir="ltr"
+                    | +5.00
+    section class="card table-card"
+      div class="table-wrap"
+        table class="table table-hover"
+          thead
+            tr
+              th
+                | الوردية
+              th
+                | الكاشير
+              th class="num"
+                | فُتحت
+              th class="num"
+                | أُغلقت
+              th class="num"
+                | مبيعات نقدية
+              th class="num"
+                | المتوقع
+              th class="num"
+                | المعدود
+              th class="num"
+                | الفرق
+          tbody
+            tr
+              td
+                a class="inv-no cell-strong" href="/Shifts/Details/55555555-0000-4000-8000-000000000004"
+                  | SH-20260301-0001
+              td
+                | Admin Test
+              td class="num"
+                | 2026-03-01 09:00
+              td class="num"
+                span class="badge badge-warning"
+                  span class="dot"
+                  | تُركت مفتوحة
+              td class="num"
+                | 0.00
+              td class="num"
+                | 500.00
+              td class="num"
+                | —
+              td class="num"
+                span class="text-muted"
+                  | —
+            tr
+              td
+                a class="inv-no cell-strong" href="/Shifts/Details/55555555-0000-4000-8000-000000000003"
+                  | SH-20260210-0001
+              td
+                | Cashier Test
+              td class="num"
+                | 2026-02-10 09:00
+              td class="num"
+                | 2026-02-11 11:00
+              td class="num"
+                | 497.25
+              td class="num"
+                | 419.00
+              td class="num"
+                | 419.00
+              td class="num"
+                span class="badge badge-confirmed" title="لا يوجد فرق"
+                  span class="num" dir="ltr"
+                    | 0.00
+            tr
+              td
+                a class="inv-no cell-strong" href="/Shifts/Details/55555555-0000-4000-8000-000000000002"
+                  | SH-20260120-0001
+              td
+                | Manager Test
+              td class="num"
+                | 2026-01-20 10:00
+              td class="num"
+                | 19:00
+              td class="num"
+                | 410.27
+              td class="num"
+                | 660.77
+              td class="num"
+                | 665.77
+              td class="num"
+                span class="badge badge-warning" title="زيادة"
+                  span class="num" dir="ltr"
+                    | +5.00
+            tr
+              td
+                a class="inv-no cell-strong" href="/Shifts/Details/55555555-0000-4000-8000-000000000001"
+                  | SH-20260106-0001
+              td
+                | Cashier Test
+              td class="num"
+                | 2026-01-06 09:00
+              td class="num"
+                | 17:00
+              td class="num"
+                | 1,220.04
+              td class="num"
+                | 1,574.79
+              td class="num"
+                | 1,554.54
+              td class="num"
+                span class="badge badge-danger" title="عجز"
+                  span class="num" dir="ltr"
+                    | −20.25
+      div class="table-foot"
+        span
+          | عرض 1–4 من 4
+script src="https://cdn.jsdelivr.net/npm/jquery@3.7.1/dist/jquery.min.js"
+script src="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/js/bootstrap.bundle.min.js"
+script src="https://cdn.jsdelivr.net/npm/sweetalert2@11.10.8/dist/sweetalert2.min.js"
+script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"
+script src="https://cdn.jsdelivr.net/npm/jquery-validation@1.19.5/dist/jquery.validate.min.js"
+script src="https://cdn.jsdelivr.net/npm/jquery-validation-unobtrusive@3.2.12/dist/jquery.validate.unobtrusive.min.js"
+script src="/Scripts/vts/app.js?v=*"
+script
+  var isRtl = $('html').attr('dir') === 'rtl';
+  // Arabic: SweetAlert2 dialogs mirror
+  if (isRtl && window.Swal) {
+  Swal = Swal.mixin({ customClass: { container: 'swal2-rtl' } });
+  }
+  // A background request the user's role doesn't allow (HTTP 403)
+  $(document).ajaxError(function (e, xhr) {
+  if (xhr.status === 403)
+  VtsDialog.error((xhr.responseJSON && xhr.responseJSON.message) || 'ليس لديك صلاحية لتنفيذ هذا الإجراء.');
+  });
+  // Idle timeout: warn after 2 idle minutes
+  var idleTime = 0, warningShown = false;
+  setInterval(function () {
+  if (warningShown) return;
+  if (++idleTime >= 2) { warningShown = true; $('#idleModal').modal('show'); }
+  }, 60000);
+  $(document).on('mousemove keydown click scroll', function () { if (!warningShown) idleTime = 0; });
+  $('#idleContinue').on('click', function () {
+  $.post('/Auth/KeepAlive');
+  idleTime = 0; warningShown = false;
+  $('#idleModal').modal('hide');
+  });

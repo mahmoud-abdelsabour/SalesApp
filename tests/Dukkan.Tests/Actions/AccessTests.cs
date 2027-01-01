@@ -16,6 +16,7 @@ public sealed class AccessTests(ActionsSite site)
     private static readonly string[] Gets =
     {
         "/", "/Home/Index", "/Home/GetSalesChart", "/Home/GetTopProducts", "/Home/GetRevenueByCategory", "/Pos", "/Pos/Catalog",
+        "/Shifts", "/Shifts/Mine", "/Shifts/Export", "/Shifts/ExportPdf", $"/Shifts/Details/{ShortShift}", $"/Shifts/Print/{ShortShift}", $"/Invoices/CancelInfo/{Id('f', 1)}",
         "/Invoices", "/Invoices/Export", "/Invoices/ExportPdf", $"/Invoices/ExportDetails/{Id('f', 1)}", "/Invoices/Create", $"/Invoices/Details/{Id('f', 1)}", $"/Invoices/Print/{Id('f', 1)}", "/Invoices/GetProducts",
         "/Products", "/Products/Export", "/Products/ExportPdf", "/Products/Labels", "/Products/LabelProducts", "/Products/Create", $"/Products/Edit/{Low}",
         "/Categories", "/Categories/Create", $"/Categories/Edit/{Food}",
@@ -31,7 +32,7 @@ public sealed class AccessTests(ActionsSite site)
 
     private static readonly string[] Posts =
     {
-        "/Pos/Checkout", "/Invoices/Create", $"/Invoices/Cancel/{Nobody}", "/Products/Create", $"/Products/Edit/{Nobody}", $"/Products/Delete/{Nobody}", "/Products/LabelsPrinted",
+        "/Pos/Checkout", "/Invoices/Create", $"/Invoices/Cancel/{Nobody}", "/Shifts/Open", "/Shifts/Move", $"/Shifts/Close/{Nobody}", $"/Shifts/Correct/{Nobody}", "/Products/Create", $"/Products/Edit/{Nobody}", $"/Products/Delete/{Nobody}", "/Products/LabelsPrinted",
         "/Categories/Create", $"/Categories/Edit/{Nobody}", $"/Categories/Delete/{Nobody}", "/Customers/Create", $"/Customers/Edit/{Nobody}", $"/Customers/Delete/{Nobody}",
         "/Users/Create", $"/Users/ToggleActive/{Nobody}", "/Roles/Create", $"/Roles/Edit/{Nobody}", $"/Roles/Delete/{Nobody}", $"/RecycleBin/Restore/{Nobody}", "/Settings"
     };

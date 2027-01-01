@@ -19,6 +19,7 @@
         switch (r.Type)
         {
             case "Invoice": if (can(Permissions.InvoicesView)) { open = "/Invoices/Details/" + r.Id; } break;
+            case "Shift": if (can(Permissions.ShiftsManage)) { open = "/Shifts/Details/" + r.Id; } break;
             case "Product": if (can(Permissions.ProductsManage)) { open = "/Products/Edit/" + r.Id; } break;
             case "Customer": if (can(Permissions.CustomersManage)) { open = "/Customers/Edit/" + r.Id; } break;
             case "Category": if (can(Permissions.CategoriesManage)) { open = "/Categories/Edit/" + r.Id; } break;

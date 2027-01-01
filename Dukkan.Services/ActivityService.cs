@@ -311,6 +311,10 @@ namespace Dukkan.Services
                         var invoice = db.Invoices.AsNoTracking().Where(x => x.Id == id).Select(x => new { x.InvoiceNumber, x.Status, x.IsDeleted }).FirstOrDefault();
                         if (invoice != null) { info.Exists = true; info.Name = invoice.InvoiceNumber; info.Status = invoice.Status; info.IsDeleted = invoice.IsDeleted; }
                         break;
+                    case "Shift":
+                        var shift = db.Shifts.AsNoTracking().Where(x => x.Id == id).Select(x => new { x.ShiftNumber, x.User.FullName, x.IsDeleted }).FirstOrDefault();
+                        if (shift != null) { info.Exists = true; info.Name = shift.ShiftNumber; info.Sub = shift.FullName; info.IsDeleted = shift.IsDeleted; }
+                        break;
                     case "Product":
                         var product = db.Products.AsNoTracking().Where(x => x.Id == id).Select(x => new { x.NameEn, x.NameAr, x.IsDeleted }).FirstOrDefault();
                         if (product != null) { info.Exists = true; info.Name = ar ? product.NameAr : product.NameEn; info.IsDeleted = product.IsDeleted; }

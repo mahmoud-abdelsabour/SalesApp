@@ -67,6 +67,16 @@ main class="content" id="main"
             | Created by
           dd class="num"
             | Admin Test
+            small class="d-block" style="font-weight:400"
+              a class="inv-no" href="/Shifts/Details/55555555-0000-4000-8000-000000000004"
+                | SH-20260301-0001
+        div
+          dt
+            | Payment
+          dd
+            span class="pay-method"
+              i aria-hidden="true" class="ph-duotone ph-money"
+              | Cash
     section class="card table-card mb-4"
       div class="card-header"
         h2 class="card-title"
@@ -176,16 +186,32 @@ script
   $('#idleModal').modal('hide');
   });
 script
-  $('#cancelInvoice').on('click', function () {
-  VtsDialog.confirm({
+  $('#cancelInvoice').on('click', function () { cancelInvoice('{invoice}', 'INV-20190510-0001'); });
+script
+  function cancelInvoice(id, number) {
+  $.getJSON('/Invoices/CancelInfo/' + id).done(function (info) {
+  if (!info.success) { VtsDialog.error(info.message); return; }
+  var money = info.byCard ? 'Paid by card: give back {0} EGP on the card machine.'
+  : info.fromMine ? '{0} EGP is given back from your drawer.' : '';
+  var options = {
   danger: true,
-  title: 'Cancel invoice INV-20190510-0001?',
-  text: 'The invoice will be marked as cancelled and its items returned to stock.',
+  title: 'Cancel invoice ' + number + '?',
+  text: 'The invoice will be marked as cancelled and its items returned to stock.' + (money ? ' ' + money.replace('{0}', info.amount) : ''),
   confirmButtonText: 'Cancel invoice',
   cancelButtonText: 'Keep invoice'
-  }).then(function (result) {
+  };
+  if (info.drawers) {
+  options.input = 'select';
+  options.inputLabel = '{0} EGP is given back from'.replace('{0}', info.amount);
+  options.inputOptions = new Map(info.drawers.map(function (d) { return [d.id, d.name]; }));
+  options.inputValue = info.drawers[0].id;
+  }
+  VtsDialog.confirm(options).then(function (result) {
   if (!result.isConfirmed) return;
-  $.post('/Invoices/Cancel/{invoice}', { __RequestVerificationToken: $('input[name="__RequestVerificationToken"]').val() }, function (response) {
+  $.post('/Invoices/Cancel/' + id, {
+  __RequestVerificationToken: $('input[name="__RequestVerificationToken"]').val(),
+  drawer: info.drawers && result.value !== 'none' ? result.value : ''
+  }, function (response) {
   if (response.success) {
   Swal.fire({ title: response.message, icon: 'success', timer: 1500, showConfirmButton: false }).then(function () { location.reload(); });
   } else {
@@ -194,6 +220,7 @@ script
   });
   });
   });
+  }
 
 ===== /Invoices/Print/{invoice}
 200 text/html
@@ -257,6 +284,11 @@ body
             | Created by
           dd
             | Admin Test
+        div
+          dt
+            | Payment
+          dd
+            | Cash
       table
         thead
           tr
@@ -384,6 +416,16 @@ main class="content" id="main"
           option value="Cancelled"
             | Cancelled
       div class="form-group"
+        label for="paymentFilter"
+          | Payment
+        select class="custom-select" id="paymentFilter" name="payment"
+          option value=""
+            | All
+          option value="Cash"
+            | Cash
+          option value="Card"
+            | Card
+      div class="form-group"
         label for="dateFrom"
           | Date From
         input class="form-control" id="dateFrom" name="dateFrom" type="date" value="2019-05-10"
@@ -416,6 +458,8 @@ main class="content" id="main"
               th class="num"
                 | Total
               th
+                | Payment
+              th
                 | Status
               th class="col-actions"
                 | Actions
@@ -433,6 +477,10 @@ main class="content" id="main"
               td class="num cell-strong"
                 | 60.00
               td
+                span class="pay-method"
+                  i aria-hidden="true" class="ph-duotone ph-money"
+                  | Cash
+              td
                 span class="badge badge-confirmed"
                   i aria-hidden="true" class="ph-duotone ph-check-circle"
                   | Confirmed
@@ -441,7 +489,7 @@ main class="content" id="main"
                   i aria-hidden="true" class="ph-duotone ph-eye"
                 a aria-label="Print" class="btn btn-ghost btn-icon btn-sm act" href="/Invoices/Print/{invoice}" target="_blank" title="Print"
                   i aria-hidden="true" class="ph-duotone ph-printer"
-                button aria-label="Cancel invoice" class="btn btn-ghost btn-icon btn-sm act-danger" data-id="{invoice}" data-number="INV-20190510-0001" onclick="confirmCancel(this)" title="Cancel invoice" type="button"
+                button aria-label="Cancel invoice" class="btn btn-ghost btn-icon btn-sm act-danger" data-id="{invoice}" data-number="INV-20190510-0001" onclick="cancelInvoice(this.dataset.id, this.dataset.number)" title="Cancel invoice" type="button"
                   i aria-hidden="true" class="ph-duotone ph-receipt-x"
       div class="table-foot"
         span
@@ -502,17 +550,31 @@ script
   });
   }
   });
-  function confirmCancel(btn) {
-  var id = $(btn).data('id'), number = $(btn).data('number');
-  VtsDialog.confirm({
+script
+  function cancelInvoice(id, number) {
+  $.getJSON('/Invoices/CancelInfo/' + id).done(function (info) {
+  if (!info.success) { VtsDialog.error(info.message); return; }
+  var money = info.byCard ? 'Paid by card: give back {0} EGP on the card machine.'
+  : info.fromMine ? '{0} EGP is given back from your drawer.' : '';
+  var options = {
   danger: true,
   title: 'Cancel invoice ' + number + '?',
-  text: 'The invoice will be marked as cancelled and its items returned to stock.',
+  text: 'The invoice will be marked as cancelled and its items returned to stock.' + (money ? ' ' + money.replace('{0}', info.amount) : ''),
   confirmButtonText: 'Cancel invoice',
   cancelButtonText: 'Keep invoice'
-  }).then(function (result) {
+  };
+  if (info.drawers) {
+  options.input = 'select';
+  options.inputLabel = '{0} EGP is given back from'.replace('{0}', info.amount);
+  options.inputOptions = new Map(info.drawers.map(function (d) { return [d.id, d.name]; }));
+  options.inputValue = info.drawers[0].id;
+  }
+  VtsDialog.confirm(options).then(function (result) {
   if (!result.isConfirmed) return;
-  $.post('/Invoices/Cancel/' + id, { __RequestVerificationToken: $('input[name="__RequestVerificationToken"]').val() }, function (response) {
+  $.post('/Invoices/Cancel/' + id, {
+  __RequestVerificationToken: $('input[name="__RequestVerificationToken"]').val(),
+  drawer: info.drawers && result.value !== 'none' ? result.value : ''
+  }, function (response) {
   if (response.success) {
   Swal.fire({ title: response.message, icon: 'success', timer: 1500, showConfirmButton: false }).then(function () { location.reload(); });
   } else {
@@ -520,14 +582,15 @@ script
   }
   });
   });
+  });
   }
 
 ===== /Invoices/Export?dateFrom=2019-05-10&dateTo=2019-05-10
 200 application/vnd.openxmlformats-officedocument.spreadsheetml.sheet
 Invoices_{now}.xlsx
-sheet: Invoices, frozen rows: 1, filter: A1:I2
-1: A='Invoice Number [bold] | B='Customer [bold] | C='Invoice Date [bold] | D='Sub Total [bold] | E='Discount % [bold] | F='Invoice Discount [bold] | G='Total [bold] | H='Status [bold] | I='Created by [bold]
-2: A='INV-20190510-0001 | B='Gone customer en | C=2019-05-10 10:30:00 [yyyy-mm-dd hh:mm] | D=60 | E=0 | F=0 | G=60 | H='Confirmed | I='Admin Test
+sheet: Invoices, frozen rows: 1, filter: A1:J2
+1: A='Invoice Number [bold] | B='Customer [bold] | C='Invoice Date [bold] | D='Sub Total [bold] | E='Discount % [bold] | F='Invoice Discount [bold] | G='Total [bold] | H='Payment [bold] | I='Status [bold] | J='Created by [bold]
+2: A='INV-20190510-0001 | B='Gone customer en | C=2019-05-10 10:30:00 [yyyy-mm-dd hh:mm] | D=60 | E=0 | F=0 | G=60 | H='Cash | I='Confirmed | J='Admin Test
 
 ===== /Reports/ByDate?from=2019-05-10&to=2019-05-10
 200 text/html

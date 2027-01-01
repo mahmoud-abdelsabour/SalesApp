@@ -57,6 +57,8 @@ body
             th class="num"
               | Total
             th class=""
+              | Payment
+            th class=""
               | Status
             th class=""
               | Created by
@@ -78,6 +80,7 @@ body
               | 0.00
             td class="num"
               | 65.49
+            td class=""
             td class="nowrap"
               | Confirmed
             td class=""
@@ -100,6 +103,8 @@ body
             td class="num"
               | 215.92
             td class="nowrap"
+              | Cash
+            td class="nowrap"
               | Confirmed
             td class=""
               | Manager Test
@@ -120,6 +125,8 @@ body
               | 12.15
             td class="num"
               | 149.82
+            td class="nowrap"
+              | Cash
             td class="nowrap"
               | Confirmed
             td class=""
@@ -142,6 +149,8 @@ body
             td class="num"
               | 211.95
             td class="nowrap"
+              | Card
+            td class="nowrap"
               | Confirmed
             td class=""
               | Manager Test
@@ -162,6 +171,7 @@ body
               | 0.00
             td class="num"
               | 264.25
+            td class=""
             td class="nowrap"
               | Confirmed
             td class=""
@@ -184,6 +194,8 @@ body
             td class="num"
               | 305.55
             td class="nowrap"
+              | Cash
+            td class="nowrap"
               | Confirmed
             td class="nowrap"
               | System
@@ -204,6 +216,8 @@ body
               | 0.00
             td class="num"
               | 123.61
+            td class="nowrap"
+              | Cash
             td class="nowrap"
               | Confirmed
             td class=""
@@ -226,6 +240,8 @@ body
             td class="num"
               | 123.95
             td class="nowrap"
+              | Card
+            td class="nowrap"
               | Confirmed
             td class=""
               | Manager Test
@@ -246,6 +262,7 @@ body
               | 7.05
             td class="num"
               | 87.01
+            td class=""
             td class="nowrap"
               | Confirmed
             td class=""
@@ -268,6 +285,8 @@ body
             td class="num"
               | 230.29
             td class="nowrap"
+              | Cash
+            td class="nowrap"
               | Confirmed
             td class=""
               | Manager Test
@@ -289,6 +308,8 @@ body
             td class="num"
               | 227.80
             td class="nowrap"
+              | Card
+            td class="nowrap"
               | Confirmed
             td class=""
               | Manager Test
@@ -309,6 +330,7 @@ body
               | 0.00
             td class="num"
               | 27.87
+            td class=""
             td class="nowrap"
               | Confirmed
             td class=""
@@ -331,6 +353,8 @@ body
             td class="num"
               | 273.24
             td class="nowrap"
+              | Cash
+            td class="nowrap"
               | Confirmed
             td class=""
               | Manager Test
@@ -352,6 +376,8 @@ body
             td class="num"
               | 215.11
             td class="nowrap"
+              | Cash
+            td class="nowrap"
               | Confirmed
             td class="nowrap"
               | System
@@ -372,6 +398,8 @@ body
               | 0.00
             td class="num"
               | 212.25
+            td class="nowrap"
+              | Card
             td class="nowrap"
               | Confirmed
             td class=""

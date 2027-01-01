@@ -40,7 +40,8 @@ namespace Dukkan.Data.Auditing
         // filled in by the system, or meaningless to a reader
         private static readonly HashSet<string> Ignored = new HashSet<string>
         {
-            "Id", "CreatedOn", "CreatedBy", "ModifiedOn", "ModifiedBy", "DeletedOn", "DeletedBy", "IsDeleted", "RowVersion"
+            "Id", "CreatedOn", "CreatedBy", "ModifiedOn", "ModifiedBy", "DeletedOn", "DeletedBy", "IsDeleted", "RowVersion",
+            "ClosedBy"   // of a shift: the user of the log row itself
         };
 
         /// <summary>Call after ModelStamper, so that a delete already looks like IsDeleted being set.</summary>
@@ -102,6 +103,9 @@ namespace Dukkan.Data.Auditing
             if (invoice != null && invoice.Status == InvoiceStatus.Cancelled && changes.Any(c => c.Field == "Status"))
                 return AuditActions.Cancel;
 
+            if (entity is Shift && changes.Any(c => c.Field == "ClosedOn"))
+                return AuditActions.Close;
+
             var user = entity as User;
             if (user != null && changes.Any(c => c.Field == "IsActive"))
                 return user.IsActive ? AuditActions.Activate : AuditActions.Deactivate;
@@ -146,7 +150,8 @@ namespace Dukkan.Data.Auditing
         private static bool IsImplied(BaseModel entity, string property)
         {
             return (entity is InvoiceItem && (property == "InvoiceId" || property == "ProductId")) ||
-                   (entity is RolePermission && property == "RoleId");
+                   (entity is RolePermission && property == "RoleId") ||
+                   (entity is CashMovement && (property == "ShiftId" || property == "InvoiceId"));
         }
 
         private static Change Describe(AppDbContext db, string name, object before, object after)
@@ -156,7 +161,7 @@ namespace Dukkan.Data.Auditing
                 return new Change { Field = "Password", Old = before == null ? null : Hidden, New = Hidden };
 
             // links are shown by name ("Category: Groceries"), not by id
-            if (name == "CategoryId" || name == "CustomerId" || name == "RoleId" || name == "ProductId" || name == "InvoiceId")
+            if (name == "CategoryId" || name == "CustomerId" || name == "RoleId" || name == "ProductId" || name == "InvoiceId" || name == "ShiftId" || name == "UserId")
             {
                 string type = name.Substring(0, name.Length - 2);
                 return new Change { Field = type, Old = NameOf(db, type, before as Guid?), New = NameOf(db, type, after as Guid?) };
@@ -186,6 +191,13 @@ namespace Dukkan.Data.Auditing
                 row.ParentId = line.InvoiceId;
             }
 
+            var movement = entity as CashMovement;
+            if (movement != null)
+            {
+                row.ParentType = "Shift";
+                row.ParentId = movement.ShiftId;
+            }
+
             var permission = entity as RolePermission;
             if (permission != null)
             {
@@ -210,6 +222,10 @@ namespace Dukkan.Data.Auditing
             if (permission != null)
                 return NameOf(db, "Role", RoleOf(permission)) + " \u00b7 " + permission.Permission;
 
+            var movement = entity as CashMovement;
+            if (movement != null)
+                return NameOf(db, "Shift", movement.ShiftId) + " \u00b7 " + (movement.InvoiceId.HasValue ? NameOf(db, "Invoice", movement.InvoiceId) : movement.Reason);
+
             return OwnName(entity);
         }
 
@@ -221,6 +237,7 @@ namespace Dukkan.Data.Auditing
             if (entity is Product) return ((Product)entity).NameEn;
             if (entity is Customer) return ((Customer)entity).FullName;
             if (entity is Invoice) return ((Invoice)entity).InvoiceNumber;
+            if (entity is Shift) return ((Shift)entity).ShiftNumber;
             if (entity is AppSetting) return ((AppSetting)entity).Key;
             return null;
         }
@@ -246,6 +263,8 @@ namespace Dukkan.Data.Auditing
                     case "Customer": return db.Customers.Where(x => x.Id == key).Select(x => x.FullName).FirstOrDefault();
                     case "Role": return db.Roles.Where(x => x.Id == key).Select(x => x.NameEn).FirstOrDefault();
                     case "Product": return db.Products.Where(x => x.Id == key).Select(x => x.NameEn).FirstOrDefault();
+                    case "Shift": return db.Shifts.Where(x => x.Id == key).Select(x => x.ShiftNumber).FirstOrDefault();
+                    case "User": return db.Users.Where(x => x.Id == key).Select(x => x.Username).FirstOrDefault();
                     case "Invoice": return db.Invoices.Where(x => x.Id == key).Select(x => x.InvoiceNumber).FirstOrDefault();
                     default: return null;
                 }

@@ -1,0 +1,29 @@
+﻿@model List<Dukkan.Services.Models.ShiftMovement>
+@using Dukkan.Services.Helpers
+@using Dukkan.Web.Helpers
+@{ Func<string, string, string> L = LanguageHelper.T; }
+<div class="table-wrap">
+    <table class="table">
+        <thead>
+            <tr><th class="num">@L("Time", "الوقت")</th><th>@L("Type", "النوع")</th><th>@L("Reason", "السبب")</th><th class="num">@L("Amount", "المبلغ")</th></tr>
+        </thead>
+        <tbody>
+            @foreach (var m in Model)
+            {
+                bool isIn = m.Type == CashMovement.In;
+                <tr>
+                    <td class="num">@m.At.ToString("yyyy-MM-dd HH:mm")</td>
+                    <td><span class="badge @(isIn ? "badge-confirmed" : m.Type == CashMovement.Refund ? "badge-cancelled" : "badge-warning")">@ShiftText.Movement(m.Type)</span></td>
+                    <td>
+                        @if (m.InvoiceId.HasValue)
+                        {
+                            <span>@L("Cancelled invoice", "فاتورة ملغاة") <a class="inv-no" href="/Invoices/Details/@m.InvoiceId">@m.InvoiceNumber</a></span>
+                        }
+                        else { @m.Reason }
+                    </td>
+                    <td class="num cell-strong"><span dir="ltr">@(isIn ? "+" : "−")@Ui.Amount(m.Amount)</span></td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

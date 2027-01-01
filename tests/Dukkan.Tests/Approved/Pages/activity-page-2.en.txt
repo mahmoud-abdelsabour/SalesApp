@@ -9,7 +9,7 @@ main class="content" id="main"
           i aria-hidden="true" class="ph-duotone ph-footprints"
           | Activity log
         p class="ph-sub"
-          | Who did what, and when · 43 actions in this period
+          | Who did what, and when · 45 actions in this period
       div class="ph-actions"
         a class="btn btn-success" href="/Activity/Export?from=2026-03-01&to=2026-03-31"
           i aria-hidden="true" class="ph-duotone ph-file-xls"
@@ -83,6 +83,8 @@ main class="content" id="main"
                 | Activated
               option value="Deactivate"
                 | Deactivated
+              option value="Close"
+                | Closed
             optgroup label="Sign-in & security"
               option value="@security"
                 | All: Sign-in & security
@@ -117,6 +119,8 @@ main class="content" id="main"
               | All records
             option value="Invoice"
               | Invoice
+            option value="Shift"
+              | Shift
             option value="Product"
               | Product
             option value="Category"
@@ -175,6 +179,90 @@ main class="content" id="main"
         li class="act-day"
           span
             | Tuesday, 3 March 2026
+        li class="act-item tone-muted"
+          time class="act-time num" datetime="2026-03-03T18:00:06" title="2026-03-03 18:00:06"
+            | 18:00
+          span aria-hidden="true" class="act-ico"
+            i aria-hidden="true" class="ph-duotone ph-sign-out"
+          div class="act-body"
+            div class="act-head"
+              a class="act-user" href="/Activity/ByUser/bbbbbbbb-0000-4000-8000-000000000003" title="What this user did"
+                span class="avatar"
+                  | CA
+                span
+                  | cashier
+              span class="badge badge-inactive"
+                | Signed out
+            details class="act-more"
+              summary
+                i aria-hidden="true" class="ph-duotone ph-caret-down"
+                span
+                  | Details
+              div class="act-detail"
+                dl class="act-meta"
+                  dt
+                    | Time
+                  dd class="num"
+                    | 2026-03-03 18:00:06
+                  dt
+                    | IP address
+                  dd class="num"
+                    | 127.0.0.1
+                  dt
+                    | Device
+                  dd
+                    | Chrome on Windows
+                  dt
+                    | Page
+                  dd class="act-path"
+                    | /test/6
+        li class="act-item tone-ok"
+          time class="act-time num" datetime="2026-03-03T16:00:38" title="2026-03-03 16:00:38"
+            | 16:00
+          span aria-hidden="true" class="act-ico"
+            i aria-hidden="true" class="ph-duotone ph-plus-circle"
+          div class="act-body"
+            div class="act-head"
+              a class="act-user" href="/Activity/ByUser/bbbbbbbb-0000-4000-8000-000000000001" title="What this user did"
+                span class="avatar"
+                  | AD
+                span
+                  | admin
+              span class="badge badge-success"
+                | Created
+              span class="act-type"
+                | Role permission
+              a class="act-rec" href="/Activity/Record/aaaaaaaa-0000-4000-8000-000000000003?type=Role" title="History of this record"
+                | Cashier · View, print and export invoices
+            details class="act-more"
+              summary
+                i aria-hidden="true" class="ph-duotone ph-caret-down"
+                span
+                  | Details
+              div class="act-detail"
+                dl class="act-values"
+                  dt
+                    | Permission
+                  dd
+                    bdi
+                      | View, print and export invoices
+                dl class="act-meta"
+                  dt
+                    | Time
+                  dd class="num"
+                    | 2026-03-03 16:00:38
+                  dt
+                    | IP address
+                  dd class="num"
+                    | 127.0.0.1
+                  dt
+                    | Device
+                  dd
+                    | Chrome on Windows
+                  dt
+                    | Page
+                  dd class="act-path"
+                    | /test/38
         li class="act-item tone-bad"
           time class="act-time num" datetime="2026-03-03T15:00:37" title="2026-03-03 15:00:37"
             | 15:00
@@ -944,7 +1032,7 @@ main class="content" id="main"
                     | /test/1
       div class="table-foot"
         span
-          | Showing 26–43 of 43
+          | Showing 26–45 of 45
         nav aria-label="Pagination"
           ul class="pagination"
             li class="page-item"

@@ -141,6 +141,63 @@ namespace Dukkan.Data.Migrations
                     b.ToTable("AuditLogs");
                 });
 
+            modelBuilder.Entity("Dukkan.Data.Entities.CashMovement", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<decimal>("Amount")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<Guid>("CreatedBy")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime>("CreatedOn")
+                        .HasColumnType("datetime");
+
+                    b.Property<Guid?>("DeletedBy")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime?>("DeletedOn")
+                        .HasColumnType("datetime");
+
+                    b.Property<Guid?>("InvoiceId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("bit");
+
+                    b.Property<Guid?>("ModifiedBy")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime?>("ModifiedOn")
+                        .HasColumnType("datetime");
+
+                    b.Property<string>("Reason")
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<Guid>("ShiftId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("Type")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
+                    b.HasKey("Id")
+                        .HasName("PK_dbo.CashMovements");
+
+                    b.HasIndex("InvoiceId")
+                        .HasDatabaseName("IX_InvoiceId");
+
+                    b.HasIndex("ShiftId")
+                        .HasDatabaseName("IX_ShiftId");
+
+                    b.ToTable("CashMovements");
+                });
+
             modelBuilder.Entity("Dukkan.Data.Entities.Category", b =>
                 {
                     b.Property<Guid>("Id")
@@ -330,6 +387,13 @@ namespace Dukkan.Data.Migrations
                         .HasMaxLength(1000)
                         .HasColumnType("nvarchar(1000)");
 
+                    b.Property<string>("PaymentMethod")
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
+                    b.Property<Guid?>("ShiftId")
+                        .HasColumnType("uniqueidentifier");
+
                     b.Property<string>("Status")
                         .HasMaxLength(50)
                         .HasColumnType("nvarchar(50)");
@@ -347,6 +411,9 @@ namespace Dukkan.Data.Migrations
 
                     b.HasIndex("CustomerId")
                         .HasDatabaseName("IX_CustomerId");
+
+                    b.HasIndex("ShiftId")
+                        .HasDatabaseName("IX_ShiftId");
 
                     b.HasIndex(new[] { "InvoiceNumber" }, "IX_Invoices_InvoiceNumber")
                         .IsUnique();
@@ -607,6 +674,82 @@ namespace Dukkan.Data.Migrations
                     b.ToTable("RolePermissions");
                 });
 
+            modelBuilder.Entity("Dukkan.Data.Entities.Shift", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid?>("ClosedBy")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime?>("ClosedOn")
+                        .HasColumnType("datetime");
+
+                    b.Property<string>("ClosingNote")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<string>("CorrectionNote")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<decimal?>("CountedCash")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<Guid>("CreatedBy")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime>("CreatedOn")
+                        .HasColumnType("datetime");
+
+                    b.Property<Guid?>("DeletedBy")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime?>("DeletedOn")
+                        .HasColumnType("datetime");
+
+                    b.Property<decimal?>("ExpectedCash")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("bit");
+
+                    b.Property<Guid?>("ModifiedBy")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime?>("ModifiedOn")
+                        .HasColumnType("datetime");
+
+                    b.Property<decimal>("OpeningCash")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<string>("ShiftNumber")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.HasKey("Id")
+                        .HasName("PK_dbo.Shifts");
+
+                    b.HasIndex("UserId")
+                        .HasDatabaseName("IX_UserId");
+
+                    b.HasIndex(new[] { "ShiftNumber" }, "UX_Shifts_ShiftNumber")
+                        .IsUnique();
+
+                    b.HasIndex(new[] { "UserId" }, "UX_Shifts_UserId_Open")
+                        .IsUnique()
+                        .HasFilter("[IsDeleted] = 0 AND [ClosedOn] IS NULL");
+
+                    b.ToTable("Shifts");
+                });
+
             modelBuilder.Entity("Dukkan.Data.Entities.User", b =>
                 {
                     b.Property<Guid>("Id")
@@ -671,6 +814,26 @@ namespace Dukkan.Data.Migrations
                     b.ToTable("Users");
                 });
 
+            modelBuilder.Entity("Dukkan.Data.Entities.CashMovement", b =>
+                {
+                    b.HasOne("Dukkan.Data.Entities.Invoice", "Invoice")
+                        .WithMany()
+                        .HasForeignKey("InvoiceId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("FK_dbo.CashMovements_dbo.Invoices_InvoiceId");
+
+                    b.HasOne("Dukkan.Data.Entities.Shift", "Shift")
+                        .WithMany("Movements")
+                        .HasForeignKey("ShiftId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("FK_dbo.CashMovements_dbo.Shifts_ShiftId");
+
+                    b.Navigation("Invoice");
+
+                    b.Navigation("Shift");
+                });
+
             modelBuilder.Entity("Dukkan.Data.Entities.ConcurrentSession", b =>
                 {
                     b.HasOne("Dukkan.Data.Entities.User", "User")
@@ -692,7 +855,15 @@ namespace Dukkan.Data.Migrations
                         .IsRequired()
                         .HasConstraintName("FK_dbo.Invoices_dbo.Customers_CustomerId");
 
+                    b.HasOne("Dukkan.Data.Entities.Shift", "Shift")
+                        .WithMany()
+                        .HasForeignKey("ShiftId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("FK_dbo.Invoices_dbo.Shifts_ShiftId");
+
                     b.Navigation("Customer");
+
+                    b.Navigation("Shift");
                 });
 
             modelBuilder.Entity("Dukkan.Data.Entities.InvoiceItem", b =>
@@ -740,6 +911,18 @@ namespace Dukkan.Data.Migrations
                     b.Navigation("Role");
                 });
 
+            modelBuilder.Entity("Dukkan.Data.Entities.Shift", b =>
+                {
+                    b.HasOne("Dukkan.Data.Entities.User", "User")
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("FK_dbo.Shifts_dbo.Users_UserId");
+
+                    b.Navigation("User");
+                });
+
             modelBuilder.Entity("Dukkan.Data.Entities.User", b =>
                 {
                     b.HasOne("Dukkan.Data.Entities.Role", "Role")
@@ -775,6 +958,11 @@ namespace Dukkan.Data.Migrations
             modelBuilder.Entity("Dukkan.Data.Entities.Role", b =>
                 {
                     b.Navigation("Permissions");
+                });
+
+            modelBuilder.Entity("Dukkan.Data.Entities.Shift", b =>
+                {
+                    b.Navigation("Movements");
                 });
 #pragma warning restore 612, 618
         }

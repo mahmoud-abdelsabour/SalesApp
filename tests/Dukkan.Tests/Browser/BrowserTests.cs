@@ -17,6 +17,7 @@ public sealed class BrowserSite() : Site("Browser")
     {
         db.Create();
         TestData.Fill(db);
+        TestData.OpenShifts(db);
     }
 
     public async Task<IPage> Open(string username, string language = "en", string firstPage = null, float scale = 1)
@@ -101,7 +102,7 @@ public sealed class BrowserTests(BrowserSite site)
 
     private static readonly string[] AllPages =
     {
-        "/Home/Index", "/Pos", "/Invoices", "/Invoices/Create", $"/Invoices/Details/{Id('f', 6)}", $"/Invoices/Print/{Id('f', 6)}", "/Products", "/Products/Labels", "/Products/Create", $"/Products/Edit/{Quotes}",
+        "/Home/Index", "/Pos", "/Shifts", "/Shifts/Mine", $"/Shifts/Details/{ShortShift}", $"/Shifts/Print/{ShortShift}", "/Invoices", "/Invoices/Create", $"/Invoices/Details/{Id('f', 6)}", $"/Invoices/Print/{Id('f', 6)}", "/Products", "/Products/Labels", "/Products/Create", $"/Products/Edit/{Quotes}",
         "/Categories", "/Categories/Create", "/Customers", "/Customers/Create", "/Reports?from=2026-01-01&to=2026-03-31", "/Reports/ByDate?from=2026-01-01&to=2026-03-31", "/Reports/ByPeriod?from=2026-01-01&to=2026-03-31",
         "/Reports/ByCustomer?from=2026-01-01&to=2026-03-31", "/Reports/ByProduct?from=2026-01-01&to=2026-03-31", "/Reports/ByCategory?from=2026-01-01&to=2026-03-31", "/Reports/Profit?from=2026-01-01&to=2026-03-31", "/Reports/Inventory",
         "/Reports/ExportPdf?type=date&from=2026-01-01&to=2026-03-31", "/Users", "/Users/Create", "/Users/MyPassword", "/Roles", "/Roles/Create", "/Settings", "/RecycleBin", "/Activity?from=2026-03-01&to=2026-03-31", "/Activity/Insights?from=2026-03-01&to=2026-03-31"
@@ -183,6 +184,13 @@ public sealed class BrowserTests(BrowserSite site)
         await page.Locator("#posNotes [data-v='60']").ClickAsync();
         await Expect(page.Locator("#posChange")).ToHaveTextAsync("2.97");
 
+        // by card there is nothing to hand over or give back
+        await page.Keyboard.PressAsync("F6");
+        await Expect(page.Locator("#posPaid")).ToBeHiddenAsync();
+        await Expect(page.Locator("#posCharge")).ToBeEnabledAsync();
+        await page.Keyboard.PressAsync("F6");
+        await page.Locator("#posNotes [data-v='60']").ClickAsync();
+
         await page.Keyboard.PressAsync("F9");
         await Expect(page.Locator(".toast-receipt")).ToContainTextAsync("2.97");
         await Expect(page.Locator(".cart-empty")).ToBeVisibleAsync();
@@ -190,6 +198,45 @@ public sealed class BrowserTests(BrowserSite site)
 
         var row = Db.Row("SELECT TOP 1 i.TotalAmount, i.AmountPaid, p.StockQuantity FROM Invoices i JOIN InvoiceItems x ON x.InvoiceId = i.Id JOIN Products p ON p.Id = x.ProductId WHERE p.Id = @product", new { product });
         Assert.Equal(new object[] { 57.03m, 60m, 10 }, row.Values);
+        await page.Context.CloseAsync();
+    }
+
+    [Theory, InlineData("en"), InlineData("ar")]
+    public async Task Cashier_opens_sells_by_card_and_closes_after_counting(string language)
+    {
+        var product = AddProduct(Db, "Shift lamp " + language, 40m, arabic: "Shift lamp " + language);
+        var user = AddUser(Db, "shift" + language, CashierRole);
+        var page = await site.Open("shift" + language, language, "/Pos");
+        await page.Locator("#openingCash").FillAsync("200");
+        await page.Locator("form[action='/Shifts/Open'] button").ClickAsync();
+        await page.Locator("#posSearch").FillAsync("Shift lamp " + language);
+        await Expect(page.Locator(".pos-tile")).ToHaveCountAsync(1);
+        await page.Locator("#posSearch").PressAsync("Enter");
+        await page.Locator("#posMethod [data-method='Card']").ClickAsync();
+        await page.Locator("#posAutoPrint").UncheckAsync();
+        await page.Keyboard.PressAsync("F9");
+        await Expect(page.Locator(".toast-receipt")).ToContainTextAsync(language == "ar" ? "بطاقة" : "Card");
+        await Expect(page.Locator("#posMethod [data-method='Cash']")).ToHaveAttributeAsync("aria-pressed", "true");   // the next customer starts with cash
+
+        await page.Locator(".pos-shift").ClickAsync();
+        await page.Locator("label[for=moveOut]").ClickAsync();
+        await page.Locator("#amount").FillAsync("50");
+        await page.Locator("#reason").FillAsync("Supplier");
+        await page.Locator("form[action='/Shifts/Move'] button").ClickAsync();
+        await Expect(page.Locator(".table")).ToContainTextAsync("Supplier");
+
+        await page.Locator("#counted").FillAsync("150");
+        await page.Locator("#closeShift button").ClickAsync();
+        await Expect(page.Locator(".swal2-popup")).ToContainTextAsync("150.00");
+        Assert.DoesNotContain("&#", await page.Locator(".swal2-popup").InnerTextAsync());   // an apostrophe once came out as &#x27;
+        await page.Locator(".swal2-cancel").ClickAsync();   // count again
+        await Expect(page.Locator(".swal2-popup")).ToHaveCountAsync(0);
+        Assert.Null(Db.Value<DateTime?>("SELECT ClosedOn FROM Shifts WHERE UserId = @user", new { user }));
+        await page.Locator("#closeShift button").ClickAsync();
+        await page.Locator(".swal2-confirm").ClickAsync();
+        await Expect(page.Locator(".rl-total.is-exact")).ToContainTextAsync("0.00");   // 200 - 50, and nothing for the card
+        Assert.Equal(new object[] { 150m, 150m }, Db.Row("SELECT ExpectedCash, CountedCash FROM Shifts WHERE UserId = @user", new { user }).Values);
+        Assert.Equal("Card", Db.Value<string>("SELECT i.PaymentMethod FROM Invoices i JOIN InvoiceItems x ON x.InvoiceId = i.Id WHERE x.ProductId = @product", new { product }));
         await page.Context.CloseAsync();
     }
 
@@ -267,8 +314,10 @@ public sealed class BrowserTests(BrowserSite site)
         var invoice = Id('f', 43);
         await page.GotoAsync("/Invoices/Index?dateFrom=2026-03-01&dateTo=2026-03-31");
         await page.Locator($"button[data-id='{invoice}']").ClickAsync();
+        await page.Locator(".swal2-select").SelectOptionAsync(new SelectOptionValue { Label = "Drawer of Cashier Test" });
         await page.Locator(".swal2-confirm").ClickAsync();
         await Expect(page.Locator($"button[data-id='{invoice}']")).ToBeDisabledAsync();
+        Assert.Equal(Cashier, Db.Value<Guid>("SELECT s.UserId FROM CashMovements m JOIN Shifts s ON s.Id = m.ShiftId WHERE m.InvoiceId = @invoice", new { invoice }));
         Assert.Equal("Cancelled", Db.Value<string>("SELECT Status FROM Invoices WHERE Id = @invoice", new { invoice }));
 
         var user = AddUser(Db, "stopme", CashierRole);

@@ -9,7 +9,7 @@ main class="content" id="main"
           i aria-hidden="true" class="ph-duotone ph-footprints"
           | سجل النشاط
         p class="ph-sub"
-          | من فعل ماذا، ومتى · 43 إجراء في هذه الفترة
+          | من فعل ماذا، ومتى · 45 إجراء في هذه الفترة
       div class="ph-actions"
         a class="btn btn-success" href="/Activity/Export?from=2026-03-01&to=2026-03-31"
           i aria-hidden="true" class="ph-duotone ph-file-xls"
@@ -83,6 +83,8 @@ main class="content" id="main"
                 | تفعيل
               option value="Deactivate"
                 | إيقاف
+              option value="Close"
+                | إغلاق
             optgroup label="الدخول والأمان"
               option value="@security"
                 | الكل: الدخول والأمان
@@ -117,6 +119,8 @@ main class="content" id="main"
               | كل السجلات
             option value="Invoice"
               | فاتورة
+            option value="Shift"
+              | وردية
             option value="Product"
               | منتج
             option value="Category"
@@ -175,6 +179,90 @@ main class="content" id="main"
         li class="act-day"
           span
             | الثلاثاء, 3 مارس 2026
+        li class="act-item tone-muted"
+          time class="act-time num" datetime="2026-03-03T18:00:06" title="2026-03-03 18:00:06"
+            | 18:00
+          span aria-hidden="true" class="act-ico"
+            i aria-hidden="true" class="ph-duotone ph-sign-out"
+          div class="act-body"
+            div class="act-head"
+              a class="act-user" href="/Activity/ByUser/bbbbbbbb-0000-4000-8000-000000000003" title="نشاط هذا المستخدم"
+                span class="avatar"
+                  | CA
+                span
+                  | cashier
+              span class="badge badge-inactive"
+                | تسجيل خروج
+            details class="act-more"
+              summary
+                i aria-hidden="true" class="ph-duotone ph-caret-down"
+                span
+                  | التفاصيل
+              div class="act-detail"
+                dl class="act-meta"
+                  dt
+                    | الوقت
+                  dd class="num"
+                    | 2026-03-03 18:00:06
+                  dt
+                    | عنوان IP
+                  dd class="num"
+                    | 127.0.0.1
+                  dt
+                    | الجهاز
+                  dd
+                    | Chrome على Windows
+                  dt
+                    | الصفحة
+                  dd class="act-path"
+                    | /test/6
+        li class="act-item tone-ok"
+          time class="act-time num" datetime="2026-03-03T16:00:38" title="2026-03-03 16:00:38"
+            | 16:00
+          span aria-hidden="true" class="act-ico"
+            i aria-hidden="true" class="ph-duotone ph-plus-circle"
+          div class="act-body"
+            div class="act-head"
+              a class="act-user" href="/Activity/ByUser/bbbbbbbb-0000-4000-8000-000000000001" title="نشاط هذا المستخدم"
+                span class="avatar"
+                  | AD
+                span
+                  | admin
+              span class="badge badge-success"
+                | إنشاء
+              span class="act-type"
+                | صلاحية دور
+              a class="act-rec" href="/Activity/Record/aaaaaaaa-0000-4000-8000-000000000003?type=Role" title="سجل هذا العنصر"
+                | Cashier · عرض وطباعة وتصدير الفواتير
+            details class="act-more"
+              summary
+                i aria-hidden="true" class="ph-duotone ph-caret-down"
+                span
+                  | التفاصيل
+              div class="act-detail"
+                dl class="act-values"
+                  dt
+                    | الصلاحية
+                  dd
+                    bdi
+                      | عرض وطباعة وتصدير الفواتير
+                dl class="act-meta"
+                  dt
+                    | الوقت
+                  dd class="num"
+                    | 2026-03-03 16:00:38
+                  dt
+                    | عنوان IP
+                  dd class="num"
+                    | 127.0.0.1
+                  dt
+                    | الجهاز
+                  dd
+                    | Chrome على Windows
+                  dt
+                    | الصفحة
+                  dd class="act-path"
+                    | /test/38
         li class="act-item tone-bad"
           time class="act-time num" datetime="2026-03-03T15:00:37" title="2026-03-03 15:00:37"
             | 15:00
@@ -944,7 +1032,7 @@ main class="content" id="main"
                     | /test/1
       div class="table-foot"
         span
-          | عرض 26–43 من 43
+          | عرض 26–45 من 45
         nav aria-label="الصفحات"
           ul class="pagination"
             li class="page-item"

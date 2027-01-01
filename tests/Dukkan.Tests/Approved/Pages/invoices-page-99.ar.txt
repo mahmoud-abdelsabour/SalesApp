@@ -41,6 +41,16 @@ main class="content" id="main"
           option value="Cancelled"
             | ملغي
       div class="form-group"
+        label for="paymentFilter"
+          | الدفع
+        select class="custom-select" id="paymentFilter" name="payment"
+          option value=""
+            | الكل
+          option value="Cash"
+            | نقدي
+          option value="Card"
+            | بطاقة
+      div class="form-group"
         label for="dateFrom"
           | من تاريخ
         input class="form-control" id="dateFrom" name="dateFrom" type="date"
@@ -146,22 +156,37 @@ script
   });
   }
   });
-  function confirmCancel(btn) {
-  var id = $(btn).data('id'), number = $(btn).data('number');
-  VtsDialog.confirm({
+script
+  function cancelInvoice(id, number) {
+  $.getJSON('/Invoices/CancelInfo/' + id).done(function (info) {
+  if (!info.success) { VtsDialog.error(info.message); return; }
+  var money = info.byCard ? 'دُفعت بالبطاقة: رد {0} ج.م من ماكينة البطاقات.'
+  : info.fromMine ? 'يُرد {0} ج.م من درجك.' : '';
+  var options = {
   danger: true,
   title: 'إلغاء الفاتورة ' + number + '?',
-  text: 'سيتم إلغاء الفاتورة وإرجاع أصنافها إلى المخزون.',
+  text: 'سيتم إلغاء الفاتورة وإرجاع أصنافها إلى المخزون.' + (money ? ' ' + money.replace('{0}', info.amount) : ''),
   confirmButtonText: 'إلغاء الفاتورة',
   cancelButtonText: 'الإبقاء على الفاتورة'
-  }).then(function (result) {
+  };
+  if (info.drawers) {
+  options.input = 'select';
+  options.inputLabel = 'يُرد {0} ج.م من'.replace('{0}', info.amount);
+  options.inputOptions = new Map(info.drawers.map(function (d) { return [d.id, d.name]; }));
+  options.inputValue = info.drawers[0].id;
+  }
+  VtsDialog.confirm(options).then(function (result) {
   if (!result.isConfirmed) return;
-  $.post('/Invoices/Cancel/' + id, { __RequestVerificationToken: $('input[name="__RequestVerificationToken"]').val() }, function (response) {
+  $.post('/Invoices/Cancel/' + id, {
+  __RequestVerificationToken: $('input[name="__RequestVerificationToken"]').val(),
+  drawer: info.drawers && result.value !== 'none' ? result.value : ''
+  }, function (response) {
   if (response.success) {
   Swal.fire({ title: response.message, icon: 'success', timer: 1500, showConfirmButton: false }).then(function () { location.reload(); });
   } else {
   VtsDialog.error(response.message);
   }
+  });
   });
   });
   }

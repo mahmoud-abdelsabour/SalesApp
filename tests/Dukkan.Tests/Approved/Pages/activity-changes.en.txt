@@ -9,7 +9,7 @@ main class="content" id="main"
           i aria-hidden="true" class="ph-duotone ph-footprints"
           | Activity log
         p class="ph-sub"
-          | Who did what, and when · 10 actions in this period
+          | Who did what, and when · 12 actions in this period
       div class="ph-actions"
         a class="btn btn-success" href="/Activity/Export?from=2026-03-01&to=2026-03-31&kind=%40changes"
           i aria-hidden="true" class="ph-duotone ph-file-xls"
@@ -83,6 +83,8 @@ main class="content" id="main"
                 | Activated
               option value="Deactivate"
                 | Deactivated
+              option value="Close"
+                | Closed
             optgroup label="Sign-in & security"
               option value="@security"
                 | All: Sign-in & security
@@ -117,6 +119,8 @@ main class="content" id="main"
               | All records
             option value="Invoice"
               | Invoice
+            option value="Shift"
+              | Shift
             option value="Product"
               | Product
             option value="Category"
@@ -175,6 +179,124 @@ main class="content" id="main"
         li class="act-day"
           span
             | Wednesday, 4 March 2026
+        li class="act-item tone-ok"
+          time class="act-time num" datetime="2026-03-04T13:00:44" title="2026-03-04 13:00:44"
+            | 13:00
+          span aria-hidden="true" class="act-ico"
+            i aria-hidden="true" class="ph-duotone ph-plus-circle"
+          div class="act-body"
+            div class="act-head"
+              a class="act-user" href="/Activity/ByUser/bbbbbbbb-0000-4000-8000-000000000003" title="What this user did"
+                span class="avatar"
+                  | CA
+                span
+                  | cashier
+              span class="badge badge-success"
+                | Created
+              span class="act-type"
+                | Cash movement
+              a class="act-rec" href="/Activity/Record/55555555-0000-4000-8000-000000000001?type=Shift" title="History of this record"
+                | SH-20260106-0001 · More change from the safe
+            details class="act-more"
+              summary
+                i aria-hidden="true" class="ph-duotone ph-caret-down"
+                span
+                  | Details
+              div class="act-detail"
+                dl class="act-values"
+                  dt
+                    | Type
+                  dd
+                    bdi
+                      | Cash in
+                  dt
+                    | Amount
+                  dd
+                    bdi
+                      | 100.00
+                dl class="act-meta"
+                  dt
+                    | Time
+                  dd class="num"
+                    | 2026-03-04 13:00:44
+                  dt
+                    | IP address
+                  dd class="num"
+                    | 127.0.0.1
+                  dt
+                    | Device
+                  dd
+                    | Chrome on Windows
+                  dt
+                    | Page
+                  dd class="act-path"
+                    | /test/44
+        li class="act-item tone-info"
+          time class="act-time num" datetime="2026-03-04T13:00:43" title="2026-03-04 13:00:43"
+            | 13:00
+          span aria-hidden="true" class="act-ico"
+            i aria-hidden="true" class="ph-duotone ph-lock-key"
+          div class="act-body"
+            div class="act-head"
+              a class="act-user" href="/Activity/ByUser/bbbbbbbb-0000-4000-8000-000000000003" title="What this user did"
+                span class="avatar"
+                  | CA
+                span
+                  | cashier
+              span class="badge badge-info"
+                | Closed
+              span class="act-type"
+                | Shift
+              a class="act-rec" href="/Activity/Record/55555555-0000-4000-8000-000000000001?type=Shift" title="History of this record"
+                | SH-20260106-0001
+            ul class="act-changes"
+              li
+                span class="ac-field"
+                  | Closed at
+                bdi class="ac-old"
+                  | —
+                i aria-hidden="true" class="ph-duotone ph-arrow-right flip-rtl ac-arrow"
+                bdi class="ac-new"
+                  | 2026-01-06 17:00
+              li
+                span class="ac-field"
+                  | Expected cash
+                bdi class="ac-old"
+                  | —
+                i aria-hidden="true" class="ph-duotone ph-arrow-right flip-rtl ac-arrow"
+                bdi class="ac-new"
+                  | 820.25
+              li
+                span class="ac-field"
+                  | Counted cash
+                bdi class="ac-old"
+                  | —
+                i aria-hidden="true" class="ph-duotone ph-arrow-right flip-rtl ac-arrow"
+                bdi class="ac-new"
+                  | 800.00
+            details class="act-more"
+              summary
+                i aria-hidden="true" class="ph-duotone ph-caret-down"
+                span
+                  | Details
+              div class="act-detail"
+                dl class="act-meta"
+                  dt
+                    | Time
+                  dd class="num"
+                    | 2026-03-04 13:00:43
+                  dt
+                    | IP address
+                  dd class="num"
+                    | 127.0.0.1
+                  dt
+                    | Device
+                  dd
+                    | Chrome on Windows
+                  dt
+                    | Page
+                  dd class="act-path"
+                    | /test/43
         li class="act-item tone-bad"
           time class="act-time num" datetime="2026-03-04T12:00:42" title="2026-03-04 12:00:42"
             | 12:00
@@ -705,7 +827,7 @@ main class="content" id="main"
                     | /test/31
       div class="table-foot"
         span
-          | Showing 1–10 of 10
+          | Showing 1–12 of 12
 script src="https://cdn.jsdelivr.net/npm/jquery@3.7.1/dist/jquery.min.js"
 script src="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/js/bootstrap.bundle.min.js"
 script src="https://cdn.jsdelivr.net/npm/sweetalert2@11.10.8/dist/sweetalert2.min.js"

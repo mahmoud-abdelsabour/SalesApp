@@ -71,7 +71,7 @@ body
             td class="nowrap"
               | cashier
             td class="num"
-              | 30
+              | 32
             td class="num"
               | 1
             td class="num"

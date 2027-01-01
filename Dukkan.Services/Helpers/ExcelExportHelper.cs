@@ -164,6 +164,13 @@ namespace Dukkan.Services.Helpers
                 total(Resources.Labels.InvoiceSubTotal, inv.SubTotal, false);
                 total(Resources.Labels.InvoiceDiscountAmt + " (" + inv.InvoiceDiscountPct.ToString("N2") + "%)", inv.InvoiceDiscountAmt, false);
                 total(Resources.Labels.InvoiceTotal, inv.TotalAmount, true);
+                if (inv.PaymentMethod != null)
+                {
+                    ws.Cells[r, 5].Value = LanguageHelper.T("Payment", "الدفع");
+                    ws.Cells[r, 6].Value = ShiftText.Payment(inv.PaymentMethod);
+                    ws.Cells[r, 6].Style.HorizontalAlignment = ExcelHorizontalAlignment.Right;
+                    r++;
+                }
                 if (inv.AmountPaid.HasValue)
                 {
                     total(LanguageHelper.T("Paid", "المدفوع"), inv.AmountPaid.Value, false);

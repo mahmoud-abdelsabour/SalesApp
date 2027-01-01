@@ -1,0 +1,323 @@
+200 text/html
+title: وردية SH-20260106-0001 · دكان
+html: lang=ar dir=rtl body=
+main class="content" id="main"
+  div class="content-inner"
+    div class="page-head"
+      div class="ph-title"
+        a class="crumb" href="/Shifts"
+          i aria-hidden="true" class="ph-duotone ph-arrow-left flip-rtl"
+          | ورديات الكاشير
+        h1
+          i aria-hidden="true" class="ph-duotone ph-vault"
+          span class="inv-head-no"
+            | SH-20260106-0001
+          span class="badge badge-inactive"
+            span class="dot"
+            | مغلقة
+      div class="ph-actions"
+        a class="btn btn-light" href="/Shifts/Print/55555555-0000-4000-8000-000000000001" target="_blank"
+          i aria-hidden="true" class="ph-duotone ph-printer"
+          span
+            | طباعة
+        a class="btn btn-light" href="/Activity/Record/55555555-0000-4000-8000-000000000001?type=Shift"
+          i aria-hidden="true" class="ph-duotone ph-clock-counter-clockwise"
+          span
+            | السجل
+    section class="card mb-4"
+      dl class="inv-meta m-0"
+        div
+          dt
+            | الكاشير
+          dd
+            | Cashier Test
+        div
+          dt
+            | فُتحت
+          dd class="num"
+            | 2026-01-06 09:00
+        div
+          dt
+            | أُغلقت
+          dd class="num"
+            | 2026-01-06 17:00
+        div
+          dt
+            | المبيعات
+          dd class="num"
+            | 1,285.19
+    div class="shift-cols"
+      div
+        section class="card table-card mb-4"
+          div class="card-header"
+            h2 class="card-title"
+              i aria-hidden="true" class="ph-duotone ph-hand-coins"
+              | حركات النقدية
+            div class="card-tools"
+              span class="badge badge-count"
+                | 2
+          div class="table-wrap"
+            table class="table"
+              thead
+                tr
+                  th class="num"
+                    | الوقت
+                  th
+                    | النوع
+                  th
+                    | السبب
+                  th class="num"
+                    | المبلغ
+              tbody
+                tr
+                  td class="num"
+                    | 2026-01-06 10:00
+                  td
+                    span class="badge badge-confirmed"
+                      | إضافة نقدية
+                  td
+                    | More change from the safe
+                  td class="num cell-strong"
+                    span dir="ltr"
+                      | +100.00
+                tr
+                  td class="num"
+                    | 2026-01-06 12:00
+                  td
+                    span class="badge badge-warning"
+                      | سحب نقدية
+                  td
+                    | دفع للمورد & "receipt" <b>12</b>
+                  td class="num cell-strong"
+                    span dir="ltr"
+                      | −45.25
+        section class="card table-card mb-4"
+          div class="card-header"
+            h2 class="card-title"
+              i aria-hidden="true" class="ph-duotone ph-receipt"
+              | الفواتير
+            div class="card-tools"
+              span class="badge badge-count"
+                | 6
+          div class="table-wrap shift-invoices"
+            table class="table table-hover"
+              thead
+                tr
+                  th
+                    | رقم الفاتورة
+                  th class="num"
+                    | الوقت
+                  th
+                    | الدفع
+                  th
+                    | الحالة
+                  th class="num"
+                    | الإجمالي
+              tbody
+                tr class=""
+                  td
+                    a class="inv-no cell-strong" href="/Invoices/Details/ffffffff-0000-4000-8000-000000000002"
+                      | INV-20260106-0001
+                  td class="num"
+                    | 19:07
+                  td
+                    span class="pay-method"
+                      i aria-hidden="true" class="ph-duotone ph-money"
+                      | نقدي
+                  td
+                    span class="badge badge-confirmed"
+                      i aria-hidden="true" class="ph-duotone ph-check-circle"
+                      | مؤكد
+                  td class="num cell-strong"
+                    | 210.90
+                tr class=""
+                  td
+                    a class="inv-no cell-strong" href="/Invoices/Details/ffffffff-0000-4000-8000-000000000003"
+                      | INV-20260108-0001
+                  td class="num"
+                    | 11:08
+                  td
+                    span class="pay-method"
+                      i aria-hidden="true" class="ph-duotone ph-money"
+                      | نقدي
+                  td
+                    span class="badge badge-confirmed"
+                      i aria-hidden="true" class="ph-duotone ph-check-circle"
+                      | مؤكد
+                  td class="num cell-strong"
+                    | 234.36
+                tr class=""
+                  td
+                    a class="inv-no cell-strong" href="/Invoices/Details/ffffffff-0000-4000-8000-000000000004"
+                      | INV-20260110-0001
+                  td class="num"
+                    | 16:09
+                  td
+                    span class="text-muted"
+                      | —
+                  td
+                    span class="badge badge-confirmed"
+                      i aria-hidden="true" class="ph-duotone ph-check-circle"
+                      | مؤكد
+                  td class="num cell-strong"
+                    | 109.16
+                tr class=""
+                  td
+                    a class="inv-no cell-strong" href="/Invoices/Details/ffffffff-0000-4000-8000-000000000005"
+                      | INV-20260111-0001
+                  td class="num"
+                    | 21:10
+                  td
+                    span class="pay-method"
+                      i aria-hidden="true" class="ph-duotone ph-credit-card"
+                      | بطاقة
+                  td
+                    span class="badge badge-confirmed"
+                      i aria-hidden="true" class="ph-duotone ph-check-circle"
+                      | مؤكد
+                  td class="num cell-strong"
+                    | 65.15
+                tr class=""
+                  td
+                    a class="inv-no cell-strong" href="/Invoices/Details/ffffffff-0000-4000-8000-000000000006"
+                      | INV-20260113-0001
+                  td class="num"
+                    | 13:11
+                  td
+                    span class="pay-method"
+                      i aria-hidden="true" class="ph-duotone ph-money"
+                      | نقدي
+                  td
+                    span class="badge badge-confirmed"
+                      i aria-hidden="true" class="ph-duotone ph-check-circle"
+                      | مؤكد
+                  td class="num cell-strong"
+                    | 107.78
+                tr class=""
+                  td
+                    a class="inv-no cell-strong" href="/Invoices/Details/ffffffff-0000-4000-8000-000000000007"
+                      | INV-20260115-0001
+                  td class="num"
+                    | 18:12
+                  td
+                    span class="pay-method"
+                      i aria-hidden="true" class="ph-duotone ph-money"
+                      | نقدي
+                  td
+                    span class="badge badge-confirmed"
+                      i aria-hidden="true" class="ph-duotone ph-check-circle"
+                      | مؤكد
+                  td class="num cell-strong"
+                    | 667.00
+      div
+        div class="receipt-shadow mb-4"
+          div class="inv-summary receipt-edge"
+            h2
+              i aria-hidden="true" class="ph-duotone ph-vault"
+              | الدرج
+            hr class="perf"
+            div class="rline"
+              span class="rl-label"
+                | نقدية البداية
+              span class="rl-dots"
+              span class="rl-value" dir="ltr"
+                | 300.00
+            div class="rline"
+              span class="rl-label"
+                | مبيعات نقدية (4)
+              span class="rl-dots"
+              span class="rl-value" dir="ltr"
+                | +1,220.04
+            div class="rline"
+              span class="rl-label"
+                | إضافة نقدية
+              span class="rl-dots"
+              span class="rl-value" dir="ltr"
+                | +100.00
+            div class="rline"
+              span class="rl-label"
+                | سحب نقدية
+              span class="rl-dots"
+              span class="rl-value" dir="ltr"
+                | −45.25
+            hr class="perf"
+            div class="rline"
+              span class="rl-label"
+                | المتوقع في الدرج
+              span class="rl-dots"
+              span class="rl-value"
+                | 1,574.79
+            div class="rline"
+              span class="rl-label"
+                | المعدود
+              span class="rl-dots"
+              span class="rl-value"
+                | 1,554.54
+            div class="rline rl-total is-short"
+              span class="rl-label"
+                | عجز
+              span class="rl-dots"
+              span class="rl-value"
+                | 20.25
+            hr class="perf"
+            div class="rline"
+              span class="rl-label"
+                | مبيعات بالبطاقة، خارج الدرج (1)
+              span class="rl-dots"
+              span class="rl-value"
+                | 65.15
+        details class="card mb-4 shift-correct"
+          summary class="card-header"
+            h2 class="card-title"
+              i aria-hidden="true" class="ph-duotone ph-pencil-simple"
+              | تصحيح مبلغ خاطئ
+          form action="/Shifts/Correct/55555555-0000-4000-8000-000000000001" class="card-body" method="post"
+            div class="form-grid"
+              div class="form-group"
+                label class="req" for="openingCash"
+                  | نقدية البداية
+                input class="form-control num" id="openingCash" inputmode="decimal" max="9999999" min="0" name="openingCash" required="" step="0.01" type="number" value="300.00"
+              div class="form-group"
+                label class="req" for="counted"
+                  | النقدية المعدودة
+                input class="form-control num" id="counted" inputmode="decimal" max="9999999" min="0" name="counted" required="" step="0.01" type="number" value="1554.54"
+            div class="form-group"
+              label class="req" for="note"
+                | السبب
+              input class="form-control" id="note" maxlength="500" name="note" required="" type="text"
+              small class="form-text"
+                | يحتفظ سجل النشاط بالمبالغ القديمة.
+            button class="btn btn-primary" type="submit"
+              i aria-hidden="true" class="ph-duotone ph-floppy-disk"
+              span
+                | حفظ
+script src="https://cdn.jsdelivr.net/npm/jquery@3.7.1/dist/jquery.min.js"
+script src="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/js/bootstrap.bundle.min.js"
+script src="https://cdn.jsdelivr.net/npm/sweetalert2@11.10.8/dist/sweetalert2.min.js"
+script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"
+script src="https://cdn.jsdelivr.net/npm/jquery-validation@1.19.5/dist/jquery.validate.min.js"
+script src="https://cdn.jsdelivr.net/npm/jquery-validation-unobtrusive@3.2.12/dist/jquery.validate.unobtrusive.min.js"
+script src="/Scripts/vts/app.js?v=*"
+script
+  var isRtl = $('html').attr('dir') === 'rtl';
+  // Arabic: SweetAlert2 dialogs mirror
+  if (isRtl && window.Swal) {
+  Swal = Swal.mixin({ customClass: { container: 'swal2-rtl' } });
+  }
+  // A background request the user's role doesn't allow (HTTP 403)
+  $(document).ajaxError(function (e, xhr) {
+  if (xhr.status === 403)
+  VtsDialog.error((xhr.responseJSON && xhr.responseJSON.message) || 'ليس لديك صلاحية لتنفيذ هذا الإجراء.');
+  });
+  // Idle timeout: warn after 2 idle minutes
+  var idleTime = 0, warningShown = false;
+  setInterval(function () {
+  if (warningShown) return;
+  if (++idleTime >= 2) { warningShown = true; $('#idleModal').modal('show'); }
+  }, 60000);
+  $(document).on('mousemove keydown click scroll', function () { if (!warningShown) idleTime = 0; });
+  $('#idleContinue').on('click', function () {
+  $.post('/Auth/KeepAlive');
+  idleTime = 0; warningShown = false;
+  $('#idleModal').modal('hide');
+  });

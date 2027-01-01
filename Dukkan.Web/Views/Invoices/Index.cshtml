@@ -8,8 +8,8 @@
     ViewBag.Title = Labels.Invoices;
     Func<string, string, string> L = LanguageHelper.T;
     int idx = ((int)ViewBag.CurrentPage - 1) * ((int?)ViewBag.PageSize ?? 10) + 1;
-    var filter = new { dateFrom = (string)ViewBag.DateFrom, dateTo = (string)ViewBag.DateTo, customerId = (Guid?)ViewBag.CustomerId, status = (string)ViewBag.Status };
-    bool filtered = !string.IsNullOrEmpty(filter.dateFrom) || !string.IsNullOrEmpty(filter.dateTo) || filter.customerId.HasValue || !string.IsNullOrEmpty(filter.status);
+    var filter = new { dateFrom = (string)ViewBag.DateFrom, dateTo = (string)ViewBag.DateTo, customerId = (Guid?)ViewBag.CustomerId, status = (string)ViewBag.Status, payment = (string)ViewBag.Payment };
+    bool filtered = !string.IsNullOrEmpty(filter.dateFrom) || !string.IsNullOrEmpty(filter.dateTo) || filter.customerId.HasValue || !string.IsNullOrEmpty(filter.status) || !string.IsNullOrEmpty(filter.payment);
 }
 
 <div class="page-head">
@@ -38,6 +38,13 @@
             <option value="">@Labels.FilterAll</option>
             <option value="@InvoiceStatus.Confirmed" @(ViewBag.Status == InvoiceStatus.Confirmed ? "selected" : "")>@Labels.FilterConfirmed</option>
             <option value="@InvoiceStatus.Cancelled" @(ViewBag.Status == InvoiceStatus.Cancelled ? "selected" : "")>@Labels.FilterCancelled</option>
+        </select>
+    </div>
+    <div class="form-group">
+        <label for="paymentFilter">@L("Payment", "الدفع")</label>
+        <select name="payment" id="paymentFilter" class="custom-select">
+            <option value="">@Labels.FilterAll</option>
+            @foreach (var method in new[] { PaymentMethod.Cash, PaymentMethod.Card }) { <option value="@method" selected="@(method == filter.payment)">@ShiftText.Payment(method)</option> }
         </select>
     </div>
     <div class="form-group">
@@ -71,6 +78,7 @@
                         <th>@Labels.InvoiceCustomer</th>
                         <th class="num">@Labels.InvoiceDate</th>
                         <th class="num">@Labels.InvoiceTotal</th>
+                        <th>@L("Payment", "الدفع")</th>
                         <th>@Labels.InvoiceStatus</th>
                         <th class="col-actions">@Labels.Actions</th>
                     </tr>
@@ -85,6 +93,7 @@
                             <td>@item.CustomerName</td>
                             <td class="num">@item.InvoiceDate.ToString("yyyy-MM-dd HH:mm")</td>
                             <td class="num cell-strong">@Ui.Amount(item.TotalAmount)</td>
+                            <td>@await Html.PartialAsync("_Payment", item.PaymentMethod)</td>
                             <td>@await Html.PartialAsync("_StatusBadge", item.Status)</td>
                             <td class="col-actions">
                                 <a class="btn btn-ghost btn-icon btn-sm act" href="/Invoices/Details/@item.Id" title="@L("View", "عرض")" aria-label="@L("View", "عرض")">@Ui.Icon("eye")</a>
@@ -92,7 +101,7 @@
                                 @if (can(Permissions.InvoicesCancel))
                                 {
                                     <button type="button" class="btn btn-ghost btn-icon btn-sm act-danger" title="@L("Cancel invoice", "إلغاء الفاتورة")" aria-label="@L("Cancel invoice", "إلغاء الفاتورة")"
-                                            data-id="@item.Id" data-number="@item.InvoiceNumber" onclick="confirmCancel(this)" @(cancelled ? "disabled" : "")>@Ui.Icon("receipt-x")</button>
+                                            data-id="@item.Id" data-number="@item.InvoiceNumber" onclick="cancelInvoice(this.dataset.id, this.dataset.number)" @(cancelled ? "disabled" : "")>@Ui.Icon("receipt-x")</button>
                                 }
                             </td>
                         </tr>
@@ -134,25 +143,6 @@
                 });
             }
         });
-
-        function confirmCancel(btn) {
-            var id = $(btn).data('id'), number = $(btn).data('number');
-            VtsDialog.confirm({
-                danger: true,
-                title: '@L("Cancel invoice", "إلغاء الفاتورة") ' + number + '?',
-                text: '@L("The invoice will be marked as cancelled and its items returned to stock.", "سيتم إلغاء الفاتورة وإرجاع أصنافها إلى المخزون.")',
-                confirmButtonText: '@L("Cancel invoice", "إلغاء الفاتورة")',
-                cancelButtonText: '@L("Keep invoice", "الإبقاء على الفاتورة")'
-            }).then(function (result) {
-                if (!result.isConfirmed) return;
-                $.post('/Invoices/Cancel/' + id, { __RequestVerificationToken: $('input[name="__RequestVerificationToken"]').val() }, function (response) {
-                    if (response.success) {
-                        Swal.fire({ title: response.message, icon: 'success', timer: 1500, showConfirmButton: false }).then(function () { location.reload(); });
-                    } else {
-                        VtsDialog.error(response.message);
-                    }
-                });
-            });
-        }
     </script>
+    @await Html.PartialAsync("_CancelDialog")
 }

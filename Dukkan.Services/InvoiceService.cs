@@ -26,11 +26,11 @@ namespace Dukkan.Services
 
         // ---------- listing ----------
 
-        public PagedResult<InvoiceListViewModel> GetPage(int page, string dateFrom, string dateTo, Guid? customerId, string status)
+        public PagedResult<InvoiceListViewModel> GetPage(int page, string dateFrom, string dateTo, Guid? customerId, string status, string payment = null)
         {
             using (db.IncludeDeleted())
             {
-                var query = Filter(dateFrom, dateTo, customerId, status)
+                var query = Filter(dateFrom, dateTo, customerId, status, payment)
                     .Select(i => new InvoiceListViewModel
                     {
                         Id = i.Id,
@@ -38,6 +38,7 @@ namespace Dukkan.Services
                         CustomerName = i.Customer.FullName,
                         InvoiceDate = i.InvoiceDate,
                         TotalAmount = i.TotalAmount,
+                        PaymentMethod = i.PaymentMethod,
                         Status = i.Status
                     })
                     .OrderByDescending(i => i.InvoiceDate);
@@ -47,11 +48,11 @@ namespace Dukkan.Services
         }
 
         /// <summary>Every matching invoice, for the Excel / PDF exports (no paging).</summary>
-        public TableReport BuildTable(string dateFrom, string dateTo, Guid? customerId, string status)
+        public TableReport BuildTable(string dateFrom, string dateTo, Guid? customerId, string status, string payment = null)
         {
             using (db.IncludeDeleted())
             {
-                var rows = Filter(dateFrom, dateTo, customerId, status)
+                var rows = Filter(dateFrom, dateTo, customerId, status, payment)
                     .OrderByDescending(i => i.InvoiceDate)
                     .Select(i => new
                     {
@@ -62,6 +63,7 @@ namespace Dukkan.Services
                         i.InvoiceDiscountPct,
                         i.InvoiceDiscountAmt,
                         i.TotalAmount,
+                        i.PaymentMethod,
                         i.Status,
                         CreatedBy = db.Users.Where(u => u.Id == i.CreatedBy).Select(u => u.FullName).FirstOrDefault()
                     })
@@ -71,6 +73,7 @@ namespace Dukkan.Services
                 if (!string.IsNullOrEmpty(dateFrom)) parts.Add(Resources.Labels.FilterDateFrom + ": " + dateFrom);
                 if (!string.IsNullOrEmpty(dateTo)) parts.Add(Resources.Labels.FilterDateTo + ": " + dateTo);
                 if (!string.IsNullOrEmpty(status)) parts.Add(Resources.Labels.InvoiceStatus + ": " + InvoiceStatusText.For(status));
+                if (!string.IsNullOrEmpty(payment)) parts.Add(LanguageHelper.T("Payment", "الدفع") + ": " + ShiftText.Payment(payment));
 
                 return new TableReport
                 {
@@ -85,13 +88,14 @@ namespace Dukkan.Services
                         new ExcelColumn(Resources.Labels.InvoiceDiscount, ExcelExportHelper.MoneyFormat),
                         new ExcelColumn(Resources.Labels.InvoiceDiscountAmt, ExcelExportHelper.MoneyFormat),
                         new ExcelColumn(Resources.Labels.InvoiceTotal, ExcelExportHelper.MoneyFormat),
+                        new ExcelColumn(LanguageHelper.T("Payment", "الدفع")),
                         new ExcelColumn(Resources.Labels.InvoiceStatus),
                         new ExcelColumn(LanguageHelper.T("Created by", "أنشأها"))
                     },
                     Rows = rows.Select(r => new object[]
                     {
                         r.InvoiceNumber, r.Customer, r.InvoiceDate, r.SubTotal, r.InvoiceDiscountPct,
-                        r.InvoiceDiscountAmt, r.TotalAmount, InvoiceStatusText.For(r.Status), r.CreatedBy ?? SystemName
+                        r.InvoiceDiscountAmt, r.TotalAmount, ShiftText.Payment(r.PaymentMethod), InvoiceStatusText.For(r.Status), r.CreatedBy ?? SystemName
                     }).ToList()
                 };
             }
@@ -117,6 +121,9 @@ namespace Dukkan.Services
                         InvoiceDiscountAmt = i.InvoiceDiscountAmt,
                         TotalAmount = i.TotalAmount,
                         AmountPaid = i.AmountPaid,
+                        PaymentMethod = i.PaymentMethod,
+                        ShiftId = i.ShiftId,
+                        ShiftNumber = i.Shift.ShiftNumber,
                         Notes = i.Notes,
                         Status = i.Status,
                         CreatedBy = db.Users.Where(u => u.Id == i.CreatedBy).Select(u => u.FullName).FirstOrDefault(),
@@ -166,6 +173,9 @@ namespace Dukkan.Services
             if (model.AmountPaid < 0 || model.AmountPaid > MaxAmountPaid)
                 return ServiceResult.Fail(LanguageHelper.T("The amount paid is not valid.", "المبلغ المدفوع غير صحيح."));
 
+            if (!PaymentMethod.IsKnown(model.PaymentMethod))
+                return ServiceResult.Fail(LanguageHelper.T("Choose how the customer paid: cash or card.", "اختر طريقة الدفع: نقدي أو بطاقة."));
+
             return ServiceResult.Ok();
         }
 
@@ -183,6 +193,10 @@ namespace Dukkan.Services
             {
                 try
                 {
+                    var shift = new ShiftService(db).TakeForSale();
+                    if (!shift.Success)
+                        return ServiceResult<Guid>.Fail(shift.Error);
+
                     var invoice = new Invoice
                     {
                         InvoiceNumber = GenerateNumber(),
@@ -190,6 +204,8 @@ namespace Dukkan.Services
                         InvoiceDate = AppTime.Now,
                         InvoiceDiscountPct = model.InvoiceDiscountPct,
                         Notes = model.Notes,
+                        PaymentMethod = model.PaymentMethod,
+                        ShiftId = shift.Value,
                         Status = InvoiceStatus.Confirmed
                     };
 
@@ -239,7 +255,7 @@ namespace Dukkan.Services
                     invoice.InvoiceDiscountAmt = invoiceDiscountAmt;
                     invoice.TotalAmount = subTotal - invoiceDiscountAmt;
 
-                    if (model.PaidExact)
+                    if (model.PaidExact || model.AmountPaid.HasValue && model.PaymentMethod == PaymentMethod.Card)
                         invoice.AmountPaid = invoice.TotalAmount;
                     else if (model.AmountPaid.HasValue)
                         invoice.AmountPaid = Money(model.AmountPaid.Value);
@@ -289,8 +305,11 @@ namespace Dukkan.Services
 
         // ---------- cancelling ----------
 
-        /// <summary>Marks the invoice cancelled and returns each item's quantity to stock, in one transaction.</summary>
-        public ServiceResult Cancel(Guid id)
+        /// <summary>
+        /// Marks the invoice cancelled and returns each item's quantity to stock, in one transaction. The money of
+        /// a cash sale leaves the drawer of <paramref name="drawer"/> (an open shift); null when it didn't come from a drawer.
+        /// </summary>
+        public ServiceResult Cancel(Guid id, Guid? drawer = null)
         {
             var invoice = db.Invoices.FirstOrDefault(i => i.Id == id);
             if (invoice == null)
@@ -303,6 +322,14 @@ namespace Dukkan.Services
             {
                 try
                 {
+                    // two people cancelling it at the same moment would return the stock and the money twice
+                    if (!db.Invoices.FromSqlInterpolated($"SELECT * FROM Invoices WITH (UPDLOCK) WHERE Id = {id}").Any(i => i.Status != InvoiceStatus.Cancelled))
+                        return ServiceResult.Fail(LanguageHelper.T("Invoice is already cancelled.", "الفاتورة ملغاة بالفعل."));
+
+                    bool refund = drawer.HasValue && invoice.PaymentMethod != PaymentMethod.Card && invoice.TotalAmount > 0;
+                    if (refund && !new ShiftService(db).HoldOpen(drawer.Value))
+                        return ServiceResult.Fail(LanguageHelper.T("That shift is closed. Choose another drawer.", "تلك الوردية مغلقة. اختر درجاً آخر."));
+
                     var items = db.InvoiceItems.Where(i => i.InvoiceId == id).ToList();
                     // the stock goes back even to a product that has been deleted since
                     using (db.IncludeDeleted())
@@ -314,6 +341,9 @@ namespace Dukkan.Services
                                 product.StockQuantity += item.Quantity;
                         }
                     }
+
+                    if (refund)
+                        db.CashMovements.Add(new CashMovement { ShiftId = drawer.Value, Type = CashMovement.Refund, Amount = invoice.TotalAmount, InvoiceId = id });
 
                     invoice.Status = InvoiceStatus.Cancelled;
                     db.SaveChanges();
@@ -344,9 +374,12 @@ namespace Dukkan.Services
         }
 
         // Date / customer / status filters, shared by the list and the exports
-        private IQueryable<Invoice> Filter(string dateFrom, string dateTo, Guid? customerId, string status)
+        private IQueryable<Invoice> Filter(string dateFrom, string dateTo, Guid? customerId, string status, string payment)
         {
             var query = db.Invoices.Where(i => !i.IsDeleted);
+
+            if (!string.IsNullOrEmpty(payment))
+                query = query.Where(i => i.PaymentMethod == payment);
 
             if (!string.IsNullOrEmpty(dateFrom))
             {

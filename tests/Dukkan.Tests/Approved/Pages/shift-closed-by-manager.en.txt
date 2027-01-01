@@ -1,0 +1,273 @@
+200 text/html
+title: Shift SH-20260210-0001 · Dukkan
+html: lang=en dir=ltr body=
+main class="content" id="main"
+  div class="content-inner"
+    div class="page-head"
+      div class="ph-title"
+        a class="crumb" href="/Shifts"
+          i aria-hidden="true" class="ph-duotone ph-arrow-left flip-rtl"
+          | Cashier shifts
+        h1
+          i aria-hidden="true" class="ph-duotone ph-vault"
+          span class="inv-head-no"
+            | SH-20260210-0001
+          span class="badge badge-inactive"
+            span class="dot"
+            | Closed
+      div class="ph-actions"
+        a class="btn btn-light" href="/Shifts/Print/55555555-0000-4000-8000-000000000003" target="_blank"
+          i aria-hidden="true" class="ph-duotone ph-printer"
+          span
+            | Print
+        a class="btn btn-light" href="/Activity/Record/55555555-0000-4000-8000-000000000003?type=Shift"
+          i aria-hidden="true" class="ph-duotone ph-clock-counter-clockwise"
+          span
+            | History
+    section class="card mb-4"
+      dl class="inv-meta m-0"
+        div
+          dt
+            | Cashier
+          dd
+            | Cashier Test
+        div
+          dt
+            | Opened
+          dd class="num"
+            | 2026-02-10 09:00
+        div
+          dt
+            | Closed
+          dd class="num"
+            | 2026-02-11 11:00
+            small class="d-block text-muted" style="font-weight:400"
+              | by Manager Test
+        div
+          dt
+            | Sales
+          dd class="num"
+            | 725.05
+      div class="card-body shift-notes"
+        p
+          b
+            | Closing note:
+          | Left open overnight
+        p
+          b
+            | Corrected:
+          | The opening cash was typed twice
+    div class="shift-cols"
+      div
+        section class="card table-card mb-4"
+          div class="card-header"
+            h2 class="card-title"
+              i aria-hidden="true" class="ph-duotone ph-hand-coins"
+              | Cash movements
+            div class="card-tools"
+              span class="badge badge-count"
+                | 1
+          div class="table-wrap"
+            table class="table"
+              thead
+                tr
+                  th class="num"
+                    | Time
+                  th
+                    | Type
+                  th
+                    | Reason
+                  th class="num"
+                    | Amount
+              tbody
+                tr
+                  td class="num"
+                    | 2026-02-10 11:00
+                  td
+                    span class="badge badge-cancelled"
+                      | Refund
+                  td
+                    span
+                      | Cancelled invoice
+                      a class="inv-no" href="/Invoices/Details/ffffffff-0000-4000-8000-000000000011"
+                        | INV-20260122-0001
+                  td class="num cell-strong"
+                    span dir="ltr"
+                      | −278.25
+        section class="card table-card mb-4"
+          div class="card-header"
+            h2 class="card-title"
+              i aria-hidden="true" class="ph-duotone ph-receipt"
+              | Invoices
+            div class="card-tools"
+              span class="badge badge-count"
+                | 3
+          div class="table-wrap shift-invoices"
+            table class="table table-hover"
+              thead
+                tr
+                  th
+                    | Invoice Number
+                  th class="num"
+                    | Time
+                  th
+                    | Payment
+                  th
+                    | Status
+                  th class="num"
+                    | Total
+              tbody
+                tr class=""
+                  td
+                    a class="inv-no cell-strong" href="/Invoices/Details/ffffffff-0000-4000-8000-000000000021"
+                      | INV-20260208-0001
+                  td class="num"
+                    | 10:26
+                  td
+                    span class="pay-method"
+                      i aria-hidden="true" class="ph-duotone ph-credit-card"
+                      | Card
+                  td
+                    span class="badge badge-confirmed"
+                      i aria-hidden="true" class="ph-duotone ph-check-circle"
+                      | Confirmed
+                  td class="num cell-strong"
+                    | 227.80
+                tr class="row-dim"
+                  td
+                    a class="inv-no cell-strong" href="/Invoices/Details/ffffffff-0000-4000-8000-000000000022"
+                      | INV-20260210-0001
+                  td class="num"
+                    | 15:27
+                  td
+                    span class="pay-method"
+                      i aria-hidden="true" class="ph-duotone ph-money"
+                      | Cash
+                  td
+                    span class="badge badge-cancelled"
+                      i aria-hidden="true" class="ph-duotone ph-x-circle"
+                      | Cancelled
+                  td class="num cell-strong"
+                    | 266.96
+                tr class=""
+                  td
+                    a class="inv-no cell-strong" href="/Invoices/Details/ffffffff-0000-4000-8000-000000000023"
+                      | INV-20260212-0001
+                  td class="num"
+                    | 20:28
+                  td
+                    span class="pay-method"
+                      i aria-hidden="true" class="ph-duotone ph-money"
+                      | Cash
+                  td
+                    span class="badge badge-confirmed"
+                      i aria-hidden="true" class="ph-duotone ph-check-circle"
+                      | Confirmed
+                  td class="num cell-strong"
+                    | 230.29
+      div
+        div class="receipt-shadow mb-4"
+          div class="inv-summary receipt-edge"
+            h2
+              i aria-hidden="true" class="ph-duotone ph-vault"
+              | Drawer
+            hr class="perf"
+            div class="rline"
+              span class="rl-label"
+                | Opening cash
+              span class="rl-dots"
+              span class="rl-value" dir="ltr"
+                | 200.00
+            div class="rline"
+              span class="rl-label"
+                | Cash sales (2)
+              span class="rl-dots"
+              span class="rl-value" dir="ltr"
+                | +497.25
+            div class="rline"
+              span class="rl-label"
+                | Refunds
+              span class="rl-dots"
+              span class="rl-value" dir="ltr"
+                | −278.25
+            hr class="perf"
+            div class="rline"
+              span class="rl-label"
+                | Expected in the drawer
+              span class="rl-dots"
+              span class="rl-value"
+                | 419.00
+            div class="rline"
+              span class="rl-label"
+                | Counted
+              span class="rl-dots"
+              span class="rl-value"
+                | 419.00
+            div class="rline rl-total is-exact"
+              span class="rl-label"
+                | No difference
+              span class="rl-dots"
+              span class="rl-value"
+                | 0.00
+            hr class="perf"
+            div class="rline"
+              span class="rl-label"
+                | Card sales, not in the drawer (1)
+              span class="rl-dots"
+              span class="rl-value"
+                | 227.80
+        details class="card mb-4 shift-correct"
+          summary class="card-header"
+            h2 class="card-title"
+              i aria-hidden="true" class="ph-duotone ph-pencil-simple"
+              | Correct a wrong amount
+          form action="/Shifts/Correct/55555555-0000-4000-8000-000000000003" class="card-body" method="post"
+            div class="form-grid"
+              div class="form-group"
+                label class="req" for="openingCash"
+                  | Opening cash
+                input class="form-control num" id="openingCash" inputmode="decimal" max="9999999" min="0" name="openingCash" required="" step="0.01" type="number" value="200.00"
+              div class="form-group"
+                label class="req" for="counted"
+                  | Cash counted
+                input class="form-control num" id="counted" inputmode="decimal" max="9999999" min="0" name="counted" required="" step="0.01" type="number" value="419.00"
+            div class="form-group"
+              label class="req" for="note"
+                | Reason
+              input class="form-control" id="note" maxlength="500" name="note" required="" type="text"
+              small class="form-text"
+                | The activity log keeps the old amounts.
+            button class="btn btn-primary" type="submit"
+              i aria-hidden="true" class="ph-duotone ph-floppy-disk"
+              span
+                | Save
+script src="https://cdn.jsdelivr.net/npm/jquery@3.7.1/dist/jquery.min.js"
+script src="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/js/bootstrap.bundle.min.js"
+script src="https://cdn.jsdelivr.net/npm/sweetalert2@11.10.8/dist/sweetalert2.min.js"
+script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"
+script src="https://cdn.jsdelivr.net/npm/jquery-validation@1.19.5/dist/jquery.validate.min.js"
+script src="https://cdn.jsdelivr.net/npm/jquery-validation-unobtrusive@3.2.12/dist/jquery.validate.unobtrusive.min.js"
+script src="/Scripts/vts/app.js?v=*"
+script
+  var isRtl = $('html').attr('dir') === 'rtl';
+  // Arabic: SweetAlert2 dialogs mirror
+  if (isRtl && window.Swal) {
+  Swal = Swal.mixin({ customClass: { container: 'swal2-rtl' } });
+  }
+  // A background request the user's role doesn't allow (HTTP 403)
+  $(document).ajaxError(function (e, xhr) {
+  if (xhr.status === 403)
+  VtsDialog.error((xhr.responseJSON && xhr.responseJSON.message) || 'You don&#39;t have permission to do this.');
+  });
+  // Idle timeout: warn after 2 idle minutes
+  var idleTime = 0, warningShown = false;
+  setInterval(function () {
+  if (warningShown) return;
+  if (++idleTime >= 2) { warningShown = true; $('#idleModal').modal('show'); }
+  }, 60000);
+  $(document).on('mousemove keydown click scroll', function () { if (!warningShown) idleTime = 0; });
+  $('#idleContinue').on('click', function () {
+  $.post('/Auth/KeepAlive');
+  idleTime = 0; warningShown = false;
+  $('#idleModal').modal('hide');
+  });

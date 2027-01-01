@@ -12,6 +12,12 @@ main class="content" id="main"
           span class="avatar"
             | AD
           | الكاشير: admin
+        a class="pos-shift is-late" href="/Shifts/Mine" title="ورديتي: إضافة أو سحب نقدية، والإغلاق"
+          i aria-hidden="true" class="ph-duotone ph-clock-user"
+          span
+            | أغلق وردية
+            span class="num"
+              | 2026-03-01
         div class="pos-bar-end"
           span class="pos-fs-only"
             button aria-label="تبديل الوضع الفاتح / الداكن" class="btn btn-icon theme-toggle" data-action="theme" title="تبديل الوضع الفاتح / الداكن" type="button"
@@ -103,7 +109,19 @@ main class="content" id="main"
                 span class="rl-dots"
                 span class="rl-value" id="posTot"
             div class="pos-cash"
-              div class="pc-row"
+              div class="pc-row pc-method"
+                span class="pc-label"
+                  | الدفع
+                  kbd class="kbd"
+                    | F6
+                div aria-label="الدفع" class="seg" id="posMethod" role="group"
+                  button aria-pressed="true" class="btn active" data-method="Cash" type="button"
+                    i aria-hidden="true" class="ph-duotone ph-money"
+                    | نقدي
+                  button aria-pressed="false" class="btn" data-method="Card" type="button"
+                    i aria-hidden="true" class="ph-duotone ph-credit-card"
+                    | بطاقة
+              div class="pc-row pc-paid"
                 label for="posPaid"
                   | المدفوع
                   kbd class="kbd"
@@ -168,6 +186,14 @@ main class="content" id="main"
       .pos-order .order-totals .rl-total .rl-value { font-size: 1.6rem; }
       .pos-cash { border-top: 1px dashed var(--color-rule); padding: 8px 0; }
       .pos-cash .pc-row { display: flex; align-items: center; gap: 8px; }
+      .pos-cash .pc-method { margin-bottom: 8px; }
+      .pos-cash.is-card .pc-method { margin-bottom: 0; }
+      .pos-cash.is-card .pc-paid, .pos-cash.is-card .chips { display: none; }
+      .pos-cash .seg { flex: 1; }
+      .pos-cash .seg .btn { flex: 1; gap: 6px; min-height: 36px; }
+      .pos-shift { display: inline-flex; align-items: center; gap: 6px; font-size: var(--fs-sm); font-weight: 600; }
+      .pos-shift .ph-duotone { font-size: 20px; }
+      .pos-shift.is-late { color: var(--color-warning-text); }
       .pos-cash label { margin: 0; white-space: nowrap; font-weight: 600; font-size: var(--fs-sm); }
       .pos-cash .form-control { flex: 1 1 0; min-width: 72px; height: 44px; font-family: var(--font-mono); font-weight: 700; text-align: center; }
       .pos-cash .pc-label { font-weight: 600; font-size: var(--fs-sm); white-space: nowrap; }
@@ -184,6 +210,8 @@ main class="content" id="main"
       .pos-order .order-actions .btn { min-height: 52px; }
       .pos-order .disc-row .chip, .pos-cash .chip { min-height: 36px; padding-block: 4px; }
       .pos-cash { padding: 6px 0; }
+      .pos-cash .pc-method { margin-bottom: 6px; }
+      .pos-cash .seg .btn { min-height: 30px; }
       .pos-cash .chips { margin-top: 6px; }
       .pos-cash .form-control { height: 40px; min-height: 40px; }
       .pos-order .btn-charge { font-size: var(--fs-md); flex-wrap: nowrap; }
@@ -221,10 +249,11 @@ script
   });
 script
   (function () {
-  var T = {"all":"الكل","inStock":"في المخزون","onlyLeft":"متبقي {0} فقط","out":"نفد من المخزون","inCart":"في السلة","outOf":"نفد {0} من المخزون.","noCode":"لا يوجد منتج بالباركود {0}.","noMatch":"لا توجد منتجات مطابقة.","items":"{0} صنف","none":"بدون","custom":"مخصص","walkIn":"عميل نقدي","walkInShort":"نقدي","default":"افتراضي","clearCustomer":"الرجوع إلى العميل النقدي","saved":"تمت عملية البيع","total":"الإجمالي","paid":"المدفوع","change":"الباقي","short":"ناقص","exact":"بالضبط","badPaid":"أدخل المبلغ المدفوع كرقم.","shortPaid":"المبلغ المدفوع أقل من المطلوب.","print":"طباعة مرة أخرى","view":"عرض","close":"إغلاق","maxStock":"المتاح {0} فقط في المخزون.","empty":"أضف منتجاً واحداً على الأقل.","failed":"تعذر حفظ الفاتورة. حاول مرة أخرى.","loadFailed":"تعذر تحميل المنتجات. حدّث الصفحة.","noCustomer":"لا يوجد عملاء.","itemDisc":"خصم الصنف %","badDisc":"يجب أن يكون الخصم بين 0 و 100.","dec":"تقليل الكمية","inc":"زيادة الكمية","qty":"الكمية","remove":"حذف السطر","cur":"ج.م","fsOn":"ملء الشاشة","fsOff":"إنهاء ملء الشاشة"};
+  var T = {"all":"الكل","inStock":"في المخزون","onlyLeft":"متبقي {0} فقط","out":"نفد من المخزون","inCart":"في السلة","outOf":"نفد {0} من المخزون.","noCode":"لا يوجد منتج بالباركود {0}.","noMatch":"لا توجد منتجات مطابقة.","items":"{0} صنف","none":"بدون","custom":"مخصص","walkIn":"عميل نقدي","walkInShort":"نقدي","default":"افتراضي","clearCustomer":"الرجوع إلى العميل النقدي","saved":"تمت عملية البيع","total":"الإجمالي","paid":"المدفوع","change":"الباقي","short":"ناقص","exact":"بالضبط","badPaid":"أدخل المبلغ المدفوع كرقم.","shortPaid":"المبلغ المدفوع أقل من المطلوب.","print":"طباعة مرة أخرى","view":"عرض","close":"إغلاق","maxStock":"المتاح {0} فقط في المخزون.","empty":"أضف منتجاً واحداً على الأقل.","failed":"تعذر حفظ الفاتورة. حاول مرة أخرى.","loadFailed":"تعذر تحميل المنتجات. حدّث الصفحة.","noCustomer":"لا يوجد عملاء.","itemDisc":"خصم الصنف %","badDisc":"يجب أن يكون الخصم بين 0 و 100.","dec":"تقليل الكمية","inc":"زيادة الكمية","qty":"الكمية","remove":"حذف السطر","cur":"ج.م","cash":"نقدي","card":"بطاقة","fsOn":"ملء الشاشة","fsOff":"إنهاء ملء الشاشة"};
   var catalog = { categories: [], products: [], lowStock: 10 };
   // ids are GUID strings; an empty one means "all categories" / "walk-in customer"
   var cat = '', cart = {}, discount = 0, customer = { id: '', name: T.walkIn }, busy = false;
+  var method = 'Cash'; // or 'Card', which always pays the exact total
   var $ = window.jQuery;
   var isRtl = $('html').attr('dir') === 'rtl';
   function fmt(n) { return (Math.round(n * 100) / 100).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
@@ -386,6 +415,7 @@ script
   // An empty box means the exact amount was paid; anything that isn't an amount is invalid (null).
   // The upper limit also refuses a barcode scanned into this box by mistake.
   function parsePaid() {
+  if (method === 'Card') return due();
   var s = latinDigits($.trim(paidRaw)).replace('٫', '.');
   if (s === '') return due();
   return /^(\d+\.?\d{0,2}|\.\d{1,2})$/.test(s) && +s <= 9999999 ? +s : null;
@@ -419,6 +449,16 @@ script
   h += '<button type="button" class="chip' + (on ? ' active' : '') + '" aria-pressed="' + on + '" data-v="' + v + '">' + (v === '' ? esc(T.exact) : v) + '</button>';
   });
   $('#posNotes').html(h);
+  }
+  function setMethod(name) {
+  method = name;
+  $('.pos-cash').toggleClass('is-card', method === 'Card');
+  $('#posMethod .btn').each(function () {
+  var on = this.dataset.method === method;
+  $(this).toggleClass('active', on).attr('aria-pressed', on);
+  });
+  paidRaw = '';
+  refreshAmounts();
   }
   function resetDiscounts() { discount = 0; customDisc = false; customRaw = ''; itemDisc = {}; }
   function drawCart() {
@@ -478,12 +518,13 @@ script
   var problem = blockedBy();
   if (problem) { showError(problem); return; }
   showError(null);
-  var cash = $.trim(paidRaw) === '' ? null : parsePaid();
+  var byCard = method === 'Card', cash = byCard || $.trim(paidRaw) === '' ? null : parsePaid();
   busy = true; $('#posCharge').prop('disabled', true).addClass('is-loading');
   var data = {
   __RequestVerificationToken: $('input[name=__RequestVerificationToken]').first().val(),
   CustomerId: customer.id,
   InvoiceDiscountPct: discount,
+  PaymentMethod: method,
   AmountPaid: cash === null ? '' : cash // empty: the exact total
   };
   Object.keys(cart).forEach(function (k, i) {
@@ -495,7 +536,8 @@ script
   if (!r.success) { showError(r.message || T.failed); return; }
   cart = {}; resetDiscounts(); customer = { id: '', name: T.walkIn };
   drawCustomer();
-  toast(r, cash);
+  setMethod('Cash'); // the next customer chooses again
+  toast(r, cash, byCard);
   if ($('#posAutoPrint').is(':checked')) printInvoice(r.id);
   loadCatalog();
   }).fail(function () { showError(T.failed); })
@@ -518,7 +560,7 @@ script
   }
   var printing = false, printTimer, restoreFs = false;
   var toastTimer;
-  function toast(r, cash) {
+  function toast(r, cash, byCard) {
   function row(label, amount, css) {
   return '<div class="rline' + (css || '') + '"><span class="rl-label">' + esc(label) + '</span><span class="rl-dots"></span><span class="rl-value">' + moneyHtml(amount) + '</span></div>';
   }
@@ -528,7 +570,7 @@ script
   '<div class="toast-receipt receipt-edge receipt-shadow">' +
   '<div class="tr-head">' + $('#posToastIllo').html() + '<div><div class="tr-title">' + esc(T.saved) + '</div><div class="num">' + esc(r.number) + '</div></div>' +
   '<button type="button" class="btn btn-ghost btn-icon btn-sm tr-close" aria-label="' + esc(T.close) + '">' + icon('x') + '</button></div>' +
-  '<hr class="perf my-2">' + row(T.total, r.total) +
+  '<hr class="perf my-2">' + row(byCard ? T.total + ' (' + T.card + ')' : T.total, r.total) +
   (cash === null ? '' : row(T.paid, r.paid) + row(T.change, change, ' tr-change')) +
   '<div class="tr-actions"><button type="button" class="btn btn-primary btn-sm" data-print="' + r.id + '">' + icon('printer') + '<span>' + esc(T.print) + '</span></button>' +
   '<a class="btn btn-light btn-sm" href="/Invoices/Details/' + r.id + '" target="_blank">' + icon('eye') + '<span>' + esc(T.view) + '</span></a></div>' +
@@ -563,7 +605,7 @@ script
   $('.pos-order').on('keydown', '.ol-idisc, .ol-qty, #posCustomDisc', function (e) {
   if (e.key === '-' || e.key === '+' || e.key === 'e' || e.key === 'E') e.preventDefault();
   });
-  $('#posClear').on('click', function () { cart = {}; resetDiscounts(); showError(null); drawCart(); });
+  $('#posClear').on('click', function () { cart = {}; resetDiscounts(); setMethod('Cash'); showError(null); drawCart(); });
   $('#posDisc').on('click', 'button', function () {
   var d = $(this).data('d');
   if (d === 'custom') { customDisc = true; customRaw = ''; discount = 0; drawCart(); $('#posCustomDisc').focus(); }
@@ -575,6 +617,7 @@ script
   $('#posPaid').on('input', function () { paidRaw = $(this).val(); refreshAmounts(); })
   .on('keydown', function (e) { if (e.which === 13) { e.preventDefault(); charge(); } });
   $('#posNotes').on('click', '.chip', function () { paidRaw = String($(this).attr('data-v')); refreshAmounts(); });
+  $('#posMethod').on('click', '.btn', function () { setMethod(this.dataset.method); });
   $('#posCharge').on('click', charge);
   $('#posToast').on('click', '[data-print]', function () { printInvoice($(this).data('print')); })
   .on('click', '.tr-close', function () { $('#posToast').empty(); });
@@ -589,6 +632,7 @@ script
   $(document).on('keydown', function (e) {
   if (e.which === 113) { e.preventDefault(); $('#posSearch').focus().select(); } // F2
   if (e.which === 115 && !e.altKey) { e.preventDefault(); $('#posPaid').focus().select(); } // F4 (Alt+F4 still closes the window)
+  if (e.which === 117) { e.preventDefault(); setMethod(method === 'Cash' ? 'Card' : 'Cash'); } // F6
   if (e.which === 120) { e.preventDefault(); charge(); } // F9
   });
   // ---------- full screen ----------

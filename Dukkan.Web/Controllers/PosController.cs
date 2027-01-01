@@ -33,7 +33,7 @@ namespace Dukkan.Web.Controllers
         // GET: Pos
         public ActionResult Index()
         {
-            return View();
+            return View(new ShiftService(Db).GetState());
         }
 
         // GET: Pos/Catalog  (everything the screen needs, loaded in one request)

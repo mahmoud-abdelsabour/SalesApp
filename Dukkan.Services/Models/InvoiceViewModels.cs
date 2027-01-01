@@ -23,6 +23,9 @@ namespace Dukkan.Services.Models
         /// <summary>The customer paid the exact total, whatever it comes to (then AmountPaid isn't needed).</summary>
         public bool PaidExact { get; set; }
 
+        /// <summary>See PaymentMethod. A card always pays the exact total.</summary>
+        public string PaymentMethod { get; set; } = Dukkan.Data.Entities.PaymentMethod.Cash;
+
         public List<InvoiceItemViewModel> Items { get; set; } = new List<InvoiceItemViewModel>();
     }
 
@@ -54,6 +57,7 @@ namespace Dukkan.Services.Models
         public string CustomerName { get; set; }
         public DateTime InvoiceDate { get; set; }
         public decimal TotalAmount { get; set; }
+        public string PaymentMethod { get; set; }
         public string Status { get; set; }
     }
 
@@ -70,6 +74,9 @@ namespace Dukkan.Services.Models
         public decimal InvoiceDiscountAmt { get; set; }
         public decimal TotalAmount { get; set; }
         public decimal? AmountPaid { get; set; }
+        public string PaymentMethod { get; set; }
+        public Guid? ShiftId { get; set; }
+        public string ShiftNumber { get; set; }
         public decimal? Change { get { return AmountPaid - TotalAmount; } }
         public string Notes { get; set; }
         public string Status { get; set; }

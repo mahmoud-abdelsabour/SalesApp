@@ -1,0 +1,20 @@
+Cancel Invoice '{invoice number}' by recorded at /Invoices/Cancel/{id}
+    [{"field":"Status","old":"Confirmed","new":"Cancelled"}]
+Close Shift '{invoice number}' by recorded at /Shifts/Close/{id}
+    [{"field":"ClosedOn","old":null,"new":"{time}"},{"field":"ExpectedCash","old":null,"new":"85.00"},{"field":"CountedCash","old":null,"new":"80"},{"field":"ClosingNote","old":null,"new":"Five less"}]
+Create CashMovement of Shift '{invoice number} · Tea' by recorded at /Shifts/Move
+    [{"field":"Type","old":null,"new":"Out"},{"field":"Amount","old":null,"new":"15"},{"field":"Reason","old":null,"new":"Tea"}]
+Create CashMovement of Shift '{invoice number} · {invoice number}' by recorded at /Invoices/Cancel/{id}
+    [{"field":"Type","old":null,"new":"Refund"},{"field":"Amount","old":null,"new":"25.00"}]
+Create Invoice '{invoice number}' by recorded at /Pos/Checkout
+    [{"field":"InvoiceNumber","old":null,"new":"{invoice number}"},{"field":"Customer","old":null,"new":"Walk-in customer"},{"field":"InvoiceDate","old":null,"new":"{time}"},{"field":"SubTotal","old":null,"new":"25.00"},{"field":"InvoiceDiscountPct","old":null,"new":"0"},{"field":"InvoiceDiscountAmt","old":null,"new":"0.00"},{"field":"TotalAmount","old":null,"new":"25.00"},{"field":"AmountPaid","old":null,"new":"25.00"},{"field":"PaymentMethod","old":null,"new":"Cash"},{"field":"Shift","old":null,"new":"{invoice number}"},{"field":"Status","old":null,"new":"Confirmed"}]
+Create InvoiceItem of Invoice '{invoice number} · Recorded' by recorded at /Pos/Checkout
+    [{"field":"ProductName","old":null,"new":"Recorded"},{"field":"UnitPrice","old":null,"new":"25.00"},{"field":"UnitCost","old":null,"new":"0.00"},{"field":"Quantity","old":null,"new":"1"},{"field":"DiscountPct","old":null,"new":"0"},{"field":"DiscountAmt","old":null,"new":"0.00"},{"field":"LineTotal","old":null,"new":"25.00"}]
+Create Shift '{invoice number}' by recorded at /Shifts/Open
+    [{"field":"ShiftNumber","old":null,"new":"{invoice number}"},{"field":"User","old":null,"new":"recorded"},{"field":"OpeningCash","old":null,"new":"100"}]
+Update Product 'Recorded' by recorded at /Invoices/Cancel/{id}
+    [{"field":"StockQuantity","old":"99","new":"100"}]
+Update Product 'Recorded' by recorded at /Pos/Checkout
+    [{"field":"StockQuantity","old":"100","new":"99"}]
+Update Shift '{invoice number}' by recorded at /Shifts/Correct/{id}
+    [{"field":"CountedCash","old":"80.00","new":"85"},{"field":"CorrectionNote","old":null,"new":"Counted again"}]

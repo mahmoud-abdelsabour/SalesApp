@@ -1,0 +1,114 @@
+﻿@model Dukkan.Services.Models.ShiftDetails
+@using Dukkan.Data.Security
+@using Dukkan.Services.Helpers
+@using Dukkan.Services.Security
+@using Dukkan.Web.Helpers
+@{
+    Func<string, string, string> L = LanguageHelper.T;
+    Func<string, bool> can = UserAccess.Current.Has;
+    ViewBag.Title = L("My shift", "ورديتي");
+    var last = (Dukkan.Services.Models.ShiftRow)ViewBag.Last;
+}
+
+<div class="page-head">
+    <div class="ph-title">
+        <h1>@Ui.Icon("clock-user")@L("My shift", "ورديتي")@if (Model != null) { <span class="inv-head-no">@Model.Number</span> }</h1>
+        @if (Model != null) { <p class="ph-sub">@L("Open since", "مفتوحة منذ") <span class="num">@Model.OpenedAt.ToString("yyyy-MM-dd HH:mm")</span></p> }
+    </div>
+    @if (Model != null)
+    {
+        <div class="ph-actions">
+            @if (can(Permissions.Pos)) { <a class="btn btn-primary" href="/Pos">@Ui.Icon("cash-register")<span>@L("Cashier (POS)", "الكاشير")</span></a> }
+            @if (can(Permissions.ShiftsManage)) { <a class="btn btn-light" href="/Shifts/Details/@Model.Id">@Ui.Icon("eye")<span>@L("Details", "التفاصيل")</span></a> }
+        </div>
+    }
+</div>
+
+@if (Model == null)
+{
+    @await Html.PartialAsync("_OpenForm", (string)null)
+    if (last != null)
+    {
+        <p class="text-muted text-center mt-4">@L("Your last shift:", "آخر وردية لك:") <a class="inv-no" href="/Shifts/Details/@last.Id">@last.Number</a> <span class="num">@last.ClosedAt?.ToString("yyyy-MM-dd HH:mm")</span> @await Html.PartialAsync("_Difference", last.Difference)</p>
+    }
+}
+else
+{
+    if (Model.IsLeftOpen)
+    {
+        <div class="alert alert-warning mb-4" role="alert">@Ui.Icon("warning")<div class="alert-body"><span class="alert-title">@L("This shift has been open for a long time.", "هذه الوردية مفتوحة منذ وقت طويل.")</span>@L("Count the drawer and close it, then open a new one for today.", "عد الدرج وأغلقها، ثم افتح وردية جديدة لليوم.")</div></div>
+    }
+
+    <dl class="act-facts-bar">
+        <div><dt>@L("Opening cash", "نقدية البداية")</dt><dd class="num">@Ui.Amount(Model.OpeningCash)</dd></div>
+        <div><dt>@L("Number of cash sales", "عدد المبيعات النقدية")</dt><dd class="num">@Model.CashCount</dd></div>
+        <div><dt>@L("Number of card sales", "عدد مبيعات البطاقة")</dt><dd class="num">@Model.CardCount</dd></div>
+    </dl>
+
+    <div class="shift-cols">
+        <div>
+            <section class="card mb-4">
+                <div class="card-header"><h2 class="card-title">@Ui.Icon("hand-coins")@L("Cash in or out", "إضافة أو سحب نقدية")</h2></div>
+                <form class="card-body" action="/Shifts/Move" method="post">
+                    @Html.AntiForgeryToken()
+                    <div class="chips mb-3" role="radiogroup" aria-label="@L("Type", "النوع")">
+                        <input type="radio" class="chip-input sr-only" id="moveOut" name="type" value="@CashMovement.Out" checked /><label class="chip chip-lg m-0" for="moveOut">@Ui.Icon("minus-circle")@ShiftText.Movement(CashMovement.Out)</label>
+                        <input type="radio" class="chip-input sr-only" id="moveIn" name="type" value="@CashMovement.In" /><label class="chip chip-lg m-0" for="moveIn">@Ui.Icon("plus-circle")@ShiftText.Movement(CashMovement.In)</label>
+                    </div>
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label for="amount" class="req">@L("Amount", "المبلغ")</label>
+                            <div class="input-group">
+                                <input type="number" id="amount" name="amount" class="form-control num" min="0.01" max="9999999" step="0.01" inputmode="decimal" required />
+                                <div class="input-group-append"><span class="input-group-text">@L("EGP", "ج.م")</span></div>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label for="reason" class="req">@L("Reason", "السبب")</label>
+                            <input type="text" id="reason" name="reason" class="form-control" maxlength="200" required placeholder="@L("Paid the supplier, more change…", "دفع للمورد، فكة إضافية…")" />
+                        </div>
+                    </div>
+                    <button type="submit" class="btn btn-light">@Ui.Icon("floppy-disk")<span>@L("Record", "تسجيل")</span></button>
+                </form>
+                @if (Model.Movements.Any()) { @await Html.PartialAsync("_Movements", Model.Movements) }
+            </section>
+        </div>
+
+        <div class="receipt-shadow">
+            <div class="inv-summary receipt-edge">
+                <h2>@Ui.Icon("lock-key")@L("Close the shift", "إغلاق الوردية")</h2>
+                <p class="text-muted mb-3">@L("Count all the cash in the drawer. The expected amount is shown after you close.", "عد كل النقدية في الدرج. يظهر المبلغ المتوقع بعد الإغلاق.")</p>
+                <form id="closeShift" action="/Shifts/Close/@Model.Id" method="post">
+                    @Html.AntiForgeryToken()
+                    <div class="form-group">
+                        <label for="counted" class="req">@L("Cash counted", "النقدية المعدودة")</label>
+                        <div class="input-group">
+                            <input type="number" id="counted" name="counted" class="form-control form-control-lg num" min="0" max="9999999" step="0.01" inputmode="decimal" placeholder="0.00" required />
+                            <div class="input-group-append"><span class="input-group-text">@L("EGP", "ج.م")</span></div>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="note">@L("Note", "ملاحظة")</label>
+                        <textarea id="note" name="note" class="form-control" rows="2" maxlength="500"></textarea>
+                    </div>
+                    <button type="submit" class="btn btn-primary btn-block btn-lg">@Ui.Icon("lock-key")<span>@L("Close shift", "إغلاق الوردية")</span></button>
+                </form>
+            </div>
+        </div>
+    </div>
+}
+
+@section Scripts {
+    <script>
+        $('#closeShift').on('submit', function (e) {
+            e.preventDefault();
+            var form = this, counted = (+$('#counted').val()).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+            VtsDialog.confirm({
+                title: '@L("Close the shift with {0} EGP?", "إغلاق الوردية بمبلغ {0} ج.م؟")'.replace('{0}', counted),
+                text: '@L("You cannot change the amount afterwards.", "لا يمكن تغيير المبلغ بعد ذلك.")',
+                confirmButtonText: '@L("Close shift", "إغلاق الوردية")',
+                cancelButtonText: '@L("Count again", "العد مرة أخرى")'
+            }).then(function (r) { if (r.isConfirmed) form.submit(); });
+        });
+    </script>
+}

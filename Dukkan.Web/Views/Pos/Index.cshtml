@@ -1,4 +1,5 @@
-﻿@using Dukkan.Services.Helpers
+﻿@model Dukkan.Services.Models.ShiftState
+@using Dukkan.Services.Helpers
 @using Dukkan.Web.Helpers
 @{
     Func<string, string, string> L = LanguageHelper.T;
@@ -47,6 +48,8 @@
         { "qty", L("Quantity", "الكمية") },
         { "remove", L("Remove line", "حذف السطر") },
         { "cur", L("EGP", "ج.م") },
+        { "cash", ShiftText.Payment(PaymentMethod.Cash) },
+        { "card", ShiftText.Payment(PaymentMethod.Card) },
         { "fsOn", L("Full screen", "ملء الشاشة") },
         { "fsOff", L("Exit full screen", "إنهاء ملء الشاشة") }
     };
@@ -58,12 +61,29 @@
     <div class="pos-bar">
         <h1>@Ui.Icon("cash-register")@L("Cashier", "الكاشير")</h1>
         <span class="cashier"><span class="avatar">@initials</span>@L("Cashier", "الكاشير"): @cashier</span>
+        @if (Model.Id.HasValue)
+        {
+            <a class="pos-shift @(Model.IsLeftOpen ? "is-late" : "")" href="/Shifts/Mine" title="@L("My shift: cash in or out, and closing", "ورديتي: إضافة أو سحب نقدية، والإغلاق")">@Ui.Icon("clock-user")<span>@(Model.IsLeftOpen ? L("Close your shift of", "أغلق وردية") : L("Shift since", "الوردية منذ")) <span class="num">@Model.OpenedAt.Value.ToString(Model.IsLeftOpen ? "yyyy-MM-dd" : "HH:mm")</span></span></a>
+        }
+        else if (!Model.MustOpen)
+        {
+            <a class="pos-shift" href="/Shifts/Mine">@Ui.Icon("lock-key-open")<span>@L("Open shift", "فتح الوردية")</span></a>
+        }
         <div class="pos-bar-end">
             <span class="pos-fs-only">@await Html.PartialAsync("_ThemeToggle")</span>
             <a class="btn btn-ghost btn-sm pos-fs-only" href="/Auth/Logout">@Ui.Icon("sign-out")<span>@Labels.Logout</span></a>
+            @if (!Model.MustOpen) {
             <button type="button" class="btn btn-light" id="posFs" aria-pressed="false" title="@L("Full screen (F8)", "ملء الشاشة (F8)")">@Ui.Icon("corners-out")<span id="posFsText">@T["fsOn"]</span><kbd class="kbd">F8</kbd></button>
+            }
         </div>
     </div>
+
+    @if (Model.MustOpen)
+    {
+        @await Html.PartialAsync("~/Views/Shifts/_OpenForm.cshtml", "pos")
+        @:</div>
+        return;
+    }
 
     <div class="pos">
         <!-- Products -->
@@ -117,7 +137,14 @@
                     <div class="rline rl-total"><span class="rl-label">@L("Due", "المطلوب")</span><span class="rl-dots"></span><span class="rl-value" id="posTot"></span></div>
                 </div>
                 <div class="pos-cash">
-                    <div class="pc-row">
+                    <div class="pc-row pc-method">
+                        <span class="pc-label">@L("Payment", "الدفع") <kbd class="kbd">F6</kbd></span>
+                        <div class="seg" id="posMethod" role="group" aria-label="@L("Payment", "الدفع")">
+                            <button type="button" class="btn active" data-method="@PaymentMethod.Cash" aria-pressed="true">@Ui.Icon("money")@T["cash"]</button>
+                            <button type="button" class="btn" data-method="@PaymentMethod.Card" aria-pressed="false">@Ui.Icon("credit-card")@T["card"]</button>
+                        </div>
+                    </div>
+                    <div class="pc-row pc-paid">
                         <label for="posPaid">@T["paid"] <kbd class="kbd">F4</kbd></label>
                         <input id="posPaid" type="text" inputmode="decimal" dir="ltr" autocomplete="off" class="form-control" />
                         <span class="pc-label" id="posChangeLabel">@T["change"]</span>
@@ -168,6 +195,14 @@
     .pos-order .order-totals .rl-total .rl-value { font-size: 1.6rem; }
     .pos-cash { border-top: 1px dashed var(--color-rule); padding: 8px 0; }
     .pos-cash .pc-row { display: flex; align-items: center; gap: 8px; }
+    .pos-cash .pc-method { margin-bottom: 8px; }
+    .pos-cash.is-card .pc-method { margin-bottom: 0; }
+    .pos-cash.is-card .pc-paid, .pos-cash.is-card .chips { display: none; }
+    .pos-cash .seg { flex: 1; }
+    .pos-cash .seg .btn { flex: 1; gap: 6px; min-height: 36px; }
+    .pos-shift { display: inline-flex; align-items: center; gap: 6px; font-size: var(--fs-sm); font-weight: 600; }
+    .pos-shift .ph-duotone { font-size: 20px; }
+    .pos-shift.is-late { color: var(--color-warning-text); }
     .pos-cash label { margin: 0; white-space: nowrap; font-weight: 600; font-size: var(--fs-sm); }
     .pos-cash .form-control { flex: 1 1 0; min-width: 72px; height: 44px; font-family: var(--font-mono); font-weight: 700; text-align: center; }
     .pos-cash .pc-label { font-weight: 600; font-size: var(--fs-sm); white-space: nowrap; }
@@ -184,6 +219,8 @@
         .pos-order .order-actions .btn { min-height: 52px; }
         .pos-order .disc-row .chip, .pos-cash .chip { min-height: 36px; padding-block: 4px; }
         .pos-cash { padding: 6px 0; }
+        .pos-cash .pc-method { margin-bottom: 6px; }
+        .pos-cash .seg .btn { min-height: 30px; }
         .pos-cash .chips { margin-top: 6px; }
         .pos-cash .form-control { height: 40px; min-height: 40px; }
         .pos-order .btn-charge { font-size: var(--fs-md); flex-wrap: nowrap; }
@@ -198,6 +235,7 @@
         var catalog = { categories: [], products: [], lowStock: 10 };
         // ids are GUID strings; an empty one means "all categories" / "walk-in customer"
         var cat = '', cart = {}, discount = 0, customer = { id: '', name: T.walkIn }, busy = false;
+        var method = 'Cash';   // or 'Card', which always pays the exact total
         var $ = window.jQuery;
         var isRtl = $('html').attr('dir') === 'rtl';
 
@@ -383,6 +421,7 @@
         // An empty box means the exact amount was paid; anything that isn't an amount is invalid (null).
         // The upper limit also refuses a barcode scanned into this box by mistake.
         function parsePaid() {
+            if (method === 'Card') return due();
             var s = latinDigits($.trim(paidRaw)).replace('٫', '.');
             if (s === '') return due();
             return /^(\d+\.?\d{0,2}|\.\d{1,2})$/.test(s) && +s <= 9999999 ? +s : null;
@@ -421,6 +460,17 @@
                 h += '<button type="button" class="chip' + (on ? ' active' : '') + '" aria-pressed="' + on + '" data-v="' + v + '">' + (v === '' ? esc(T.exact) : v) + '</button>';
             });
             $('#posNotes').html(h);
+        }
+
+        function setMethod(name) {
+            method = name;
+            $('.pos-cash').toggleClass('is-card', method === 'Card');
+            $('#posMethod .btn').each(function () {
+                var on = this.dataset.method === method;
+                $(this).toggleClass('active', on).attr('aria-pressed', on);
+            });
+            paidRaw = '';
+            refreshAmounts();
         }
 
         function resetDiscounts() { discount = 0; customDisc = false; customRaw = ''; itemDisc = {}; }
@@ -486,13 +536,14 @@
             var problem = blockedBy();
             if (problem) { showError(problem); return; }
             showError(null);
-            var cash = $.trim(paidRaw) === '' ? null : parsePaid();
+            var byCard = method === 'Card', cash = byCard || $.trim(paidRaw) === '' ? null : parsePaid();
             busy = true; $('#posCharge').prop('disabled', true).addClass('is-loading');
 
             var data = {
                 __RequestVerificationToken: $('input[name=__RequestVerificationToken]').first().val(),
                 CustomerId: customer.id,
                 InvoiceDiscountPct: discount,
+                PaymentMethod: method,
                 AmountPaid: cash === null ? '' : cash   // empty: the exact total
             };
             Object.keys(cart).forEach(function (k, i) {
@@ -505,7 +556,8 @@
                 if (!r.success) { showError(r.message || T.failed); return; }
                 cart = {}; resetDiscounts(); customer = { id: '', name: T.walkIn };
                 drawCustomer();
-                toast(r, cash);
+                setMethod('Cash');   // the next customer chooses again
+                toast(r, cash, byCard);
                 if ($('#posAutoPrint').is(':checked')) printInvoice(r.id);
                 loadCatalog();
             }).fail(function () { showError(T.failed); })
@@ -530,7 +582,7 @@
 
         var printing = false, printTimer, restoreFs = false;
         var toastTimer;
-        function toast(r, cash) {
+        function toast(r, cash, byCard) {
             function row(label, amount, css) {
                 return '<div class="rline' + (css || '') + '"><span class="rl-label">' + esc(label) + '</span><span class="rl-dots"></span><span class="rl-value">' + moneyHtml(amount) + '</span></div>';
             }
@@ -540,7 +592,7 @@
                 '<div class="toast-receipt receipt-edge receipt-shadow">' +
                     '<div class="tr-head">' + $('#posToastIllo').html() + '<div><div class="tr-title">' + esc(T.saved) + '</div><div class="num">' + esc(r.number) + '</div></div>' +
                     '<button type="button" class="btn btn-ghost btn-icon btn-sm tr-close" aria-label="' + esc(T.close) + '">' + icon('x') + '</button></div>' +
-                    '<hr class="perf my-2">' + row(T.total, r.total) +
+                    '<hr class="perf my-2">' + row(byCard ? T.total + ' (' + T.card + ')' : T.total, r.total) +
                     (cash === null ? '' : row(T.paid, r.paid) + row(T.change, change, ' tr-change')) +
                     '<div class="tr-actions"><button type="button" class="btn btn-primary btn-sm" data-print="' + r.id + '">' + icon('printer') + '<span>' + esc(T.print) + '</span></button>' +
                     '<a class="btn btn-light btn-sm" href="/Invoices/Details/' + r.id + '" target="_blank">' + icon('eye') + '<span>' + esc(T.view) + '</span></a></div>' +
@@ -576,7 +628,7 @@
         $('.pos-order').on('keydown', '.ol-idisc, .ol-qty, #posCustomDisc', function (e) {
             if (e.key === '-' || e.key === '+' || e.key === 'e' || e.key === 'E') e.preventDefault();
         });
-        $('#posClear').on('click', function () { cart = {}; resetDiscounts(); showError(null); drawCart(); });
+        $('#posClear').on('click', function () { cart = {}; resetDiscounts(); setMethod('Cash'); showError(null); drawCart(); });
         $('#posDisc').on('click', 'button', function () {
             var d = $(this).data('d');
             if (d === 'custom') { customDisc = true; customRaw = ''; discount = 0; drawCart(); $('#posCustomDisc').focus(); }
@@ -588,6 +640,7 @@
         $('#posPaid').on('input', function () { paidRaw = $(this).val(); refreshAmounts(); })
                      .on('keydown', function (e) { if (e.which === 13) { e.preventDefault(); charge(); } });
         $('#posNotes').on('click', '.chip', function () { paidRaw = String($(this).attr('data-v')); refreshAmounts(); });
+        $('#posMethod').on('click', '.btn', function () { setMethod(this.dataset.method); });
         $('#posCharge').on('click', charge);
         $('#posToast').on('click', '[data-print]', function () { printInvoice($(this).data('print')); })
                       .on('click', '.tr-close', function () { $('#posToast').empty(); });
@@ -604,6 +657,7 @@
         $(document).on('keydown', function (e) {
             if (e.which === 113) { e.preventDefault(); $('#posSearch').focus().select(); }          // F2
             if (e.which === 115 && !e.altKey) { e.preventDefault(); $('#posPaid').focus().select(); }                 // F4 (Alt+F4 still closes the window)
+            if (e.which === 117) { e.preventDefault(); setMethod(method === 'Cash' ? 'Card' : 'Cash'); }              // F6
             if (e.which === 120) { e.preventDefault(); charge(); }                                  // F9
         });
 

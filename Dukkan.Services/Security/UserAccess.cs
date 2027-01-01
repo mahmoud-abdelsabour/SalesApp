@@ -93,6 +93,7 @@ namespace Dukkan.Services.Security
                     new[] { Permissions.Pos, "~/Pos" },
                     new[] { Permissions.InvoicesCreate, "~/Invoices/Create" },
                     new[] { Permissions.InvoicesView, "~/Invoices/Index" },
+                    new[] { Permissions.ShiftsManage, "~/Shifts/Index" },
                     new[] { Permissions.CustomersView, "~/Customers/Index" },
                     new[] { Permissions.ProductsView, "~/Products/Index" },
                     new[] { Permissions.CategoriesView, "~/Categories/Index" },

@@ -11,6 +11,7 @@ public sealed partial class ActionsSite() : Site("Actions")
         db.Create();
         TestData.Fill(db);
         foreach (var n in Enumerable.Range(1, 8)) TestData.AddUser(db, "seller" + (char)('a' + n), TestData.CashierRole);
+        TestData.OpenShifts(db);
 
         // for AuditTests.Old_activity_is_deleted: a limit set long ago, and activity on both sides of it
         db.Insert("AppSettings", new { Id = Guid.NewGuid(), Key = "ActivityMonths", Value = "24", CreatedOn = new DateTime(2020, 1, 1), CreatedBy = TestData.Admin, IsDeleted = false });
@@ -35,7 +36,7 @@ public sealed partial class ActionsSite() : Site("Actions")
     }
 
     [GeneratedRegex("[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}")] private static partial Regex Ids();
-    [GeneratedRegex(@"INV-\d{8}-\d{4}")] private static partial Regex Numbers();
+    [GeneratedRegex(@"(?:INV|SH)-\d{8}-\d{4}")] private static partial Regex Numbers();
     [GeneratedRegex(@"\d{4}-\d{2}-\d{2}[T ]\d{2}:\d{2}(:\d{2}(\.\d+)?)?")] private static partial Regex Dates();
 }
 

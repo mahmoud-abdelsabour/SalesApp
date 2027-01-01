@@ -16,6 +16,10 @@ main class="content" id="main"
           i aria-hidden="true" class="ph-duotone ph-warehouse"
           span
             | المخزون
+        a aria-controls="cashier" aria-selected="false" class="settings-tab" href="#cashier" id="tab-cashier" role="tab"
+          i aria-hidden="true" class="ph-duotone ph-cash-register"
+          span
+            | الكاشير
         a aria-controls="activity" aria-selected="false" class="settings-tab" href="#activity" id="tab-activity" role="tab"
           i aria-hidden="true" class="ph-duotone ph-footprints"
           span
@@ -44,6 +48,18 @@ main class="content" id="main"
                   | إظهار تنبيهات المخزون المنخفض
               small class="form-text"
                 | عند الإيقاف، تُخفى بطاقة المخزون المنخفض من لوحة التحكم، ويظل تقرير المخزون يعرضها.
+        div aria-labelledby="tab-cashier" class="card-body settings-panel" id="cashier" role="tabpanel"
+          div class="settings-row"
+            div class="form-group"
+              span class="settings-label"
+                | الورديات
+              div class="custom-control custom-switch"
+                input checked="checked" class="custom-control-input" data-val="true" data-val-required="الحقل RequireShift مطلوب." id="RequireShift" name="RequireShift" type="checkbox" value="true"
+                input name="RequireShift" type="hidden" value="false"
+                label class="custom-control-label" for="RequireShift"
+                  | البيع يتطلب وردية مفتوحة
+              small class="form-text"
+                | يعد كل كاشير درجه قبل أول عملية بيع ومرة أخرى عند الإغلاق. عند الإيقاف، لا تُحسب المبيعات بدون وردية في أي درج.
         div aria-labelledby="tab-activity" class="card-body settings-panel" id="activity" role="tabpanel"
           div class="settings-row"
             div class="form-group"

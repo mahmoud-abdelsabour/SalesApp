@@ -41,6 +41,16 @@ main class="content" id="main"
           option value="Cancelled"
             | ملغي
       div class="form-group"
+        label for="paymentFilter"
+          | الدفع
+        select class="custom-select" id="paymentFilter" name="payment"
+          option value=""
+            | الكل
+          option value="Cash"
+            | نقدي
+          option value="Card"
+            | بطاقة
+      div class="form-group"
         label for="dateFrom"
           | من تاريخ
         input class="form-control" id="dateFrom" name="dateFrom" type="date"
@@ -73,6 +83,8 @@ main class="content" id="main"
               th class="num"
                 | الإجمالي
               th
+                | الدفع
+              th
                 | الحالة
               th class="col-actions"
                 | الإجراءات
@@ -90,6 +102,10 @@ main class="content" id="main"
               td class="num cell-strong"
                 | 110.15
               td
+                span class="pay-method"
+                  i aria-hidden="true" class="ph-duotone ph-credit-card"
+                  | بطاقة
+              td
                 span class="badge badge-confirmed"
                   i aria-hidden="true" class="ph-duotone ph-check-circle"
                   | مؤكد
@@ -98,7 +114,7 @@ main class="content" id="main"
                   i aria-hidden="true" class="ph-duotone ph-eye"
                 a aria-label="طباعة" class="btn btn-ghost btn-icon btn-sm act" href="/Invoices/Print/ffffffff-0000-4000-8000-000000000045" target="_blank" title="طباعة"
                   i aria-hidden="true" class="ph-duotone ph-printer"
-                button aria-label="إلغاء الفاتورة" class="btn btn-ghost btn-icon btn-sm act-danger" data-id="ffffffff-0000-4000-8000-000000000045" data-number="INV-20260322-0001" onclick="confirmCancel(this)" title="إلغاء الفاتورة" type="button"
+                button aria-label="إلغاء الفاتورة" class="btn btn-ghost btn-icon btn-sm act-danger" data-id="ffffffff-0000-4000-8000-000000000045" data-number="INV-20260322-0001" onclick="cancelInvoice(this.dataset.id, this.dataset.number)" title="إلغاء الفاتورة" type="button"
                   i aria-hidden="true" class="ph-duotone ph-receipt-x"
             tr class="row-dim" id="row-ffffffff-0000-4000-8000-000000000044"
               td class="col-idx"
@@ -113,6 +129,9 @@ main class="content" id="main"
               td class="num cell-strong"
                 | 78.97
               td
+                span class="text-muted"
+                  | —
+              td
                 span class="badge badge-cancelled"
                   i aria-hidden="true" class="ph-duotone ph-x-circle"
                   | ملغي
@@ -121,7 +140,7 @@ main class="content" id="main"
                   i aria-hidden="true" class="ph-duotone ph-eye"
                 a aria-label="طباعة" class="btn btn-ghost btn-icon btn-sm act" href="/Invoices/Print/ffffffff-0000-4000-8000-000000000044" target="_blank" title="طباعة"
                   i aria-hidden="true" class="ph-duotone ph-printer"
-                button aria-label="إلغاء الفاتورة" class="btn btn-ghost btn-icon btn-sm act-danger" data-id="ffffffff-0000-4000-8000-000000000044" data-number="INV-20260321-0001" disabled="" onclick="confirmCancel(this)" title="إلغاء الفاتورة" type="button"
+                button aria-label="إلغاء الفاتورة" class="btn btn-ghost btn-icon btn-sm act-danger" data-id="ffffffff-0000-4000-8000-000000000044" data-number="INV-20260321-0001" disabled="" onclick="cancelInvoice(this.dataset.id, this.dataset.number)" title="إلغاء الفاتورة" type="button"
                   i aria-hidden="true" class="ph-duotone ph-receipt-x"
             tr class="" id="row-ffffffff-0000-4000-8000-000000000043"
               td class="col-idx"
@@ -136,6 +155,10 @@ main class="content" id="main"
               td class="num cell-strong"
                 | 411.89
               td
+                span class="pay-method"
+                  i aria-hidden="true" class="ph-duotone ph-money"
+                  | نقدي
+              td
                 span class="badge badge-confirmed"
                   i aria-hidden="true" class="ph-duotone ph-check-circle"
                   | مؤكد
@@ -144,7 +167,7 @@ main class="content" id="main"
                   i aria-hidden="true" class="ph-duotone ph-eye"
                 a aria-label="طباعة" class="btn btn-ghost btn-icon btn-sm act" href="/Invoices/Print/ffffffff-0000-4000-8000-000000000043" target="_blank" title="طباعة"
                   i aria-hidden="true" class="ph-duotone ph-printer"
-                button aria-label="إلغاء الفاتورة" class="btn btn-ghost btn-icon btn-sm act-danger" data-id="ffffffff-0000-4000-8000-000000000043" data-number="INV-20260319-0001" onclick="confirmCancel(this)" title="إلغاء الفاتورة" type="button"
+                button aria-label="إلغاء الفاتورة" class="btn btn-ghost btn-icon btn-sm act-danger" data-id="ffffffff-0000-4000-8000-000000000043" data-number="INV-20260319-0001" onclick="cancelInvoice(this.dataset.id, this.dataset.number)" title="إلغاء الفاتورة" type="button"
                   i aria-hidden="true" class="ph-duotone ph-receipt-x"
             tr class="" id="row-ffffffff-0000-4000-8000-000000000042"
               td class="col-idx"
@@ -159,6 +182,10 @@ main class="content" id="main"
               td class="num cell-strong"
                 | 342.43
               td
+                span class="pay-method"
+                  i aria-hidden="true" class="ph-duotone ph-money"
+                  | نقدي
+              td
                 span class="badge badge-confirmed"
                   i aria-hidden="true" class="ph-duotone ph-check-circle"
                   | مؤكد
@@ -167,7 +194,7 @@ main class="content" id="main"
                   i aria-hidden="true" class="ph-duotone ph-eye"
                 a aria-label="طباعة" class="btn btn-ghost btn-icon btn-sm act" href="/Invoices/Print/ffffffff-0000-4000-8000-000000000042" target="_blank" title="طباعة"
                   i aria-hidden="true" class="ph-duotone ph-printer"
-                button aria-label="إلغاء الفاتورة" class="btn btn-ghost btn-icon btn-sm act-danger" data-id="ffffffff-0000-4000-8000-000000000042" data-number="INV-20260317-0001" onclick="confirmCancel(this)" title="إلغاء الفاتورة" type="button"
+                button aria-label="إلغاء الفاتورة" class="btn btn-ghost btn-icon btn-sm act-danger" data-id="ffffffff-0000-4000-8000-000000000042" data-number="INV-20260317-0001" onclick="cancelInvoice(this.dataset.id, this.dataset.number)" title="إلغاء الفاتورة" type="button"
                   i aria-hidden="true" class="ph-duotone ph-receipt-x"
             tr class="" id="row-ffffffff-0000-4000-8000-000000000041"
               td class="col-idx"
@@ -182,6 +209,10 @@ main class="content" id="main"
               td class="num cell-strong"
                 | 95.70
               td
+                span class="pay-method"
+                  i aria-hidden="true" class="ph-duotone ph-credit-card"
+                  | بطاقة
+              td
                 span class="badge badge-confirmed"
                   i aria-hidden="true" class="ph-duotone ph-check-circle"
                   | مؤكد
@@ -190,7 +221,7 @@ main class="content" id="main"
                   i aria-hidden="true" class="ph-duotone ph-eye"
                 a aria-label="طباعة" class="btn btn-ghost btn-icon btn-sm act" href="/Invoices/Print/ffffffff-0000-4000-8000-000000000041" target="_blank" title="طباعة"
                   i aria-hidden="true" class="ph-duotone ph-printer"
-                button aria-label="إلغاء الفاتورة" class="btn btn-ghost btn-icon btn-sm act-danger" data-id="ffffffff-0000-4000-8000-000000000041" data-number="INV-20260315-0001" onclick="confirmCancel(this)" title="إلغاء الفاتورة" type="button"
+                button aria-label="إلغاء الفاتورة" class="btn btn-ghost btn-icon btn-sm act-danger" data-id="ffffffff-0000-4000-8000-000000000041" data-number="INV-20260315-0001" onclick="cancelInvoice(this.dataset.id, this.dataset.number)" title="إلغاء الفاتورة" type="button"
                   i aria-hidden="true" class="ph-duotone ph-receipt-x"
             tr class="" id="row-ffffffff-0000-4000-8000-000000000040"
               td class="col-idx"
@@ -205,6 +236,9 @@ main class="content" id="main"
               td class="num cell-strong"
                 | 24.85
               td
+                span class="text-muted"
+                  | —
+              td
                 span class="badge badge-confirmed"
                   i aria-hidden="true" class="ph-duotone ph-check-circle"
                   | مؤكد
@@ -213,7 +247,7 @@ main class="content" id="main"
                   i aria-hidden="true" class="ph-duotone ph-eye"
                 a aria-label="طباعة" class="btn btn-ghost btn-icon btn-sm act" href="/Invoices/Print/ffffffff-0000-4000-8000-000000000040" target="_blank" title="طباعة"
                   i aria-hidden="true" class="ph-duotone ph-printer"
-                button aria-label="إلغاء الفاتورة" class="btn btn-ghost btn-icon btn-sm act-danger" data-id="ffffffff-0000-4000-8000-000000000040" data-number="INV-20260314-0001" onclick="confirmCancel(this)" title="إلغاء الفاتورة" type="button"
+                button aria-label="إلغاء الفاتورة" class="btn btn-ghost btn-icon btn-sm act-danger" data-id="ffffffff-0000-4000-8000-000000000040" data-number="INV-20260314-0001" onclick="cancelInvoice(this.dataset.id, this.dataset.number)" title="إلغاء الفاتورة" type="button"
                   i aria-hidden="true" class="ph-duotone ph-receipt-x"
             tr class="" id="row-ffffffff-0000-4000-8000-000000000039"
               td class="col-idx"
@@ -228,6 +262,10 @@ main class="content" id="main"
               td class="num cell-strong"
                 | 359.45
               td
+                span class="pay-method"
+                  i aria-hidden="true" class="ph-duotone ph-money"
+                  | نقدي
+              td
                 span class="badge badge-confirmed"
                   i aria-hidden="true" class="ph-duotone ph-check-circle"
                   | مؤكد
@@ -236,7 +274,7 @@ main class="content" id="main"
                   i aria-hidden="true" class="ph-duotone ph-eye"
                 a aria-label="طباعة" class="btn btn-ghost btn-icon btn-sm act" href="/Invoices/Print/ffffffff-0000-4000-8000-000000000039" target="_blank" title="طباعة"
                   i aria-hidden="true" class="ph-duotone ph-printer"
-                button aria-label="إلغاء الفاتورة" class="btn btn-ghost btn-icon btn-sm act-danger" data-id="ffffffff-0000-4000-8000-000000000039" data-number="INV-20260312-0001" onclick="confirmCancel(this)" title="إلغاء الفاتورة" type="button"
+                button aria-label="إلغاء الفاتورة" class="btn btn-ghost btn-icon btn-sm act-danger" data-id="ffffffff-0000-4000-8000-000000000039" data-number="INV-20260312-0001" onclick="cancelInvoice(this.dataset.id, this.dataset.number)" title="إلغاء الفاتورة" type="button"
                   i aria-hidden="true" class="ph-duotone ph-receipt-x"
             tr class="" id="row-ffffffff-0000-4000-8000-000000000038"
               td class="col-idx"
@@ -251,6 +289,10 @@ main class="content" id="main"
               td class="num cell-strong"
                 | 128.67
               td
+                span class="pay-method"
+                  i aria-hidden="true" class="ph-duotone ph-money"
+                  | نقدي
+              td
                 span class="badge badge-confirmed"
                   i aria-hidden="true" class="ph-duotone ph-check-circle"
                   | مؤكد
@@ -259,7 +301,7 @@ main class="content" id="main"
                   i aria-hidden="true" class="ph-duotone ph-eye"
                 a aria-label="طباعة" class="btn btn-ghost btn-icon btn-sm act" href="/Invoices/Print/ffffffff-0000-4000-8000-000000000038" target="_blank" title="طباعة"
                   i aria-hidden="true" class="ph-duotone ph-printer"
-                button aria-label="إلغاء الفاتورة" class="btn btn-ghost btn-icon btn-sm act-danger" data-id="ffffffff-0000-4000-8000-000000000038" data-number="INV-20260310-0001" onclick="confirmCancel(this)" title="إلغاء الفاتورة" type="button"
+                button aria-label="إلغاء الفاتورة" class="btn btn-ghost btn-icon btn-sm act-danger" data-id="ffffffff-0000-4000-8000-000000000038" data-number="INV-20260310-0001" onclick="cancelInvoice(this.dataset.id, this.dataset.number)" title="إلغاء الفاتورة" type="button"
                   i aria-hidden="true" class="ph-duotone ph-receipt-x"
             tr class="" id="row-ffffffff-0000-4000-8000-000000000037"
               td class="col-idx"
@@ -274,6 +316,10 @@ main class="content" id="main"
               td class="num cell-strong"
                 | 184.65
               td
+                span class="pay-method"
+                  i aria-hidden="true" class="ph-duotone ph-credit-card"
+                  | بطاقة
+              td
                 span class="badge badge-confirmed"
                   i aria-hidden="true" class="ph-duotone ph-check-circle"
                   | مؤكد
@@ -282,7 +328,7 @@ main class="content" id="main"
                   i aria-hidden="true" class="ph-duotone ph-eye"
                 a aria-label="طباعة" class="btn btn-ghost btn-icon btn-sm act" href="/Invoices/Print/ffffffff-0000-4000-8000-000000000037" target="_blank" title="طباعة"
                   i aria-hidden="true" class="ph-duotone ph-printer"
-                button aria-label="إلغاء الفاتورة" class="btn btn-ghost btn-icon btn-sm act-danger" data-id="ffffffff-0000-4000-8000-000000000037" data-number="INV-20260308-0001" onclick="confirmCancel(this)" title="إلغاء الفاتورة" type="button"
+                button aria-label="إلغاء الفاتورة" class="btn btn-ghost btn-icon btn-sm act-danger" data-id="ffffffff-0000-4000-8000-000000000037" data-number="INV-20260308-0001" onclick="cancelInvoice(this.dataset.id, this.dataset.number)" title="إلغاء الفاتورة" type="button"
                   i aria-hidden="true" class="ph-duotone ph-receipt-x"
             tr class="" id="row-ffffffff-0000-4000-8000-000000000036"
               td class="col-idx"
@@ -297,6 +343,9 @@ main class="content" id="main"
               td class="num cell-strong"
                 | 53.96
               td
+                span class="text-muted"
+                  | —
+              td
                 span class="badge badge-confirmed"
                   i aria-hidden="true" class="ph-duotone ph-check-circle"
                   | مؤكد
@@ -305,7 +354,7 @@ main class="content" id="main"
                   i aria-hidden="true" class="ph-duotone ph-eye"
                 a aria-label="طباعة" class="btn btn-ghost btn-icon btn-sm act" href="/Invoices/Print/ffffffff-0000-4000-8000-000000000036" target="_blank" title="طباعة"
                   i aria-hidden="true" class="ph-duotone ph-printer"
-                button aria-label="إلغاء الفاتورة" class="btn btn-ghost btn-icon btn-sm act-danger" data-id="ffffffff-0000-4000-8000-000000000036" data-number="INV-20260307-0001" onclick="confirmCancel(this)" title="إلغاء الفاتورة" type="button"
+                button aria-label="إلغاء الفاتورة" class="btn btn-ghost btn-icon btn-sm act-danger" data-id="ffffffff-0000-4000-8000-000000000036" data-number="INV-20260307-0001" onclick="cancelInvoice(this.dataset.id, this.dataset.number)" title="إلغاء الفاتورة" type="button"
                   i aria-hidden="true" class="ph-duotone ph-receipt-x"
             tr class="" id="row-ffffffff-0000-4000-8000-000000000035"
               td class="col-idx"
@@ -320,6 +369,10 @@ main class="content" id="main"
               td class="num cell-strong"
                 | 413.15
               td
+                span class="pay-method"
+                  i aria-hidden="true" class="ph-duotone ph-money"
+                  | نقدي
+              td
                 span class="badge badge-confirmed"
                   i aria-hidden="true" class="ph-duotone ph-check-circle"
                   | مؤكد
@@ -328,7 +381,7 @@ main class="content" id="main"
                   i aria-hidden="true" class="ph-duotone ph-eye"
                 a aria-label="طباعة" class="btn btn-ghost btn-icon btn-sm act" href="/Invoices/Print/ffffffff-0000-4000-8000-000000000035" target="_blank" title="طباعة"
                   i aria-hidden="true" class="ph-duotone ph-printer"
-                button aria-label="إلغاء الفاتورة" class="btn btn-ghost btn-icon btn-sm act-danger" data-id="ffffffff-0000-4000-8000-000000000035" data-number="INV-20260305-0001" onclick="confirmCancel(this)" title="إلغاء الفاتورة" type="button"
+                button aria-label="إلغاء الفاتورة" class="btn btn-ghost btn-icon btn-sm act-danger" data-id="ffffffff-0000-4000-8000-000000000035" data-number="INV-20260305-0001" onclick="cancelInvoice(this.dataset.id, this.dataset.number)" title="إلغاء الفاتورة" type="button"
                   i aria-hidden="true" class="ph-duotone ph-receipt-x"
             tr class="" id="row-ffffffff-0000-4000-8000-000000000034"
               td class="col-idx"
@@ -343,6 +396,10 @@ main class="content" id="main"
               td class="num cell-strong"
                 | 258.55
               td
+                span class="pay-method"
+                  i aria-hidden="true" class="ph-duotone ph-money"
+                  | نقدي
+              td
                 span class="badge badge-confirmed"
                   i aria-hidden="true" class="ph-duotone ph-check-circle"
                   | مؤكد
@@ -351,7 +408,7 @@ main class="content" id="main"
                   i aria-hidden="true" class="ph-duotone ph-eye"
                 a aria-label="طباعة" class="btn btn-ghost btn-icon btn-sm act" href="/Invoices/Print/ffffffff-0000-4000-8000-000000000034" target="_blank" title="طباعة"
                   i aria-hidden="true" class="ph-duotone ph-printer"
-                button aria-label="إلغاء الفاتورة" class="btn btn-ghost btn-icon btn-sm act-danger" data-id="ffffffff-0000-4000-8000-000000000034" data-number="INV-20260303-0001" onclick="confirmCancel(this)" title="إلغاء الفاتورة" type="button"
+                button aria-label="إلغاء الفاتورة" class="btn btn-ghost btn-icon btn-sm act-danger" data-id="ffffffff-0000-4000-8000-000000000034" data-number="INV-20260303-0001" onclick="cancelInvoice(this.dataset.id, this.dataset.number)" title="إلغاء الفاتورة" type="button"
                   i aria-hidden="true" class="ph-duotone ph-receipt-x"
             tr class="row-dim" id="row-ffffffff-0000-4000-8000-000000000033"
               td class="col-idx"
@@ -366,6 +423,10 @@ main class="content" id="main"
               td class="num cell-strong"
                 | 125.85
               td
+                span class="pay-method"
+                  i aria-hidden="true" class="ph-duotone ph-credit-card"
+                  | بطاقة
+              td
                 span class="badge badge-cancelled"
                   i aria-hidden="true" class="ph-duotone ph-x-circle"
                   | ملغي
@@ -374,7 +435,7 @@ main class="content" id="main"
                   i aria-hidden="true" class="ph-duotone ph-eye"
                 a aria-label="طباعة" class="btn btn-ghost btn-icon btn-sm act" href="/Invoices/Print/ffffffff-0000-4000-8000-000000000033" target="_blank" title="طباعة"
                   i aria-hidden="true" class="ph-duotone ph-printer"
-                button aria-label="إلغاء الفاتورة" class="btn btn-ghost btn-icon btn-sm act-danger" data-id="ffffffff-0000-4000-8000-000000000033" data-number="INV-20260301-0001" disabled="" onclick="confirmCancel(this)" title="إلغاء الفاتورة" type="button"
+                button aria-label="إلغاء الفاتورة" class="btn btn-ghost btn-icon btn-sm act-danger" data-id="ffffffff-0000-4000-8000-000000000033" data-number="INV-20260301-0001" disabled="" onclick="cancelInvoice(this.dataset.id, this.dataset.number)" title="إلغاء الفاتورة" type="button"
                   i aria-hidden="true" class="ph-duotone ph-receipt-x"
             tr class="" id="row-ffffffff-0000-4000-8000-000000000032"
               td class="col-idx"
@@ -389,6 +450,9 @@ main class="content" id="main"
               td class="num cell-strong"
                 | 65.49
               td
+                span class="text-muted"
+                  | —
+              td
                 span class="badge badge-confirmed"
                   i aria-hidden="true" class="ph-duotone ph-check-circle"
                   | مؤكد
@@ -397,7 +461,7 @@ main class="content" id="main"
                   i aria-hidden="true" class="ph-duotone ph-eye"
                 a aria-label="طباعة" class="btn btn-ghost btn-icon btn-sm act" href="/Invoices/Print/ffffffff-0000-4000-8000-000000000032" target="_blank" title="طباعة"
                   i aria-hidden="true" class="ph-duotone ph-printer"
-                button aria-label="إلغاء الفاتورة" class="btn btn-ghost btn-icon btn-sm act-danger" data-id="ffffffff-0000-4000-8000-000000000032" data-number="INV-20260228-0001" onclick="confirmCancel(this)" title="إلغاء الفاتورة" type="button"
+                button aria-label="إلغاء الفاتورة" class="btn btn-ghost btn-icon btn-sm act-danger" data-id="ffffffff-0000-4000-8000-000000000032" data-number="INV-20260228-0001" onclick="cancelInvoice(this.dataset.id, this.dataset.number)" title="إلغاء الفاتورة" type="button"
                   i aria-hidden="true" class="ph-duotone ph-receipt-x"
             tr class="" id="row-ffffffff-0000-4000-8000-000000000031"
               td class="col-idx"
@@ -412,6 +476,10 @@ main class="content" id="main"
               td class="num cell-strong"
                 | 215.92
               td
+                span class="pay-method"
+                  i aria-hidden="true" class="ph-duotone ph-money"
+                  | نقدي
+              td
                 span class="badge badge-confirmed"
                   i aria-hidden="true" class="ph-duotone ph-check-circle"
                   | مؤكد
@@ -420,7 +488,7 @@ main class="content" id="main"
                   i aria-hidden="true" class="ph-duotone ph-eye"
                 a aria-label="طباعة" class="btn btn-ghost btn-icon btn-sm act" href="/Invoices/Print/ffffffff-0000-4000-8000-000000000031" target="_blank" title="طباعة"
                   i aria-hidden="true" class="ph-duotone ph-printer"
-                button aria-label="إلغاء الفاتورة" class="btn btn-ghost btn-icon btn-sm act-danger" data-id="ffffffff-0000-4000-8000-000000000031" data-number="INV-20260226-0001" onclick="confirmCancel(this)" title="إلغاء الفاتورة" type="button"
+                button aria-label="إلغاء الفاتورة" class="btn btn-ghost btn-icon btn-sm act-danger" data-id="ffffffff-0000-4000-8000-000000000031" data-number="INV-20260226-0001" onclick="cancelInvoice(this.dataset.id, this.dataset.number)" title="إلغاء الفاتورة" type="button"
                   i aria-hidden="true" class="ph-duotone ph-receipt-x"
             tr class="" id="row-ffffffff-0000-4000-8000-000000000030"
               td class="col-idx"
@@ -435,6 +503,10 @@ main class="content" id="main"
               td class="num cell-strong"
                 | 149.82
               td
+                span class="pay-method"
+                  i aria-hidden="true" class="ph-duotone ph-money"
+                  | نقدي
+              td
                 span class="badge badge-confirmed"
                   i aria-hidden="true" class="ph-duotone ph-check-circle"
                   | مؤكد
@@ -443,7 +515,7 @@ main class="content" id="main"
                   i aria-hidden="true" class="ph-duotone ph-eye"
                 a aria-label="طباعة" class="btn btn-ghost btn-icon btn-sm act" href="/Invoices/Print/ffffffff-0000-4000-8000-000000000030" target="_blank" title="طباعة"
                   i aria-hidden="true" class="ph-duotone ph-printer"
-                button aria-label="إلغاء الفاتورة" class="btn btn-ghost btn-icon btn-sm act-danger" data-id="ffffffff-0000-4000-8000-000000000030" data-number="INV-20260224-0001" onclick="confirmCancel(this)" title="إلغاء الفاتورة" type="button"
+                button aria-label="إلغاء الفاتورة" class="btn btn-ghost btn-icon btn-sm act-danger" data-id="ffffffff-0000-4000-8000-000000000030" data-number="INV-20260224-0001" onclick="cancelInvoice(this.dataset.id, this.dataset.number)" title="إلغاء الفاتورة" type="button"
                   i aria-hidden="true" class="ph-duotone ph-receipt-x"
             tr class="" id="row-ffffffff-0000-4000-8000-000000000029"
               td class="col-idx"
@@ -458,6 +530,10 @@ main class="content" id="main"
               td class="num cell-strong"
                 | 211.95
               td
+                span class="pay-method"
+                  i aria-hidden="true" class="ph-duotone ph-credit-card"
+                  | بطاقة
+              td
                 span class="badge badge-confirmed"
                   i aria-hidden="true" class="ph-duotone ph-check-circle"
                   | مؤكد
@@ -466,7 +542,7 @@ main class="content" id="main"
                   i aria-hidden="true" class="ph-duotone ph-eye"
                 a aria-label="طباعة" class="btn btn-ghost btn-icon btn-sm act" href="/Invoices/Print/ffffffff-0000-4000-8000-000000000029" target="_blank" title="طباعة"
                   i aria-hidden="true" class="ph-duotone ph-printer"
-                button aria-label="إلغاء الفاتورة" class="btn btn-ghost btn-icon btn-sm act-danger" data-id="ffffffff-0000-4000-8000-000000000029" data-number="INV-20260222-0001" onclick="confirmCancel(this)" title="إلغاء الفاتورة" type="button"
+                button aria-label="إلغاء الفاتورة" class="btn btn-ghost btn-icon btn-sm act-danger" data-id="ffffffff-0000-4000-8000-000000000029" data-number="INV-20260222-0001" onclick="cancelInvoice(this.dataset.id, this.dataset.number)" title="إلغاء الفاتورة" type="button"
                   i aria-hidden="true" class="ph-duotone ph-receipt-x"
             tr class="" id="row-ffffffff-0000-4000-8000-000000000028"
               td class="col-idx"
@@ -481,6 +557,9 @@ main class="content" id="main"
               td class="num cell-strong"
                 | 264.25
               td
+                span class="text-muted"
+                  | —
+              td
                 span class="badge badge-confirmed"
                   i aria-hidden="true" class="ph-duotone ph-check-circle"
                   | مؤكد
@@ -489,7 +568,7 @@ main class="content" id="main"
                   i aria-hidden="true" class="ph-duotone ph-eye"
                 a aria-label="طباعة" class="btn btn-ghost btn-icon btn-sm act" href="/Invoices/Print/ffffffff-0000-4000-8000-000000000028" target="_blank" title="طباعة"
                   i aria-hidden="true" class="ph-duotone ph-printer"
-                button aria-label="إلغاء الفاتورة" class="btn btn-ghost btn-icon btn-sm act-danger" data-id="ffffffff-0000-4000-8000-000000000028" data-number="INV-20260221-0001" onclick="confirmCancel(this)" title="إلغاء الفاتورة" type="button"
+                button aria-label="إلغاء الفاتورة" class="btn btn-ghost btn-icon btn-sm act-danger" data-id="ffffffff-0000-4000-8000-000000000028" data-number="INV-20260221-0001" onclick="cancelInvoice(this.dataset.id, this.dataset.number)" title="إلغاء الفاتورة" type="button"
                   i aria-hidden="true" class="ph-duotone ph-receipt-x"
             tr class="" id="row-ffffffff-0000-4000-8000-000000000027"
               td class="col-idx"
@@ -504,6 +583,10 @@ main class="content" id="main"
               td class="num cell-strong"
                 | 305.55
               td
+                span class="pay-method"
+                  i aria-hidden="true" class="ph-duotone ph-money"
+                  | نقدي
+              td
                 span class="badge badge-confirmed"
                   i aria-hidden="true" class="ph-duotone ph-check-circle"
                   | مؤكد
@@ -512,7 +595,7 @@ main class="content" id="main"
                   i aria-hidden="true" class="ph-duotone ph-eye"
                 a aria-label="طباعة" class="btn btn-ghost btn-icon btn-sm act" href="/Invoices/Print/ffffffff-0000-4000-8000-000000000027" target="_blank" title="طباعة"
                   i aria-hidden="true" class="ph-duotone ph-printer"
-                button aria-label="إلغاء الفاتورة" class="btn btn-ghost btn-icon btn-sm act-danger" data-id="ffffffff-0000-4000-8000-000000000027" data-number="INV-20260219-0001" onclick="confirmCancel(this)" title="إلغاء الفاتورة" type="button"
+                button aria-label="إلغاء الفاتورة" class="btn btn-ghost btn-icon btn-sm act-danger" data-id="ffffffff-0000-4000-8000-000000000027" data-number="INV-20260219-0001" onclick="cancelInvoice(this.dataset.id, this.dataset.number)" title="إلغاء الفاتورة" type="button"
                   i aria-hidden="true" class="ph-duotone ph-receipt-x"
             tr class="" id="row-ffffffff-0000-4000-8000-000000000026"
               td class="col-idx"
@@ -527,6 +610,10 @@ main class="content" id="main"
               td class="num cell-strong"
                 | 123.61
               td
+                span class="pay-method"
+                  i aria-hidden="true" class="ph-duotone ph-money"
+                  | نقدي
+              td
                 span class="badge badge-confirmed"
                   i aria-hidden="true" class="ph-duotone ph-check-circle"
                   | مؤكد
@@ -535,7 +622,7 @@ main class="content" id="main"
                   i aria-hidden="true" class="ph-duotone ph-eye"
                 a aria-label="طباعة" class="btn btn-ghost btn-icon btn-sm act" href="/Invoices/Print/ffffffff-0000-4000-8000-000000000026" target="_blank" title="طباعة"
                   i aria-hidden="true" class="ph-duotone ph-printer"
-                button aria-label="إلغاء الفاتورة" class="btn btn-ghost btn-icon btn-sm act-danger" data-id="ffffffff-0000-4000-8000-000000000026" data-number="INV-20260217-0001" onclick="confirmCancel(this)" title="إلغاء الفاتورة" type="button"
+                button aria-label="إلغاء الفاتورة" class="btn btn-ghost btn-icon btn-sm act-danger" data-id="ffffffff-0000-4000-8000-000000000026" data-number="INV-20260217-0001" onclick="cancelInvoice(this.dataset.id, this.dataset.number)" title="إلغاء الفاتورة" type="button"
                   i aria-hidden="true" class="ph-duotone ph-receipt-x"
       div class="table-foot"
         span
@@ -613,22 +700,37 @@ script
   });
   }
   });
-  function confirmCancel(btn) {
-  var id = $(btn).data('id'), number = $(btn).data('number');
-  VtsDialog.confirm({
+script
+  function cancelInvoice(id, number) {
+  $.getJSON('/Invoices/CancelInfo/' + id).done(function (info) {
+  if (!info.success) { VtsDialog.error(info.message); return; }
+  var money = info.byCard ? 'دُفعت بالبطاقة: رد {0} ج.م من ماكينة البطاقات.'
+  : info.fromMine ? 'يُرد {0} ج.م من درجك.' : '';
+  var options = {
   danger: true,
   title: 'إلغاء الفاتورة ' + number + '?',
-  text: 'سيتم إلغاء الفاتورة وإرجاع أصنافها إلى المخزون.',
+  text: 'سيتم إلغاء الفاتورة وإرجاع أصنافها إلى المخزون.' + (money ? ' ' + money.replace('{0}', info.amount) : ''),
   confirmButtonText: 'إلغاء الفاتورة',
   cancelButtonText: 'الإبقاء على الفاتورة'
-  }).then(function (result) {
+  };
+  if (info.drawers) {
+  options.input = 'select';
+  options.inputLabel = 'يُرد {0} ج.م من'.replace('{0}', info.amount);
+  options.inputOptions = new Map(info.drawers.map(function (d) { return [d.id, d.name]; }));
+  options.inputValue = info.drawers[0].id;
+  }
+  VtsDialog.confirm(options).then(function (result) {
   if (!result.isConfirmed) return;
-  $.post('/Invoices/Cancel/' + id, { __RequestVerificationToken: $('input[name="__RequestVerificationToken"]').val() }, function (response) {
+  $.post('/Invoices/Cancel/' + id, {
+  __RequestVerificationToken: $('input[name="__RequestVerificationToken"]').val(),
+  drawer: info.drawers && result.value !== 'none' ? result.value : ''
+  }, function (response) {
   if (response.success) {
   Swal.fire({ title: response.message, icon: 'success', timer: 1500, showConfirmButton: false }).then(function () { location.reload(); });
   } else {
   VtsDialog.error(response.message);
   }
+  });
   });
   });
   }

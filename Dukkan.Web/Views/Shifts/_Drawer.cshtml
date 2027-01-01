@@ -1,0 +1,29 @@
+﻿@model Dukkan.Services.Models.ShiftDetails
+@using Dukkan.Services.Helpers
+@using Dukkan.Web.Helpers
+@* How the expected cash adds up, as the lines of a receipt (on the page and on the printed report) *@
+@{
+    Func<string, string, string> L = LanguageHelper.T;
+    var lines = new List<(string Label, decimal Amount, string Sign)>
+    {
+        (L("Opening cash", "نقدية البداية"), Model.OpeningCash, ""),
+        (L("Cash sales", "مبيعات نقدية") + " (" + Model.CashCount + ")", Model.CashSales, "+")
+    };
+    if (Model.CashIn > 0) { lines.Add((L("Cash in", "إضافة نقدية"), Model.CashIn, "+")); }
+    if (Model.CashOut > 0) { lines.Add((L("Cash out", "سحب نقدية"), Model.CashOut, "−")); }
+    if (Model.Refunds > 0) { lines.Add((L("Refunds", "مبالغ مردودة"), Model.Refunds, "−")); }
+}
+@foreach (var line in lines)
+{
+    <div class="rline"><span class="rl-label">@line.Label</span><span class="rl-dots"></span><span class="rl-value" dir="ltr">@(line.Amount > 0 ? line.Sign : "")@Ui.Amount(line.Amount)</span></div>
+}
+<hr class="perf">
+<div class="rline"><span class="rl-label">@L("Expected in the drawer", "المتوقع في الدرج")</span><span class="rl-dots"></span><span class="rl-value">@Ui.Amount(Model.Expected)</span></div>
+@if (Model.Counted.HasValue)
+{
+    var difference = Model.Difference.Value;
+    <div class="rline"><span class="rl-label">@L("Counted", "المعدود")</span><span class="rl-dots"></span><span class="rl-value">@Ui.Amount(Model.Counted.Value)</span></div>
+    <div class="rline rl-total @(difference < 0 ? "is-short" : difference > 0 ? "is-over" : "is-exact")"><span class="rl-label">@ShiftText.Difference(difference)</span><span class="rl-dots"></span><span class="rl-value">@Ui.Amount(Math.Abs(difference))</span></div>
+}
+<hr class="perf">
+<div class="rline"><span class="rl-label">@L("Card sales, not in the drawer", "مبيعات بالبطاقة، خارج الدرج") (@Model.CardCount)</span><span class="rl-dots"></span><span class="rl-value">@Ui.Amount(Model.CardSales)</span></div>

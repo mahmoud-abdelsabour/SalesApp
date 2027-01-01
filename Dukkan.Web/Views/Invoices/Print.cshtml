@@ -55,6 +55,7 @@
                     </dd>
                 </div>
                 <div><dt>@L("Created by", "أنشأها")</dt><dd>@Model.CreatedBy</dd></div>
+                @if (Model.PaymentMethod != null) { <div><dt>@L("Payment", "الدفع")</dt><dd>@ShiftText.Payment(Model.PaymentMethod)</dd></div> }
             </dl>
 
             <table>
@@ -106,20 +107,6 @@
         </article>
     </div>
 
-    <script>
-        // A4 or 80 mm receipt; the choice is remembered on this computer (also used when the POS prints)
-        (function () {
-            var doc = document.querySelector('.print-doc'), btns = document.querySelectorAll('[data-paper]');
-            function set(p) {
-                doc.classList.toggle('is-thermal', p === 'thermal');
-                btns.forEach(function (b) { b.classList.toggle('active', b.getAttribute('data-paper') === p); });
-                try { localStorage.setItem('vts.paper', p); } catch (e) { }
-            }
-            var saved = 'a4';
-            try { saved = localStorage.getItem('vts.paper') || 'a4'; } catch (e) { }
-            set(saved);
-            btns.forEach(function (b) { b.addEventListener('click', function () { set(b.getAttribute('data-paper')); }); });
-        })();
-    </script>
+    @await Html.PartialAsync("_PaperSwitch")
 </body>
 </html>

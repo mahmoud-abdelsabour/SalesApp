@@ -44,6 +44,7 @@ Dukkan ("shop" in Arabic) covers the full sales cycle of a small retail business
 ## Highlights
 
 - **Cashier (POS) screen** with barcode scanning, keyboard shortcuts, item and invoice discounts, automatic receipt printing and a full-screen mode
+- **Cashier shifts**: every cashier counts their own drawer at the start and the end, and any shortage or surplus shows
 - **Roles and permissions**: ready-made and custom roles, enforced on the server and reflected in the interface
 - **Audit trail**: every change, sale, sign-in, export and refusal is recorded with who, when and old → new values, with its own reports
 - **Nothing is lost**: deleted records go to a recycle bin and can be restored, with conflict checks
@@ -79,10 +80,14 @@ Dukkan ("shop" in Arabic) covers the full sales cycle of a small retail business
 
 ### Sales
 - **Barcode scanning**: scan a product anywhere on the cashier screen and it is added to the order; if a code can't be read, type its number instead. An unknown code or a product out of stock gives a message and a sound
-- **Cashier (POS)**: product search and category filters, stock-aware product tiles, customer search with a walk-in default, per-item and invoice discounts, amount paid with the change to give back (saved and printed on the receipt), automatic printing
-  - Shortcuts: `F2` search, `Enter` add the only match, `F4` amount paid, `F9` charge, `F8` full screen
+- **Cashier (POS)**: product search and category filters, stock-aware product tiles, customer search with a walk-in default, per-item and invoice discounts, cash or card, amount paid with the change to give back (saved and printed on the receipt), automatic printing
+  - Shortcuts: `F2` search, `Enter` add the only match, `F4` amount paid, `F6` cash or card, `F9` charge, `F8` full screen
+- **Cashier shifts**: one drawer for each person. They count the opening cash, sell, record any cash put in or taken out, and count again at the end; only then is the expected amount shown, with the shortage or surplus
+  - Managers see every shift and the totals per cashier, close a shift that was left open, correct a wrongly typed amount (with a reason), print a shift report with room for signatures (A4 or 80 mm) and export to Excel or PDF
+  - The money of a cancelled cash invoice is taken from a drawer, and card sales never count as cash. Selling can require an open shift (Settings, on by default)
+  - Cash and card are only recorded: the app isn't connected to a card machine
 - **Create Invoice**: multi-line back-office invoice with per-line and invoice-level discounts and stock warnings
-- **Invoices**: search and filter by date range, customer and status; details; cancel (returns the stock)
+- **Invoices**: search and filter by date range, customer, status and payment; details; cancel (returns the stock)
 - **Printing**: A4 invoice or 80 mm thermal receipt layout; the choice is remembered on that computer
 
 ### Catalog
@@ -101,7 +106,7 @@ Dukkan ("shop" in Arabic) covers the full sales cycle of a small retail business
 ### Administration
 - **Users**: create, edit, assign a role, activate / deactivate; everyone can change their own password
 - **Roles**: create custom roles and choose exactly which pages and actions they allow
-- **Settings**: shop-wide options in tabs (low-stock alerts, shop opening hours, how long activity is kept)
+- **Settings**: shop-wide options in tabs (low-stock alerts, cashier shifts, shop opening hours, how long activity is kept)
 - **Activity log**: search and filter by user, date, action or record; see the old and new value of every changed field; history page per record and per user; Excel and PDF export
 - **Activity reports**: actions per user, busy hours, cancellations, failed sign-ins, refused pages and activity outside opening hours
 - **Recycle bin**: see deleted products, categories, customers and roles, and restore them
@@ -133,7 +138,7 @@ Store Manager and Cashier can be edited, and new roles can be added.
 
 | Group | Permissions |
 |-------|-------------|
-| Sales | Dashboard, Cashier (POS), create invoices, view / print / export invoices, cancel invoices |
+| Sales | Dashboard, Cashier (POS), view / close / correct everyone's shifts, create invoices, view / print / export invoices, cancel invoices |
 | Catalog | Customers, Products and Categories, each split into *view* and *add / edit / delete* |
 | Reports | Overview and each of the seven reports separately |
 | Administration | Manage users, manage roles, settings, activity log, recycle bin |
@@ -180,8 +185,10 @@ The columns are filled automatically when changes are saved. Times are stored in
 | **Categories** | NameEn, NameAr, Description |
 | **Products** | NameEn, NameAr, Barcode, CategoryId, Price, CostPrice, StockQuantity, Description, RowVersion |
 | **Customers** | FullName, Phone, Email, Address |
-| **Invoices** | InvoiceNumber (unique), CustomerId, InvoiceDate, SubTotal, InvoiceDiscountPct, InvoiceDiscountAmt, TotalAmount, AmountPaid (cashier sales; empty when not recorded), Notes, Status |
+| **Invoices** | InvoiceNumber (unique), CustomerId, InvoiceDate, SubTotal, InvoiceDiscountPct, InvoiceDiscountAmt, TotalAmount, AmountPaid (cashier sales; empty when not recorded), PaymentMethod (Cash or Card; empty when not recorded), ShiftId, Notes, Status |
 | **InvoiceItems** | InvoiceId, ProductId, ProductName, UnitPrice, UnitCost, Quantity, DiscountPct, DiscountAmt, LineTotal |
+| **Shifts** | ShiftNumber (unique), UserId (one open shift at a time), OpeningCash, ClosedOn, ClosedBy, ExpectedCash, CountedCash, ClosingNote, CorrectionNote |
+| **CashMovements** | ShiftId, Type (In, Out or Refund), Amount, Reason, InvoiceId (of a refund) |
 | **AppSettings** | Key, Value |
 
 Two tables don't use the base model:
@@ -202,6 +209,10 @@ erDiagram
     Customers ||--o{ Invoices : "buys"
     Invoices ||--|{ InvoiceItems : "contains"
     Products ||--o{ InvoiceItems : "sold as"
+    Users ||--o{ Shifts : "opens"
+    Shifts ||--o{ Invoices : "sells"
+    Shifts ||--o{ CashMovements : "records"
+    Invoices ||--o{ CashMovements : "given back"
     AppSettings {
         string Key
         string Value
@@ -228,7 +239,7 @@ Three projects, each using only the ones below it: **Web → Services → Data**
 
 ```
 Dukkan.Web/                 The website
-├── Controllers/            AppController (base), Auth, Home, Pos, Invoices, Products,
+├── Controllers/            AppController (base), Auth, Home, Pos, Shifts, Invoices, Products,
 │                           Categories, Customers, Reports, Users, Roles, Settings,
 │                           Activity, RecycleBin
 ├── Program.cs              Start-up: settings, services and the order requests pass through
@@ -241,7 +252,7 @@ Dukkan.Web/                 The website
 
 Dukkan.Services/            The shop's rules
 ├── (root)                  Session, User, Role, Category, Customer, Product, Invoice,
-│                           Dashboard, Report, Settings, Activity, RecycleBin
+│                           Shift, Dashboard, Report, Settings, Activity, RecycleBin
 ├── Common/                 ServiceResult, PagedResult
 ├── Models/                 What the services take and return (incl. TableReport, shared by reports, Excel and PDF)
 ├── Auditing/, Security/    The activity log's texts and summaries; what a user may do
@@ -387,7 +398,7 @@ Business records are never removed from the database: a deleted record is hidden
 
 ## Tests
 
-Over 500 automated tests run on temporary databases. Most use the app from the outside: every page, report and export in both languages, sales and stock, permissions, sign-in, the activity log, and the main screens in a real browser. The rest check the business rules directly: amounts and rounding, profit, periods, opening hours and how long activity is kept.
+Over 600 automated tests run on temporary databases. Most use the app from the outside: every page, report and export in both languages, sales and stock, cashier shifts, permissions, sign-in, the activity log, and the main screens in a real browser. The rest check the business rules directly: amounts and rounding, profit, periods, opening hours and how long activity is kept.
 
 ```
 cd tests

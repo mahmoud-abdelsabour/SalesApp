@@ -6,12 +6,14 @@
     bool ar = LanguageHelper.IsArabic();
     Func<string, string, string> L = LanguageHelper.T;
 
-    // Every page you can jump to: { url, icon, English title, Arabic title, permission }. Add new pages here.
+    // Every page you can jump to: { url, icon, English title, Arabic title, permission (any one of them) }. Add new pages here.
     var pages = new[]
     {
         new[] { "/Home/Index", "storefront", "Dashboard", "الرئيسية لوحة التحكم", Permissions.Dashboard },
         new[] { "/Invoices/Create", "note-pencil", "Create Invoice", "إنشاء فاتورة", Permissions.InvoicesCreate },
         new[] { "/Pos", "cash-register", "Cashier (POS)", "الكاشير", Permissions.Pos },
+        new[] { "/Shifts/Mine", "clock-user", "My shift", "ورديتي", Permissions.Pos, Permissions.InvoicesCreate, Permissions.InvoicesCancel },
+        new[] { "/Shifts", "vault", "Cashier shifts", "ورديات الكاشير", Permissions.ShiftsManage },
         new[] { "/Invoices/Index", "receipt", "Invoices", "الفواتير", Permissions.InvoicesView },
         new[] { "/Customers/Index", "users-three", "Customers", "العملاء", Permissions.CustomersView },
         new[] { "/Customers/Create", "plus-circle", "Add Customer", "إضافة عميل", Permissions.CustomersManage },
@@ -48,7 +50,7 @@
         <kbd class="qs-kbd">Ctrl K</kbd>
         <div class="qs-panel" hidden>
             <ul class="qs-list" id="qsList" role="listbox">
-                @foreach (var p in pages.Where(x => UserAccess.Current.Has(x[4])))
+                @foreach (var p in pages.Where(x => UserAccess.Current.HasAny(x.Skip(4).ToArray())))
                 {
                     // "الرئيسية لوحة التحكم" holds a second Arabic name used only for matching
                     var arTitle = p[0] == "/Home/Index" ? "الرئيسية" : p[3];

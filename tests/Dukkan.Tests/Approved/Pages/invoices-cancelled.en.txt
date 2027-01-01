@@ -41,6 +41,16 @@ main class="content" id="main"
           option selected="" value="Cancelled"
             | Cancelled
       div class="form-group"
+        label for="paymentFilter"
+          | Payment
+        select class="custom-select" id="paymentFilter" name="payment"
+          option value=""
+            | All
+          option value="Cash"
+            | Cash
+          option value="Card"
+            | Card
+      div class="form-group"
         label for="dateFrom"
           | Date From
         input class="form-control" id="dateFrom" name="dateFrom" type="date"
@@ -73,6 +83,8 @@ main class="content" id="main"
               th class="num"
                 | Total
               th
+                | Payment
+              th
                 | Status
               th class="col-actions"
                 | Actions
@@ -90,6 +102,9 @@ main class="content" id="main"
               td class="num cell-strong"
                 | 78.97
               td
+                span class="text-muted"
+                  | —
+              td
                 span class="badge badge-cancelled"
                   i aria-hidden="true" class="ph-duotone ph-x-circle"
                   | Cancelled
@@ -98,7 +113,7 @@ main class="content" id="main"
                   i aria-hidden="true" class="ph-duotone ph-eye"
                 a aria-label="Print" class="btn btn-ghost btn-icon btn-sm act" href="/Invoices/Print/ffffffff-0000-4000-8000-000000000044" target="_blank" title="Print"
                   i aria-hidden="true" class="ph-duotone ph-printer"
-                button aria-label="Cancel invoice" class="btn btn-ghost btn-icon btn-sm act-danger" data-id="ffffffff-0000-4000-8000-000000000044" data-number="INV-20260321-0001" disabled="" onclick="confirmCancel(this)" title="Cancel invoice" type="button"
+                button aria-label="Cancel invoice" class="btn btn-ghost btn-icon btn-sm act-danger" data-id="ffffffff-0000-4000-8000-000000000044" data-number="INV-20260321-0001" disabled="" onclick="cancelInvoice(this.dataset.id, this.dataset.number)" title="Cancel invoice" type="button"
                   i aria-hidden="true" class="ph-duotone ph-receipt-x"
             tr class="row-dim" id="row-ffffffff-0000-4000-8000-000000000033"
               td class="col-idx"
@@ -113,6 +128,10 @@ main class="content" id="main"
               td class="num cell-strong"
                 | 125.85
               td
+                span class="pay-method"
+                  i aria-hidden="true" class="ph-duotone ph-credit-card"
+                  | Card
+              td
                 span class="badge badge-cancelled"
                   i aria-hidden="true" class="ph-duotone ph-x-circle"
                   | Cancelled
@@ -121,7 +140,7 @@ main class="content" id="main"
                   i aria-hidden="true" class="ph-duotone ph-eye"
                 a aria-label="Print" class="btn btn-ghost btn-icon btn-sm act" href="/Invoices/Print/ffffffff-0000-4000-8000-000000000033" target="_blank" title="Print"
                   i aria-hidden="true" class="ph-duotone ph-printer"
-                button aria-label="Cancel invoice" class="btn btn-ghost btn-icon btn-sm act-danger" data-id="ffffffff-0000-4000-8000-000000000033" data-number="INV-20260301-0001" disabled="" onclick="confirmCancel(this)" title="Cancel invoice" type="button"
+                button aria-label="Cancel invoice" class="btn btn-ghost btn-icon btn-sm act-danger" data-id="ffffffff-0000-4000-8000-000000000033" data-number="INV-20260301-0001" disabled="" onclick="cancelInvoice(this.dataset.id, this.dataset.number)" title="Cancel invoice" type="button"
                   i aria-hidden="true" class="ph-duotone ph-receipt-x"
             tr class="row-dim" id="row-ffffffff-0000-4000-8000-000000000022"
               td class="col-idx"
@@ -136,6 +155,10 @@ main class="content" id="main"
               td class="num cell-strong"
                 | 266.96
               td
+                span class="pay-method"
+                  i aria-hidden="true" class="ph-duotone ph-money"
+                  | Cash
+              td
                 span class="badge badge-cancelled"
                   i aria-hidden="true" class="ph-duotone ph-x-circle"
                   | Cancelled
@@ -144,7 +167,7 @@ main class="content" id="main"
                   i aria-hidden="true" class="ph-duotone ph-eye"
                 a aria-label="Print" class="btn btn-ghost btn-icon btn-sm act" href="/Invoices/Print/ffffffff-0000-4000-8000-000000000022" target="_blank" title="Print"
                   i aria-hidden="true" class="ph-duotone ph-printer"
-                button aria-label="Cancel invoice" class="btn btn-ghost btn-icon btn-sm act-danger" data-id="ffffffff-0000-4000-8000-000000000022" data-number="INV-20260210-0001" disabled="" onclick="confirmCancel(this)" title="Cancel invoice" type="button"
+                button aria-label="Cancel invoice" class="btn btn-ghost btn-icon btn-sm act-danger" data-id="ffffffff-0000-4000-8000-000000000022" data-number="INV-20260210-0001" disabled="" onclick="cancelInvoice(this.dataset.id, this.dataset.number)" title="Cancel invoice" type="button"
                   i aria-hidden="true" class="ph-duotone ph-receipt-x"
             tr class="row-dim" id="row-ffffffff-0000-4000-8000-000000000011"
               td class="col-idx"
@@ -159,6 +182,10 @@ main class="content" id="main"
               td class="num cell-strong"
                 | 278.25
               td
+                span class="pay-method"
+                  i aria-hidden="true" class="ph-duotone ph-money"
+                  | Cash
+              td
                 span class="badge badge-cancelled"
                   i aria-hidden="true" class="ph-duotone ph-x-circle"
                   | Cancelled
@@ -167,7 +194,7 @@ main class="content" id="main"
                   i aria-hidden="true" class="ph-duotone ph-eye"
                 a aria-label="Print" class="btn btn-ghost btn-icon btn-sm act" href="/Invoices/Print/ffffffff-0000-4000-8000-000000000011" target="_blank" title="Print"
                   i aria-hidden="true" class="ph-duotone ph-printer"
-                button aria-label="Cancel invoice" class="btn btn-ghost btn-icon btn-sm act-danger" data-id="ffffffff-0000-4000-8000-000000000011" data-number="INV-20260122-0001" disabled="" onclick="confirmCancel(this)" title="Cancel invoice" type="button"
+                button aria-label="Cancel invoice" class="btn btn-ghost btn-icon btn-sm act-danger" data-id="ffffffff-0000-4000-8000-000000000011" data-number="INV-20260122-0001" disabled="" onclick="cancelInvoice(this.dataset.id, this.dataset.number)" title="Cancel invoice" type="button"
                   i aria-hidden="true" class="ph-duotone ph-receipt-x"
       div class="table-foot"
         span
@@ -228,22 +255,37 @@ script
   });
   }
   });
-  function confirmCancel(btn) {
-  var id = $(btn).data('id'), number = $(btn).data('number');
-  VtsDialog.confirm({
+script
+  function cancelInvoice(id, number) {
+  $.getJSON('/Invoices/CancelInfo/' + id).done(function (info) {
+  if (!info.success) { VtsDialog.error(info.message); return; }
+  var money = info.byCard ? 'Paid by card: give back {0} EGP on the card machine.'
+  : info.fromMine ? '{0} EGP is given back from your drawer.' : '';
+  var options = {
   danger: true,
   title: 'Cancel invoice ' + number + '?',
-  text: 'The invoice will be marked as cancelled and its items returned to stock.',
+  text: 'The invoice will be marked as cancelled and its items returned to stock.' + (money ? ' ' + money.replace('{0}', info.amount) : ''),
   confirmButtonText: 'Cancel invoice',
   cancelButtonText: 'Keep invoice'
-  }).then(function (result) {
+  };
+  if (info.drawers) {
+  options.input = 'select';
+  options.inputLabel = '{0} EGP is given back from'.replace('{0}', info.amount);
+  options.inputOptions = new Map(info.drawers.map(function (d) { return [d.id, d.name]; }));
+  options.inputValue = info.drawers[0].id;
+  }
+  VtsDialog.confirm(options).then(function (result) {
   if (!result.isConfirmed) return;
-  $.post('/Invoices/Cancel/' + id, { __RequestVerificationToken: $('input[name="__RequestVerificationToken"]').val() }, function (response) {
+  $.post('/Invoices/Cancel/' + id, {
+  __RequestVerificationToken: $('input[name="__RequestVerificationToken"]').val(),
+  drawer: info.drawers && result.value !== 'none' ? result.value : ''
+  }, function (response) {
   if (response.success) {
   Swal.fire({ title: response.message, icon: 'success', timer: 1500, showConfirmButton: false }).then(function () { location.reload(); });
   } else {
   VtsDialog.error(response.message);
   }
+  });
   });
   });
   }

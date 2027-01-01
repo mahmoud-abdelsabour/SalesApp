@@ -38,7 +38,14 @@
             </dd>
         </div>
         <div><dt>@Labels.InvoiceStatus</dt><dd>@await Html.PartialAsync("_StatusBadge", Model.Status)</dd></div>
-        <div><dt>@L("Created by", "أنشأها")</dt><dd class="num">@Model.CreatedBy</dd></div>
+        <div>
+            <dt>@L("Created by", "أنشأها")</dt>
+            <dd class="num">
+                @Model.CreatedBy
+                @if (Model.ShiftId.HasValue && can(Permissions.ShiftsManage)) { <small class="d-block" style="font-weight:400"><a class="inv-no" href="/Shifts/Details/@Model.ShiftId">@Model.ShiftNumber</a></small> }
+            </dd>
+        </div>
+        @if (Model.PaymentMethod != null) { <div><dt>@L("Payment", "الدفع")</dt><dd>@await Html.PartialAsync("_Payment", Model.PaymentMethod)</dd></div> }
         @if (!string.IsNullOrEmpty(Model.Notes))
         {
             <div><dt>@Labels.InvoiceNotes</dt><dd style="font-weight:400">@Model.Notes</dd></div>
@@ -111,23 +118,7 @@
 
 @section Scripts {
     <script>
-        $('#cancelInvoice').on('click', function () {
-            VtsDialog.confirm({
-                danger: true,
-                title: '@L("Cancel invoice", "إلغاء الفاتورة") @Model.InvoiceNumber?',
-                text: '@L("The invoice will be marked as cancelled and its items returned to stock.", "سيتم إلغاء الفاتورة وإرجاع أصنافها إلى المخزون.")',
-                confirmButtonText: '@L("Cancel invoice", "إلغاء الفاتورة")',
-                cancelButtonText: '@L("Keep invoice", "الإبقاء على الفاتورة")'
-            }).then(function (result) {
-                if (!result.isConfirmed) return;
-                $.post('/Invoices/Cancel/@Model.Id', { __RequestVerificationToken: $('input[name="__RequestVerificationToken"]').val() }, function (response) {
-                    if (response.success) {
-                        Swal.fire({ title: response.message, icon: 'success', timer: 1500, showConfirmButton: false }).then(function () { location.reload(); });
-                    } else {
-                        VtsDialog.error(response.message);
-                    }
-                });
-            });
-        });
+        $('#cancelInvoice').on('click', function () { cancelInvoice('@Model.Id', '@Model.InvoiceNumber'); });
     </script>
+    @await Html.PartialAsync("_CancelDialog")
 }

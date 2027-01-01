@@ -1,0 +1,12 @@
+﻿@model decimal?
+@using Dukkan.Services.Helpers
+@using Dukkan.Web.Helpers
+@* A shortage or surplus in a table: signed, and named for those who can't see the colour *@
+@if (Model == null)
+{
+    <span class="text-muted">—</span>
+}
+else
+{
+    <span class="badge @(Model < 0 ? "badge-danger" : Model > 0 ? "badge-warning" : "badge-confirmed")" title="@ShiftText.Difference(Model.Value)"><span class="num" dir="ltr">@(Model < 0 ? "−" : Model > 0 ? "+" : "")@Ui.Amount(Math.Abs(Model.Value))</span></span>
+}

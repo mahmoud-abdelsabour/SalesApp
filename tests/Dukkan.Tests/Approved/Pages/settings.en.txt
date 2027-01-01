@@ -16,6 +16,10 @@ main class="content" id="main"
           i aria-hidden="true" class="ph-duotone ph-warehouse"
           span
             | Inventory
+        a aria-controls="cashier" aria-selected="false" class="settings-tab" href="#cashier" id="tab-cashier" role="tab"
+          i aria-hidden="true" class="ph-duotone ph-cash-register"
+          span
+            | Cashier
         a aria-controls="activity" aria-selected="false" class="settings-tab" href="#activity" id="tab-activity" role="tab"
           i aria-hidden="true" class="ph-duotone ph-footprints"
           span
@@ -44,6 +48,18 @@ main class="content" id="main"
                   | Show low-stock alerts
               small class="form-text"
                 | When off, the low-stock card is hidden from the home dashboard. The Inventory report still shows low stock.
+        div aria-labelledby="tab-cashier" class="card-body settings-panel" id="cashier" role="tabpanel"
+          div class="settings-row"
+            div class="form-group"
+              span class="settings-label"
+                | Shifts
+              div class="custom-control custom-switch"
+                input checked="checked" class="custom-control-input" data-val="true" data-val-required="The RequireShift field is required." id="RequireShift" name="RequireShift" type="checkbox" value="true"
+                input name="RequireShift" type="hidden" value="false"
+                label class="custom-control-label" for="RequireShift"
+                  | Selling needs an open shift
+              small class="form-text"
+                | Each cashier counts their drawer before the first sale and again when closing. When off, sales without a shift are not counted in any drawer.
         div aria-labelledby="tab-activity" class="card-body settings-panel" id="activity" role="tabpanel"
           div class="settings-row"
             div class="form-group"

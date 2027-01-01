@@ -74,6 +74,20 @@ html dir="ltr" lang="en"
                       | Cashier (POS)
                     span class="qs-alt" dir="auto"
                       | الكاشير
+                li data-search="My shift ورديتي" id="qs--Shifts-Mine" role="option"
+                  a href="/Shifts/Mine" tabindex="-1"
+                    i aria-hidden="true" class="ph-duotone ph-clock-user"
+                    span class="qs-title"
+                      | My shift
+                    span class="qs-alt" dir="auto"
+                      | ورديتي
+                li data-search="Cashier shifts ورديات الكاشير" id="qs--Shifts" role="option"
+                  a href="/Shifts" tabindex="-1"
+                    i aria-hidden="true" class="ph-duotone ph-vault"
+                    span class="qs-title"
+                      | Cashier shifts
+                    span class="qs-alt" dir="auto"
+                      | ورديات الكاشير
                 li data-search="Invoices الفواتير" id="qs--Invoices-Index" role="option"
                   a href="/Invoices/Index" tabindex="-1"
                     i aria-hidden="true" class="ph-duotone ph-receipt"
@@ -362,6 +376,16 @@ html dir="ltr" lang="en"
                 span class="nav-text"
                   | Cashier (POS)
             li class="nav-item"
+              a class="nav-link-v" data-title="My shift" href="/Shifts/Mine"
+                i aria-hidden="true" class="ph-duotone ph-clock-user"
+                span class="nav-text"
+                  | My shift
+            li class="nav-item"
+              a class="nav-link-v" data-title="Cashier shifts" href="/Shifts"
+                i aria-hidden="true" class="ph-duotone ph-vault"
+                span class="nav-text"
+                  | Cashier shifts
+            li class="nav-item"
               a class="nav-link-v" data-title="Invoices" href="/Invoices/Index"
                 i aria-hidden="true" class="ph-duotone ph-receipt"
                 span class="nav-text"
@@ -587,6 +611,18 @@ html dir="ltr" lang="en"
                           | EGP
                         span class="amt"
                           | 0.00
+                  div class="form-group mt-3 mb-0"
+                    span class="settings-label"
+                      | Payment
+                    div aria-label="Payment" class="chips" role="radiogroup"
+                      input checked="" class="chip-input sr-only" id="payCash" name="PaymentMethod" type="radio" value="Cash"
+                      label class="chip chip-lg pay-choice" for="payCash"
+                        i aria-hidden="true" class="ph-duotone ph-money"
+                        | Cash
+                      input class="chip-input sr-only" id="payCard" name="PaymentMethod" type="radio" value="Card"
+                      label class="chip chip-lg pay-choice" for="payCard"
+                        i aria-hidden="true" class="ph-duotone ph-credit-card"
+                        | Card
                   div class="mt-3"
                     button class="btn btn-primary btn-block btn-lg" type="submit"
                       i aria-hidden="true" class="ph-duotone ph-floppy-disk"

@@ -39,11 +39,11 @@ body
         span
           b
             | الإجراءات:
-          | 43
+          | 45
         span
           b
             | التغييرات والأحداث المسجلة:
-          | 45
+          | 47
       table class="al-table"
         thead
           tr
@@ -348,6 +348,65 @@ body
               bdi class="al-name"
                 | INV-20260314-0001
             td class="al-lines"
+          tr
+            td class="al-time num"
+              | 13:00
+            td class="al-user"
+              | cashier
+            td class="al-actcell"
+              span class="al-act is-ok"
+                | إنشاء
+            td class="al-rec"
+              span class="al-type"
+                | حركة نقدية
+              bdi class="al-name"
+                | SH-20260106-0001 · More change from the safe
+            td class="al-lines"
+              div class="al-line"
+                span class="al-part al-tight"
+                  span class="al-k"
+                    | النوع:
+                  bdi
+                    | إضافة نقدية
+                span class="al-sep"
+                  | ·
+                span class="al-part al-tight"
+                  span class="al-k"
+                    | المبلغ:
+                  bdi
+                    | 100.00
+          tr
+            td class="al-time num"
+              | 13:00
+            td class="al-user"
+              | cashier
+            td class="al-actcell"
+              span class="al-act is-info"
+                | إغلاق
+            td class="al-rec"
+              span class="al-type"
+                | وردية
+              bdi class="al-name"
+                | SH-20260106-0001
+            td class="al-lines"
+              div class="al-line"
+                span class="al-part al-tight"
+                  span class="al-k"
+                    | أُغلقت في:
+                  bdi
+                    | 2026-01-06 17:00
+              div class="al-line"
+                span class="al-part al-tight"
+                  span class="al-k"
+                    | النقدية المتوقعة:
+                  bdi
+                    | 820.25
+              div class="al-line"
+                span class="al-part al-tight"
+                  span class="al-k"
+                    | النقدية المعدودة:
+                  bdi
+                    | 800.00
           tr
             td class="al-time num"
               | 12:00
@@ -785,4 +844,4 @@ body
                 bdi
                   | 127.0.0.1 · Chrome على Windows
       footer class="pd-foot"
-        | دكان · سجل النشاط · 43 إجراء
+        | دكان · سجل النشاط · 45 إجراء

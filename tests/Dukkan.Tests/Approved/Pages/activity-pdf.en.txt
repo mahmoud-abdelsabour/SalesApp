@@ -39,11 +39,11 @@ body
         span
           b
             | Actions:
-          | 43
+          | 45
         span
           b
             | Recorded changes and events:
-          | 45
+          | 47
       table class="al-table"
         thead
           tr
@@ -348,6 +348,65 @@ body
               bdi class="al-name"
                 | INV-20260314-0001
             td class="al-lines"
+          tr
+            td class="al-time num"
+              | 13:00
+            td class="al-user"
+              | cashier
+            td class="al-actcell"
+              span class="al-act is-ok"
+                | Created
+            td class="al-rec"
+              span class="al-type"
+                | Cash movement
+              bdi class="al-name"
+                | SH-20260106-0001 · More change from the safe
+            td class="al-lines"
+              div class="al-line"
+                span class="al-part al-tight"
+                  span class="al-k"
+                    | Type:
+                  bdi
+                    | Cash in
+                span class="al-sep"
+                  | ·
+                span class="al-part al-tight"
+                  span class="al-k"
+                    | Amount:
+                  bdi
+                    | 100.00
+          tr
+            td class="al-time num"
+              | 13:00
+            td class="al-user"
+              | cashier
+            td class="al-actcell"
+              span class="al-act is-info"
+                | Closed
+            td class="al-rec"
+              span class="al-type"
+                | Shift
+              bdi class="al-name"
+                | SH-20260106-0001
+            td class="al-lines"
+              div class="al-line"
+                span class="al-part al-tight"
+                  span class="al-k"
+                    | Closed at:
+                  bdi
+                    | 2026-01-06 17:00
+              div class="al-line"
+                span class="al-part al-tight"
+                  span class="al-k"
+                    | Expected cash:
+                  bdi
+                    | 820.25
+              div class="al-line"
+                span class="al-part al-tight"
+                  span class="al-k"
+                    | Counted cash:
+                  bdi
+                    | 800.00
           tr
             td class="al-time num"
               | 12:00
@@ -785,4 +844,4 @@ body
                 bdi
                   | 127.0.0.1 · Chrome on Windows
       footer class="pd-foot"
-        | Dukkan · Activity log · 43 actions
+        | Dukkan · Activity log · 45 actions

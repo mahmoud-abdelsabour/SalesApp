@@ -16,7 +16,8 @@ sheet: رقم الفاتورة (right to left), frozen rows: 0, filter: none
 16: E='المجموع الفرعي | F=161.97
 17: E='خصم الفاتورة (7.50%) | F=12.15
 18: E='الإجمالي [bold] | F=149.82 [bold]
-19: E='المدفوع | F=150
-20: E='الباقي | F=0.18
-22: A='ملاحظات [bold] | B='Deliver before 5 & call "first"
+19: E='الدفع | F='نقدي
+20: E='المدفوع | F=150
+21: E='الباقي | F=0.18
+23: A='ملاحظات [bold] | B='Deliver before 5 & call "first"
 ملاحظة

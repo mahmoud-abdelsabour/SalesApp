@@ -1,6 +1,6 @@
 Roles
   Administrator | مدير النظام | Full access to everything, including users, roles and settings. | True | {id} | False | 0
-  Store Manager | مدير المتجر | Sales, catalog and all reports. No users, roles or settings. | False | {id} | False | 19
+  Store Manager | مدير المتجر | Sales, catalog and all reports. No users, roles or settings. | False | {id} | False | 20
   Cashier | كاشير | Sell at the POS, create and look up invoices. | False | {id} | False | 3
 Permissions
   Store Manager | dashboard.view
@@ -8,6 +8,7 @@ Permissions
   Store Manager | invoices.create
   Store Manager | invoices.view
   Store Manager | invoices.cancel
+  Store Manager | shifts.manage
   Store Manager | customers.view
   Store Manager | customers.manage
   Store Manager | products.view
@@ -58,6 +59,7 @@ Log
   Create | RolePermission | Role | Store Manager · invoices.create | System | [{"field":"Permission","old":null,"new":"invoices.create"}] | - | -
   Create | RolePermission | Role | Store Manager · invoices.view | System | [{"field":"Permission","old":null,"new":"invoices.view"}] | - | -
   Create | RolePermission | Role | Store Manager · invoices.cancel | System | [{"field":"Permission","old":null,"new":"invoices.cancel"}] | - | -
+  Create | RolePermission | Role | Store Manager · shifts.manage | System | [{"field":"Permission","old":null,"new":"shifts.manage"}] | - | -
   Create | RolePermission | Role | Store Manager · customers.view | System | [{"field":"Permission","old":null,"new":"customers.view"}] | - | -
   Create | RolePermission | Role | Store Manager · customers.manage | System | [{"field":"Permission","old":null,"new":"customers.manage"}] | - | -
   Create | RolePermission | Role | Store Manager · products.view | System | [{"field":"Permission","old":null,"new":"products.view"}] | - | -

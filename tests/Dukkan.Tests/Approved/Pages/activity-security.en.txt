@@ -83,6 +83,8 @@ main class="content" id="main"
                 | Activated
               option value="Deactivate"
                 | Deactivated
+              option value="Close"
+                | Closed
             optgroup label="Sign-in & security"
               option selected="selected" value="@security"
                 | All: Sign-in & security
@@ -117,6 +119,8 @@ main class="content" id="main"
               | All records
             option value="Invoice"
               | Invoice
+            option value="Shift"
+              | Shift
             option value="Product"
               | Product
             option value="Category"

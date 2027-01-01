@@ -1,0 +1,123 @@
+200 text/html
+title: وردية SH-20260120-0001
+html: lang=ar dir=rtl body=
+body
+  div class="print-page"
+    div class="print-toolbar no-print"
+      div aria-label="حجم الورق" class="seg" role="group"
+        button class="btn active" data-paper="a4" type="button"
+          | A4
+        button class="btn" data-paper="thermal" type="button"
+          | إيصال 80 مم
+      a class="btn btn-light" href="/Shifts/Details/55555555-0000-4000-8000-000000000002"
+        i aria-hidden="true" class="ph-duotone ph-arrow-left flip-rtl"
+        span
+          | رجوع
+      button class="btn btn-primary" onclick="window.print()" type="button"
+        i aria-hidden="true" class="ph-duotone ph-printer"
+        span
+          | طباعة / حفظ PDF
+    article class="print-doc"
+      header class="pd-head"
+        div class="pd-shop"
+          span aria-hidden="true" class="brand-logo"
+            svg viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg"
+              rect class="lg-tile" height="48" rx="12" width="48"
+              path class="lg-ink" d="M9 13a3 3 0 0 1 3-3h24a3 3 0 0 1 3 3v4a3.75 3.75 0 0 1-7.5 0a3.75 3.75 0 0 1-7.5 0a3.75 3.75 0 0 1-7.5 0a3.75 3.75 0 0 1-7.5 0z"
+              path class="lg-ink" d="M17 22h5.5a8.5 8.5 0 0 1 0 17H17z"
+              path class="lg-cut" d="M21 26h1.5a4.5 4.5 0 0 1 0 9H21z"
+              circle class="lg-knob" cx="24.6" cy="30.5" r="1.6"
+          div
+            div class="pd-shop-name"
+              | دكان
+        div class="pd-title"
+          h1
+            | تقرير الوردية
+          div class="inv-no"
+            | SH-20260120-0001
+      dl class="pd-meta m-0"
+        div
+          dt
+            | الكاشير
+          dd
+            | Manager Test
+        div
+          dt
+            | فُتحت
+          dd class="num"
+            | 2026-01-20 10:00
+        div
+          dt
+            | أُغلقت
+          dd class="num"
+            | 2026-01-20 19:00
+        div
+          dt
+            | المبيعات
+          dd class="num"
+            | 552.72
+      div class="pd-bottom"
+        div class="pd-notes"
+          b
+            | ملاحظة الإغلاق
+          | Five more than expected
+        div class="pd-totals"
+          div class="rline"
+            span class="rl-label"
+              | نقدية البداية
+            span class="rl-dots"
+            span class="rl-value" dir="ltr"
+              | 250.50
+          div class="rline"
+            span class="rl-label"
+              | مبيعات نقدية (2)
+            span class="rl-dots"
+            span class="rl-value" dir="ltr"
+              | +410.27
+          hr class="perf"
+          div class="rline"
+            span class="rl-label"
+              | المتوقع في الدرج
+            span class="rl-dots"
+            span class="rl-value"
+              | 660.77
+          div class="rline"
+            span class="rl-label"
+              | المعدود
+            span class="rl-dots"
+            span class="rl-value"
+              | 665.77
+          div class="rline rl-total is-over"
+            span class="rl-label"
+              | زيادة
+            span class="rl-dots"
+            span class="rl-value"
+              | 5.00
+          hr class="perf"
+          div class="rline"
+            span class="rl-label"
+              | مبيعات بالبطاقة، خارج الدرج (1)
+            span class="rl-dots"
+            span class="rl-value"
+              | 142.45
+      div class="pd-signs"
+        div
+          | توقيع الكاشير
+        div
+          | توقيع المدير
+      footer class="pd-foot"
+        | دكان
+  script
+    // A4 or 80 mm receipt; the choice is remembered on this computer (also used when the POS prints)
+    (function () {
+    var doc = document.querySelector('.print-doc'), btns = document.querySelectorAll('[data-paper]');
+    function set(p) {
+    doc.classList.toggle('is-thermal', p === 'thermal');
+    btns.forEach(function (b) { b.classList.toggle('active', b.getAttribute('data-paper') === p); });
+    try { localStorage.setItem('vts.paper', p); } catch (e) { }
+    }
+    var saved = 'a4';
+    try { saved = localStorage.getItem('vts.paper') || 'a4'; } catch (e) { }
+    set(saved);
+    btns.forEach(function (b) { b.addEventListener('click', function () { set(b.getAttribute('data-paper')); }); });
+    })();

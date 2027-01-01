@@ -156,7 +156,8 @@ namespace Dukkan.Services
                     Actions = g.Count(),
                     Sales = g.Count(r => r.IsSale),
                     Cancellations = g.Count(r => r.IsCancellation),
-                    Edits = g.Sum(r => r.Changes.Count(c => c.Action != AuditActions.Delete)),
+                    // opening and closing one's drawer is routine like a sale; correcting a shift is an edit
+                    Edits = g.Sum(r => r.Changes.Count(c => c.Action != AuditActions.Delete && (c.Type != "Shift" || c.Action == AuditActions.Update))),
                     Deletions = g.Sum(r => r.Changes.Count(c => c.Action == AuditActions.Delete)),
                     SignIns = g.Sum(r => r.Count(AuditActions.Login)),
                     FailedSignIns = g.Sum(r => r.Count(AuditActions.LoginFailed)),

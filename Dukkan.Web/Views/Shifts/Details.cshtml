@@ -1,0 +1,143 @@
+﻿@model Dukkan.Services.Models.ShiftDetails
+@using Dukkan.Data.Security
+@using Dukkan.Services.Helpers
+@using Dukkan.Services.Security
+@using Dukkan.Web.Helpers
+@{
+    Func<string, string, string> L = LanguageHelper.T;
+    Func<string, bool> can = UserAccess.Current.Has;
+    bool manager = can(Permissions.ShiftsManage);
+    bool mine = Model.UserId == CurrentUser.Id;
+    ViewBag.Title = L("Shift", "وردية") + " " + Model.Number;
+    string back = manager ? "/Shifts" : "/Shifts/Mine";
+}
+
+<div class="page-head">
+    <div class="ph-title">
+        <a class="crumb" href="@back">@Ui.Icon("arrow-left", "flip-rtl")@(manager ? L("Cashier shifts", "ورديات الكاشير") : L("My shift", "ورديتي"))</a>
+        <h1>@Ui.Icon("vault")<span class="inv-head-no">@Model.Number</span><span class="badge @(!Model.IsOpen ? "badge-inactive" : Model.IsLeftOpen ? "badge-warning" : "badge-active")"><span class="dot"></span>@(!Model.IsOpen ? L("Closed", "مغلقة") : Model.IsLeftOpen ? L("Left open", "تُركت مفتوحة") : L("Open", "مفتوحة"))</span></h1>
+    </div>
+    <div class="ph-actions">
+        <a class="btn btn-light" href="/Shifts/Print/@Model.Id" target="_blank">@Ui.Icon("printer")<span>@Labels.Print</span></a>
+        @if (can(Permissions.ActivityView)) { <a class="btn btn-light" href="/Activity/Record/@Model.Id?type=Shift">@Ui.Icon("clock-counter-clockwise")<span>@L("History", "السجل")</span></a> }
+        @if (mine && Model.IsOpen) { <a class="btn btn-primary" href="/Shifts/Mine">@Ui.Icon("lock-key")<span>@L("Count and close", "العد والإغلاق")</span></a> }
+    </div>
+</div>
+
+<section class="card mb-4">
+    <dl class="inv-meta m-0">
+        <div><dt>@L("Cashier", "الكاشير")</dt><dd>@Model.UserName</dd></div>
+        <div><dt>@L("Opened", "فُتحت")</dt><dd class="num">@Model.OpenedAt.ToString("yyyy-MM-dd HH:mm")</dd></div>
+        <div>
+            <dt>@L("Closed", "أُغلقت")</dt>
+            <dd class="num">
+                @(Model.ClosedAt?.ToString("yyyy-MM-dd HH:mm") ?? "—")
+                @if (Model.ClosedByName != null) { <small class="d-block text-muted" style="font-weight:400">@L("by", "بواسطة") @Model.ClosedByName</small> }
+            </dd>
+        </div>
+        <div><dt>@L("Sales", "المبيعات")</dt><dd class="num">@Ui.Amount(Model.CashSales + Model.CardSales)</dd></div>
+    </dl>
+    @if (Model.ClosingNote != null || Model.CorrectionNote != null)
+    {
+        <div class="card-body shift-notes">
+            @if (Model.ClosingNote != null) { <p><b>@L("Closing note:", "ملاحظة الإغلاق:")</b> @Model.ClosingNote</p> }
+            @if (Model.CorrectionNote != null) { <p><b>@L("Corrected:", "تم التصحيح:")</b> @Model.CorrectionNote</p> }
+        </div>
+    }
+</section>
+
+<div class="shift-cols">
+    <div>
+        @if (Model.Movements.Any())
+        {
+            <section class="card table-card mb-4">
+                <div class="card-header"><h2 class="card-title">@Ui.Icon("hand-coins")@L("Cash movements", "حركات النقدية")</h2><div class="card-tools"><span class="badge badge-count">@Model.Movements.Count</span></div></div>
+                @await Html.PartialAsync("_Movements", Model.Movements)
+            </section>
+        }
+
+        <section class="card table-card mb-4">
+            <div class="card-header"><h2 class="card-title">@Ui.Icon("receipt")@Labels.Invoices</h2><div class="card-tools"><span class="badge badge-count">@Model.Invoices.Count</span></div></div>
+            @if (!Model.Invoices.Any())
+            {
+                @await Html.PartialAsync("_EmptyState", L("No sales in this shift.", "لا توجد مبيعات في هذه الوردية."))
+            }
+            else
+            {
+                <div class="table-wrap shift-invoices">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr><th>@Labels.InvoiceNumber</th><th class="num">@L("Time", "الوقت")</th><th>@L("Payment", "الدفع")</th><th>@Labels.InvoiceStatus</th><th class="num">@Labels.InvoiceTotal</th></tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var i in Model.Invoices)
+                            {
+                                <tr class="@(i.Status == InvoiceStatus.Cancelled ? "row-dim" : "")">
+                                    <td><a class="inv-no cell-strong" href="/Invoices/Details/@i.Id">@i.Number</a></td>
+                                    <td class="num">@i.Date.ToString("HH:mm")</td>
+                                    <td>@await Html.PartialAsync("_Payment", i.PaymentMethod)</td>
+                                    <td>@await Html.PartialAsync("_StatusBadge", i.Status)</td>
+                                    <td class="num cell-strong">@Ui.Amount(i.Total)</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </section>
+    </div>
+
+    <div>
+        <div class="receipt-shadow mb-4">
+            <div class="inv-summary receipt-edge">
+                <h2>@Ui.Icon("vault")@L("Drawer", "الدرج")</h2>
+                <hr class="perf">
+                @await Html.PartialAsync("_Drawer", Model)
+            </div>
+        </div>
+
+        @if (manager && Model.IsOpen && !mine)
+        {
+            <section class="card mb-4">
+                <div class="card-header"><h2 class="card-title">@Ui.Icon("lock-key")@L("Close it for the cashier", "إغلاقها بدلاً من الكاشير")</h2></div>
+                <form class="card-body" action="/Shifts/Close/@Model.Id" method="post">
+                    @Html.AntiForgeryToken()
+                    <div class="form-group">
+                        <label for="counted" class="req">@L("Cash counted", "النقدية المعدودة")</label>
+                        <input type="number" id="counted" name="counted" class="form-control num" min="0" max="9999999" step="0.01" inputmode="decimal" required />
+                    </div>
+                    <div class="form-group">
+                        <label for="note" class="req">@L("Why", "السبب")</label>
+                        <input type="text" id="note" name="note" class="form-control" maxlength="500" required />
+                    </div>
+                    <button type="submit" class="btn btn-primary">@Ui.Icon("lock-key")<span>@L("Close shift", "إغلاق الوردية")</span></button>
+                </form>
+            </section>
+        }
+        @if (manager && !Model.IsOpen)
+        {
+            <details class="card mb-4 shift-correct">
+                <summary class="card-header"><h2 class="card-title">@Ui.Icon("pencil-simple")@L("Correct a wrong amount", "تصحيح مبلغ خاطئ")</h2></summary>
+                <form class="card-body" action="/Shifts/Correct/@Model.Id" method="post">
+                    @Html.AntiForgeryToken()
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label for="openingCash" class="req">@L("Opening cash", "نقدية البداية")</label>
+                            <input type="number" id="openingCash" name="openingCash" class="form-control num" min="0" max="9999999" step="0.01" inputmode="decimal" value="@Model.OpeningCash.ToString("0.00", System.Globalization.CultureInfo.InvariantCulture)" required />
+                        </div>
+                        <div class="form-group">
+                            <label for="counted" class="req">@L("Cash counted", "النقدية المعدودة")</label>
+                            <input type="number" id="counted" name="counted" class="form-control num" min="0" max="9999999" step="0.01" inputmode="decimal" value="@Model.Counted.Value.ToString("0.00", System.Globalization.CultureInfo.InvariantCulture)" required />
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="note" class="req">@L("Reason", "السبب")</label>
+                        <input type="text" id="note" name="note" class="form-control" maxlength="500" required />
+                        <small class="form-text">@L("The activity log keeps the old amounts.", "يحتفظ سجل النشاط بالمبالغ القديمة.")</small>
+                    </div>
+                    <button type="submit" class="btn btn-primary">@Ui.Icon("floppy-disk")<span>@Labels.Save</span></button>
+                </form>
+            </details>
+        }
+    </div>
+</div>
